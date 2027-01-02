@@ -1,0 +1,330 @@
+::group::tests/godot-carriere-fiche.cjs
+Contrôles : 2557
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 68283.502767
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68291.753594
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=77.39 system_s=3.52 wall_s=68.32 cpu_pct=118% max_rss_kb=1803120
+PASS tests/godot-carriere-fiche.cjs (68 s)
+::endgroup::
+::group::tests/diplomes-manager.cjs
+TAP version 13
+# Subtest: accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+ok 1 - accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+  ---
+  duration_ms: 107.969494
+  type: 'test'
+  ...
+# Subtest: refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+ok 2 - refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+  ---
+  duration_ms: 481.140367
+  type: 'test'
+  ...
+# Subtest: blocages dits : arrivée récente, diplôme maximum, demande invalide
+ok 3 - blocages dits : arrivée récente, diplôme maximum, demande invalide
+  ---
+  duration_ms: 418.645515
+  type: 'test'
+  ...
+# Subtest: cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+ok 4 - cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+  ---
+  duration_ms: 1417.635509
+  type: 'test'
+  ...
+# Subtest: partir tout en haut se paie, y monter non
+ok 5 - partir tout en haut se paie, y monter non
+  ---
+  duration_ms: 225.245164
+  type: 'test'
+  ...
+# Subtest: sans la règle : rien
+ok 6 - sans la règle : rien
+  ---
+  duration_ms: 109.400246
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2955.341902
+CD_CPU_PROFILE suite=tests/diplomes-manager.cjs user_s=24.05 system_s=1.36 wall_s=19.32 cpu_pct=131% max_rss_kb=1340068
+PASS tests/diplomes-manager.cjs (19 s)
+::endgroup::
+::group::tests/passe-manager.cjs
+TAP version 13
+# Subtest: sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+ok 1 - sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+  ---
+  duration_ms: 344.373844
+  type: 'test'
+  ...
+# Subtest: causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+ok 2 - causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+  ---
+  duration_ms: 1758.831316
+  type: 'test'
+  ...
+# Subtest: international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+ok 3 - international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+  ---
+  duration_ms: 524.219875
+  type: 'test'
+  ...
+# Subtest: rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+ok 4 - rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+  ---
+  duration_ms: 369.476647
+  type: 'test'
+  ...
+# Subtest: pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+ok 5 - pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+  ---
+  duration_ms: 131.873144
+  type: 'test'
+  ...
+# Subtest: première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+ok 6 - première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+  ---
+  duration_ms: 3016.229136
+  type: 'test'
+  ...
+# Subtest: entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+ok 7 - entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+  ---
+  duration_ms: 652.204502
+  type: 'test'
+  ...
+# Subtest: préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+ok 8 - préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+  ---
+  duration_ms: 381.31592
+  type: 'test'
+  ...
+# Subtest: poste : le premier rapport sur un joueur du poste suffit
+ok 9 - poste : le premier rapport sur un joueur du poste suffit
+  ---
+  duration_ms: 555.26075
+  type: 'test'
+  ...
+# Subtest: presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+ok 10 - presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+  ---
+  duration_ms: 652.597692
+  type: 'test'
+  ...
+# Subtest: matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+ok 11 - matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+  ---
+  duration_ms: 136.217501
+  type: 'test'
+  ...
+# Subtest: veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+ok 12 - veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+  ---
+  duration_ms: 256.696813
+  type: 'test'
+  ...
+# Subtest: genre et nationalité ne changent aucun effet
+ok 13 - genre et nationalité ne changent aucun effet
+  ---
+  duration_ms: 902.165145
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9873.317618
+CD_CPU_PROFILE suite=tests/passe-manager.cjs user_s=34.51 system_s=2.57 wall_s=26.70 cpu_pct=138% max_rss_kb=2672512
+PASS tests/passe-manager.cjs (27 s)
+::endgroup::
+::group::tests/passe-manager-mots.cjs
+ok passe-manager-mots : 134 textes
+CD_CPU_PROFILE suite=tests/passe-manager-mots.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=97% max_rss_kb=47332
+PASS tests/passe-manager-mots.cjs (0 s)
+::endgroup::
+::group::tests/passe-manager-reprise.cjs
+TAP version 13
+# Subtest: règle active : lettre d’arrivée, jours joués, réouverture et rejeu identiques
+ok 1 - règle active : lettre d’arrivée, jours joués, réouverture et rejeu identiques
+  ---
+  duration_ms: 66418.738987
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66427.098209
+CD_CPU_PROFILE suite=tests/passe-manager-reprise.cjs user_s=79.79 system_s=5.68 wall_s=67.16 cpu_pct=127% max_rss_kb=3209468
+PASS tests/passe-manager-reprise.cjs (67 s)
+::endgroup::
+::group::tests/godot-creation-passe.cjs
+TAP version 13
+# Subtest: Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+ok 1 - Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+  ---
+  duration_ms: 16688.000451
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16695.807332
+CD_CPU_PROFILE suite=tests/godot-creation-passe.cjs user_s=19.10 system_s=1.34 wall_s=16.73 cpu_pct=122% max_rss_kb=675492
+PASS tests/godot-creation-passe.cjs (17 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 121 marques, 2555 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.81 system_s=0.11 wall_s=1.77 cpu_pct=109% max_rss_kb=161580
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/native-press.cjs
+Presse native : lecture pure, semaines34/26, effets, contexte, historique strict, divisions et faits futurs exclus PASS.
+CD_CPU_PROFILE suite=tests/native-press.cjs user_s=0.06 system_s=0.01 wall_s=0.07 cpu_pct=101% max_rss_kb=58892
+PASS tests/native-press.cjs (0 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.26915
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.164222
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.165261
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.829435
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 242220.525636
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242236.234755
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=271.50 system_s=13.61 wall_s=242.88 cpu_pct=117% max_rss_kb=3065756
+PASS tests/courrier-classe.cjs (243 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 355 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 372 s {"creation":36456,"reponses":27760,"controles":8830,"partie":355405}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 1.087959
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.388695
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 373821.855031
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 373835.916971
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=414.67 system_s=27.58 wall_s=374.54 cpu_pct=118% max_rss_kb=3342744
+PASS tests/club-mail.cjs (374 s)
+::endgroup::
+::group::tests/native-systems.cjs
+Systèmes natifs : manifeste, vraie conférence, projections pures et reprise PASS.
+CD_CPU_PROFILE suite=tests/native-systems.cjs user_s=42.03 system_s=3.03 wall_s=36.25 cpu_pct=124% max_rss_kb=2255796
+PASS tests/native-systems.cjs (37 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: poids invalide : tests/passe-manager-mots.cjs
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:17:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=1.24 system_s=0.10 wall_s=0.96 cpu_pct=139% max_rss_kb=110912
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::

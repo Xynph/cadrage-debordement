@@ -1,0 +1,351 @@
+CD_PREPARATION groupe=direct wall_s=111
+Carrières partagées du lot : 111 s
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 12272.523554
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12279.374287
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=10.85 system_s=0.33 wall_s=12.31 cpu_pct=90% max_rss_kb=610876
+PASS tests/godot-apres-match.cjs (12 s)
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 274 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 184999.999176
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185006.646035
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=230.57 system_s=14.11 wall_s=185.03 cpu_pct=132% max_rss_kb=2024952
+PASS tests/godot-apres-match-jeu.cjs (185 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 329 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 192474.377382
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192480.97978
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=240.86 system_s=14.46 wall_s=192.51 cpu_pct=132% max_rss_kb=1917156
+PASS tests/godot-apres-match-bilan.cjs (193 s)
+::endgroup::
+::group::tests/godot-match-verdict-monde.cjs
+Verdict du bilan Godot PASS
+CD_CPU_PROFILE suite=tests/godot-match-verdict-monde.cjs user_s=115.90 system_s=6.47 wall_s=103.13 cpu_pct=118% max_rss_kb=2847600
+PASS tests/godot-match-verdict-monde.cjs (103 s)
+::endgroup::
+::group::tests/match-direct.cjs
+TAP version 13
+# Subtest: Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+ok 1 - Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+  ---
+  duration_ms: 48467.472158
+  type: 'test'
+  ...
+# Subtest: Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+ok 2 - Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+  ---
+  duration_ms: 111835.461197
+  type: 'test'
+  ...
+# Subtest: Le pas « minute » et la sélection ne changent ni le match ni le tirage
+ok 3 - Le pas « minute » et la sélection ne changent ni le match ni le tirage
+  ---
+  duration_ms: 75708.948787
+  type: 'test'
+  ...
+# Subtest: Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+ok 4 - Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+  ---
+  duration_ms: 115368.841393
+  type: 'test'
+  ...
+# Subtest: Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+ok 5 - Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+  ---
+  duration_ms: 112440.833713
+  type: 'test'
+  ...
+# Subtest: Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+ok 6 - Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+  ---
+  duration_ms: 0.849755
+  type: 'test'
+  ...
+# Subtest: Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+ok 7 - Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+  ---
+  duration_ms: 0.431594
+  type: 'test'
+  ...
+# Subtest: Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+ok 8 - Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+  ---
+  duration_ms: 110005.816189
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 573843.855814
+CD_CPU_PROFILE suite=tests/match-direct.cjs user_s=668.83 system_s=55.86 wall_s=574.43 cpu_pct=126% max_rss_kb=3454240
+PASS tests/match-direct.cjs (574 s)
+::endgroup::
+::group::tests/match-notes.cjs
+Pourquoi : victoire [["rapport","Aucun favori au départ : c’est notre match qui a parlé."],["tactique","On a plaqué juste : 12 ratés contre 23 en face."],["discipline","On a su se tenir : 6 pénalités pour nous, 10 pour eux."]]
+TAP version 13
+# Subtest: Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+ok 1 - Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+  ---
+  duration_ms: 4.30706
+  type: 'test'
+  ...
+# Subtest: Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+ok 2 - Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+  ---
+  duration_ms: 3.547455
+  type: 'test'
+  ...
+# Subtest: Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+ok 3 - Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+  ---
+  duration_ms: 1.681774
+  type: 'test'
+  ...
+# Subtest: Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+ok 4 - Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+  ---
+  duration_ms: 2.798603
+  type: 'test'
+  ...
+# Subtest: Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+ok 5 - Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+  ---
+  duration_ms: 1.234176
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+ok 6 - Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+  ---
+  duration_ms: 2.773669
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+ok 7 - Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+  ---
+  duration_ms: 1.754453
+  type: 'test'
+  ...
+# Subtest: Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+ok 8 - Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+  ---
+  duration_ms: 9.959067
+  type: 'test'
+  ...
+# Subtest: Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+ok 9 - Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+  ---
+  duration_ms: 135.440922
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+ok 10 - Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+  ---
+  duration_ms: 186129.96736
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  ---
+  duration_ms: 1.591109
+  type: 'test'
+  ...
+# Subtest: Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+ok 12 - Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+  ---
+  duration_ms: 1.314856
+  type: 'test'
+  ...
+# Subtest: Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+ok 13 - Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+  ---
+  duration_ms: 6855.578253
+  type: 'test'
+  ...
+# Subtest: Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+ok 14 - Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+  ---
+  duration_ms: 44800.553569
+  type: 'test'
+  ...
+# Subtest: Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+ok 15 - Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+  ---
+  duration_ms: 111442.451397
+  type: 'test'
+  ...
+# Subtest: Équipe-type : déterministe (même graine, même équipe)
+ok 16 - Équipe-type : déterministe (même graine, même équipe)
+  ---
+  duration_ms: 105186.702419
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 454596.168983
+CD_CPU_PROFILE suite=tests/match-notes.cjs user_s=535.30 system_s=26.28 wall_s=455.26 cpu_pct=123% max_rss_kb=3776916
+PASS tests/match-notes.cjs (455 s)
+::endgroup::
+::group::tests/recit-apres-match.cjs
+TAP version 13
+# Subtest: Victoires : chaque scénario a son cas
+ok 1 - Victoires : chaque scénario a son cas
+  ---
+  duration_ms: 2.286201
+  type: 'test'
+  ...
+# Subtest: Défaites et nuls
+ok 2 - Défaites et nuls
+  ---
+  duration_ms: 0.514135
+  type: 'test'
+  ...
+# Subtest: Priorités, départage, prolongation, aller-retour et fil incomplet
+ok 3 - Priorités, départage, prolongation, aller-retour et fil incomplet
+  ---
+  duration_ms: 0.310353
+  type: 'test'
+  ...
+# Subtest: Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+ok 4 - Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+  ---
+  duration_ms: 1.945462
+  type: 'test'
+  ...
+# Subtest: Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+ok 5 - Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+  ---
+  duration_ms: 1.350152
+  type: 'test'
+  ...
+# Subtest: Souvenir : le plus rare d’abord, rien quand il n’y a rien
+ok 6 - Souvenir : le plus rare d’abord, rien quand il n’y a rien
+  ---
+  duration_ms: 2.287972
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17.869726
+CD_CPU_PROFILE suite=tests/recit-apres-match.cjs user_s=0.04 system_s=0.00 wall_s=0.05 cpu_pct=101% max_rss_kb=51492
+PASS tests/recit-apres-match.cjs (0 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 60861.716567
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60868.456945
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=62.26 system_s=2.32 wall_s=60.90 cpu_pct=106% max_rss_kb=1614264
+PASS tests/godot-coque-commune.cjs (61 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 16457.077488
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16463.894629
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=12.73 system_s=0.40 wall_s=16.49 cpu_pct=79% max_rss_kb=655872
+PASS tests/godot-match-entracte-da.cjs (17 s)
+::endgroup::
+::group::tests/godot-multiplex-b.cjs
+MULTIPLEX_B journee J1 derniere=false, 6 matchs, 43 faits, classement 14
+MULTIPLEX_B 2560x1440 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 1920x1080 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 1280x720 : 3 courses ["DEMI-FINALE DIRECTE", "BARRAGE PHASE FINALE", "MAINTIEN"], 12 lignes, 12 faits
+MULTIPLEX_B 38 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-multiplex-b.cjs user_s=401.52 system_s=11.74 wall_s=139.61 cpu_pct=296% max_rss_kb=1853920
+PASS tests/godot-multiplex-b.cjs (140 s)
+::endgroup::

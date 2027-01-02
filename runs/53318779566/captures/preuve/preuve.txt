@@ -1,0 +1,46 @@
+graine 7 club 29 finale accession 2027-06-19 en 781 s
+état seed,clock,store,state,memos
+essai 1 perdue ORDRE ouverture 2027-06-14 écran Accueil moment { "actuels": [{ "cle": "finale:1:accession", "genre": "finale", "saison": 1.0, "competition": { "id": "accession", "nom": "Deuxième division française" }, "date": "2027-06-12", "adversaire": { "id": 2
+essai 1 perdue ORDRE à l'ouverture : scène moment finale
+essai 1 perdue ORDRE jour de match 2027-06-19 Division d’accession française · Finale
+essai 1 perdue ORDRE après-match, score [27.0, 51.0] équipes [29.0, 21.0]
+essai 1 perdue ORDRE juste après « Valider » : scène moment finale_perdue le 2027-06-19
+essai 1 perdue ORDRE après la scène : écran Ce soir
+essai 1 perdue ORDRE 2027-06-20 écran Ce soir
+essai 1 perdue ORDRE 2027-06-21 scène board
+essai 1 perdue ORDRE 2027-06-22 écran Ce soir
+essai 1 perdue ORDRE 2027-06-23 écran Ce soir
+essai 1 perdue ORDRE FIN
+essai 2 perdue ORDRE ouverture 2027-06-14 écran Accueil moment { "actuels": [{ "cle": "finale:1:accession", "genre": "finale", "saison": 1.0, "competition": { "id": "accession", "nom": "Deuxième division française" }, "date": "2027-06-12", "adversaire": { "id": 2
+essai 2 perdue ORDRE à l'ouverture : scène moment finale
+essai 2 perdue ORDRE jour de match 2027-06-19 Division d’accession française · Finale
+essai 2 perdue ORDRE après-match, score [7.0, 28.0] équipes [29.0, 21.0]
+essai 2 perdue ORDRE juste après « Valider » : scène moment finale_perdue le 2027-06-19
+essai 2 perdue ORDRE après la scène : écran Ce soir
+essai 2 perdue ORDRE 2027-06-20 écran Ce soir
+essai 2 perdue ORDRE 2027-06-21 scène medical
+essai 2 perdue ORDRE 2027-06-22 écran Ce soir
+essai 2 perdue ORDRE 2027-06-23 écran Ce soir
+essai 2 perdue ORDRE FIN
+essai 3 perdue ORDRE ouverture 2027-06-14 écran Accueil moment { "actuels": [{ "cle": "finale:1:accession", "genre": "finale", "saison": 1.0, "competition": { "id": "accession", "nom": "Deuxième division française" }, "date": "2027-06-12", "adversaire": { "id": 2
+essai 3 perdue ORDRE à l'ouverture : scène moment finale
+essai 3 perdue ORDRE jour de match 2027-06-19 Division d’accession française · Finale
+essai 3 perdue ORDRE après-match, score [13.0, 34.0] équipes [29.0, 21.0]
+essai 3 perdue ORDRE juste après « Valider » : scène moment finale_perdue le 2027-06-19
+essai 3 perdue ORDRE après la scène : écran Ce soir
+essai 3 perdue ORDRE 2027-06-20 écran Ce soir
+essai 3 perdue ORDRE 2027-06-21 scène board
+essai 3 perdue ORDRE 2027-06-22 écran Ce soir
+essai 3 perdue ORDRE 2027-06-23 écran Ce soir
+essai 3 perdue ORDRE FIN
+essai 4 gagnee ORDRE ouverture 2027-06-14 écran Accueil moment { "actuels": [{ "cle": "finale:1:accession", "genre": "finale", "saison": 1.0, "competition": { "id": "accession", "nom": "Deuxième division française" }, "date": "2027-06-12", "adversaire": { "id": 2
+essai 4 gagnee ORDRE à l'ouverture : scène moment finale
+essai 4 gagnee ORDRE jour de match 2027-06-19 Division d’accession française · Finale
+essai 4 gagnee ORDRE après-match, score [33.0, 32.0] équipes [29.0, 21.0]
+essai 4 gagnee ORDRE juste après « Valider » : scène moment titre le 2027-06-19
+essai 4 gagnee ORDRE après la scène : écran Ce soir
+essai 4 gagnee ORDRE 2027-06-20 écran Ce soir
+essai 4 gagnee ORDRE 2027-06-21 scène medical
+essai 4 gagnee ORDRE 2027-06-22 écran Ce soir
+essai 4 gagnee ORDRE 2027-06-23 écran Ce soir
+essai 4 gagnee ORDRE FIN

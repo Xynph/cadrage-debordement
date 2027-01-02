@@ -1,0 +1,345 @@
+CD_PREPARATION groupe=jour-de-match wall_s=159
+Carrières partagées du lot : 159 s
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 134.084238
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 271.391472
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 133.486729
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+not ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 277.02207
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/raisons-staff.cjs:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'Meilleure forme'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Meilleure forme'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/raisons-staff.cjs:41:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 284.410109
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 137.593412
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 270.309904
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+not ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 275.639077
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/raisons-staff.cjs:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'Concurrent au repos'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Concurrent au repos'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/raisons-staff.cjs:66:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 4758.624058
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 7
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6754.704048
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=47.27 system_s=2.00 wall_s=37.23 cpu_pct=132% max_rss_kb=2639136
+::error file=tests/raisons-staff.cjs::Godot : ECHEC (1), durée 38 s, limite 900s
+::endgroup::
+::group::tests/avis-staff-feuille.cjs
+Staff 45 / 85 : [{"xv":3.9166666666666665,"pl":0.8333333333333334,"perte":12.916666666666666},{"xv":0.9166666666666666,"pl":0,"perte":0.08333333333333333}]
+Avis : Ton entraîneur adjoint, Graham Penrose, préfère David BLAKELEY à Linden SIMMONS sur le banc (pilier gauche) : il fait confiance à l’expérience de David BLAKELEY. | Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Callum BOND à Joel BOOTH au poste d’arrière : il fait confiance à l’expérience de Callum BOND. | Ton entraîneur adjoint, Graham Penrose, préfère Sebastian ATHERTON à Logan SMART au poste de pilier droit : il fait confiance à l’expérience de Sebastian ATHERTON. | Ton entraîneur adjoint, Graham Penrose, préfère Alasdair MCCULLOCH à Linden NORTH au poste de numéro 8 : il fait confiance à l’expérience d’Alasdair MCCULLOCH.
+Perte avant / après 10 matchs : 12.92 3.17
+TAP version 13
+# Subtest: Staff faible : erreurs visibles dans le XV et en première ligne ; staff excellent fiable
+ok 1 - Staff faible : erreurs visibles dans le XV et en première ligne ; staff excellent fiable
+  ---
+  duration_ms: 495.549678
+  type: 'test'
+  ...
+# Subtest: Feuille toujours valide, même choix d’une semaine à l’autre, IA inchangée
+ok 2 - Feuille toujours valide, même choix d’une semaine à l’autre, IA inchangée
+  ---
+  duration_ms: 166.774992
+  type: 'test'
+  ...
+# Subtest: Avis du staff : conseils par poste litigieux, raison et tutoiement ; rien quand le staff est d’accord
+ok 3 - Avis du staff : conseils par poste litigieux, raison et tutoiement ; rien quand le staff est d’accord
+  ---
+  duration_ms: 199.557684
+  type: 'test'
+  ...
+# Subtest: Le staff apprend à connaître ses joueurs : erreurs corrigées avec le temps
+ok 4 - Le staff apprend à connaître ses joueurs : erreurs corrigées avec le temps
+  ---
+  duration_ms: 5494.11206
+  type: 'test'
+  ...
+# Subtest: Moteur versionné : rencontres nouvelles en version 2, anciennes inchangées
+ok 5 - Moteur versionné : rencontres nouvelles en version 2, anciennes inchangées
+  ---
+  duration_ms: 212.149643
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6583.659209
+CD_CPU_PROFILE suite=tests/avis-staff-feuille.cjs user_s=45.65 system_s=2.06 wall_s=36.97 cpu_pct=129% max_rss_kb=2268076
+PASS tests/avis-staff-feuille.cjs (37 s)
+::endgroup::
+::group::tests/jugement-staff-lot2.cjs
+Composition du staff : {"fort":{"ecarts":3,"perte":1,"stable":true},"faible":{"ecarts":4,"perte":9,"stable":true},"reel":{"ecarts":4,"perte":4,"stable":true}}
+TAP version 13
+# Subtest: Composition confiée au staff : proche de l’optimum avec un bon staff, écarts stables avec un staff faible
+ok 1 - Composition confiée au staff : proche de l’optimum avec un bon staff, écarts stables avec un staff faible
+  ---
+  duration_ms: 223.998004
+  type: 'test'
+  ...
+# Subtest: Choix explicites du manager respectés ; IA et matchs anciens inchangés
+ok 2 - Choix explicites du manager respectés ; IA et matchs anciens inchangés
+  ---
+  duration_ms: 4873.303969
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5107.933195
+CD_CPU_PROFILE suite=tests/jugement-staff-lot2.cjs user_s=44.61 system_s=1.88 wall_s=35.61 cpu_pct=130% max_rss_kb=2090564
+PASS tests/jugement-staff-lot2.cjs (35 s)
+::endgroup::
+::group::tests/conseil-fatigue-coherent.cjs
+24 alertes, 172 entrants dont 95 hors des 23
+24 feuilles sous quota, 24 encore sous quota après « Suivre », 130 échanges proposés, 0 alertes sans proposition
+écarts : contraires 0, sous70 0, depanneurs 0, contestes 0, muettes 0, illegales 0
+TAP version 13
+# Subtest: Carrière jouée : conseil suivi, le staff ne redemande ni le joueur sorti ni un autre au poste réglé
+ok 1 - Carrière jouée : conseil suivi, le staff ne redemande ni le joueur sorti ni un autre au poste réglé
+  ---
+  duration_ms: 103714.401614
+  type: 'test'
+  ...
+# Subtest: Plusieurs clubs et formes : spécialiste d’abord, staff jamais sous 70 % ni contre le conseil, feuille légale
+ok 2 - Plusieurs clubs et formes : spécialiste d’abord, staff jamais sous 70 % ni contre le conseil, feuille légale
+  ---
+  duration_ms: 79332.731531
+  type: 'test'
+  ...
+# Subtest: Sous quota : l’alerte ne contredit ni le conseil de fatigue ni le staff, avant comme après « Suivre »
+ok 3 - Sous quota : l’alerte ne contredit ni le conseil de fatigue ni le staff, avant comme après « Suivre »
+  ---
+  duration_ms: 75022.92723
+  type: 'test'
+  ...
+# Subtest: Un spécialiste hors des 23 passe devant un dépanneur du banc ; sans spécialiste frais, un dépanneur
+ok 4 - Un spécialiste hors des 23 passe devant un dépanneur du banc ; sans spécialiste frais, un dépanneur
+  ---
+  duration_ms: 18905.409472
+  type: 'test'
+  ...
+# Subtest: Maillots reposés : gardés jusqu’au match, effacés une fois joué ou périmés
+ok 5 - Maillots reposés : gardés jusqu’au match, effacés une fois joué ou périmés
+  ---
+  duration_ms: 50102.30219
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 327088.135485
+CD_CPU_PROFILE suite=tests/conseil-fatigue-coherent.cjs user_s=398.70 system_s=10.94 wall_s=327.73 cpu_pct=124% max_rss_kb=3170572
+PASS tests/conseil-fatigue-coherent.cjs (328 s)
+::endgroup::
+::group::tests/delegue-composition-staff.cjs
+feuille confiée au staff : condition au coup d'envoi par journée : 97 96 98 93 96 97 96 95 95 97 ; moyenne 95.9 %
+alerte de fatigue à la journée 5 : 10 titulaire(s) sous 70 %, 10 conseil(s), 0 sans solution
+TAP version 13
+# Subtest: Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+ok 1 - Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+  ---
+  duration_ms: 336426.525718
+  type: 'test'
+  ...
+# Subtest: Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+ok 2 - Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+  ---
+  duration_ms: 110978.815145
+  type: 'test'
+  ...
+# Subtest: Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+ok 3 - Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+  ---
+  duration_ms: 67789.560807
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 515205.843632
+CD_CPU_PROFILE suite=tests/delegue-composition-staff.cjs user_s=582.82 system_s=32.12 wall_s=515.79 cpu_pct=119% max_rss_kb=3187676
+PASS tests/delegue-composition-staff.cjs (516 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.6 min, préparations comprises), 10 en PR ; 465 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=25.35 system_s=1.13 wall_s=25.58 cpu_pct=103% max_rss_kb=142308
+PASS tests/ci-godot-nuit.cjs (25 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 68/70/71/74/75/67/71/69 -> 40/39/40/41/44/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 86/86/86/91/91/85/88/97 min -> 23×3 40/39/40/41/44/39/40/42 min (estimation, pas une mesure) ; 1762 suites, 465 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=66.31 system_s=2.84 wall_s=67.61 cpu_pct=102% max_rss_kb=151604
+PASS tests/ci-shard-replay.cjs (68 s)
+::endgroup::
+::group::tests/godot-avis-staff.cjs
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":25,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"],"raisons":{"1280":["3 Plus expérimenté","5 Plus expérimenté","7 Plus expérimenté","17 Plus expérimenté"],"1920":["3 Plus expérimenté","5 Plus expérimenté","7 Plus expérimenté","17 Plus expérimenté"]}}
+Captures : /tmp/tmp.ZbmEDOc8Dt/suite.5q7YNl/rl27-avis-captures-5TYMLC
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 36355.217377
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36361.145558
+CD_CPU_PROFILE suite=tests/godot-avis-staff.cjs user_s=40.76 system_s=2.80 wall_s=36.88 cpu_pct=118% max_rss_kb=1841492
+PASS tests/godot-avis-staff.cjs (37 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 71032.85856
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71039.511457
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=77.83 system_s=3.57 wall_s=71.07 cpu_pct=114% max_rss_kb=1722476
+PASS tests/godot-composition.cjs (71 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 33918.073603
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33924.798187
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=40.89 system_s=2.44 wall_s=33.95 cpu_pct=127% max_rss_kb=1660292
+PASS tests/godot-composition-designations.cjs (34 s)
+::endgroup::

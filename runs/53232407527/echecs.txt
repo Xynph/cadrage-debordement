@@ -1,0 +1,13 @@
+== suites (2) (code 1)
+FAIL: arrivee_promesse 720 : la fiche tient au-dessus des réponses
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    FAIL: arrivee_promesse 720 : la fiche tient au-dessus des réponses
+  name: 'AssertionError'
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 62 s, limite 900s
+== captures arrivée dans un club (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: arrivee_promesse 720 : la fiche tient au-dessus des réponses
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    ERROR: Parameter "synth" is null.
+    FAIL: arrivee_promesse 720 : la fiche tient au-dessus des réponses
+  name: 'AssertionError'

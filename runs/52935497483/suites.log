@@ -1,0 +1,278 @@
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.837657
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.821356
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.105101
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.269191
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 150268.618033
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150279.25158
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=174.50 system_s=8.97 wall_s=151.06 cpu_pct=121% max_rss_kb=3066488
+PASS tests/courrier-classe.cjs (151 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 226 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 236 s {"creation":22278,"reponses":17550,"controles":5925,"partie":225785}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.722549
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.001808
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 237787.153633
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237796.50575
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=272.86 system_s=17.78 wall_s=238.21 cpu_pct=122% max_rss_kb=3343108
+PASS tests/club-mail.cjs (238 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 26340.794786
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 183793.038285
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 28366.78245
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 15528.232041
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 15068.967318
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 16281.370636
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : aucun dilemme avant le premier match, puis il arrive dès qu’un sujet se présente
+ok 7 - Carrière commencée la veille : aucun dilemme avant le premier match, puis il arrive dès qu’un sujet se présente
+  ---
+  duration_ms: 48776.890091
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334165.366148
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=389.10 system_s=20.93 wall_s=334.57 cpu_pct=122% max_rss_kb=3381464
+PASS tests/dilemmes-carriere.cjs (335 s)
+::endgroup::
+::group::tests/academy-follow-up-career.cjs
+TAP version 13
+# Subtest: Suivi du centre · carrière
+ok 1 - Suivi du centre · carrière
+  ---
+  duration_ms: 54092.59757
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54098.355422
+CD_CPU_PROFILE suite=tests/academy-follow-up-career.cjs user_s=65.07 system_s=5.00 wall_s=54.52 cpu_pct=128% max_rss_kb=2943264
+PASS tests/academy-follow-up-career.cjs (55 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=242.32 system_s=8.62 wall_s=195.20 cpu_pct=128% max_rss_kb=3285872
+PASS tests/reprise-journal-barrage-japon.cjs (195 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 36 controles, 0 echec
+ERROR: Error calling deferred method: 'GDScript::_settle_reading': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:220)
+ERROR: Error calling deferred method: 'GDScript::_fit': Cannot convert argument 2 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:220)
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=52.27 system_s=3.25 wall_s=56.55 cpu_pct=98% max_rss_kb=1725656
+PASS tests/godot-gabi-vestiaire.cjs (56 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1356 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=176.89 system_s=7.19 wall_s=91.87 cpu_pct=200% max_rss_kb=1915124
+PASS tests/godot-gabi-guidage.cjs (92 s)
+::endgroup::
+::group::tests/godot-rythme-avancee.cjs
+TAP version 13
+# Subtest: Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+not ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+  ---
+  duration_ms: 37997.832065
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-rythme-avancee.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RYTHME {"checks":124,"failures":["equilibre : appui inchangé"]}
+    FAIL: equilibre : appui inchangé
+    WARNING: 1 RID of type "CanvasItem" was leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+    WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    
+    + actual - expected
+    
+    + [
+    +   'equilibre : appui inchangé'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'equilibre : appui inchangé'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-rythme-avancee.cjs:24:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38003.625055
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-rythme-avancee.cjs user_s=46.11 system_s=2.08 wall_s=38.03 cpu_pct=126% max_rss_kb=1832616
+::error file=tests/godot-rythme-avancee.cjs::Godot : ECHEC (1), durée 38 s, limite 900s
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 12 prévus, 2 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites.
+MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs. | Staff technique | Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés
+MATIN premier jour : 13 lettres
+MATIN 478 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 135696.179801
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 135702.705179
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=159.92 system_s=9.09 wall_s=136.13 cpu_pct=124% max_rss_kb=2952168
+PASS tests/godot-courrier-matin.cjs (136 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 47129.833706
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47135.381577
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=57.14 system_s=2.28 wall_s=47.16 cpu_pct=126% max_rss_kb=1860028
+PASS tests/godot-regle-courrier.cjs (48 s)
+::endgroup::

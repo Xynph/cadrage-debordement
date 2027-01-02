@@ -1,0 +1,8 @@
+tests/godot-nego-donnant.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-transfert-bilan.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-budget-transferts.cjs
+tests/godot-calendrier-mutations.cjs
+tests/godot-precontrat-demande.cjs
+tests/godot-coherence-recette.cjs

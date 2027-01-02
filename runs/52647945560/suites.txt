@@ -1,0 +1,6 @@
+tests/world-finance-flow-audit-intersaison.cjs
+tests/world-mutations-promus.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/quota-feuille.cjs

@@ -1,0 +1,57 @@
+::group::tests/visages-jeunes.cjs
+moins de 20 ans : 6444 ; centre du club : 60 jeunes, 53 de moins de 20 ans, 43 visages (38 jeunes, 15 jeunes adultes), 0 partagés avec l’effectif
+TAP version 13
+# Subtest: L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+ok 1 - L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+  ---
+  duration_ms: 1.594963
+  type: 'test'
+  ...
+# Subtest: Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+ok 2 - Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+  ---
+  duration_ms: 14.341165
+  type: 'test'
+  ...
+# Subtest: Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+ok 3 - Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+  ---
+  duration_ms: 1.008793
+  type: 'test'
+  ...
+# Subtest: Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+ok 4 - Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+  ---
+  duration_ms: 4.886428
+  type: 'test'
+  ...
+# Subtest: Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+ok 5 - Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+  ---
+  duration_ms: 0.376096
+  type: 'test'
+  ...
+# Subtest: Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+ok 6 - Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+  ---
+  duration_ms: 105220.416821
+  type: 'test'
+  ...
+# Subtest: Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+ok 7 - Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+  ---
+  duration_ms: 75141.523747
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180395.83553
+CD_CPU_PROFILE suite=tests/visages-jeunes.cjs user_s=220.49 system_s=8.35 wall_s=181.16 cpu_pct=126% max_rss_kb=3838436
+PASS tests/visages-jeunes.cjs (182 s)
+::endgroup::

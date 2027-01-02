@@ -1,0 +1,8 @@
+tests/feuille-espoirs.cjs
+tests/devis-renfort-signe-monde.cjs
+tests/renfort-joker-qualifie.cjs
+tests/renfort-premiere-ligne-japon.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/feuille-fm-3.cjs
+tests/raisons-staff.cjs
+tests/delegue-composition-staff.cjs

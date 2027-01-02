@@ -1,0 +1,1114 @@
+[... tronqué : 154315 octets, fin conservée ...]
+debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+              at: poser (res://ui/immersive08/hommage_retraite.gd:646)
+              GDScript backtrace (most recent call first):
+                  [0] poser (res://ui/immersive08/hommage_retraite.gd:646)
+                  [1] aller (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:186)
+                  [2] filmer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:227)
+                  [3] photographier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:181)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.cjs:39:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126284.886999

@@ -1,0 +1,479 @@
+::group::tests/journal-marques.cjs
+ok journal-marques : 88 marques, 1862 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.68 system_s=0.06 wall_s=0.72 cpu_pct=104% max_rss_kb=161172
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.7 min, préparations comprises), 10 en PR ; 466 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=18.61 system_s=0.90 wall_s=18.88 cpu_pct=103% max_rss_kb=143172
+PASS tests/ci-godot-nuit.cjs (19 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 57/56/55/56/57/55/60/60 -> 40/40/40/43/44/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 89/87/88/94/89/87/89/95 min -> 23×3 40/40/40/43/44/39/40/42 min (estimation, pas une mesure) ; 1769 suites, 466 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=49.31 system_s=2.02 wall_s=50.45 cpu_pct=101% max_rss_kb=156396
+PASS tests/ci-shard-replay.cjs (51 s)
+::endgroup::
+::group::tests/ci-test-coverage.cjs
+TAP version 13
+# Subtest: seules les présentations statiques reconnues et la documentation sont allégées
+ok 1 - seules les présentations statiques reconnues et la documentation sont allégées
+  ---
+  duration_ms: 1.393596
+  type: 'test'
+  ...
+# Subtest: un lot de management et sauvegardes comme la PR \#424 reste complet
+ok 2 - un lot de management et sauvegardes comme la PR \#424 reste complet
+  ---
+  duration_ms: 0.139035
+  type: 'test'
+  ...
+# Subtest: table diff -> couverture : godot-ui seulement pour une PR d’interface Godot, sinon complet
+ok 3 - table diff -> couverture : godot-ui seulement pour une PR d’interface Godot, sinon complet
+  ---
+  duration_ms: 171.699976
+  type: 'test'
+  ...
+# Subtest: suites JS isolées : couverture godot-ui, suites modifiées et outillage de CI toujours lancés
+ok 4 - suites JS isolées : couverture godot-ui, suites modifiées et outillage de CI toujours lancés
+  ---
+  duration_ms: 1102.074633
+  type: 'test'
+  ...
+# Subtest: godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot témoin et suites modifiées
+ok 5 - godot-ui : sous-ensemble des suites complètes, suites lisant Godot, lot témoin et suites modifiées
+  ---
+  duration_ms: 1326.845847
+  type: 'test'
+  ...
+# Subtest: balayage : aucune suite qui lit native/godot ou balaie native/ n’échappe à godot-ui
+ok 6 - balayage : aucune suite qui lit native/godot ou balaie native/ n’échappe à godot-ui
+  ---
+  duration_ms: 836.924469
+  type: 'test'
+  ...
+# Subtest: ajouts réguliers admis, retraits, renommages et changements de mode exhaustifs
+ok 7 - ajouts réguliers admis, retraits, renommages et changements de mode exhaustifs
+  ---
+  duration_ms: 0.212747
+  type: 'test'
+  ...
+# Subtest: diff Git complet des parents réels, y compris un chemin déjà corrigé dans main
+ok 8 - diff Git complet des parents réels, y compris un chemin déjà corrigé dans main
+  ---
+  duration_ms: 6938.100904
+  type: 'test'
+  ...
+# Subtest: chaque profil utile est réparti sans perte et le complet découvre toutes les suites
+ok 9 - chaque profil utile est réparti sans perte et le complet découvre toutes les suites
+  ---
+  duration_ms: 490.957076
+  type: 'test'
+  ...
+# Subtest: les fichiers Godot rendent les jobs Godot obligatoires, les autres non
+ok 10 - les fichiers Godot rendent les jobs Godot obligatoires, les autres non
+  ---
+  duration_ms: 0.646898
+  type: 'test'
+  ...
+# Subtest: une PR qui ne change qu’une suite pilotant le SDK, quel que soit son nom, rend les jobs Godot obligatoires
+ok 11 - une PR qui ne change qu’une suite pilotant le SDK, quel que soit son nom, rend les jobs Godot obligatoires
+  ---
+  duration_ms: 1724.643787
+  type: 'test'
+  ...
+# Subtest: garde : chaque suite qui pilote le SDK, seule dans un diff, déclenche les jobs Godot qui l’exécutent
+ok 12 - garde : chaque suite qui pilote le SDK, seule dans un diff, déclenche les jobs Godot qui l’exécutent
+  ---
+  duration_ms: 11305.685204
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23907.981832
+CD_CPU_PROFILE suite=tests/ci-test-coverage.cjs user_s=25.72 system_s=1.61 wall_s=24.54 cpu_pct=111% max_rss_kb=151512
+PASS tests/ci-test-coverage.cjs (24 s)
+::endgroup::
+::group::tests/conquete-penalite.cjs
+conquête, 60 matchs : mêlée 56.9 % → 75.2 %, touche 73.5 % → 80.2 % (8 s)
+CD_CPU_PROFILE suite=tests/conquete-penalite.cjs user_s=22.08 system_s=0.58 wall_s=17.52 cpu_pct=129% max_rss_kb=1073356
+PASS tests/conquete-penalite.cjs (18 s)
+::endgroup::
+::group::tests/arbitrage-fin.cjs
+par équipe et par match : {"jaunes":0.775,"exclusions":0.0625,"penalites":11.75625}
+familles : {"touche":33,"melee":169,"ruck":1167,"maul":46,"jeu":466} · lancers pas droits : 24 sur 258 touches perdues
+causes : {"ruck-offside":207,"not-release":190,"sealing":184,"dangerous":134,"scrum":169,"offside":130,"ruck-side-entry":192,"obstruction":202,"ruck-hands":151,"holding":243,"lineout-obstruction":33,"maul-entry":31,"maul-collapse":15}
+  offside → Hors-jeu d’AFN dans le jeu courant, pénalité pour MBR.
+  ruck-side-entry → AFN rentre dans le ruck par le côté, pas par la porte : pénalité pour MBR.
+  ruck-offside → L’arbitre siffle un hors-jeu d’AFN au regroupement. Pénalité pour MBR.
+  dangerous → Plaquage dangereux d’AFN (fautes répétées). Pénalité pour MBR.
+  obstruction → Obstruction d’AFN sur un joueur sans ballon (fautes répétées). Pénalité pour MBR.
+  not-release → Le porteur de MBR ne libère pas le ballon au sol. Pénalité pour AFN.
+  ruck-hands → Un joueur d’AFN joue le ballon à la main dans le ruck. Pénalité pour MBR.
+  sealing → Un soutien de MBR se couche sur le ballon au ruck. Pénalité pour AFN.
+  holding → Ballon tenu au sol par AFN (fautes répétées) : pénalité pour MBR.
+  scrum → AFN ne pousse pas droit en mêlée (fautes répétées). Pénalité pour MBR.
+  not-straight → Le lancer de MBR n’est pas droit : ballon rendu à AFN, qui avait le choix entre touche et mêlée.
+  lineout-obstruction → Obstruction dans l’alignement de MBR (fautes répétées) : pénalité pour AFN.
+  maul-entry → Entrée illégale dans le maul pour MBR (fautes répétées) : pénalité pour AFN.
+  maul-collapse → AFN fait tomber le ballon porté : pénalité pour MBR.
+écran : [["Touches conservées",["MBR · aucun lancer pas droit","AFN · 1 lancer pas droit"]],["Pénalités concédées",["MBR · 4 ruck · 3 mêlée","AFN · 7 ruck · 1 mêlée · 1 jeu courant"]]]
+arbitrage-fin : OK
+CD_CPU_PROFILE suite=tests/arbitrage-fin.cjs user_s=91.53 system_s=4.50 wall_s=77.70 cpu_pct=123% max_rss_kb=2951504
+PASS tests/arbitrage-fin.cjs (78 s)
+::endgroup::
+::group::tests/avant-match-donnees.cjs
+TAP version 13
+# Subtest: Premier match de la saison : pas de forces ni de joueurs chiffrés, repli honnête
+ok 1 - Premier match de la saison : pas de forces ni de joueurs chiffrés, repli honnête
+  ---
+  duration_ms: 1.573272
+  type: 'test'
+  ...
+# Subtest: Forme : 5 derniers résultats réels de chaque club
+ok 2 - Forme : 5 derniers résultats réels de chaque club
+  ---
+  duration_ms: 0.240149
+  type: 'test'
+  ...
+# Subtest: Forces en présence : moyennes recalculées depuis l’historique
+ok 3 - Forces en présence : moyennes recalculées depuis l’historique
+  ---
+  duration_ms: 0.182908
+  type: 'test'
+  ...
+# Subtest: Confrontations : bilan cohérent avec l’historique
+ok 4 - Confrontations : bilan cohérent avec l’historique
+  ---
+  duration_ms: 0.12276
+  type: 'test'
+  ...
+# Subtest: Joueurs à surveiller : adversaires disponibles, chiffres tirés de leurs totaux de saison
+ok 5 - Joueurs à surveiller : adversaires disponibles, chiffres tirés de leurs totaux de saison
+  ---
+  duration_ms: 0.188967
+  type: 'test'
+  ...
+# Subtest: Totaux de saison : grattages et buts tentés/réussis enregistrés
+ok 6 - Totaux de saison : grattages et buts tentés/réussis enregistrés
+  ---
+  duration_ms: 698.259432
+  type: 'test'
+  ...
+# Subtest: Clés de Gabi : une phrase et trois clés, sans doublon
+ok 7 - Clés de Gabi : une phrase et trois clés, sans doublon
+  ---
+  duration_ms: 0.367225
+  type: 'test'
+  ...
+# Subtest: Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif
+ok 8 - Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif
+  ---
+  duration_ms: 282.463485
+  type: 'test'
+  ...
+# Subtest: Lecture seule et déterministe : même projection, aucun aléa consommé
+ok 9 - Lecture seule et déterministe : même projection, aucun aléa consommé
+  ---
+  duration_ms: 508.724766
+  type: 'test'
+  ...
+# Subtest: Météo annoncée : la clé du vent suit le sens réel
+ok 10 - Météo annoncée : la clé du vent suit le sens réel
+  ---
+  duration_ms: 961.726926
+  type: 'test'
+  ...
+# Subtest: Météo annoncée : sans vent, Gabi ne parle pas du vent et la tuile dit la même chose
+ok 11 - Météo annoncée : sans vent, Gabi ne parle pas du vent et la tuile dit la même chose
+  ---
+  duration_ms: 958.445745
+  type: 'test'
+  ...
+# Subtest: Affiche : capacité du stade du club qui reçoit (photo d’avant-match à sa taille)
+ok 12 - Affiche : capacité du stade du club qui reçoit (photo d’avant-match à sa taille)
+  ---
+  duration_ms: 244.472505
+  type: 'test'
+  ...
+# Subtest: Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus
+ok 13 - Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus
+  ---
+  duration_ms: 0.430913
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112410.837445
+CD_CPU_PROFILE suite=tests/avant-match-donnees.cjs user_s=134.44 system_s=7.64 wall_s=113.62 cpu_pct=125% max_rss_kb=3063884
+PASS tests/avant-match-donnees.cjs (113 s)
+::endgroup::
+::group::tests/conseil-jeu.cjs
+Avis du conseil sur le jeu PASS : identité Spectacle, note 40, bilan {"season":1,"round":4,"fixtureId":"accession:2026:league:2:0","competitionRound":2,"previous":59,"after":51,"results":42,"finances":70,"youth":50,"supporters":58,"jeu":37,"score":48}, 22 m 23 sur 3 matchs
+CD_CPU_PROFILE suite=tests/conseil-jeu.cjs user_s=117.75 system_s=7.70 wall_s=99.42 cpu_pct=126% max_rss_kb=3048616
+PASS tests/conseil-jeu.cjs (100 s)
+::endgroup::
+::group::tests/consignes-individuelles.cjs
+TAP version 13
+# Subtest: Commande set_tactics : désignation, retour au staff, refus et sauvegarde
+ok 1 - Commande set_tactics : désignation, retour au staff, refus et sauvegarde
+  ---
+  duration_ms: 10081.985622
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : les désignations du manager sont copiées, l’IA garde le choix du staff
+ok 2 - Coup d’envoi : les désignations du manager sont copiées, l’IA garde le choix du staff
+  ---
+  duration_ms: 2619.040546
+  type: 'test'
+  ...
+# Subtest: Buteur de secours : il prend les tirs quand le buteur désigné n’est plus sur le terrain
+ok 3 - Buteur de secours : il prend les tirs quand le buteur désigné n’est plus sur le terrain
+  ---
+  duration_ms: 107.520972
+  type: 'test'
+  ...
+# Subtest: Effets sans tirage : réussite au pied, touche et longueur du jeu au pied suivent le joueur choisi
+ok 4 - Effets sans tirage : réussite au pied, touche et longueur du jeu au pied suivent le joueur choisi
+  ---
+  duration_ms: 116.762291
+  type: 'test'
+  ...
+# Subtest: Délégation identique au calcul d’avant, déterminisme et stats IA contre IA
+ok 5 - Délégation identique au calcul d’avant, déterminisme et stats IA contre IA
+  ---
+  duration_ms: 15922.794994
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28859.116216
+CD_CPU_PROFILE suite=tests/consignes-individuelles.cjs user_s=62.16 system_s=2.15 wall_s=51.30 cpu_pct=125% max_rss_kb=2982512
+PASS tests/consignes-individuelles.cjs (51 s)
+::endgroup::
+::group::tests/defaite-recit.cjs
+TAP version 13
+# Subtest: Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+ok 1 - Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+  ---
+  duration_ms: 1.358354
+  type: 'test'
+  ...
+# Subtest: Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+ok 2 - Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+  ---
+  duration_ms: 15539.913644
+  type: 'test'
+  ...
+# Subtest: Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+ok 3 - Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+  ---
+  duration_ms: 14967.226819
+  type: 'test'
+  ...
+# Subtest: Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+ok 4 - Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+  ---
+  duration_ms: 14405.359585
+  type: 'test'
+  ...
+# Subtest: Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+ok 5 - Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+  ---
+  duration_ms: 14684.484702
+  type: 'test'
+  ...
+# Subtest: Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+ok 6 - Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+  ---
+  duration_ms: 14110.559702
+  type: 'test'
+  ...
+# Subtest: Derby perdu : fil « rival », souvenir à rendre
+ok 7 - Derby perdu : fil « rival », souvenir à rendre
+  ---
+  duration_ms: 14818.428872
+  type: 'test'
+  ...
+# Subtest: Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+ok 8 - Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+  ---
+  duration_ms: 14503.782851
+  type: 'test'
+  ...
+# Subtest: 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+ok 9 - 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+  ---
+  duration_ms: 14999.341575
+  type: 'test'
+  ...
+# Subtest: Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+ok 10 - Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+  ---
+  duration_ms: 14398.633519
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+ok 11 - Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 15091.279039
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147529.245497
+CD_CPU_PROFILE suite=tests/defaite-recit.cjs user_s=183.47 system_s=10.66 wall_s=147.93 cpu_pct=131% max_rss_kb=3301968
+PASS tests/defaite-recit.cjs (148 s)
+::endgroup::
+::group::tests/match-conquete.cjs
+conquête gardée : mêlée 92.3 % (11093), touche 85.3 % (19360)
+conquête gardée, gros pack / pack faible : mêlée 98.7 / 82.0 %, touche 95.7 / 72.4 %
+TAP version 13
+# Subtest: Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+ok 1 - Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+  ---
+  duration_ms: 12.020512
+  type: 'test'
+  ...
+# Subtest: Gros pack contre pack faible : écart net, sans écraser le plus faible
+ok 2 - Gros pack contre pack faible : écart net, sans écraser le plus faible
+  ---
+  duration_ms: 6.367155
+  type: 'test'
+  ...
+# Subtest: Pénalités de mêlée inchangées : environ un quart des mêlées
+not ok 3 - Pénalités de mêlée inchangées : environ un quart des mêlées
+  ---
+  duration_ms: 3.707544
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-conquete.cjs:78:1'
+  failureType: 'testCodeFailure'
+  error: 'pénalités sur mêlée 11.9 %'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-conquete.cjs:81:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+ok 4 - Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+  ---
+  duration_ms: 33.387967
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62.697106
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-conquete.cjs user_s=130.42 system_s=1.54 wall_s=119.41 cpu_pct=110% max_rss_kb=1858336
+::error file=tests/match-conquete.cjs::Godot : ECHEC (1), durée 119 s, limite 900s
+::endgroup::
+::group::tests/match-consignes-direct.cjs
+192 matchs par consigne, même graine, consigne posée à la 50e (club 102, après la 50e) :
+piedJeu=moins      suite changée  63 %  coups de pied -1.02  actions -0.06  touches gagnées 77 %  pénalités 0.16  tirs -0.01  portés -0.03  marge -1.07
+piedJeu=plus       suite changée  48 %  coups de pied 0.47  actions 0.22  touches gagnées 77 %  pénalités 0.15  tirs -0.01  portés 0.01  marge -1.80
+rythme=lent        suite changée  70 %  coups de pied -0.08  actions 0.38  touches gagnées 77 %  pénalités 0.26  tirs 0.02  portés 0.01  marge -1.90
+rythme=rapide      suite changée  72 %  coups de pied -0.11  actions 0.00  touches gagnées 78 %  pénalités 0.33  tirs -0.04  portés -0.01  marge -1.31
+relance=degager    suite changée  34 %  coups de pied 0.23  actions -0.06  touches gagnées 78 %  pénalités 0.10  tirs -0.03  portés 0.01  marge -0.92
+relance=relancer   suite changée  49 %  coups de pied -0.34  actions 0.03  touches gagnées 78 %  pénalités 0.11  tirs -0.02  portés -0.01  marge -0.90
+finDeMatch=montre  suite changée 100 %  coups de pied -0.12  actions -1.36  touches gagnées 78 %  pénalités -0.31  tirs -0.01  portés -0.02  marge 0.59
+finDeMatch=tout    suite changée  99 %  coups de pied -0.06  actions 1.11  touches gagnées 76 %  pénalités 0.17  tirs -0.02  portés -0.01  marge -0.96
+rucks=prudente     suite changée  93 %  coups de pied 0.10  actions 0.28  touches gagnées 78 %  pénalités -0.39  tirs -0.06  portés 0.03  marge -1.31
+rucks=agressive    suite changée  97 %  coups de pied 0.05  actions 0.08  touches gagnées 78 %  pénalités 0.88  tirs 0.04  portés 0.02  marge 0.84
+discipline=stricte suite changée  96 %  coups de pied 0.05  actions 0.64  touches gagnées 79 %  pénalités -0.66  tirs -0.01  portés 0.00  marge -0.96
+discipline=limite  suite changée  96 %  coups de pied 0.03  actions -0.04  touches gagnées 77 %  pénalités 1.16  tirs -0.02  portés 0.02  marge -1.13
+touche=sure        suite changée  32 %  coups de pied 0.05  actions 0.29  touches gagnées 84 %  pénalités -0.07  tirs 0.01  portés 0.04  marge -0.42
+touche=risquee     suite changée  64 %  coups de pied 0.05  actions 0.03  touches gagnées 73 %  pénalités -0.11  tirs -0.03  portés 0.01  marge 0.66
+maul=jamais        suite changée  30 %  coups de pied 0.01  actions 0.15  touches gagnées 79 %  pénalités 0.06  tirs 0.06  portés -0.04  marge -0.34
+maul=souvent       suite changée  42 %  coups de pied -0.12  actions 0.04  touches gagnées 76 %  pénalités 0.11  tirs -0.13  portés 0.13  marge -0.10
+melee=vite         suite changée  34 %  coups de pied 0.06  actions 0.32  touches gagnées 79 %  pénalités -0.04  tirs -0.05  portés -0.01  marge -0.09
+melee=pousser      suite changée  45 %  coups de pied -0.11  actions -0.48  touches gagnées 79 %  pénalités 0.43  tirs -0.01  portés 0.03  marge -0.96
+coupsEnvoi=longs   suite changée  92 %  coups de pied 0.04  actions 0.10  touches gagnées 79 %  pénalités 0.07  tirs 0.02  portés 0.03  marge 0.36
+coupsEnvoi=courts  suite changée  94 %  coups de pied 0.10  actions -0.08  touches gagnées 80 %  pénalités 0.21  tirs -0.09  portés -0.04  marge -1.96
+cible=aile         suite changée  92 %  coups de pied -0.03  actions 0.22  touches gagnées 78 %  pénalités 0.06  tirs -0.09  portés 0.02  marge 0.15
+cible=ouvreur      suite changée  58 %  coups de pied 0.05  actions -0.03  touches gagnées 78 %  pénalités 0.26  tirs -0.04  portés 0.02  marge -0.72
+plan=occupation    suite changée 100 %  coups de pied 1.78  actions 0.74  touches gagnées 78 %  pénalités 0.35  tirs -0.02  portés 0.06  marge -2.01
+base : 1.95 coups de pied, 30.8 actions, touches 78 %
+TAP version 13
+# Subtest: Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  ---
+  duration_ms: 775038.195695
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-consignes-direct.cjs:79:1'
+  failureType: 'testCodeFailure'
+  error: 'Occuper : plus de coups de pied 0.47'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-consignes-direct.cjs:102:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 775047.907588
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-consignes-direct.cjs user_s=815.04 system_s=15.06 wall_s=775.46 cpu_pct=107% max_rss_kb=3101640
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 776 s, limite 900s
+::endgroup::
+::group::tests/match-pilotage.cjs
+causerie adverse : Vestiaire de Meadowbridge Rovers : discours calme avant le match.
+banc adverse actif (60 matchs) : changements de consigne par match 3.5 · écart du club joué -0.92 (banc adverse figé : -1.2)
+pénalités concédées : base 11.96 · rucks agressifs 13.72 · prudents 10.78 · zéro faute 10.09 · agressifs + arbitre pointilleux 16.37 · galvanisés 11.7 · vexés 12.51
+ballons arrachés : base 8.26 · agressifs 9.19 · prudents 7.73
+jaunes : base 1.04 · arbitre sévère 1.3 | coups de pied : base 5.86 · occuper 8.4 · garder 2.4
+touche gagnée : base 0.86 · sûre 0.9 | écart de score : base -4.53 · galvanisés -1.08 · vexés -4.98
+::error file=tests/match-pilotage.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/match-stats-realistes.cjs
+ARRET : phase interrompue après 40 min

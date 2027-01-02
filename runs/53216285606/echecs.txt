@@ -1,0 +1,16 @@
+== captures arrivée dans un club (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: arrivee_promesse 720 : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: arrivee_accueil 720 : sans fiche, la lettre
+FAIL: arrivee_promesse 900 : textes ["hors carte : D+", "hors carte : C+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: arrivee_accueil 900 : sans fiche, la lettre
+FAIL: arrivee_accueil 1080 : sans fiche, la lettre
+FAIL: arrivee_legende 1080 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+FAIL: arrivee_accueil 1440 : sans fiche, la lettre
+FAIL: arrivee_legende 1440 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+FAIL: arrivee_promesse réduit à l'indispensable : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: arrivee_promesse au mot long : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: promesse-match 720 : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+"]
+FAIL: legende-poste 1080 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    ERROR: Parameter "synth" is null.

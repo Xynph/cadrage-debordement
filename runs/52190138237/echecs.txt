@@ -1,0 +1,8 @@
+== suites (10) (code 1)
+FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+not ok 1 - Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+    FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+    FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+  name: 'AssertionError'
+::error file=tests/godot-match-ralenti-essai.cjs::Godot : ECHEC (1), durée 16 s, limite 900s

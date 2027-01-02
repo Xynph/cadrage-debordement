@@ -1,0 +1,159 @@
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 2.065425
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 1.09063
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 2.733759
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 21651.901664
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 64525.04377
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+ok 6 - Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+  ---
+  duration_ms: 41501.165108
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127695.40552
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=151.59 system_s=8.12 wall_s=128.68 cpu_pct=124% max_rss_kb=3145736
+PASS tests/courrier-routine-variete.cjs (129 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=365.26 system_s=12.61 wall_s=307.53 cpu_pct=122% max_rss_kb=3284404
+PASS tests/reprise-journal-barrage-japon.cjs (307 s)
+::endgroup::
+::group::tests/plan-adverse.cjs
+TAP version 13
+# Subtest: Plan adverse : mail de la veille, avant-match, coup d’envoi
+ok 1 - Plan adverse : mail de la veille, avant-match, coup d’envoi
+  ---
+  duration_ms: 176624.885365
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176633.783341
+CD_CPU_PROFILE suite=tests/plan-adverse.cjs user_s=192.88 system_s=17.46 wall_s=177.22 cpu_pct=118% max_rss_kb=2856556
+PASS tests/plan-adverse.cjs (178 s)
+::endgroup::
+::group::tests/arbitre-veille.cjs
+TAP version 13
+# Subtest: Arbitre : mail de la veille, avant-match et direct désignent le même arbitre
+ok 1 - Arbitre : mail de la veille, avant-match et direct désignent le même arbitre
+  ---
+  duration_ms: 170243.112818
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170251.92254
+CD_CPU_PROFILE suite=tests/arbitre-veille.cjs user_s=185.13 system_s=17.07 wall_s=170.88 cpu_pct=118% max_rss_kb=2846892
+PASS tests/arbitre-veille.cjs (171 s)
+::endgroup::
+::group::tests/analyste-video.cjs
+TAP version 13
+# Subtest: Carrière Monde : analyse vidéo gardée après le match, message « Analyse vidéo » en Réception
+ok 1 - Carrière Monde : analyse vidéo gardée après le match, message « Analyse vidéo » en Réception
+  ---
+  duration_ms: 231536.11124
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231545.17209
+CD_CPU_PROFILE suite=tests/analyste-video.cjs user_s=252.46 system_s=21.97 wall_s=232.23 cpu_pct=118% max_rss_kb=3003628
+PASS tests/analyste-video.cjs (232 s)
+::endgroup::
+::group::tests/serie-defaites.cjs
+TAP version 13
+# Subtest: Une seule défaite : le mot du capitaine reste celui du moral, la sortie reste conseillée
+ok 1 - Une seule défaite : le mot du capitaine reste celui du moral, la sortie reste conseillée
+  ---
+  duration_ms: 20824.919393
+  type: 'test'
+  ...
+# Subtest: Deux défaites de suite : ton grave, sans proposer de sortie ; Gabi la conseille encore
+ok 2 - Deux défaites de suite : ton grave, sans proposer de sortie ; Gabi la conseille encore
+  ---
+  duration_ms: 20384.181679
+  type: 'test'
+  ...
+# Subtest: Trois défaites de suite : Gabi ne conseille plus gâteau ni sortie, le manager garde les choix
+ok 3 - Trois défaites de suite : Gabi ne conseille plus gâteau ni sortie, le manager garde les choix
+  ---
+  duration_ms: 20424.010211
+  type: 'test'
+  ...
+# Subtest: Sans la marque (ancien journal) : mot et conseils d’avant
+ok 4 - Sans la marque (ancien journal) : mot et conseils d’avant
+  ---
+  duration_ms: 20907.693463
+  type: 'test'
+  ...
+# Subtest: Données : trois textes graves, aucun ne propose de sortie ni ne donne un moral chiffré
+ok 5 - Données : trois textes graves, aucun ne propose de sortie ni ne donne un moral chiffré
+  ---
+  duration_ms: 0.407759
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82551.430063
+CD_CPU_PROFILE suite=tests/serie-defaites.cjs user_s=98.37 system_s=5.63 wall_s=83.30 cpu_pct=124% max_rss_kb=3148228
+PASS tests/serie-defaites.cjs (83 s)
+::endgroup::

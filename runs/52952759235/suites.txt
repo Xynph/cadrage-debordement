@@ -1,0 +1,10 @@
+tests/jeunes-avant-renforts.cjs
+tests/godot-jeunes-feuille.cjs
+tests/godot-feuille-espoir.cjs
+tests/godot-renforts-signature.cjs
+tests/godot-renforts-texte.cjs
+tests/godot-composition.cjs
+tests/godot-feuille-continuer.cjs
+tests/godot-delegue-composition.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-composition-designations.cjs

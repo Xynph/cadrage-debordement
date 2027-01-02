@@ -1,0 +1,6 @@
+ARRIVEE arrêt 2026-08-28 Joue la rencontre prévue aujourd’hui avant de continuer.
+ARRIVEE cas renvoi 57 s
+ARRIVEE charge renvoi-j0.json true 
+ARRIVEE : 36 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

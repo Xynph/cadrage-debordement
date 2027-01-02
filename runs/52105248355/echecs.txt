@@ -1,0 +1,16 @@
+== décor du match 3D (avant) (code 124)
+ERROR: Parameter "synth" is null.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.

@@ -1,0 +1,6 @@
+tests/godot-strategie-finances.cjs
+tests/godot-strategie-supporters.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-boutons-fermes.cjs
+tests/godot-coque-commune.cjs
+tests/godot-salaires-affichage.cjs

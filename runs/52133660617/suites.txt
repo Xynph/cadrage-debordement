@@ -1,0 +1,16 @@
+tests/godot-raccourcis-clavier.cjs
+tests/godot-prets.cjs
+tests/godot-match-pourquoi.cjs
+tests/godot-conseil-adjoint.cjs
+tests/godot-reprise.cjs
+tests/godot-vente-joueurs.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-delegue-composition.cjs
+tests/godot-premiere-heure.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-seance-ete.cjs
+tests/godot-immersive-reception.cjs
+tests/godot-conversations-ecran.cjs
+tests/godot-courrier-club.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-amicaux-direct.cjs

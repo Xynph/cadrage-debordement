@@ -1,0 +1,3 @@
+tests/godot-coque-commune.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-da.cjs

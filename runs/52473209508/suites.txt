@@ -1,0 +1,4 @@
+tests/sonde-leviers-1.cjs
+tests/sonde-leviers-2.cjs
+tests/sonde-leviers-3.cjs
+tests/sonde-leviers-4.cjs

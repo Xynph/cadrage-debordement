@@ -1,0 +1,305 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [plus-revue-journaliste] : points de suspension « Rendez-vous pris entre Meadowbridg » ⟦points de suspension | JournalisteArticle#/Label[0]⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-revue-journaliste":{"nombre points de suspension | JournalisteArticle#/Label[0]":1,"points de suspension | JournalisteArticle#/Label[0]":21},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 1 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-revue-journaliste] : aucun défaut de mise en page nouveau (1) ["points de suspension « Rendez-vous pris entre Meadowbridg » ⟦points de suspension | JournalisteArticle#/Label[0]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 122002.323706
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    t to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: [plus-revue-journaliste] : aucun défaut de mise en page nouveau (1) ["points de suspension « Rendez-vous pris entre Meadowbridg » ⟦points de suspension | JournalisteArticle#/Label[0]⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122007.831503
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=108.43 system_s=3.39 wall_s=122.05 cpu_pct=91% max_rss_kb=1460636
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 122 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 124733.575239
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124739.413745
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=111.94 system_s=3.41 wall_s=124.76 cpu_pct=92% max_rss_kb=1459188
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (124 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 397 vérifications
+
+Preuves Finances : /tmp/tmp.GnY9ESuFaT/suite.LiNNCe/cd-finances-ecran-FviDKq
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=163.84 system_s=11.29 wall_s=183.58 cpu_pct=95% max_rss_kb=3049392
+PASS tests/godot-finances-ecran.cjs (184 s)
+::endgroup::
+::group::tests/godot-entrainement-groupes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRAINEMENT GROUPES : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+ok 1 - Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+  ---
+  duration_ms: 59141.081493
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59146.929886
+CD_CPU_PROFILE suite=tests/godot-entrainement-groupes.cjs user_s=65.50 system_s=4.74 wall_s=59.17 cpu_pct=118% max_rss_kb=1724844
+PASS tests/godot-entrainement-groupes.cjs (59 s)
+::endgroup::
+::group::tests/godot-intensite-auto.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INTENSITE AUTO : 611 contrôles ; 0 échec(s)
+Preuves intensité auto : /tmp/tmp.GnY9ESuFaT/suite.4UQZtS/cd-intensite-auto-Bq5br4
+TAP version 13
+# Subtest: Entraînement › Individuel : intensité auto par forme, règle au clic, avis du kiné, Auto partout
+ok 1 - Entraînement › Individuel : intensité auto par forme, règle au clic, avis du kiné, Auto partout
+  ---
+  duration_ms: 36435.53732
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36441.454878
+CD_CPU_PROFILE suite=tests/godot-intensite-auto.cjs user_s=42.88 system_s=2.78 wall_s=36.47 cpu_pct=125% max_rss_kb=1684628
+PASS tests/godot-intensite-auto.cjs (37 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 66633.325666
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66639.171445
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=70.90 system_s=4.09 wall_s=66.67 cpu_pct=112% max_rss_kb=1790144
+PASS tests/godot-composition.cjs (66 s)
+::endgroup::
+::group::tests/godot-formation-preparation-robustesse.cjs
+TAP version 13
+# Subtest: Formation et Préparation conservent les décisions en cours sur une carrière Monde
+ok 1 - Formation et Préparation conservent les décisions en cours sur une carrière Monde
+  ---
+  duration_ms: 65799.636699
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65805.53817
+CD_CPU_PROFILE suite=tests/godot-formation-preparation-robustesse.cjs user_s=73.58 system_s=6.27 wall_s=66.39 cpu_pct=120% max_rss_kb=2599252
+PASS tests/godot-formation-preparation-robustesse.cjs (67 s)
+::endgroup::
+::group::tests/godot-calendrier-deux-vues.cjs
+CALENDRIER DEUX VUES : 118 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+  ---
+  duration_ms: 65471.16181
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65477.020194
+CD_CPU_PROFILE suite=tests/godot-calendrier-deux-vues.cjs user_s=76.18 system_s=4.69 wall_s=65.51 cpu_pct=123% max_rss_kb=1894232
+PASS tests/godot-calendrier-deux-vues.cjs (65 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17939 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 332486.103585
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 332491.924068
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=487.54 system_s=16.83 wall_s=332.52 cpu_pct=151% max_rss_kb=1905764
+PASS tests/godot-bureau-c2.cjs (333 s)
+::endgroup::

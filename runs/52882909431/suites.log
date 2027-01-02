@@ -1,0 +1,74 @@
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DIA avant suite route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=false vest=true pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite+0 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=true pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite+1 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite+2 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite+3 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite+4 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite+5 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA suite fin route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true
+DIA avant reception route=Bureau vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false
+DIA reception route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false
+DIA reception2 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false
+GABI_VESTIAIRE 33 controles, 1 echec
+FAIL: Après la scène, Gabi explique le courrier
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_VESTIAIRE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'DIA avant suite route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=false vest=true pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite+0 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=true pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite+1 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite+2 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite+3 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite+4 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite+5 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA suite fin route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+  'DIA avant reception route=Bureau vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false\n' +
+  'DIA reception route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false\n' +
+  'DIA reception2 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false\n' +
+  'GABI_VESTIAIRE 33 controles, 1 echec\n' +
+  'FAIL: Après la scène, Gabi explique le courrier\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-vestiaire.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'DIA avant suite route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=false vest=true pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite+0 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=true pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite+1 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite+2 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite+3 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite+4 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite+5 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA suite fin route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": [], "connu": false } bulle=false  attendu=true vest=false pas=true expanded=false adj=false dialog=false dit=GABI · LE COURRIER reunion=true dir=true\n' +
+    'DIA avant reception route=Bureau vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false\n' +
+    'DIA reception route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false\n' +
+    'DIA reception2 route=Réception vus={ "club": "0.0", "debut": "2026-07-13", "vus": ["Réception"], "connu": false } bulle=false  attendu=false vest=false pas=true expanded=false adj=true dialog=false dit= reunion=false dir=false\n' +
+    'GABI_VESTIAIRE 33 controles, 1 echec\n' +
+    'FAIL: Après la scène, Gabi explique le courrier\n',
+  expected: /GABI_VESTIAIRE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=43.38 system_s=3.84 wall_s=51.99 cpu_pct=90% max_rss_kb=1718068
+::error file=tests/godot-gabi-vestiaire.cjs::Godot : ECHEC (1), durée 52 s, limite 900s
+::endgroup::

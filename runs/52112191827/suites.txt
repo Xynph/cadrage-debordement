@@ -1,0 +1,9 @@
+tests/godot-match-contacts.cjs
+tests/godot-match-gestes.cjs
+tests/godot-match-formations.cjs
+tests/godot-match-chute-physique.cjs
+tests/godot-match-ralenti-essai.cjs
+tests/godot-match-choregraphie.cjs
+tests/godot-sonde-contacts.cjs
+tests/godot-match-motion.cjs
+tests/godot-match-presentation.cjs

@@ -1,0 +1,4 @@
+== suites (26) (code 124)
+not ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/club-mail-delegation.cjs::Godot : ECHEC (1), durée 36 s, limite 900s

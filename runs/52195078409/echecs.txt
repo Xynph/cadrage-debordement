@@ -1,0 +1,2 @@
+Suite calendar-worker EXCLUE, non exécutée (ancien mode de carrière)
+== suites (23) (code 124)

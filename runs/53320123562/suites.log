@@ -1,0 +1,279 @@
+::group::tests/godot-traitement-fenetre.cjs
+Échap pendant l'avance, à l'arrivée : jour d'amical à passer avant les contrôles de Gabi (2026-08-29)
+Fenêtre Traitement Godot · 2542 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+ok 1 - Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+  ---
+  duration_ms: 115185.853772
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115191.013027
+CD_CPU_PROFILE suite=tests/godot-traitement-fenetre.cjs user_s=145.24 system_s=7.79 wall_s=115.21 cpu_pct=132% max_rss_kb=1983484
+PASS tests/godot-traitement-fenetre.cjs (115 s)
+::endgroup::
+::group::tests/godot-traitement-fil-vide.cjs
+Fil vide Traitement Godot · 1900 contrôles réussis
+Bilans (moteur) : 2026-11-18 Jeu au pied : On voit Bowers et Boothroyd progresser au pied. | 2026-11-18 Vidéo : Un pas de plus dans la prise de décision pour Abbott. | 2026-11-19 Plaquage : Slingsby et Bloomfield progressent au plaquage. | 2026-11-20 Mise en place : Du mieux dans le placement pour Keeble. | 2026-11-21 Activation : En explosivité, Waring monte.
+BILAN-SEANCE ["Activation : En explosivité, Waring monte.", "Mise en place : Du mieux dans le placement pour Keeble.", "Plaquage : Slingsby et Bloomfield progressent au plaquage.", "Jeu au pied : On voit Bowers et Boothroyd progresser au pied.", "Vidéo : Un pas de plus dans la prise de décision pour Abbott."]
+BILAN-SEANCE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+ok 1 - Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+  ---
+  duration_ms: 27830.286672
+  type: 'test'
+  ...
+# Subtest: fil de Continuer : bilan des séances
+ok 2 - fil de Continuer : bilan des séances
+  ---
+  duration_ms: 376570.759203
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 404701.162319
+CD_CPU_PROFILE suite=tests/godot-traitement-fil-vide.cjs user_s=465.43 system_s=29.71 wall_s=404.85 cpu_pct=122% max_rss_kb=3129092
+PASS tests/godot-traitement-fil-vide.cjs (405 s)
+::endgroup::
+::group::tests/godot-traitement-selection.cjs
+Traitement sélection Godot · 14 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre Traitement : courrier de la sélection dans le fil
+ok 1 - Fenêtre Traitement : courrier de la sélection dans le fil
+  ---
+  duration_ms: 7427.165815
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7432.689179
+CD_CPU_PROFILE suite=tests/godot-traitement-selection.cjs user_s=6.94 system_s=0.27 wall_s=7.45 cpu_pct=96% max_rss_kb=591128
+PASS tests/godot-traitement-selection.cjs (7 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 25228.980948
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25234.408251
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=29.36 system_s=1.62 wall_s=25.26 cpu_pct=122% max_rss_kb=1517556
+PASS tests/godot-barre-temps.cjs (25 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 46757.028011
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46762.548266
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=57.12 system_s=2.28 wall_s=46.79 cpu_pct=126% max_rss_kb=1920644
+PASS tests/godot-regle-courrier.cjs (47 s)
+::endgroup::
+::group::tests/godot-rythme-avancee.cjs
+TAP version 13
+# Subtest: Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+  ---
+  duration_ms: 37907.303444
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37912.71241
+CD_CPU_PROFILE suite=tests/godot-rythme-avancee.cjs user_s=46.01 system_s=1.98 wall_s=37.93 cpu_pct=126% max_rss_kb=1721032
+PASS tests/godot-rythme-avancee.cjs (38 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 30442.874811
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30448.153967
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.17 system_s=1.68 wall_s=30.47 cpu_pct=114% max_rss_kb=1563468
+PASS tests/godot-raccourcis-clavier.cjs (31 s)
+::endgroup::
+::group::tests/godot-effectif-juillet.cjs
+EFFECTIF AU 1ER JUILLET : 608 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Arrêt « Effectif au 1er juillet » : fenêtre Traitement en cercles, repères, clavier, Planificateur (carrière Monde)
+ok 1 - Arrêt « Effectif au 1er juillet » : fenêtre Traitement en cercles, repères, clavier, Planificateur (carrière Monde)
+  ---
+  duration_ms: 33619.564686
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33624.830931
+CD_CPU_PROFILE suite=tests/godot-effectif-juillet.cjs user_s=38.90 system_s=2.06 wall_s=33.65 cpu_pct=121% max_rss_kb=1686456
+PASS tests/godot-effectif-juillet.cjs (33 s)
+::endgroup::
+::group::tests/godot-ecrans-chargement.cjs
+CD_ECRANS ouverture 2023 ms, panneau true
+CD_ECRANS creation 19419 ms, panneau true
+Écrans de chargement Godot · 66 contrôles réussis
+TAP version 13
+# Subtest: Écrans de chargement : vrais chargements avec panneau, décisions et menus instantanés
+ok 1 - Écrans de chargement : vrais chargements avec panneau, décisions et menus instantanés
+  ---
+  duration_ms: 46032.3159
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46037.659838
+CD_CPU_PROFILE suite=tests/godot-ecrans-chargement.cjs user_s=56.31 system_s=2.34 wall_s=46.06 cpu_pct=127% max_rss_kb=1837068
+PASS tests/godot-ecrans-chargement.cjs (46 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 971 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 103307 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 1842 ms
+ERROR: The process 105911 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1343 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 112 arrivées, Bureau 43 %, Réception 6 % des occasionnelles, ailleurs 54 %, 7 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 828622.542206
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 579606.990998
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1936.83185
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 35296.649746
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 26488.813325
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 56413.73282
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 72604.495016
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 56271.22598
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 828623.230671
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 828628.165779
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=1993.68 system_s=89.98 wall_s=828.65 cpu_pct=251% max_rss_kb=2341824
+PASS tests/godot-continuer.cjs (829 s)
+::endgroup::

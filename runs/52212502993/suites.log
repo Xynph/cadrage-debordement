@@ -1,0 +1,183 @@
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 94.36 ms
+RECRUTEMENT_BASE 70 contrôles, 1 échec
+FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+not ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 54732.698388
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:13:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MESURE filtrage par le nom 94.36 ms
+    RECRUTEMENT_BASE 70 contrôles, 1 échec
+    FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MESURE filtrage par le nom 94.36 ms
+    RECRUTEMENT_BASE 70 contrôles, 1 échec
+    FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:33:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54738.5448
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=59.89 system_s=3.76 wall_s=54.76 cpu_pct=116% max_rss_kb=1808724
+::error file=tests/godot-recrutement-base.cjs::Godot : ECHEC (1), durée 55 s, limite 900s
+::endgroup::
+::group::tests/marche-date-selections.cjs
+TAP version 13
+# Subtest: date des sélections : listes du marché reprises ; convocation changée : listes refaites
+ok 1 - date des sélections : listes du marché reprises ; convocation changée : listes refaites
+  ---
+  duration_ms: 37578.450262
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37583.819788
+CD_CPU_PROFILE suite=tests/marche-date-selections.cjs user_s=42.02 system_s=2.67 wall_s=38.11 cpu_pct=117% max_rss_kb=2642292
+PASS tests/marche-date-selections.cjs (38 s)
+::endgroup::
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 22997.046168
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23002.333181
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=26.98 system_s=0.98 wall_s=23.45 cpu_pct=119% max_rss_kb=995176
+PASS tests/semaine-rapide-monde.cjs (23 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 85 marques, 1799 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.73 system_s=0.12 wall_s=0.75 cpu_pct=113% max_rss_kb=159128
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/international-career.cjs
+TAP version 13
+# Subtest: opens camp once, warns only for the managed nation and own club and blocks skipping its match
+ok 1 - opens camp once, warns only for the managed nation and own club and blocks skipping its match
+  ---
+  duration_ms: 69.522302
+  type: 'test'
+  ...
+# Subtest: plays an exact national fixture with real IDs and restores appearances without duplication
+ok 2 - plays an exact national fixture with real IDs and restores appearances without duplication
+  ---
+  duration_ms: 49.62186
+  type: 'test'
+  ...
+# Subtest: replays history without backdated mail or caps and resumes inside a live camp
+ok 3 - replays history without backdated mail or caps and resumes inside a live camp
+  ---
+  duration_ms: 35.259999
+  type: 'test'
+  ...
+# Subtest: simulates all editions identically across one long advance and calendar boundaries
+ok 4 - simulates all editions identically across one long advance and calendar boundaries
+  ---
+  duration_ms: 559.981747
+  type: 'test'
+  ...
+# Subtest: shows prior Nations Championship matches and catches a national match inside a club season gap
+ok 5 - shows prior Nations Championship matches and catches a national match inside a club season gap
+  ---
+  duration_ms: 44.718914
+  type: 'test'
+  ...
+# Subtest: restores a version 1 career beyond the World Cup and starts the next Six Nations camp
+ok 6 - restores a version 1 career beyond the World Cup and starts the next Six Nations camp
+  ---
+  duration_ms: 58.046295
+  type: 'test'
+  ...
+# Subtest: upgrades a legacy career already far beyond the old schedule without retrospective selections
+ok 7 - upgrades a legacy career already far beyond the old schedule without retrospective selections
+  ---
+  duration_ms: 30.168739
+  type: 'test'
+  ...
+# Subtest: keeps seasons playable and retains cumulative caps while bounding the detailed save history
+ok 8 - keeps seasons playable and retains cumulative caps while bounding the detailed save history
+  ---
+  duration_ms: 7981.904422
+  type: 'test'
+  ...
+# Subtest: joueurs des clubs lus à la demande : même carrière qu’avec la liste, aucune lecture un jour sans rassemblement
+ok 9 - joueurs des clubs lus à la demande : même carrière qu’avec la liste, aucune lecture un jour sans rassemblement
+  ---
+  duration_ms: 600.391785
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9438.562911
+CD_CPU_PROFILE suite=tests/international-career.cjs user_s=10.36 system_s=0.17 wall_s=9.48 cpu_pct=111% max_rss_kb=171368
+PASS tests/international-career.cjs (10 s)
+::endgroup::
+::group::tests/reactivite-projection-verification-direct.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 155871.766574
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155876.996623
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-direct.cjs user_s=183.40 system_s=11.82 wall_s=156.26 cpu_pct=124% max_rss_kb=2023532
+PASS tests/reactivite-projection-verification-direct.cjs (156 s)
+::endgroup::

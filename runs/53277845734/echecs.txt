@@ -1,0 +1,5 @@
+Suite portraits-carrure EXCLUE, non exécutée (ancien mode de carrière)
+== suites (5) (code 1)
+not ok 6 - Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+  name: 'AssertionError'
+::error file=tests/visages-jeunes.cjs::Godot : ECHEC (1), durée 64 s, limite 900s

@@ -1,0 +1,9 @@
+tests/godot-effectif-juillet.cjs
+tests/godot-effectif-1366.cjs
+tests/godot-effectif-da.cjs
+tests/godot-effectif-retour-fiche.cjs
+tests/godot-effectif-tri-niveau.cjs
+tests/godot-planificateur-juillet.cjs
+tests/effectif-juillet.cjs
+tests/effectif-juillet-planificateur.cjs
+tests/effectif-juillet-saison.cjs

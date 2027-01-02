@@ -1,0 +1,1014 @@
+[
+ {
+  "id": "mail-900000012",
+  "type": "arrivee_legende",
+  "date": "2026-07-22",
+  "categorie": "moments",
+  "categorieLabel": "Club",
+  "expediteur": "Wilfried Granier, intendant",
+  "sujet": "Celui dont on parle encore",
+  "corps": "215 matchs sous ce maillot. Quand on dit son nom ici, les anciens se redressent.\n\nMathéo Labat, 215 matchs. D’autres noms à connaître : Kévin Lagarde, Pierre Labat, Simon Mas.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "histoire",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "legende": {
+    "nom": "Mathéo LABAT",
+    "matchs": 215,
+    "periode": null,
+    "poste": null,
+    "ancienJoueur": false
+   },
+   "autres": [
+    {
+     "nom": "Kévin LAGARDE",
+     "matchs": null,
+     "periode": "1948-1954",
+     "poste": "Ailier"
+    },
+    {
+     "nom": "Pierre LABAT",
+     "matchs": null,
+     "periode": "1964-1965",
+     "poste": "Talonneur"
+    },
+    {
+     "nom": "Simon MAS",
+     "matchs": null,
+     "periode": "1951-1953",
+     "poste": "Pilier gauche"
+    }
+   ],
+   "raconte": {
+    "id": "staff-career:reference:world:staff:nat:736903f69238679ee583",
+    "name": "Wilfried Granier",
+    "age": 65,
+    "appearanceId": "world:staff:nat:736903f69238679ee583"
+   },
+   "mot": "215 matchs sous ce maillot. Quand on dit son nom ici, les anciens se redressent."
+  }
+ },
+ {
+  "id": "mail-900000011",
+  "type": "arrivee_saison",
+  "date": "2026-07-21",
+  "categorie": "competition",
+  "categorieLabel": "Compétitions",
+  "expediteur": "Malo Morvan, analyste",
+  "sujet": "Les trois prochains",
+  "corps": "Pas encore de points, pas encore d’excuses. On commence par ces trois-là.\n\nLes prochains : Orléans Ligériens le 21/08 là-bas, Carcassonne Cité XV le 28/08 chez nous, Mont-de-Marsan Landes XV le 04/09 là-bas.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Classements",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "analyste": {
+    "id": "staff-career:reference:world:staff:nat:fdd6de10d12321be9e3b",
+    "name": "Malo Morvan",
+    "age": 62,
+    "appearanceId": "world:staff:nat:fdd6de10d12321be9e3b"
+   },
+   "passee": null,
+   "rang": null,
+   "clubs": 14,
+   "points": null,
+   "prochains": [
+    {
+     "date": "2026-08-21",
+     "domicile": false,
+     "club": 92,
+     "nom": "Orléans Ligériens",
+     "rang": null
+    },
+    {
+     "date": "2026-08-28",
+     "domicile": true,
+     "club": 101,
+     "nom": "Carcassonne Cité XV",
+     "rang": null
+    },
+    {
+     "date": "2026-09-04",
+     "domicile": false,
+     "club": 98,
+     "nom": "Mont-de-Marsan Landes XV",
+     "rang": null
+    }
+   ],
+   "voisins": [],
+   "mot": "Pas encore de points, pas encore d’excuses. On commence par ces trois-là."
+  }
+ },
+ {
+  "id": "mail-900000010",
+  "type": "arrivee_centre",
+  "date": "2026-07-20",
+  "categorie": "formation",
+  "categorieLabel": "Formation",
+  "expediteur": "Axel Castagné, centre de formation",
+  "sujet": "Trois jeunes à voir",
+  "corps": "Je ne te demande pas de les lancer demain. Juste de retenir leurs noms.\n\nTrois noms : Malo Navarro (centre, 21 ans), Jérémy Dubois (ailier, 21 ans), Valentin Peyrot (deuxième ligne, 20 ans).",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Formation",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "responsable": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:100:formation:1",
+    "name": "Axel Castagné",
+    "age": 47,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:100:formation:1"
+   },
+   "total": 60,
+   "pepites": [
+    {
+     "joueur": "youth-100-1-60035",
+     "nom": "Malo Navarro",
+     "poste": "Centre",
+     "age": 21
+    },
+    {
+     "joueur": "youth-100-1-60031",
+     "nom": "Jérémy Dubois",
+     "poste": "Ailier",
+     "age": 21
+    },
+    {
+     "joueur": "youth-100-1-60013",
+     "nom": "Valentin Peyrot",
+     "poste": "Deuxième ligne",
+     "age": 20
+    }
+   ],
+   "installations": 2,
+   "mot": "Je ne te demande pas de les lancer demain. Juste de retenir leurs noms."
+  }
+ },
+ {
+  "id": "mail-900000009",
+  "type": "arrivee_sante",
+  "date": "2026-07-19",
+  "categorie": "infirmerie",
+  "categorieLabel": "Médical",
+  "expediteur": "Valentin Perret, médecin",
+  "sujet": "Dans quel état on est",
+  "corps": "Les voyants sont bons. Les anciens, eux, récupèrent moins vite : penses-y.\n\nCondition moyenne : 94 %. Personne à l’infirmerie. À ménager : Brice Bossard, Halani Veikune, Loris Desmoulins.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "infirmerie",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "medecin": {
+    "id": "staff-career:reference:world:staff:nat:1f5609e5c676a881e301",
+    "name": "Valentin Perret",
+    "age": 59,
+    "appearanceId": "world:staff:nat:1f5609e5c676a881e301"
+   },
+   "preparateur": {
+    "id": "staff-career:reference:world:staff:nat:edbe5b27dd59708dc3da",
+    "name": "Matthieu Trouche",
+    "age": 57,
+    "appearanceId": "world:staff:nat:edbe5b27dd59708dc3da"
+   },
+   "condition": 94,
+   "blesses": [],
+   "fragiles": [
+    {
+     "joueur": "world:nat:1d481868261533d89b1e",
+     "nom": "Brice BOSSARD",
+     "poste": "Demi de mêlée",
+     "age": 29,
+     "fragilite": 81
+    },
+    {
+     "joueur": "world:nat:82f83c325fb4a3a7c70b",
+     "nom": "Halani VEIKUNE",
+     "poste": "Deuxième ligne",
+     "age": 30,
+     "fragilite": 81
+    },
+    {
+     "joueur": "world:nat:62a1fa29488358e38e89",
+     "nom": "Loris DESMOULINS",
+     "poste": "Numéro 8",
+     "age": 21,
+     "fragilite": 73
+    }
+   ],
+   "anciens": [
+    "world:nat:49492fdf0cef4f1b984e",
+    "world:nat:241cbdcab074cbdd870c"
+   ],
+   "anciensFiches": [
+    {
+     "joueur": "world:nat:49492fdf0cef4f1b984e",
+     "nom": "Antoine LEROUX",
+     "poste": "Troisième ligne",
+     "age": 36
+    },
+    {
+     "joueur": "world:nat:241cbdcab074cbdd870c",
+     "nom": "Peio ALVES",
+     "poste": "Ailier",
+     "age": 33
+    }
+   ],
+   "mot": "Les voyants sont bons. Les anciens, eux, récupèrent moins vite : penses-y."
+  }
+ },
+ {
+  "id": "mail-900000008",
+  "type": "arrivee_contrats",
+  "date": "2026-07-18",
+  "categorie": "recrutement",
+  "categorieLabel": "Transferts",
+  "expediteur": "Jérémy Lagarde, directeur sportif",
+  "sujet": "Le point sur les salaires",
+  "corps": "Peu de marge cette saison. Les joueurs libres seront notre meilleur marché.\n\nSalaires : 20 110 € par semaine pour 43 joueurs. À trancher en premier : Davit Maisuradze, Nabil Lahlou, Jean-Baptiste Albouy, Halani Veikune. À renforcer : les ailiers et l’arrière et les centres. Libres à regarder : Innes Fyfe, Kazuki Okubo, Adrien Navarro.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Recrutement",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "directeur": {
+    "id": "ds-100",
+    "nom": "Jérémy Lagarde"
+   },
+   "masse": 20110,
+   "effectif": {
+    "occupees": 43,
+    "max": 49
+   },
+   "fins": {
+    "n": 20,
+    "joueurs": [
+     {
+      "joueur": "lnr:12669",
+      "nom": "Davit MAISURADZE",
+      "poste": "Deuxième ligne",
+      "age": 21,
+      "salaire": 2770
+     },
+     {
+      "joueur": "lnr:11953",
+      "nom": "Nabil LAHLOU",
+      "poste": "Pilier gauche",
+      "age": 21,
+      "salaire": 340
+     },
+     {
+      "joueur": "world:nat:4bc7559ababe83a63acd",
+      "nom": "Jean-Baptiste ALBOUY",
+      "poste": "Troisième ligne",
+      "age": 27,
+      "salaire": 760
+     },
+     {
+      "joueur": "world:nat:82f83c325fb4a3a7c70b",
+      "nom": "Halani VEIKUNE",
+      "poste": "Deuxième ligne",
+      "age": 30,
+      "salaire": 780
+     }
+    ]
+   },
+   "salaires": [
+    {
+     "joueur": "lnr:12669",
+     "nom": "Davit MAISURADZE",
+     "poste": "Deuxième ligne",
+     "age": 21,
+     "salaire": 2770
+    },
+    {
+     "joueur": "world:nat:82f83c325fb4a3a7c70b",
+     "nom": "Halani VEIKUNE",
+     "poste": "Deuxième ligne",
+     "age": 30,
+     "salaire": 780
+    },
+    {
+     "joueur": "world:nat:4bc7559ababe83a63acd",
+     "nom": "Jean-Baptiste ALBOUY",
+     "poste": "Troisième ligne",
+     "age": 27,
+     "salaire": 760
+    }
+   ],
+   "besoins": [
+    "Trois du fond",
+    "Centres"
+   ],
+   "libres": [
+    {
+     "joueur": "small-1-11-3",
+     "nom": "Innes Fyfe",
+     "poste": "Centre",
+     "age": 20
+    },
+    {
+     "joueur": "small-1-11-4",
+     "nom": "Kazuki Okubo",
+     "poste": "Centre",
+     "age": 24
+    },
+    {
+     "joueur": "small-1-11-5",
+     "nom": "Adrien Navarro",
+     "poste": "Centre",
+     "age": 23
+    }
+   ],
+   "mot": "Peu de marge cette saison. Les joueurs libres seront notre meilleur marché."
+  }
+ },
+ {
+  "id": "mail-900000007",
+  "type": "arrivee_visite",
+  "date": "2026-07-17",
+  "categorie": "moments",
+  "categorieLabel": "Club",
+  "expediteur": "Wilfried Granier, intendant",
+  "sujet": "Ta clé et le reste",
+  "corps": "Ce n’est pas grand, mais ici tu entendras chaque voix des tribunes.\n\nStade des Toits Hauts, Lyonnais-Bresse : 4 500 places. Installations : niveau 2. L’infirmerie est vide. Au centre, ton interlocuteur : Axel Castagné.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "stade": {
+    "nom": "Stade des Toits Hauts",
+    "places": 4500
+   },
+   "ville": "Lyonnais-Bresse",
+   "installations": 2,
+   "blesses": 0,
+   "jeunes": 60,
+   "responsableCentre": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:100:formation:1",
+    "name": "Axel Castagné",
+    "age": 47,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:100:formation:1"
+   },
+   "guide": {
+    "id": "staff-career:reference:world:staff:nat:736903f69238679ee583",
+    "name": "Wilfried Granier",
+    "age": 65,
+    "appearanceId": "world:staff:nat:736903f69238679ee583"
+   },
+   "changement": null,
+   "mot": "Ce n’est pas grand, mais ici tu entendras chaque voix des tribunes."
+  }
+ },
+ {
+  "id": "mail-900000006",
+  "type": "arrivee_predecesseur",
+  "date": "2026-07-16",
+  "categorie": "moments",
+  "categorieLabel": "Club",
+  "expediteur": "Lettre non signée",
+  "sujet": "Un mot laissé là",
+  "corps": "Pas de signature, pas de rancune. Juste trois choses que j’aurais aimé savoir en arrivant.\n\n— Si tu doutes du groupe, va voir Antoine Leroux avant les autres. — Carcassonne Cité XV vient chez nous. C’est le genre de match qui lance une équipe. — Ne laisse pas traîner les centres : c’est là qu’on souffre en fin de match.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Calendrier",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "auteur": null,
+   "mot": "Pas de signature, pas de rancune. Juste trois choses que j’aurais aimé savoir en arrivant.",
+   "conseils": [
+    {
+     "genre": "joueur",
+     "joueur": "world:nat:49492fdf0cef4f1b984e",
+     "nom": "Antoine LEROUX",
+     "poste": "Troisième ligne",
+     "age": 36,
+     "texte": "Si tu doutes du groupe, va voir Antoine Leroux avant les autres."
+    },
+    {
+     "genre": "match",
+     "club": 101,
+     "nom": "Carcassonne Cité XV",
+     "date": "2026-08-28",
+     "domicile": true,
+     "derby": false,
+     "texte": "Carcassonne Cité XV vient chez nous. C’est le genre de match qui lance une équipe."
+    },
+    {
+     "genre": "ligne",
+     "nom": "Centres",
+     "rang": 14,
+     "clubs": 14,
+     "texte": "Ne laisse pas traîner les centres : c’est là qu’on souffre en fin de match."
+    }
+   ]
+  }
+ },
+ {
+  "id": "mail-900000005",
+  "type": "arrivee_promesse",
+  "date": "2026-07-15",
+  "categorie": "direction",
+  "categorieLabel": "Conseil",
+  "expediteur": "Aurélien Viguier",
+  "sujet": "Une parole, une seule",
+  "corps": "Un coach se juge à ce qu’il fait de sa première parole. Quelle sera la tienne ?\n\nJe te laisse choisir. On en reparle dans trente jours. Sans réponse d’ici une semaine, on n’en parle plus.",
+  "arret": true,
+  "nature": "action",
+  "classe": "savoir",
+  "importance": 2997,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "classe",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "president": {
+    "id": "pres-100",
+    "nom": "Aurélien Viguier"
+   },
+   "mot": "Un coach se juge à ce qu’il fait de sa première parole. Quelle sera la tienne ?",
+   "jours": 30,
+   "options": [
+    {
+     "id": "ecoute",
+     "titre": "Voir les cadres",
+     "mesure": "Un tête-à-tête avec chacun",
+     "joueurs": [
+      "lnr:12669",
+      "world:nat:49492fdf0cef4f1b984e",
+      "world:nat:4bc7559ababe83a63acd"
+     ],
+     "fiches": [
+      {
+       "joueur": "lnr:12669",
+       "nom": "Davit MAISURADZE",
+       "poste": "Deuxième ligne",
+       "age": 21
+      },
+      {
+       "joueur": "world:nat:49492fdf0cef4f1b984e",
+       "nom": "Antoine LEROUX",
+       "poste": "Troisième ligne",
+       "age": 36
+      },
+      {
+       "joueur": "world:nat:4bc7559ababe83a63acd",
+       "nom": "Jean-Baptiste ALBOUY",
+       "poste": "Troisième ligne",
+       "age": 27
+      }
+     ],
+     "tenue": "moral +2",
+     "rompue": "−2"
+    },
+    {
+     "id": "jeunes",
+     "titre": "Lancer un jeune",
+     "mesure": "Un joueur du centre sur le terrain",
+     "joueurs": [
+      "youth-100-1-60035",
+      "youth-100-1-60031",
+      "youth-100-1-60013"
+     ],
+     "fiches": [
+      {
+       "joueur": "youth-100-1-60035",
+       "nom": "Malo Navarro",
+       "poste": "Centre",
+       "age": 21
+      },
+      {
+       "joueur": "youth-100-1-60031",
+       "nom": "Jérémy Dubois",
+       "poste": "Ailier",
+       "age": 21
+      },
+      {
+       "joueur": "youth-100-1-60013",
+       "nom": "Valentin Peyrot",
+       "poste": "Deuxième ligne",
+       "age": 20
+      }
+     ],
+     "tenue": "supporters +2",
+     "rompue": "−2"
+    },
+    {
+     "id": "domicile",
+     "titre": "Gagner à la maison",
+     "mesure": "Le prochain match officiel chez nous",
+     "joueurs": [],
+     "fiches": [],
+     "tenue": "confiance +2",
+     "rompue": "−2",
+     "match": {
+      "club": 101,
+      "nom": "Carcassonne Cité XV",
+      "date": "2026-08-28"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "mail-900000004",
+  "type": "arrivee_accueil",
+  "date": "2026-07-14",
+  "categorie": "presse",
+  "categorieLabel": "Presse",
+  "expediteur": "Service de presse",
+  "sujet": "L’accueil du public",
+  "corps": "On parle de toi en ville, sans s’emballer. Une belle soirée à domicile changerait tout.\n\nCe qu’ils attendent : gagner à domicile ; finir dans les 13 premiers ; des billets abordables. 1 561 abonnés. Ta réputation : apprécié.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Presse",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "humeur": 58,
+   "attentes": [
+    "Gagner à domicile",
+    "Finir dans les 13 premiers",
+    "Des billets abordables"
+   ],
+   "abonnes": 1561,
+   "reputation": "Apprécié",
+   "journal": null,
+   "mot": "On parle de toi en ville, sans s’emballer. Une belle soirée à domicile changerait tout."
+  }
+ },
+ {
+  "id": "mail-900000003",
+  "type": "arrivee_vestiaire",
+  "date": "2026-07-14",
+  "categorie": "vestiaire",
+  "categorieLabel": "Vestiaire",
+  "expediteur": "Davit Maisuradze, capitaine",
+  "sujet": "Ce que le groupe attend",
+  "corps": "Les gars parlent déjà de toi. Commence par les anciens : ici, c’est eux qui donnent le ton.\n\nLes cadres : Davit Maisuradze, Antoine Leroux, Jean-Baptiste Albouy, Peio Alves, Pol Drouin. Ceux qui poussent : Nabil Lahlou, Florent Bodin, Robin Fontaine, Youssouf Diop, Denis Bonnefoy. Moral du groupe : 77 sur 100.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 982,
+  "ecran": "Vestiaire",
+  "joueur": "lnr:12669",
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "capitaine": "lnr:12669",
+   "capitaineFiche": {
+    "joueur": "lnr:12669",
+    "nom": "Davit MAISURADZE",
+    "poste": "Deuxième ligne",
+    "age": 21
+   },
+   "mot": "Les gars parlent déjà de toi. Commence par les anciens : ici, c’est eux qui donnent le ton.",
+   "cadres": [
+    {
+     "joueur": "lnr:12669",
+     "nom": "Davit MAISURADZE",
+     "poste": "Deuxième ligne",
+     "age": 21,
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:49492fdf0cef4f1b984e",
+     "nom": "Antoine LEROUX",
+     "poste": "Troisième ligne",
+     "age": 36,
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:4bc7559ababe83a63acd",
+     "nom": "Jean-Baptiste ALBOUY",
+     "poste": "Troisième ligne",
+     "age": 27,
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:241cbdcab074cbdd870c",
+     "nom": "Peio ALVES",
+     "poste": "Ailier",
+     "age": 33,
+     "detail": "33 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:nat:efb63667fe4e5da1a036",
+     "nom": "Pol DROUIN",
+     "poste": "Demi d’ouverture",
+     "age": 29,
+     "detail": "29 ans",
+     "alerte": false
+    }
+   ],
+   "relais": [
+    {
+     "joueur": "lnr:11953",
+     "nom": "Nabil LAHLOU",
+     "poste": "Pilier gauche",
+     "age": 21,
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:da2ebce0cdb9f84d4291",
+     "nom": "Florent BODIN",
+     "poste": "Centre",
+     "age": 22,
+     "detail": "22 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:nat:02d9fe60b5148d7651f3",
+     "nom": "Robin FONTAINE",
+     "poste": "Ailier",
+     "age": 21,
+     "detail": "21 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:nat:e0bacab51b81f591a9df",
+     "nom": "Youssouf DIOP",
+     "poste": "Demi de mêlée",
+     "age": 22,
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:f93d5cec944d5d26e85d",
+     "nom": "Denis BONNEFOY",
+     "poste": "Talonneur",
+     "age": 22,
+     "detail": "22 ans",
+     "alerte": false
+    }
+   ],
+   "moral": 77,
+   "moralCause": "La saison n’a pas encore parlé : le groupe vit sur sa préparation.",
+   "mecontents": 0,
+   "mecontentsDetail": "Personne ne se plaint",
+   "cadresFin": 3,
+   "cadresFinDetail": "À voir avant juin"
+  }
+ },
+ {
+  "id": "mail-900000002",
+  "type": "arrivee_effectif",
+  "date": "2026-07-13",
+  "categorie": "staff",
+  "categorieLabel": "Staff",
+  "expediteur": "Gabi, ton adjoint",
+  "sujet": "L’équipe, ligne par ligne",
+  "corps": "Sur le papier, on est derrière. Il faudra s’appuyer sur la deuxième ligne et protéger les ailiers et l’arrière.\n\nNos lignes, comparées aux autres : piliers 13e, talonneur 13e, deuxième ligne 3e, troisième ligne 14e, mêlée 12e, ouverture 14e, centres 14e, trois du fond 14e. Le patron : Davit Maisuradze. Le jeune à suivre : Nabil Lahlou.",
+  "arret": false,
+  "nature": "info",
+  "classe": "savoir",
+  "importance": 1983,
+  "ecran": "Effectif",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "mot": "Sur le papier, on est derrière. Il faudra s’appuyer sur la deuxième ligne et protéger les ailiers et l’arrière.",
+   "lignes": [
+    {
+     "nom": "Piliers",
+     "rang": 13,
+     "clubs": 14
+    },
+    {
+     "nom": "Talonneur",
+     "rang": 13,
+     "clubs": 14
+    },
+    {
+     "nom": "Deuxième ligne",
+     "rang": 3,
+     "clubs": 14
+    },
+    {
+     "nom": "Troisième ligne",
+     "rang": 14,
+     "clubs": 14
+    },
+    {
+     "nom": "Mêlée",
+     "rang": 12,
+     "clubs": 14
+    },
+    {
+     "nom": "Ouverture",
+     "rang": 14,
+     "clubs": 14
+    },
+    {
+     "nom": "Centres",
+     "rang": 14,
+     "clubs": 14
+    },
+    {
+     "nom": "Trois du fond",
+     "rang": 14,
+     "clubs": 14
+    }
+   ],
+   "xv": [
+    {
+     "numero": 1,
+     "joueur": "lnr:11953",
+     "nom": "Nabil LAHLOU",
+     "poste": "Pilier gauche",
+     "age": 21
+    },
+    {
+     "numero": 2,
+     "joueur": "world:nat:b46ce58585c00b296bf4",
+     "nom": "Marc ARMAND",
+     "poste": "Talonneur",
+     "age": 25
+    },
+    {
+     "numero": 3,
+     "joueur": "world:nat:68b9ddb152efafd98ce0",
+     "nom": "Elliot SIRVEN",
+     "poste": "Pilier droit",
+     "age": 27
+    },
+    {
+     "numero": 4,
+     "joueur": "lnr:12669",
+     "nom": "Davit MAISURADZE",
+     "poste": "Deuxième ligne",
+     "age": 21
+    },
+    {
+     "numero": 5,
+     "joueur": "world:nat:507843d4f3094bad83f7",
+     "nom": "Elliot TORRES",
+     "poste": "Deuxième ligne",
+     "age": 26
+    },
+    {
+     "numero": 6,
+     "joueur": "world:nat:ee050086267c21b7c399",
+     "nom": "Firmin LEGROS",
+     "poste": "Troisième ligne",
+     "age": 24
+    },
+    {
+     "numero": 7,
+     "joueur": "world:nat:49492fdf0cef4f1b984e",
+     "nom": "Antoine LEROUX",
+     "poste": "Troisième ligne",
+     "age": 36
+    },
+    {
+     "numero": 8,
+     "joueur": "world:nat:4bc7559ababe83a63acd",
+     "nom": "Jean-Baptiste ALBOUY",
+     "poste": "Troisième ligne",
+     "age": 27
+    },
+    {
+     "numero": 9,
+     "joueur": "world:nat:e0bacab51b81f591a9df",
+     "nom": "Youssouf DIOP",
+     "poste": "Demi de mêlée",
+     "age": 22
+    },
+    {
+     "numero": 10,
+     "joueur": "world:nat:efb63667fe4e5da1a036",
+     "nom": "Pol DROUIN",
+     "poste": "Demi d’ouverture",
+     "age": 29
+    },
+    {
+     "numero": 11,
+     "joueur": "world:nat:02d9fe60b5148d7651f3",
+     "nom": "Robin FONTAINE",
+     "poste": "Ailier",
+     "age": 21
+    },
+    {
+     "numero": 12,
+     "joueur": "world:nat:8aa12a31f3d0ec524679",
+     "nom": "Samiu OTAI",
+     "poste": "Centre",
+     "age": 25
+    },
+    {
+     "numero": 13,
+     "joueur": "world:nat:da2ebce0cdb9f84d4291",
+     "nom": "Florent BODIN",
+     "poste": "Centre",
+     "age": 22
+    },
+    {
+     "numero": 14,
+     "joueur": "world:nat:20528634efda62edff7a",
+     "nom": "Rémi LESUEUR",
+     "poste": "Ailier",
+     "age": 25
+    },
+    {
+     "numero": 15,
+     "joueur": "world:nat:32a95f681575caf28863",
+     "nom": "Octave DESBOIS",
+     "poste": "Arrière",
+     "age": 19
+    }
+   ],
+   "noms": [
+    {
+     "titre": "Le patron",
+     "joueur": "lnr:12669",
+     "nom": "Davit MAISURADZE",
+     "poste": "Deuxième ligne",
+     "age": 21,
+     "detail": "Contrat : juin 2027"
+    },
+    {
+     "titre": "Le jeune à suivre",
+     "joueur": "lnr:11953",
+     "nom": "Nabil LAHLOU",
+     "poste": "Pilier gauche",
+     "age": 21,
+     "detail": "Contrat : juin 2027"
+    },
+    {
+     "titre": "À renforcer",
+     "joueur": null,
+     "nom": "Trois du fond",
+     "poste": null,
+     "age": null,
+     "detail": "14e sur 14. C’est là qu’un renfort change tout."
+    }
+   ]
+  }
+ },
+ {
+  "id": "mail-900000001",
+  "type": "arrivee_club",
+  "date": "2026-07-13",
+  "categorie": "direction",
+  "categorieLabel": "Conseil",
+  "expediteur": "Aurélien Viguier",
+  "sujet": "Bienvenue, coach",
+  "corps": "Les comptes sont serrés, autant te le dire tout de suite. Ici, on gagne avec des idées et des jambes.\n\nStade des Toits Hauts, 4 500 places. 4 titres, le dernier en 2021. Objectif de la saison : les 13 premières places. Mon cap : top 7, en 2029. Pour les transferts, il reste 50 000 €.",
+  "arret": false,
+  "nature": "info",
+  "classe": "savoir",
+  "importance": 1984,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "accroche": "La maison t’attendait",
+   "stade": {
+    "nom": "Stade des Toits Hauts",
+    "places": 4500
+   },
+   "fonde": 1902,
+   "president": {
+    "id": "pres-100",
+    "nom": "Aurélien Viguier"
+   },
+   "mot": "Les comptes sont serrés, autant te le dire tout de suite. Ici, on gagne avec des idées et des jambes.",
+   "rang": null,
+   "clubs": 14,
+   "objectif": {
+    "rang": 13
+   },
+   "cap": {
+    "court": "Top 7",
+    "annee": 2029
+   },
+   "palmares": {
+    "texte": "4 titres",
+    "detail": "Le dernier en 2021"
+   },
+   "supporters": {
+    "abonnes": 1561,
+    "detail": "2 160 attendus par match"
+   },
+   "transferts": 50000,
+   "proprietaire": "Association",
+   "sante": {
+    "etiquette": "fragile",
+    "libelle": "Fragile",
+    "caisse": 900000
+   },
+   "situation": "dette"
+  }
+ }
+]

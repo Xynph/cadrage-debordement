@@ -1,0 +1,80 @@
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1014 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 74279 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 3141 ms
+ERROR: The process 76600 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1304 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 114 arrivées, Bureau 40 %, Réception 7 % des occasionnelles, ailleurs 55 %, 7 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1454711.660574
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1076207.942635
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 2412.20051
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 48723.587506
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 40014.487716
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 70789.21607
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 111299.158372
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 105258.998693
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 1454712.670328
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1454720.540082
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=3383.17 system_s=165.76 wall_s=1454.75 cpu_pct=243% max_rss_kb=2347252
+PASS tests/godot-continuer.cjs (1455 s)
+::endgroup::

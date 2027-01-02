@@ -1,0 +1,95 @@
+TAP version 13
+# MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+# MATIN arrivee · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+# MATIN premier jour : 7 lettres
+# MATIN 188 controles, 13 echec(s)
+# FAIL: matin 1080p : textes non superposés (Les buteurs sont prévenus)
+# FAIL: matin 1080p : textes non superposés (La pelouse pour Trentwood Archers)
+# FAIL: matin 1080p : textes non superposés (Chez les jeunes ce mois-ci)
+# FAIL: matin 720p : textes non superposés (Les buteurs sont prévenus)
+# FAIL: matin 720p : textes non superposés (Du vent contre Trentwood Archers demain )
+# FAIL: matin 720p : textes non superposés (La pelouse pour Trentwood Archers)
+# FAIL: matin 720p : textes non superposés (Tour du terrain fait ce matin : elle est)
+# FAIL: matin 720p : textes non superposés (Chez les jeunes ce mois-ci)
+# FAIL: matin 720p : textes non superposés (Des noms reviennent dans les réunions : )
+# FAIL: Titre de la note
+# FAIL: arrivee 1080p : 3 lignes sur 4
+# FAIL: arrivee 1440p : 3 lignes sur 4
+# FAIL: arrivee 720p : 3 lignes sur 4
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+not ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 156300.701988
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-matin.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN arrivee · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN premier jour : 7 lettres
+    MATIN 188 controles, 13 echec(s)
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    FAIL: matin 1080p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 1080p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 1080p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 720p : textes non superposés (Du vent contre Trentwood Archers demain )
+    FAIL: matin 720p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 720p : textes non superposés (Tour du terrain fait ce matin : elle est)
+    FAIL: matin 720p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Des noms reviennent dans les réunions : )
+    FAIL: Titre de la note
+    FAIL: arrivee 1080p : 3 lignes sur 4
+    FAIL: arrivee 1440p : 3 lignes sur 4
+    FAIL: arrivee 720p : 3 lignes sur 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN arrivee · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN premier jour : 7 lettres
+    MATIN 188 controles, 13 echec(s)
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    FAIL: matin 1080p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 1080p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 1080p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 720p : textes non superposés (Du vent contre Trentwood Archers demain )
+    FAIL: matin 720p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 720p : textes non superposés (Tour du terrain fait ce matin : elle est)
+    FAIL: matin 720p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Des noms reviennent dans les réunions : )
+    FAIL: Titre de la note
+    FAIL: arrivee 1080p : 3 lignes sur 4
+    FAIL: arrivee 1440p : 3 lignes sur 4
+    FAIL: arrivee 720p : 3 lignes sur 4
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-matin.cjs:41:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156696.642115

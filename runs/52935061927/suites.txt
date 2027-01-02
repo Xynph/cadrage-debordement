@@ -1,0 +1,5 @@
+tests/match-consigne-montre.cjs
+tests/match-consignes-direct.cjs
+tests/ci-shard-replay.cjs
+tests/ci-poids-complets.cjs
+tests/ci-modules-tests.cjs

@@ -1,0 +1,169 @@
+::group::tests/jeunes-centre-niveau.cjs
+TAP version 13
+# Subtest: Jeunes du centre (Monde) : note au poste égale au niveau, potentiel au-dessus du niveau
+ok 1 - Jeunes du centre (Monde) : note au poste égale au niveau, potentiel au-dessus du niveau
+  ---
+  duration_ms: 12825.333797
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12835.717747
+CD_CPU_PROFILE suite=tests/jeunes-centre-niveau.cjs user_s=16.00 system_s=1.06 wall_s=13.56 cpu_pct=125% max_rss_kb=1833744
+PASS tests/jeunes-centre-niveau.cjs (13 s)
+::endgroup::
+::group::tests/formation-prodiges-15ans.cjs
+OK prodiges de 15 ans : sans contrat à 15 ans, règle commune à 16 ans, ancien rejeu inchangé
+CD_CPU_PROFILE suite=tests/formation-prodiges-15ans.cjs user_s=26.44 system_s=1.87 wall_s=22.34 cpu_pct=126% max_rss_kb=2642100
+PASS tests/formation-prodiges-15ans.cjs (23 s)
+::endgroup::
+::group::tests/centre-generations-riviere.cjs
+TAP version 13
+# Subtest: Générations : départs et total notés au fil de la carrière
+ok 1 - Générations : départs et total notés au fil de la carrière
+  ---
+  duration_ms: 46029.843218
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46034.863887
+CD_CPU_PROFILE suite=tests/centre-generations-riviere.cjs user_s=56.01 system_s=2.35 wall_s=46.43 cpu_pct=125% max_rss_kb=2201776
+PASS tests/centre-generations-riviere.cjs (46 s)
+::endgroup::
+::group::tests/academy-intake.cjs
+TAP version 13
+# Subtest: Départ : deux joueurs par poste en Crabos (16-17) et en Espoirs (18-21), sans génération la première saison
+ok 1 - Départ : deux joueurs par poste en Crabos (16-17) et en Espoirs (18-21), sans génération la première saison
+  ---
+  duration_ms: 3.242043
+  type: 'test'
+  ...
+# Subtest: Intersaison : 12 à 20 jeunes de 16 ans proposés, les centres IA choisissent seuls sous le plafond Crabos
+ok 2 - Intersaison : 12 à 20 jeunes de 16 ans proposés, les centres IA choisissent seuls sous le plafond Crabos
+  ---
+  duration_ms: 12.532264
+  type: 'test'
+  ...
+# Subtest: Choix du joueur : il faut libérer des Crabos avant de dépasser 35 places
+ok 3 - Choix du joueur : il faut libérer des Crabos avant de dépasser 35 places
+  ---
+  duration_ms: 5.410725
+  type: 'test'
+  ...
+# Subtest: Sans décision, le responsable de la formation choisit à la première journée
+ok 4 - Sans décision, le responsable de la formation choisit à la première journée
+  ---
+  duration_ms: 6.425035
+  type: 'test'
+  ...
+# Subtest: Commande academy_intake_confirm : contexte vérifié et retour arrière en cas de refus
+ok 5 - Commande academy_intake_confirm : contexte vérifié et retour arrière en cas de refus
+  ---
+  duration_ms: 5.232165
+  type: 'test'
+  ...
+# Subtest: Sur vingt saisons, les centres gardent des Crabos à chaque poste sans dépasser leurs plafonds
+ok 6 - Sur vingt saisons, les centres gardent des Crabos à chaque poste sans dépasser leurs plafonds
+  ---
+  duration_ms: 56.060395
+  type: 'test'
+  ...
+# Subtest: Rapport mensuel du responsable : progrès, jeunes au niveau pro, blessures longues
+ok 7 - Rapport mensuel du responsable : progrès, jeunes au niveau pro, blessures longues
+  ---
+  duration_ms: 1.654761
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.729435
+CD_CPU_PROFILE suite=tests/academy-intake.cjs user_s=0.16 system_s=0.00 wall_s=0.12 cpu_pct=140% max_rss_kb=63528
+PASS tests/academy-intake.cjs (0 s)
+::endgroup::
+::group::tests/world-academy-intake-prodigy.cjs
+TAP version 13
+# Subtest: La génération plafonnée conserve le prodige tiré parmi tous les candidats
+ok 1 - La génération plafonnée conserve le prodige tiré parmi tous les candidats
+  ---
+  duration_ms: 10039.186352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10043.80828
+CD_CPU_PROFILE suite=tests/world-academy-intake-prodigy.cjs user_s=13.29 system_s=0.49 wall_s=10.39 cpu_pct=132% max_rss_kb=761588
+PASS tests/world-academy-intake-prodigy.cjs (11 s)
+::endgroup::
+::group::tests/choix-formation.cjs
+Vrais choix : semaine, accompagnement, spécialisation, stage, convoités, éducateurs ; anciennes carrières inchangées.
+CD_CPU_PROFILE suite=tests/choix-formation.cjs user_s=405.16 system_s=28.60 wall_s=320.59 cpu_pct=135% max_rss_kb=4152068
+PASS tests/choix-formation.cjs (320 s)
+::endgroup::
+::group::tests/formation-fees.cjs
+TAP version 13
+# Subtest: Barème : 90 000 € pour un jeune ordinaire, plus pour un fort potentiel, double sous contrat Espoir
+ok 1 - Barème : 90 000 € pour un jeune ordinaire, plus pour un fort potentiel, double sous contrat Espoir
+  ---
+  duration_ms: 9555.856129
+  type: 'test'
+  ...
+# Subtest: Un autre club paie le club formateur, le club formateur qui le réengage ne paie rien
+ok 2 - Un autre club paie le club formateur, le club formateur qui le réengage ne paie rien
+  ---
+  duration_ms: 8933.193186
+  type: 'test'
+  ...
+# Subtest: Le club joué voit l’indemnité dans la prime et l’ordinateur la paie à la signature
+ok 3 - Le club joué voit l’indemnité dans la prime et l’ordinateur la paie à la signature
+  ---
+  duration_ms: 8963.460369
+  type: 'test'
+  ...
+# Subtest: Fenêtre de deux saisons et validation stricte
+ok 4 - Fenêtre de deux saisons et validation stricte
+  ---
+  duration_ms: 9235.376048
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36696.195539
+CD_CPU_PROFILE suite=tests/formation-fees.cjs user_s=47.13 system_s=1.87 wall_s=37.32 cpu_pct=131% max_rss_kb=2635608
+PASS tests/formation-fees.cjs (38 s)
+::endgroup::
+::group::tests/reprise-journal-banc-marque.cjs
+Journal marqué : 14 lignes rejouées avec le banc v1, graine et carrière identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-marque.cjs user_s=120.53 system_s=4.50 wall_s=97.69 cpu_pct=127% max_rss_kb=3255840
+PASS tests/reprise-journal-banc-marque.cjs (97 s)
+::endgroup::

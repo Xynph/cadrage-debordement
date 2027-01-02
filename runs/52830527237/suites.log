@@ -1,0 +1,318 @@
+::group::tests/nego-contrepartie.cjs
+grand club 20 sans 0.098 → 0.000 · avec 0.211 → 0.211
+club moyen 21 sans 0.136 → 0.000 · avec 0.258 → 0.258
+petit club 22 sans 0.112 → 0.000 · avec 0.244 → 0.244
+TAP version 13
+# Subtest: Sans contrepartie presque rien, avec contrepartie comme avant : grand club
+ok 1 - Sans contrepartie presque rien, avec contrepartie comme avant : grand club
+  ---
+  duration_ms: 17327.336172
+  type: 'test'
+  ...
+# Subtest: Sans contrepartie presque rien, avec contrepartie comme avant : club moyen
+ok 2 - Sans contrepartie presque rien, avec contrepartie comme avant : club moyen
+  ---
+  duration_ms: 16008.986659
+  type: 'test'
+  ...
+# Subtest: Sans contrepartie presque rien, avec contrepartie comme avant : petit club
+ok 3 - Sans contrepartie presque rien, avec contrepartie comme avant : petit club
+  ---
+  duration_ms: 15680.81781
+  type: 'test'
+  ...
+# Subtest: Répliques : assez de tournures, sans doublon
+ok 4 - Répliques : assez de tournures, sans doublon
+  ---
+  duration_ms: 0.263584
+  type: 'test'
+  ...
+# Subtest: Ancienne ligne de journal : rejouée avec l’ancienne règle ; ligne neuve : même suite
+ok 5 - Ancienne ligne de journal : rejouée avec l’ancienne règle ; ligne neuve : même suite
+  ---
+  duration_ms: 64523.002331
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113696.59438
+CD_CPU_PROFILE suite=tests/nego-contrepartie.cjs user_s=140.98 system_s=8.01 wall_s=114.47 cpu_pct=130% max_rss_kb=3928980
+PASS tests/nego-contrepartie.cjs (115 s)
+::endgroup::
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.370925
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 32294.597035
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 24579.047305
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 33231.916083
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 20612.363185
+  type: 'test'
+  ...
+# Subtest: Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+ok 6 - Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+  ---
+  duration_ms: 26140.01441
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136870.663841
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=158.49 system_s=9.56 wall_s=137.38 cpu_pct=122% max_rss_kb=3196776
+PASS tests/nego-donnant.cjs (137 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.995807
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.920706
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.125789
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.621709
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 170094.5034
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170107.025471
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=193.48 system_s=10.41 wall_s=170.59 cpu_pct=119% max_rss_kb=3061776
+PASS tests/courrier-classe.cjs (171 s)
+::endgroup::
+::group::tests/budget-salaires-saison.cjs
+TAP version 13
+# Subtest: Refus : la saison jugée est nommée quand ce n’est pas celle en cours
+ok 1 - Refus : la saison jugée est nommée quand ce n’est pas celle en cours
+  ---
+  duration_ms: 0.763733
+  type: 'test'
+  ...
+# Subtest: Achat pour la saison suivante : accepté sur les départs signés, jamais deux fois le même argent
+ok 2 - Achat pour la saison suivante : accepté sur les départs signés, jamais deux fois le même argent
+  ---
+  duration_ms: 87401.598962
+  type: 'test'
+  ...
+# Subtest: Négociation d’un achat : saison jugée, ce qui restera, signature refusée ; vente conclue et prêté rendu déduits
+ok 3 - Négociation d’un achat : saison jugée, ce qui restera, signature refusée ; vente conclue et prêté rendu déduits
+  ---
+  duration_ms: 35830.005099
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123240.643656
+CD_CPU_PROFILE suite=tests/budget-salaires-saison.cjs user_s=146.59 system_s=9.29 wall_s=123.72 cpu_pct=125% max_rss_kb=3919040
+PASS tests/budget-salaires-saison.cjs (123 s)
+::endgroup::
+::group::tests/role-promis-rejeu.cjs
+TAP version 13
+# Subtest: Journal : carrière marquée reprise à l’identique, sanction comprise
+ok 1 - Journal : carrière marquée reprise à l’identique, sanction comprise
+  ---
+  duration_ms: 187888.108938
+  type: 'test'
+  ...
+# Subtest: Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+ok 2 - Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+  ---
+  duration_ms: 191544.695602
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 379442.130841
+CD_CPU_PROFILE suite=tests/role-promis-rejeu.cjs user_s=446.77 system_s=22.27 wall_s=379.95 cpu_pct=123% max_rss_kb=3757768
+PASS tests/role-promis-rejeu.cjs (380 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 27462.351727
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 16344.690648
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 32842.40748
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76656.70804
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=89.62 system_s=5.76 wall_s=77.16 cpu_pct=123% max_rss_kb=3307924
+PASS tests/demande-unique-recrue.cjs (77 s)
+::endgroup::
+::group::tests/salaire-annonce-recrue.cjs
+TAP version 13
+# Subtest: Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+ok 1 - Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+  ---
+  duration_ms: 202272.187361
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202279.576822
+CD_CPU_PROFILE suite=tests/salaire-annonce-recrue.cjs user_s=231.66 system_s=13.68 wall_s=202.81 cpu_pct=120% max_rss_kb=3260484
+PASS tests/salaire-annonce-recrue.cjs (203 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=271.03 system_s=9.94 wall_s=219.92 cpu_pct=127% max_rss_kb=3285812
+PASS tests/reprise-journal-barrage-japon.cjs (220 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 4738 contrôles
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+not ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 72382.492724
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nego-donnant.cjs:50:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'réplique entière à 1280 : « Vous donnez un peu et vous reprenez beaucoup. » (314 / 309)',
+    +   'réplique entière à 1280 : « Il prend ce que vous offrez, pas ce que vous demandez. » (355 / 309)',
+    +   'réplique entière à 1280 : « Promettez-lui une place dans la rotation, on reverra le salaire. » (390 / 309)',
+    +   "réplique entière à 1280 : « Ce qu'il veut, c'est du jeu : une place dans la rotation. » (338 / 309)",
+    +   'réplique entière à 1280 : « Pour une place dans la rotation, il ferait un effort. » (315 / 309)',
+    +   'réplique entière à 1280 : « 12 500 € tout de suite, et moins chaque semaine. » (318 / 309)'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'réplique entière à 1280 : « Vous donnez un peu et vous reprenez beaucoup. » (314 / 309)'
+    1: 'réplique entière à 1280 : « Il prend ce que vous offrez, pas ce que vous demandez. » (355 / 309)'
+    2: 'réplique entière à 1280 : « Promettez-lui une place dans la rotation, on reverra le salaire. » (390 / 309)'
+    3: "réplique entière à 1280 : « Ce qu'il veut, c'est du jeu : une place dans la rotation. » (338 / 309)"
+    4: 'réplique entière à 1280 : « Pour une place dans la rotation, il ferait un effort. » (315 / 309)'
+    5: 'réplique entière à 1280 : « 12 500 € tout de suite, et moins chaque semaine. » (318 / 309)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    jouer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nego-donnant.cjs:43:12)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nego-donnant.cjs:51:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72388.212113
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=73.09 system_s=4.15 wall_s=72.89 cpu_pct=105% max_rss_kb=2368988
+::error file=tests/godot-nego-donnant.cjs::Godot : ECHEC (1), durée 73 s, limite 900s
+::endgroup::
+::group::tests/marche-libres-debut-saison.cjs
+Libres de valeur au début de la première saison : OK (8 → 4 → 0 sur 10)
+Place de titulaire exigée, donnée en négociation : OK
+CD_CPU_PROFILE suite=tests/marche-libres-debut-saison.cjs user_s=117.45 system_s=9.43 wall_s=99.03 cpu_pct=128% max_rss_kb=3267604
+PASS tests/marche-libres-debut-saison.cjs (99 s)
+::endgroup::

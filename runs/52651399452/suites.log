@@ -1,0 +1,51 @@
+::group::tests/world-finance-flow-audit-intersaison.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro over a whole season and the start of the next
+ok 1 - Every managed club reconciles to the euro over a whole season and the start of the next
+  ---
+  duration_ms: 7.29598
+  type: 'test'
+  ...
+# Subtest: The season change reconciles every managed club: closing, loans, facilities, dividends, contracts, formation fees, JIFF
+ok 2 - The season change reconciles every managed club: closing, loans, facilities, dividends, contracts, formation fees, JIFF
+  ---
+  duration_ms: 0.361212
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19.321897
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit-intersaison.cjs user_s=711.47 system_s=20.08 wall_s=650.11 cpu_pct=112% max_rss_kb=2814852
+PASS tests/world-finance-flow-audit-intersaison.cjs (650 s)
+::endgroup::
+::group::tests/renfort-premiere-ligne-japon.cjs
+ok renfort-premiere-ligne-japon : 68 +20, 69 +1, 70 +4, 71 +1, 72 +1, 73 +1, 74 +3, 75 +1, 76 +8, 77 +1, 78 +1, 79 +1
+CD_CPU_PROFILE suite=tests/renfort-premiere-ligne-japon.cjs user_s=24.22 system_s=0.69 wall_s=20.68 cpu_pct=120% max_rss_kb=663424
+PASS tests/renfort-premiere-ligne-japon.cjs (21 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=315.81 system_s=11.20 wall_s=255.07 cpu_pct=128% max_rss_kb=3777652
+PASS tests/reprise-journal-barrage-japon.cjs (255 s)
+::endgroup::
+::group::tests/world-mutations-promus.cjs
+PASS mutations des promus : 6 achats, niveau des 23 77.9 → 81.3, rang de force 13 → 13.
+CD_CPU_PROFILE suite=tests/world-mutations-promus.cjs user_s=61.56 system_s=2.08 wall_s=51.25 cpu_pct=124% max_rss_kb=2504696
+PASS tests/world-mutations-promus.cjs (52 s)
+::endgroup::
+::group::tests/masse-clubs-geres.cjs
+masse des clubs gérés : OK (44 dépassements avant la règle, 0 après, 36 recrues d’hiver)
+CD_CPU_PROFILE suite=tests/masse-clubs-geres.cjs user_s=27.80 system_s=1.64 wall_s=23.57 cpu_pct=124% max_rss_kb=1981956
+PASS tests/masse-clubs-geres.cjs (23 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 105 marques, 2219 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.22 system_s=0.09 wall_s=1.18 cpu_pct=111% max_rss_kb=161692
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::

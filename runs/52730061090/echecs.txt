@@ -1,0 +1,12 @@
+Suite inconnue : continuer-arrets
+== suites (9) (code 1)
+not ok 1 - Carrière : la fiche du manager
+    FAIL: Texte entier « Au sommet » (70 > 57) · (1280, 720)
+    FAIL: Texte entier « Réputation : Objectif dépassé 2029 +8 · Challenge gagné 2028 +5 · Renvoi 2030 −3 » (500 > 398) · (1280, 720)
+    FAIL: Texte entier « Au sommet » (117 > 115) · (2560, 1440)
+    FAIL: Texte entier « Au sommet » (91 > 86) · (1920, 1080)
+  name: 'AssertionError'
+::error file=tests/godot-carriere-fiche.cjs::Godot : ECHEC (1), durée 48 s, limite 900s
+not ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  name: 'AssertionError'
+::error file=tests/season-recap.cjs::Godot : ECHEC (1), durée 332 s, limite 954s

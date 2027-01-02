@@ -1,0 +1,219 @@
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.325865
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 35047.214695
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 27089.469069
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 35651.829335
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 22657.778371
+  type: 'test'
+  ...
+# Subtest: Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+ok 6 - Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+  ---
+  duration_ms: 28955.198933
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149413.959093
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=165.53 system_s=10.13 wall_s=149.99 cpu_pct=117% max_rss_kb=3112664
+PASS tests/nego-donnant.cjs (150 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 114 marques, 2408 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.19 system_s=0.11 wall_s=1.18 cpu_pct=109% max_rss_kb=158472
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/vente-joueurs.cjs
+clôture de semaine : sans liste 9667 ms, avec 5 joueurs proposés 10379 ms (7 offres, 2 spontanée ; surcoûts des 3 mesures : 712 / 1422 / 1444 ms)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/budget-salaires-saison.cjs
+TAP version 13
+# Subtest: Refus : la saison jugée est nommée quand ce n’est pas celle en cours
+ok 1 - Refus : la saison jugée est nommée quand ce n’est pas celle en cours
+  ---
+  duration_ms: 0.762767
+  type: 'test'
+  ...
+# Subtest: Achat pour la saison suivante : accepté sur les départs signés, jamais deux fois le même argent
+ok 2 - Achat pour la saison suivante : accepté sur les départs signés, jamais deux fois le même argent
+  ---
+  duration_ms: 94694.555589
+  type: 'test'
+  ...
+# Subtest: Négociation d’un achat : saison jugée, ce qui restera, signature refusée ; vente conclue et prêté rendu déduits
+ok 3 - Négociation d’un achat : saison jugée, ce qui restera, signature refusée ; vente conclue et prêté rendu déduits
+  ---
+  duration_ms: 38204.735975
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132908.094194
+CD_CPU_PROFILE suite=tests/budget-salaires-saison.cjs user_s=148.18 system_s=10.21 wall_s=133.53 cpu_pct=118% max_rss_kb=3516404
+PASS tests/budget-salaires-saison.cjs (134 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 3692 contrôles
+Captures : /tmp/tmp.Z8mxvbsNb4/suite.CJ97O5/rl27-nego-donnant-captures-5aUM5c
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 68349.77479
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68355.203857
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=68.20 system_s=4.83 wall_s=68.90 cpu_pct=105% max_rss_kb=2361964
+PASS tests/godot-nego-donnant.cjs (69 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.Z8mxvbsNb4/suite.Ljb3vK/rl27-vente-captures-v5HHrt
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 58066.326288
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58073.929705
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=59.65 system_s=4.70 wall_s=58.63 cpu_pct=109% max_rss_kb=2616540
+PASS tests/godot-vente-joueurs.cjs (58 s)
+::endgroup::
+::group::tests/demande-unique-recrue.cjs
+TAP version 13
+# Subtest: Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+ok 1 - Affiché = demandé : liste « Entre clubs », recherche ciblée et agent (Pacifique, Top 14)
+  ---
+  duration_ms: 30362.62106
+  type: 'test'
+  ...
+# Subtest: Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+ok 2 - Demande ≥ salaire actuel pour tout joueur sous contrat ailleurs ; libres sans plancher
+  ---
+  duration_ms: 18360.125409
+  type: 'test'
+  ...
+# Subtest: Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+ok 3 - Libre signé : aucun courrier à club invalide, la semaine suivante s’ouvre
+  ---
+  duration_ms: 37151.847725
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85881.989893
+CD_CPU_PROFILE suite=tests/demande-unique-recrue.cjs user_s=94.61 system_s=6.40 wall_s=86.47 cpu_pct=116% max_rss_kb=3332604
+PASS tests/demande-unique-recrue.cjs (87 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=285.41 system_s=11.11 wall_s=243.06 cpu_pct=121% max_rss_kb=3276180
+PASS tests/reprise-journal-barrage-japon.cjs (243 s)
+::endgroup::
+::group::tests/role-promis-rejeu.cjs
+TAP version 13
+# Subtest: Journal : carrière marquée reprise à l’identique, sanction comprise
+ok 1 - Journal : carrière marquée reprise à l’identique, sanction comprise
+  ---
+  duration_ms: 210574.499693
+  type: 'test'
+  ...
+# Subtest: Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+ok 2 - Journal : carrière sans la marque reprise à l’identique, sans sanction, même si le jeu est lancé avec
+  ---
+  duration_ms: 222279.844106
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 432863.601552
+CD_CPU_PROFILE suite=tests/role-promis-rejeu.cjs user_s=485.58 system_s=24.73 wall_s=433.45 cpu_pct=117% max_rss_kb=3614680
+PASS tests/role-promis-rejeu.cjs (433 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1799 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 39819.70925
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39825.577455
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=46.11 system_s=3.41 wall_s=39.85 cpu_pct=124% max_rss_kb=1797816
+PASS tests/godot-fiche-joueur.cjs (40 s)
+::endgroup::

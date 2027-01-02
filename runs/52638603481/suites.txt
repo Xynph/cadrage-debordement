@@ -1,0 +1,7 @@
+tests/rejeu-integral-barrage-japon.cjs
+tests/pyramide-stable.cjs
+tests/budget-transferts.cjs
+tests/rejeu-journal-accord.cjs
+tests/sauvegarde-idempotente.cjs
+tests/bilan-declin-reprise-monde.cjs
+tests/formation-prodiges-15ans.cjs

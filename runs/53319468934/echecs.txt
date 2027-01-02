@@ -1,0 +1,16 @@
+== suites (7) (code 1)
+not ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+    Error: Mémoire de projection périmée : interclubMarket.
+  name: 'AssertionError'
+::error file=tests/reactivite-projection-verification.cjs::Godot : ECHEC (1), durée 53 s, limite 900s
+not ok 1 - Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+    Error: Mémoire de projection périmée : interclubMarket.
+  name: 'AssertionError'
+::error file=tests/reactivite-projection-verification-semaines.cjs::Godot : ECHEC (1), durée 105 s, limite 900s
+not ok 1 - Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+    Error: Mémoire de projection périmée : interclubMarket.
+  name: 'AssertionError'
+::error file=tests/reactivite-projection-verification-direct.cjs::Godot : ECHEC (1), durée 111 s, limite 900s

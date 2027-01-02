@@ -1,0 +1,127 @@
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 61475.449625
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61482.803366
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=69.24 system_s=3.34 wall_s=61.51 cpu_pct=118% max_rss_kb=1835120
+PASS tests/godot-formation-da.cjs (62 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1800 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 45433.277961
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45440.575467
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=53.14 system_s=4.06 wall_s=45.47 cpu_pct=125% max_rss_kb=1746444
+PASS tests/godot-fiche-joueur.cjs (45 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 75562.488646
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75569.938521
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=78.90 system_s=3.60 wall_s=75.60 cpu_pct=109% max_rss_kb=1827524
+PASS tests/godot-club-da.cjs (76 s)
+::endgroup::
+::group::tests/godot-dans-le-monde.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DANS LE MONDE : 621 contrôles ; 0 échec
+TAP version 13
+# Subtest: Dans le monde : images des actus, articles signés, clics
+ok 1 - Dans le monde : images des actus, articles signés, clics
+  ---
+  duration_ms: 5670.256076
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5677.293831
+CD_CPU_PROFILE suite=tests/godot-dans-le-monde.cjs user_s=4.96 system_s=0.34 wall_s=5.71 cpu_pct=92% max_rss_kb=388396
+PASS tests/godot-dans-le-monde.cjs (6 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 73001.002228
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73008.2246
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=80.19 system_s=4.80 wall_s=73.04 cpu_pct=116% max_rss_kb=1771416
+PASS tests/godot-composition.cjs (73 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17939 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 351452.081645
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 351459.327354
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=535.74 system_s=20.60 wall_s=351.49 cpu_pct=158% max_rss_kb=1872848
+PASS tests/godot-bureau-c2.cjs (351 s)
+::endgroup::

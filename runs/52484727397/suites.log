@@ -1,0 +1,255 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=83
+CD_PREPARATION groupe=direct wall_s=96
+Carrières partagées du lot : 96 s
+::group::tests/consignes-capitaine.cjs
+TAP version 13
+# Subtest: Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+ok 1 - Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+  ---
+  duration_ms: 65863.608882
+  type: 'test'
+  ...
+# Subtest: Sur pénalité : choisi avant le match, appliqué au coup d’envoi (dirigé ou confié), le changement en match vaut pour ce match
+ok 2 - Sur pénalité : choisi avant le match, appliqué au coup d’envoi (dirigé ou confié), le changement en match vaut pour ce match
+  ---
+  duration_ms: 80057.797043
+  type: 'test'
+  ...
+# Subtest: Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+ok 3 - Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+  ---
+  duration_ms: 48380.092405
+  type: 'test'
+  ...
+# Subtest: Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+ok 4 - Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+  ---
+  duration_ms: 60641.349564
+  type: 'test'
+  ...
+# Subtest: Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+ok 5 - Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+  ---
+  duration_ms: 103873.172149
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 358825.011404
+CD_CPU_PROFILE suite=tests/consignes-capitaine.cjs user_s=410.32 system_s=26.66 wall_s=359.33 cpu_pct=121% max_rss_kb=3297512
+PASS tests/consignes-capitaine.cjs (359 s)
+::endgroup::
+::group::tests/direct-passif-equilibre.cjs
+PASS premier match, 120 fois : déléguer 1.8, ordinateur 1.5 point face à « je dirige » passif ; déroutes 22 %
+CD_CPU_PROFILE suite=tests/direct-passif-equilibre.cjs user_s=252.59 system_s=6.79 wall_s=211.22 cpu_pct=122% max_rss_kb=2905140
+PASS tests/direct-passif-equilibre.cjs (211 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 97 marques, 2051 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.71 system_s=0.10 wall_s=0.71 cpu_pct=113% max_rss_kb=161928
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 52986.843594
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52992.303288
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=63.07 system_s=3.93 wall_s=53.76 cpu_pct=124% max_rss_kb=2825164
+PASS tests/reprise-base-dettes-monde.cjs (54 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 50338.448402
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50356.517333
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=58.89 system_s=5.30 wall_s=51.09 cpu_pct=125% max_rss_kb=3343460
+PASS tests/effets-simules-rejeu-main.cjs (51 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.9 min, préparations comprises), 10 en PR ; 470 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=15.74 system_s=1.29 wall_s=16.36 cpu_pct=104% max_rss_kb=146676
+PASS tests/ci-godot-nuit.cjs (16 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 59/56/58/60/60/55/63/61 -> 39/40/41/42/44/39/40/43 min
+ci-shard-replay PASS : pic rejoué 10×2 89/89/89/92/90/87/90/92 min -> 23×3 39/40/41/42/44/39/40/43 min (estimation, pas une mesure) ; 1788 suites, 470 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=40.64 system_s=3.08 wall_s=42.64 cpu_pct=102% max_rss_kb=156324
+PASS tests/ci-shard-replay.cjs (43 s)
+::endgroup::
+::group::tests/godot-consignes-capitaine.cjs
+TAP version 13
+# Subtest: Capitaines et consignes de match gardées : Effectif, Composition, Préparation, fenêtre du match (carrière Monde)
+ok 1 - Capitaines et consignes de match gardées : Effectif, Composition, Préparation, fenêtre du match (carrière Monde)
+  ---
+  duration_ms: 46309.678691
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46313.863565
+CD_CPU_PROFILE suite=tests/godot-consignes-capitaine.cjs user_s=54.93 system_s=4.89 wall_s=46.34 cpu_pct=129% max_rss_kb=1821432
+PASS tests/godot-consignes-capitaine.cjs (46 s)
+::endgroup::
+::group::tests/godot-consignes-match.cjs
+CONSIGNES_MATCH minute 52 atteinte en 36 s
+CONSIGNES_MATCH 36 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-consignes-match.cjs user_s=381.07 system_s=14.37 wall_s=134.11 cpu_pct=294% max_rss_kb=1843504
+PASS tests/godot-consignes-match.cjs (134 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 115385.100711
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115389.000622
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=99.30 system_s=2.73 wall_s=115.41 cpu_pct=88% max_rss_kb=1417996
+PASS tests/godot-plancher-tous-ecrans-720.cjs (116 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.zLjwDAqyLe/suite.T4avRv/cd-preparation-ecran-Ys2E8e
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=94.45 system_s=4.81 wall_s=123.76 cpu_pct=80% max_rss_kb=1774108
+PASS tests/godot-preparation-ecran.cjs (124 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 152.3193), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 168.4271), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.98126), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 190.643), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 210.7493), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 54.16404), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 228.9326), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 253.0388), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 65.30257), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.zLjwDAqyLe/suite.D79kDe/cd-preparation-tabs-yWqDFQ
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=61.21 system_s=6.47 wall_s=62.84 cpu_pct=107% max_rss_kb=2039016
+PASS tests/godot-preparation-tabs.cjs (63 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.zLjwDAqyLe/suite.8XqhYl/oval-immersive08-WvOpMo
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=188.94 system_s=14.48 wall_s=187.92 cpu_pct=108% max_rss_kb=1919724
+PASS tests/godot-immersive08.cjs (187 s)
+::endgroup::

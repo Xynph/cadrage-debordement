@@ -1,0 +1,131 @@
+CD_PREPARATION groupe=direct wall_s=110
+Carrières partagées du lot : 110 s
+::group::tests/match-commentaire.cjs
+TAP version 13
+phrases 1175 {"essais.ouvre":38,"essais.creuse":125,"essais.double":36,"buts.reduit":115,"buts.creuse":185,"essais.reduit":73,"essais.devant":54,"buts.devant":20,"autres.jaune":150,"autres.manque":143,"essais.bonus":53,"autres.essaiPenalite":9,"buts.ouvre":48,"buts.egal":12,"buts.drop":3,"essais.devantFin":2,"essais.melee":26,"essais.maul":48,"autres.rouge":10,"essais.egal":12,"essais.course":3,"essais.triple":4,"essais.egalFin":1,"buts.egalFin":2,"buts.devantFin":3}
+fins serrées 29/96, enjeux 484, minutes ralenties par match serré 9.2
+CVX-VMX (camp 0) 71′ 10,13 « 3 points à refaire : au pied pour égaliser, à la main pour mener »
+CVX-VMX (camp 0) 73′ 13,13 « Une pénalité suffirait à faire la différence »
+CVX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 71′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 77′ 20,13 « 7 points d’avance : une pénalité nous mettrait à plus d’un essai transformé »
+PCX-VMX (camp 0) 80′ 20,13 « Plus de chrono, il reste à finir proprement »
+VMX-NCX (camp 1) 74′ 17,24 « Un essai transformé, et tout serait à refaire »
+VMX-NCX (camp 1) 78′ 17,24 « Nous tenons 7 points, VMX peut encore égaliser »
+VMX-NCX (camp 1) 81′ 17,24 « Temps écoulé, 7 points d’avance : encore une action à tenir »
+LOX-VMX (camp 0) 70′ 20,20 « Un drop, une pénalité : tout peut se jouer au pied »
+LOX-VMX (camp 0) 78′ 20,20 « À égalité, la moindre faute peut coûter le match »
+LOX-VMX (camp 0) 80′ 20,20 « Dernier ballon, et personne devant »
+MGX-VMX (camp 0) 70′ 16,9 « VMX est à un essai transformé de l’égalité »
+LCX-VMX (camp 0) 70′ 23,24 « VMX ne tient qu’à 1 point »
+VMX-MGX (camp 1) 70′ 24,17 « Un essai transformé pour égaliser »
+CTR-VMX (camp 0) 70′ 15,19 « Un essai, même sans la transformation, nous met devant »
+CTR-VMX (camp 0) 77′ 15,19 « VMX mène de 4 points, un essai renverse tout »
+PDX-NCX (camp 1) 71′ 30,27 « 3 points à refaire : au pied pour égaliser, à la main pour mener »
+PDX-NCX (camp 1) 77′ 30,27 « PDX n’a que 3 points d’avance, un essai renverse tout »
+PDX-NCX (camp 1) 80′ 30,27 « Temps écoulé, 3 points de retard : dernière chance »
+BER-TCX (camp 0) 70′ 28,22 « TCX doit marquer et transformer pour passer devant »
+BER-TCX (camp 0) 77′ 28,22 « 6 points d’avance : l’essai seul ne suffirait pas à TCX »
+BER-TCX (camp 0) 80′ 28,22 « La sirène a sonné : un ballon mort et nous gagnons »
+LOX-BER (camp 1) 72′ 30,27 « Menés de 3 points : un tir réussi et c’est l’égalité »
+LOX-BER (camp 1) 78′ 37,34 « Un essai, et nous sommes devant »
+LOX-BER (camp 1) 80′ 37,34 « Temps écoulé, 3 points de retard : dernière chance »
+CVX-BNR (camp 1) 74′ 19,17 « Une pénalité nous ferait passer devant »
+CVX-BNR (camp 1) 77′ 24,17 « Menés de 7 points, l’égalité est à une action »
+PCX-TCX (camp 0) 70′ 25,29 « TCX mène de 4 points, un essai renverse tout »
+PCX-TCX (camp 0) 73′ 30,29 « 1 point d’avance, TCX peut nous dépasser au pied »
+# Subtest: Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+not ok 1 - Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+  ---
+  duration_ms: 20309.386647
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-commentaire.cjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    56 phrases fausses
+    + actual - expected
+    
+    + [
+    +   'LOX-VMX 7′ 7,0→14,0 « LOX mène maintenant de 14 points, essai de Joueur lnr:954 » : texte mal rempli',
+    +   'LOX-VMX 39′ 35,0→35,3 « Joueur lnr:1426 ramène VMX à 32 points » : pas devant',
+    +   'PBX-VMX 33′ 13,3→20,3 « VMX cède encore, Joueur lnr:440 aplatit » : texte mal rempli',
+    +   'VMX-BNR 39′ 0,17→3,17 « Joueur lnr:2527 ramène VMX à 14 points » : pas devant',
+    +   'MGX-VMX 25′ 8,0→15,0 « VMX cède encore, Joueur lnr:350 aplatit » : texte mal rempli',
+    +   'VMX-PDX 44′ 7,14→7,21 « VMX cède encore, Joueur lnr:1829 aplatit » : texte mal rempli',
+    +   'VMX-LOX 35′ 10,18→10,25 « VMX cède encore, Joueur lnr:969 aplatit » : texte mal rempli',
+    +   'VMX-LOX 59′ 10,46→13,46 « Joueur lnr:1426 ramène VMX à 33 points » : pas devant'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'LOX-VMX 7′ 7,0→14,0 « LOX mène maintenant de 14 points, essai de Joueur lnr:954 » : texte mal rempli'
+    1: 'LOX-VMX 39′ 35,0→35,3 « Joueur lnr:1426 ramène VMX à 32 points » : pas devant'
+    2: 'PBX-VMX 33′ 13,3→20,3 « VMX cède encore, Joueur lnr:440 aplatit » : texte mal rempli'
+    3: 'VMX-BNR 39′ 0,17→3,17 « Joueur lnr:2527 ramène VMX à 14 points » : pas devant'
+    4: 'MGX-VMX 25′ 8,0→15,0 « VMX cède encore, Joueur lnr:350 aplatit » : texte mal rempli'
+    5: 'VMX-PDX 44′ 7,14→7,21 « VMX cède encore, Joueur lnr:1829 aplatit » : texte mal rempli'
+    6: 'VMX-LOX 35′ 10,18→10,25 « VMX cède encore, Joueur lnr:969 aplatit » : texte mal rempli'
+    7: 'VMX-LOX 59′ 10,46→13,46 « Joueur lnr:1426 ramène VMX à 33 points » : pas devant'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-commentaire.cjs:51:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+ok 2 - Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+  ---
+  duration_ms: 120.768556
+  type: 'test'
+  ...
+# Subtest: Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+ok 3 - Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+  ---
+  duration_ms: 16.19911
+  type: 'test'
+  ...
+# Subtest: Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+not ok 4 - Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+  ---
+  duration_ms: 57.152333
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-commentaire.cjs:104:1'
+  failureType: 'testCodeFailure'
+  error: 'même tournure à la suite d’un match à l’autre : 56/479'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-commentaire.cjs:118:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+ok 5 - Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+  ---
+  duration_ms: 15.213741
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 3
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20530.080314
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-commentaire.cjs user_s=48.81 system_s=1.96 wall_s=20.57 cpu_pct=246% max_rss_kb=1079752
+::error file=tests/match-commentaire.cjs::Godot : ECHEC (1), durée 20 s, limite 900s
+::endgroup::
+::group::tests/match-direct.cjs

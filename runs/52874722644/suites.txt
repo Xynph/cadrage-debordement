@@ -1,0 +1,2 @@
+tests/pack-partout.cjs
+tests/ci-shard-replay.cjs

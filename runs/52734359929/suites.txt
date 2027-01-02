@@ -1,0 +1,9 @@
+tests/godot-bassin-recrutement.cjs
+tests/godot-centre-720.cjs
+tests/godot-centre-centres.cjs
+tests/godot-centre-compact.cjs
+tests/godot-centre-filieres.cjs
+tests/godot-centre-generations.cjs
+tests/godot-centre-parcours-fenetre.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-formation-da.cjs

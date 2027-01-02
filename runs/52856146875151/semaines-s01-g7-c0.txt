@@ -1,0 +1,1 @@
+{"etat":null,"jours":14,"depuis":"2026-10-05","appuis":11,"genres":{"conversation":1,"info:veille":2,"match":2,"rendez_vous":2,"info:groupe":1,"info:courrier":3},"medianeMs":3001,"maxMs":6431,"exportOctets":16493452,"refus":[]}

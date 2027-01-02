@@ -1,0 +1,7 @@
+::group::tests/visages-jeunes-saison.cjs
+création moins de 20 ans 6464 sans visage jeune 0 [] visages changés 0 suivis 6444
+CHANGE fin de saison {"a":"depth-93-1-2:j189","n":"Mathéo Guiraud","age":19,"r":45,"pos":"Centre"} {"a":"depth-93-1-2:j17","n":"Mathéo Guiraud","age":19,"r":45,"pos":"Deuxième ligne","club":93}
+fin de saison moins de 20 ans 6467 sans visage jeune 0 [] visages changés 1 suivis 6482
+saison 2 moins de 20 ans 6416 sans visage jeune 0 [] visages changés 1 suivis 8154
+::error file=tests/visages-jeunes-saison.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

@@ -1,0 +1,398 @@
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 12 → 12
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 12 (avant 16 et 6).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=55.54 system_s=1.40 wall_s=47.32 cpu_pct=120% max_rss_kb=1757848
+PASS tests/world-division-changee.cjs (47 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 88 marques, 1862 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.96 system_s=0.09 wall_s=0.92 cpu_pct=114% max_rss_kb=163264
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/marche-libres-debut-saison.cjs
+Libres de valeur au début de la première saison : OK (7 → 4 → 0 sur 10)
+Place de titulaire exigée, donnée en négociation : OK
+CD_CPU_PROFILE suite=tests/marche-libres-debut-saison.cjs user_s=134.07 system_s=10.08 wall_s=112.81 cpu_pct=127% max_rss_kb=3251964
+PASS tests/marche-libres-debut-saison.cjs (113 s)
+::endgroup::
+::group::tests/ai-roster-cycle.cjs
+{"passed":true,"realSeasons":12,"recruited":78,"promoted":267,"released":304,"retired":24,"minimumCash":5448619,"maximumCash":125038743,"checks":["contracts and fees","market windows","debts and wage limits","academy cohorts","rugby lineup","old save opt-in","live lock","corrupt saves","actual rugby fixtures","twelve seasons","real league hierarchy","financial and player invariants"]}
+CD_CPU_PROFILE suite=tests/ai-roster-cycle.cjs user_s=112.57 system_s=0.99 wall_s=104.78 cpu_pct=108% max_rss_kb=298996
+PASS tests/ai-roster-cycle.cjs (105 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 2.113889
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 40093.165546
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 38874.150364
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 77208.685973
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 33435.085548
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189624.926066
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=218.90 system_s=13.89 wall_s=190.19 cpu_pct=122% max_rss_kb=3478476
+PASS tests/affaires-transferts.cjs (190 s)
+::endgroup::
+::group::tests/affaires-concurrence.cjs
+TAP version 13
+# Subtest: Réglages de la concurrence et ancienne sauvegarde (sans rival ni surprises) toujours valide
+ok 1 - Réglages de la concurrence et ancienne sauvegarde (sans rival ni surprises) toujours valide
+  ---
+  duration_ms: 1.689762
+  type: 'test'
+  ...
+# Subtest: Concurrence : surprise déterministe, surenchère gagnante puis perdante, retrait, joueur pris ailleurs, pas de fuite
+ok 2 - Concurrence : surprise déterministe, surenchère gagnante puis perdante, retrait, joueur pris ailleurs, pas de fuite
+  ---
+  duration_ms: 60296.123245
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60311.950092
+CD_CPU_PROFILE suite=tests/affaires-concurrence.cjs user_s=65.80 system_s=4.36 wall_s=60.83 cpu_pct=115% max_rss_kb=2729156
+PASS tests/affaires-concurrence.cjs (61 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 65367.100041
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65387.375181
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=79.91 system_s=6.31 wall_s=66.30 cpu_pct=130% max_rss_kb=3272872
+PASS tests/effets-simules-rejeu-main.cjs (66 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 71986.527358
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71994.748236
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=90.09 system_s=4.59 wall_s=72.93 cpu_pct=129% max_rss_kb=2948508
+PASS tests/reprise-base-dettes-monde.cjs (73 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 55657.721635
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55664.845049
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=68.44 system_s=3.44 wall_s=56.60 cpu_pct=127% max_rss_kb=2834992
+PASS tests/banc-ancienne-carriere-calendrier.cjs (57 s)
+::endgroup::
+::group::tests/devenus-passages.cjs
+TAP version 13
+# Subtest: jeune appelé pour un match : ni arrivée ni départ, toujours du club
+ok 1 - jeune appelé pour un match : ni arrivée ni départ, toujours du club
+  ---
+  duration_ms: 92364.058611
+  type: 'test'
+  ...
+# Subtest: prêté par le club : pas parti, de retour sans mouvement
+ok 2 - prêté par le club : pas parti, de retour sans mouvement
+  ---
+  duration_ms: 165011.370165
+  type: 'test'
+  ...
+# Subtest: « Retraite » seulement quand le jeu la dit : libre puis absent du Monde = destination inconnue
+ok 3 - « Retraite » seulement quand le jeu la dit : libre puis absent du Monde = destination inconnue
+  ---
+  duration_ms: 216148.506559
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 473539.234281
+CD_CPU_PROFILE suite=tests/devenus-passages.cjs user_s=542.81 system_s=31.15 wall_s=474.21 cpu_pct=121% max_rss_kb=3395212
+PASS tests/devenus-passages.cjs (474 s)
+::endgroup::
+::group::tests/histoire-club.cjs
+TAP version 13
+# Subtest: assemblage : saisons d’avant carrière dans l’ordre, archives, trophées, inconnues à null
+ok 1 - assemblage : saisons d’avant carrière dans l’ordre, archives, trophées, inconnues à null
+  ---
+  duration_ms: 2.996782
+  type: 'test'
+  ...
+# Subtest: saison close avant le passage : ligne terminée, rang compté au meilleur rang
+ok 2 - saison close avant le passage : ligne terminée, rang compté au meilleur rang
+  ---
+  duration_ms: 0.322946
+  type: 'test'
+  ...
+# Subtest: Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture
+ok 3 - Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture
+  ---
+  duration_ms: 257728.220802
+  type: 'test'
+  ...
+# Subtest: Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la saison ; sélectionneur sans club ; état abîmé refusé
+ok 4 - Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la saison ; sélectionneur sans club ; état abîmé refusé
+  ---
+  duration_ms: 24330.660865
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 282105.845072
+CD_CPU_PROFILE suite=tests/histoire-club.cjs user_s=331.37 system_s=11.62 wall_s=282.79 cpu_pct=121% max_rss_kb=3668060
+PASS tests/histoire-club.cjs (283 s)
+::endgroup::
+::group::tests/legendes-club.cjs
+# saison 2026-27 : 40 joueurs, 1 départs (1 retraites), 0 adieux, Panthéon 8
+TAP version 13
+# Subtest: assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null
+ok 1 - assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null
+  ---
+  duration_ms: 5.98364
+  type: 'test'
+  ...
+# Subtest: XV et Panthéon : un joueur de la carrière n’est une légende qu’à partir de 50 matchs pour le club
+ok 2 - XV et Panthéon : un joueur de la carrière n’est une légende qu’à partir de 50 matchs pour le club
+  ---
+  duration_ms: 0.698554
+  type: 'test'
+  ...
+# Subtest: départ en cours de saison : la période se ferme aussitôt ; un prêt ne la ferme pas
+ok 3 - départ en cours de saison : la période se ferme aussitôt ; un prêt ne la ferme pas
+  ---
+  duration_ms: 1.470105
+  type: 'test'
+  ...
+# Subtest: arrivée inconnue : jamais de période « -2029 »
+ok 4 - arrivée inconnue : jamais de période « -2029 »
+  ---
+  duration_ms: 0.327235
+  type: 'test'
+  ...
+# Subtest: scène d’adieux : cadre non aligné au dernier match, pas de « 0′ »
+ok 5 - scène d’adieux : cadre non aligné au dernier match, pas de « 0′ »
+  ---
+  duration_ms: 0.399553
+  type: 'test'
+  ...
+# Subtest: « Les cadres » : les deux joueurs de l’effectif qui ont le plus de matchs pour le club
+ok 6 - « Les cadres » : les deux joueurs de l’effectif qui ont le plus de matchs pour le club
+  ---
+  duration_ms: 0.251644
+  type: 'test'
+  ...
+# Subtest: records-historiques.json : légendes lisibles par l’écran
+ok 7 - records-historiques.json : légendes lisibles par l’écran
+  ---
+  duration_ms: 10.318761
+  type: 'test'
+  ...
+# Subtest: Monde : fin de saison, scène d’adieux, passage de saison gardé ; rien d’inventé
+ok 8 - Monde : fin de saison, scène d’adieux, passage de saison gardé ; rien d’inventé
+  ---
+  duration_ms: 130121.014718
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 130159.189317
+CD_CPU_PROFILE suite=tests/legendes-club.cjs user_s=154.39 system_s=6.14 wall_s=130.36 cpu_pct=123% max_rss_kb=2989744
+PASS tests/legendes-club.cjs (130 s)
+::endgroup::
+::group::tests/manager-mobility.cjs
+PASS ancienne carriere : activation absente et bureau visible
+PASS activation volontaire sans salaire ni effectif modifie
+PASS aucune candidature en saison reguliere
+PASS decisions du vrai championnat et refus expliques
+PASS candidature unique et comptes inchanges
+PASS refus financiers et sportifs distincts
+PASS refus volontaire sans effet financier
+PASS confirmation interface puis rendez-vous sauvegarde
+PASS une seule acceptation et annulation avant depart
+PASS export import garde le rendez-vous sans transfert anticipe
+PASS transfert natif effectif en saison 2
+PASS comparaison temoin : aucun transfert argent ni joueur
+PASS centres de formation conserves sans doublon
+PASS ledger source archive et palmares conserve
+PASS V48 reste unique et pas de double remplacement
+PASS reprise et vues natives apres changement
+PASS journee native et rapprochement financier du nouveau club
+PASS rollback integral et stockage non modifie sur erreur
+PASS dix corruptions rejetees par le validateur natif
+PASS ancienne sauvegarde sans V59 non modifiee silencieusement
+PASS trois saisons completes et deux prises de poste
+PASS reprise identique pour meme etat et meme graine du harness
+MANAGER MOBILITY PASS {"engine":"native harness with actual match simulation","passed":22,"checks":["ancienne carriere : activation absente et bureau visible","activation volontaire sans salaire ni effectif modifie","aucune candidature en saison reguliere","decisions du vrai championnat et refus expliques","candidature unique et comptes inchanges","refus financiers et sportifs distincts","refus volontaire sans effet financier","confirmation interface puis rendez-vous sauvegarde","une seule acceptation et annulation avant depart","export import garde le rendez-vous sans transfert anticipe","transfert natif effectif en saison 2","comparaison temoin : aucun transfert argent ni joueur","centres de formation conserves sans doublon","ledger source archive et palmares conserve","V48 reste unique et pas de double remplacement","reprise et vues natives apres changement","journee native et rapprochement financier du nouveau club","rollback integral et stockage non modifie sur erreur","dix corruptions rejetees par le validateur natif","ancienne sauvegarde sans V59 non modifiee silencieusement","trois saisons completes et deux prises de poste","reprise identique pour meme etat et meme graine du harness"],"limitations":["No native Windows test","No automatic firing or unemployed mode","No manager salary or indemnity introduced","Seeded contexts used, no claim of production RNG persistence"]}
+CD_CPU_PROFILE suite=tests/manager-mobility.cjs user_s=41.07 system_s=0.45 wall_s=33.72 cpu_pct=123% max_rss_kb=256460
+PASS tests/manager-mobility.cjs (34 s)
+::endgroup::
+::group::tests/prolongations-staff-engagement-retraite.cjs
+TAP version 13
+# Subtest: Monde : le filet réserve le salaire d’un joueur sous contrat pour sa dernière saison
+ok 1 - Monde : le filet réserve le salaire d’un joueur sous contrat pour sa dernière saison
+  ---
+  duration_ms: 37918.029255
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37924.189891
+CD_CPU_PROFILE suite=tests/prolongations-staff-engagement-retraite.cjs user_s=45.76 system_s=1.88 wall_s=38.49 cpu_pct=123% max_rss_kb=2462656
+PASS tests/prolongations-staff-engagement-retraite.cjs (38 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-decisions.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+ok 1 - Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 72247.994458
+  type: 'test'
+  ...
+# Subtest: Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+ok 2 - Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 72046.205163
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+ok 3 - Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+  ---
+  duration_ms: 37963.918778
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182292.806211
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-decisions.cjs user_s=221.64 system_s=8.44 wall_s=182.87 cpu_pct=125% max_rss_kb=3463536
+PASS tests/reprise-ancien-journal-decisions.cjs (183 s)
+::endgroup::
+::group::tests/reprise-prolongations-staff-monde.cjs
+TAP version 13
+# Subtest: Monde : la prolongation de mars journalisée par main est reprise avec son débit
+ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  ---
+  duration_ms: 12112.933982
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+ok 2 - Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+  ---
+  duration_ms: 23869.145291
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82918.695793
+CD_CPU_PROFILE suite=tests/reprise-prolongations-staff-monde.cjs user_s=99.87 system_s=4.58 wall_s=83.53 cpu_pct=125% max_rss_kb=3193648
+PASS tests/reprise-prolongations-staff-monde.cjs (84 s)
+::endgroup::
+::group::tests/world-career.cjs
+{"passed":true,"years":10,"checks":["actual match scores","fictional finance","single seasonal facility investment","training impact","AI recruitment and debt","reputation and championship","annual archives","old-save opt-in","corrupt-save rejection","cross-season 14 clubs","bounded history","no match simulator substitution"]}
+CD_CPU_PROFILE suite=tests/world-career.cjs user_s=105.46 system_s=0.75 wall_s=97.79 cpu_pct=108% max_rss_kb=262156
+PASS tests/world-career.cjs (97 s)
+::endgroup::
+::group::tests/world-academy-centre.cjs

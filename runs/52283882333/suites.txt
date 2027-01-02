@@ -1,0 +1,3 @@
+tests/zz-am-j1.cjs
+tests/zz-am-j3.cjs
+tests/zz-am-dec.cjs

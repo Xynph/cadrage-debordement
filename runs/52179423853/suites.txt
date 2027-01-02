@@ -1,0 +1,6 @@
+tests/godot-equipe-type.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-jauges-reglement.cjs
+tests/godot-lettre-centree.cjs
+tests/blessures-repos-complet-reprise.cjs
+tests/courrier-changement-club.cjs

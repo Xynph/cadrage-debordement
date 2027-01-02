@@ -1,0 +1,8 @@
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-recrutement-da.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/budget-salaires.cjs
+tests/vente-joueurs.cjs

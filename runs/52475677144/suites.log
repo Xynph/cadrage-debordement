@@ -1,0 +1,326 @@
+::group::tests/godot-entrainement-groupes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRAINEMENT GROUPES : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+ok 1 - Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+  ---
+  duration_ms: 63242.102552
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63247.968665
+CD_CPU_PROFILE suite=tests/godot-entrainement-groupes.cjs user_s=70.54 system_s=4.79 wall_s=63.29 cpu_pct=119% max_rss_kb=1775008
+PASS tests/godot-entrainement-groupes.cjs (63 s)
+::endgroup::
+::group::tests/native-club-support-ui.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUPPORT UI 402 contrôles ; 0 échec(s)
+
+Preuves support /tmp/tmp.euecr70b1W/suite.a64JXx/cd-support-ui-bQXeeD
+CD_CPU_PROFILE suite=tests/native-club-support-ui.cjs user_s=183.75 system_s=16.09 wall_s=166.69 cpu_pct=119% max_rss_kb=1860440
+PASS tests/native-club-support-ui.cjs (167 s)
+::endgroup::
+::group::tests/godot-intensite-auto.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INTENSITE AUTO : 611 contrôles ; 0 échec(s)
+Preuves intensité auto : /tmp/tmp.euecr70b1W/suite.pQg5jv/cd-intensite-auto-PFSQKu
+TAP version 13
+# Subtest: Entraînement › Individuel : intensité auto par forme, règle au clic, avis du kiné, Auto partout
+ok 1 - Entraînement › Individuel : intensité auto par forme, règle au clic, avis du kiné, Auto partout
+  ---
+  duration_ms: 36148.209324
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36154.034827
+CD_CPU_PROFILE suite=tests/godot-intensite-auto.cjs user_s=42.15 system_s=2.80 wall_s=36.18 cpu_pct=124% max_rss_kb=1653076
+PASS tests/godot-intensite-auto.cjs (36 s)
+::endgroup::
+::group::tests/godot-seance-ete.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SEANCE ETE : 48 contrôles ; 0 échec(s)
+Preuves séance d’été : /tmp/tmp.euecr70b1W/suite.qlGXyG/cd-seance-ete-DJeyQB
+TAP version 13
+# Subtest: Été vécu : la salle d’entraînement ne propose pas la séance avant l’ouverture
+ok 1 - Été vécu : la salle d’entraînement ne propose pas la séance avant l’ouverture
+  ---
+  duration_ms: 28234.411986
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28240.130781
+CD_CPU_PROFILE suite=tests/godot-seance-ete.cjs user_s=30.67 system_s=2.36 wall_s=28.27 cpu_pct=116% max_rss_kb=1461396
+PASS tests/godot-seance-ete.cjs (28 s)
+::endgroup::
+::group::tests/godot-calendrier-entrainement.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CALENDRIER ENTRAINEMENT : 462 contrôles ; 0 échec(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CALENDRIER ENTRAINEMENT (vrais choix) : 293 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier d’entraînement : glisser permis et refusé, créneau, retirer, adjoint, ligne d’effets, 1280 / 1920
+ok 1 - Calendrier d’entraînement : glisser permis et refusé, créneau, retirer, adjoint, ligne d’effets, 1280 / 1920
+  ---
+  duration_ms: 59317.112637
+  type: 'test'
+  ...
+# Subtest: Calendrier d’entraînement, carrière à vrais choix : « ½ » puis séance éteinte, part annoncée au créneau
+ok 2 - Calendrier d’entraînement, carrière à vrais choix : « ½ » puis séance éteinte, part annoncée au créneau
+  ---
+  duration_ms: 42847.576931
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102170.389666
+CD_CPU_PROFILE suite=tests/godot-calendrier-entrainement.cjs user_s=117.70 system_s=10.48 wall_s=102.19 cpu_pct=125% max_rss_kb=1854376
+PASS tests/godot-calendrier-entrainement.cjs (102 s)
+::endgroup::
+::group::tests/godot-observer-entrainement.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OBSERVER ENTRAINEMENT : 102 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Voir l’entraînement : terrain en 2D, cliqué-déposé, infirmerie, fiche, 1280 / 1920 / 2560
+ok 1 - Voir l’entraînement : terrain en 2D, cliqué-déposé, infirmerie, fiche, 1280 / 1920 / 2560
+  ---
+  duration_ms: 49730.181826
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49735.920942
+CD_CPU_PROFILE suite=tests/godot-observer-entrainement.cjs user_s=55.58 system_s=4.62 wall_s=49.76 cpu_pct=120% max_rss_kb=1799064
+PASS tests/godot-observer-entrainement.cjs (50 s)
+::endgroup::
+::group::tests/godot-training-room-clicks.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRAINING ROOM CLICKS : 45 contrôles ; 0 échec(s)
+Preuves clics salle : /tmp/tmp.euecr70b1W/suite.RthKfq/cd-training-room-EaaeWd
+TAP version 13
+# Subtest: Observer la préparation : filtres, charge, priorité et plans du staff
+ok 1 - Observer la préparation : filtres, charge, priorité et plans du staff
+  ---
+  duration_ms: 28319.309828
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28325.125035
+CD_CPU_PROFILE suite=tests/godot-training-room-clicks.cjs user_s=31.69 system_s=2.47 wall_s=28.35 cpu_pct=120% max_rss_kb=1587468
+PASS tests/godot-training-room-clicks.cjs (29 s)
+::endgroup::
+::group::tests/godot-responsabilites.cjs
+Contrôles : 858
+TAP version 13
+# Subtest: Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+ok 1 - Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+  ---
+  duration_ms: 118576.628882
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118582.307156
+CD_CPU_PROFILE suite=tests/godot-responsabilites.cjs user_s=145.36 system_s=6.30 wall_s=118.61 cpu_pct=127% max_rss_kb=1857008
+PASS tests/godot-responsabilites.cjs (118 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.euecr70b1W/suite.zWCmSL/oval-immersive08-CMbaeQ
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=244.35 system_s=16.83 wall_s=233.95 cpu_pct=111% max_rss_kb=1885468
+PASS tests/godot-immersive08.cjs (234 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 136032.681362
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136037.687865
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=122.85 system_s=3.39 wall_s=136.06 cpu_pct=92% max_rss_kb=1465292
+PASS tests/godot-plancher-tous-ecrans-720.cjs (136 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 143758.19154
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143763.900701
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=131.67 system_s=3.43 wall_s=143.79 cpu_pct=93% max_rss_kb=1413696
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (144 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 141212.812014
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141218.559423
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=128.84 system_s=3.51 wall_s=141.24 cpu_pct=93% max_rss_kb=1412720
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (141 s)
+::endgroup::

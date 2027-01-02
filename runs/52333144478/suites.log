@@ -1,0 +1,882 @@
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 40240.915764
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40247.505569
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=43.30 system_s=1.89 wall_s=40.28 cpu_pct=112% max_rss_kb=1256604
+PASS tests/godot-effectif-da.cjs (40 s)
+::endgroup::
+::group::tests/godot-equilibre-postes.cjs
+EQUILIBRE_POSTES 140 controles, 0 echec(s)
+TAP version 13
+# Subtest: Équilibre par poste : fenêtre des visages (carrière Monde)
+ok 1 - Équilibre par poste : fenêtre des visages (carrière Monde)
+  ---
+  duration_ms: 36418.426596
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36425.068244
+CD_CPU_PROFILE suite=tests/godot-equilibre-postes.cjs user_s=39.30 system_s=1.75 wall_s=36.45 cpu_pct=112% max_rss_kb=1256112
+PASS tests/godot-equilibre-postes.cjs (37 s)
+::endgroup::
+::group::tests/godot-recherches-gardees-listes.cjs
+garder 1207 contrôles
+TAP version 13
+# Subtest: Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+not ok 1 - Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+  ---
+  duration_ms: 53775.141253
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherches-gardees-listes.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECHERCHES_LISTES {"checks":1207,"failures":["Effectif 1280, huit recherches : RosterChip_tous ne chevauche pas SavedSearch_1","Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearch_1","Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearchDelete_1","Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearchDelete_1","Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearch_2","Effectif 1280, huit recherches : RosterChip_indisponibles ne chevauche pas SavedSearch_2","Effectif 1280, huit recherches : RosterChip_fin ne chevauche pas SavedSearchDelete_2"]}
+    FAIL: Effectif 1280, huit recherches : RosterChip_tous ne chevauche pas SavedSearch_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearch_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearchDelete_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearchDelete_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearch_2
+    FAIL: Effectif 1280, huit recherches : RosterChip_indisponibles ne chevauche pas SavedSearch_2
+    FAIL: Effectif 1280, huit recherches : RosterChip_fin ne chevauche pas SavedSearchDelete_2
+    
+    + actual - expected
+    
+    + [
+    +   'Effectif 1280, huit recherches : RosterChip_tous ne chevauche pas SavedSearch_1',
+    +   'Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearch_1',
+    +   'Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearchDelete_1',
+    +   'Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearchDelete_1',
+    +   'Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearch_2',
+    +   'Effectif 1280, huit recherches : RosterChip_indisponibles ne chevauche pas SavedSearch_2',
+    +   'Effectif 1280, huit recherches : RosterChip_fin ne chevauche pas SavedSearchDelete_2'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Effectif 1280, huit recherches : RosterChip_tous ne chevauche pas SavedSearch_1'
+    1: 'Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearch_1'
+    2: 'Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearchDelete_1'
+    3: 'Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearchDelete_1'
+    4: 'Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearch_2'
+    5: 'Effectif 1280, huit recherches : RosterChip_indisponibles ne chevauche pas SavedSearch_2'
+    6: 'Effectif 1280, huit recherches : RosterChip_fin ne chevauche pas SavedSearchDelete_2'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recherches-gardees-listes.cjs:29:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53781.065208
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recherches-gardees-listes.cjs user_s=60.49 system_s=2.21 wall_s=53.81 cpu_pct=116% max_rss_kb=1816460
+::error file=tests/godot-recherches-gardees-listes.cjs::Godot : ECHEC (1), durée 54 s, limite 900s
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 1 échecs
+FAIL: Rectangle du gabarit approuvé · RosterSearch · [P: (836.6998, 245.0926), S: (157.7258, 40.89188)] / [P: (836.6998, 245.0926), S: (265.7971, 40.89187)]
+Preuves immersive08 : /tmp/tmp.cPmoKaiY9W/suite.zSPDqE/oval-immersive08-0Qr9QU
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 1 échecs
+FAIL: Rectangle du gabarit approuvé · RosterSearch · [P: (836.6998, 245.0926), S: (157.7258, 40.89188)] / [P: (836.6998, 245.0926), S: (265.7971, 40.89187)]
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-immersive08.cjs:56:43)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=256.08 system_s=15.25 wall_s=239.01 cpu_pct=113% max_rss_kb=1988524
+::error file=tests/godot-immersive08.cjs::Godot : ECHEC (1), durée 239 s, limite 600s
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16158 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.cPmoKaiY9W/suite.W6mW6B/cd-libelles-fin-ClWkk2
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=210.20 system_s=16.91 wall_s=211.12 cpu_pct=107% max_rss_kb=3153224
+PASS tests/godot-libelles-financiers.cjs (211 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 98 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 202096.646159
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202104.795324
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=211.77 system_s=19.71 wall_s=202.64 cpu_pct=114% max_rss_kb=2904152
+PASS tests/godot-panneaux-effectif.cjs (202 s)
+::endgroup::
+::group::tests/godot-effectif-1366.cjs
+Effectif filtres (Godot) : 138 contrôles
+TAP version 13
+# Subtest: Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+ok 1 - Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 44958.072377
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44966.379786
+CD_CPU_PROFILE suite=tests/godot-effectif-1366.cjs user_s=49.38 system_s=2.99 wall_s=45.49 cpu_pct=115% max_rss_kb=2136920
+PASS tests/godot-effectif-1366.cjs (46 s)
+::endgroup::
+::group::tests/godot-objectif-bureau.cjs
+Objectif (Godot) : {"controles":273,"failures":[],"texte":"Top 6 · 12e"} ; rang moteur : 12
+Captures : /tmp/tmp.cPmoKaiY9W/suite.tAIUM0/rl27-objectif-captures-1GWyxV
+TAP version 13
+# Subtest: Bureau : objectif du conseil et place actuelle
+ok 1 - Bureau : objectif du conseil et place actuelle
+  ---
+  duration_ms: 208335.716172
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208344.271169
+CD_CPU_PROFILE suite=tests/godot-objectif-bureau.cjs user_s=225.18 system_s=19.82 wall_s=208.86 cpu_pct=117% max_rss_kb=3041348
+PASS tests/godot-objectif-bureau.cjs (209 s)
+::endgroup::
+::group::tests/godot-colonnes-vue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COLONNES 106 vérifications, 2 échec(s)
+FAIL: Salaire ajouté
+FAIL: Les lignes montrent le salaire
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:626)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:421)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:626)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:421)
+TAP version 13
+# Subtest: Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+not ok 1 - Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+  ---
+  duration_ms: 55144.723485
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-colonnes-vue.cjs:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    COLONNES 106 vérifications, 2 échec(s)
+    FAIL: Salaire ajouté
+    FAIL: Les lignes montrent le salaire
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: popup_centered (scene/main/window.cpp:2138)
+       GDScript backtrace (most recent call first):
+           [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+           [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+           [2] failed (res://main_moteur.gd:626)
+           [3] _failed (res://main.gd:260)
+           [4] _transport_error (res://engine_bridge.gd:421)
+    ERROR: Condition "!is_inside_tree()" is true.
+       at: popup_centered (scene/main/window.cpp:2138)
+       GDScript backtrace (most recent call first):
+           [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+           [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+           [2] failed (res://main_moteur.gd:626)
+           [3] _failed (res://main.gd:260)
+           [4] _transport_error (res://engine_bridge.gd:421)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-colonnes-vue.cjs:15:45)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55151.689494
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-colonnes-vue.cjs user_s=55.92 system_s=2.89 wall_s=55.18 cpu_pct=106% max_rss_kb=1255800
+::error file=tests/godot-colonnes-vue.cjs::Godot : ECHEC (1), durée 55 s, limite 900s
+::endgroup::
+::group::tests/godot-reperes-cliquables.cjs
+REPERES : Bureau · OfficeInfirmerie1 → fiche du joueur blessé : ok
+REPERES : Bureau · OfficeClubContrats → Effectif › Contrats, fins de saison : ok
+REPERES : Bureau · OfficeJournalMessage1 → la lettre : ok
+REPERES : Bureau · OfficeXvPorte → composition : ok
+REPERES : Bureau · OfficeGroupPorte → Effectif : ok
+REPERES : Effectif · RosterGroupAvants → filtre Avants : ok
+REPERES : Effectif · RosterSousTitreFond → tous les joueurs : ok
+REPERES : Effectif · RosterSaisonFond → calendrier : ok
+REPERES : Effectif · SanteInfo_ → santé du joueur : ok
+REPERES : Effectif · RosterContractEndFond → contrat du joueur : ok
+REPERES : Préparation · PreparationBriefingTitle_injuriesFond → Effectif : ok
+REPERES CLIQUABLES : 19 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Tuiles et pastilles du lot phrases : chaque repère ouvre son écran
+ok 1 - Tuiles et pastilles du lot phrases : chaque repère ouvre son écran
+  ---
+  duration_ms: 43444.310177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43451.071897
+CD_CPU_PROFILE suite=tests/godot-reperes-cliquables.cjs user_s=45.51 system_s=2.03 wall_s=43.48 cpu_pct=109% max_rss_kb=1252480
+PASS tests/godot-reperes-cliquables.cjs (43 s)
+::endgroup::
+::group::tests/godot-sante-lisible.cjs
+SANTE LISIBLE : 839 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Santé lisible : colonne INFO (carrière Monde)
+ok 1 - Santé lisible : colonne INFO (carrière Monde)
+  ---
+  duration_ms: 85034.548965
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85041.215404
+CD_CPU_PROFILE suite=tests/godot-sante-lisible.cjs user_s=90.43 system_s=4.14 wall_s=85.07 cpu_pct=111% max_rss_kb=1801088
+PASS tests/godot-sante-lisible.cjs (86 s)
+::endgroup::
+::group::tests/godot-style-de-jeu.cjs
+club 29.0 : lettres ["B-", "A-", "B+", "B-"], états { "correct": 16, "manque": 13, "atout": 11 }
+club 102.0 : lettres ["S", "B", "A-", "B+"], états { "atout": 18, "correct": 14, "manque": 8 }
+STYLE_DE_JEU 134 controles, 0 echec(s)
+TAP version 13
+# Subtest: Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+ok 1 - Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+  ---
+  duration_ms: 83898.513385
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83904.156193
+CD_CPU_PROFILE suite=tests/godot-style-de-jeu.cjs user_s=92.99 system_s=3.84 wall_s=83.93 cpu_pct=115% max_rss_kb=1919960
+PASS tests/godot-style-de-jeu.cjs (83 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 179 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 75678.17872
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75684.198333
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=76.89 system_s=3.84 wall_s=76.22 cpu_pct=105% max_rss_kb=1860464
+PASS tests/godot-planificateur.cjs (77 s)
+::endgroup::
+::group::tests/godot-effectif-tri-niveau.cjs
+EFFECTIF TRI NIVEAU : 112 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+ok 1 - Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+  ---
+  duration_ms: 127401.616586
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127408.330772
+CD_CPU_PROFILE suite=tests/godot-effectif-tri-niveau.cjs user_s=151.48 system_s=8.01 wall_s=127.44 cpu_pct=125% max_rss_kb=1872868
+PASS tests/godot-effectif-tri-niveau.cjs (127 s)
+::endgroup::
+::group::tests/godot-contrats-coup-oeil.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONTRATS_COUP_OEIL 65 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-contrats-coup-oeil.cjs user_s=8.40 system_s=0.33 wall_s=8.86 cpu_pct=98% max_rss_kb=526028
+PASS tests/godot-contrats-coup-oeil.cjs (9 s)
+::endgroup::
+::group::tests/godot-prolongations-staff.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATIONS_STAFF 17 controles, 2 echecs
+FAIL: Case « Confier aussi les prolongations au staff » présente
+FAIL: Cochée, active, hauteur 36
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATIONS_STAFF 17 controles, 2 echecs
+FAIL: Case « Confier aussi les prolongations au staff » présente
+FAIL: Cochée, active, hauteur 36
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prolongations-staff.cjs:24:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-prolongations-staff.cjs user_s=0.70 system_s=0.04 wall_s=0.93 cpu_pct=79% max_rss_kb=149916
+::error file=tests/godot-prolongations-staff.cjs::Godot : ECHEC (1), durée 1 s, limite 120s
+::endgroup::
+::group::tests/godot-prolongations-staff-carriere.cjs
+Prolongations (Godot) : {"controles":211,"detail":"Le directeur sportif tranche en mars les échéances que tu n'as pas réglées, dans la masse que le club s'autorise et sous le plafond de la ligue ; chaque décision arrive au courrier, annulable. Consigne : équilibre. Cette saison : 9 prolongés, 14 laissés partir.","failures":[]}
+Captures : /tmp/tmp.cPmoKaiY9W/suite.30SFnC/rl27-prolongations-captures-v2TaIJ
+TAP version 13
+# Subtest: Contrats : case des prolongations au staff dans le vrai jeu
+ok 1 - Contrats : case des prolongations au staff dans le vrai jeu
+  ---
+  duration_ms: 51953.516186
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51959.481422
+CD_CPU_PROFILE suite=tests/godot-prolongations-staff-carriere.cjs user_s=59.10 system_s=3.25 wall_s=52.49 cpu_pct=118% max_rss_kb=2251660
+PASS tests/godot-prolongations-staff-carriere.cjs (53 s)
+::endgroup::
+::group::tests/godot-prolongation-attente.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATION ATTENTE MOTEUR · snapshot
+PROLONGATION ATTENTE MOTEUR · new_career
+PROLONGATION ATTENTE MOTEUR · set_delegation
+PROLONGATION ATTENTE MOTEUR · extend_contract
+PROLONGATION_ATTENTE : 0 échec(s)
+Journal Godot : /tmp/tmp.cPmoKaiY9W/suite.yt4sZd/cd-prolongation-attente-wxW79s/godot.log
+TAP version 13
+# Subtest: Effectif : prolongation utilisable après la réponse de délégation
+ok 1 - Effectif : prolongation utilisable après la réponse de délégation
+  ---
+  duration_ms: 42596.723141
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42603.523838
+CD_CPU_PROFILE suite=tests/godot-prolongation-attente.cjs user_s=53.05 system_s=2.55 wall_s=42.63 cpu_pct=130% max_rss_kb=1712104
+PASS tests/godot-prolongation-attente.cjs (42 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 14851 godot-contract-negotiation new_career
+SDK_COMMAND 33298 godot-contract-negotiation agent_ton
+SDK_COMMAND 48285 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.cPmoKaiY9W/suite.YryLun/oval-negotiation-zlajTQ
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 139589.071987
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139595.85023
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=145.71 system_s=9.04 wall_s=139.62 cpu_pct=110% max_rss_kb=1841356
+PASS tests/godot-contract-negotiation.cjs (140 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.cPmoKaiY9W/suite.cqPwn5/rl27-vente-captures-LLsqqy
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 63077.071506
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63083.208793
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=68.18 system_s=4.22 wall_s=63.63 cpu_pct=113% max_rss_kb=2615356
+PASS tests/godot-vente-joueurs.cjs (63 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 96.833 ms
+RECRUTEMENT_BASE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 58167.931121
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58174.520787
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=66.90 system_s=3.23 wall_s=58.20 cpu_pct=120% max_rss_kb=1844236
+PASS tests/godot-recrutement-base.cjs (59 s)
+::endgroup::
+::group::tests/godot-recrutement-ancien.cjs
+RECRUTEMENT_ANCIEN 34 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : ancien écran avec onglets
+ok 1 - Recrutement : ancien écran avec onglets
+  ---
+  duration_ms: 36429.457478
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36435.972975
+CD_CPU_PROFILE suite=tests/godot-recrutement-ancien.cjs user_s=39.36 system_s=1.77 wall_s=36.46 cpu_pct=112% max_rss_kb=1264200
+PASS tests/godot-recrutement-ancien.cjs (36 s)
+::endgroup::
+::group::tests/godot-recrutement-plan.cjs
+MESURE ouverture du Recrutement 564.545 ms
+RECRUTEMENT_PLAN 71 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : onglets et Plan d’effectif
+ok 1 - Recrutement : onglets et Plan d’effectif
+  ---
+  duration_ms: 32516.66231
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32523.224562
+CD_CPU_PROFILE suite=tests/godot-recrutement-plan.cjs user_s=36.09 system_s=1.78 wall_s=32.55 cpu_pct=116% max_rss_kb=1219224
+PASS tests/godot-recrutement-plan.cjs (33 s)
+::endgroup::
+::group::tests/godot-recrutement-xv.cjs
+RECRUTEMENT_XV 77 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Meilleur XV
+ok 1 - Recrutement : Meilleur XV
+  ---
+  duration_ms: 29723.899289
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29730.580111
+CD_CPU_PROFILE suite=tests/godot-recrutement-xv.cjs user_s=34.26 system_s=1.76 wall_s=29.76 cpu_pct=121% max_rss_kb=1268620
+PASS tests/godot-recrutement-xv.cjs (30 s)
+::endgroup::
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 89 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Recherches
+ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 84654.527979
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84661.131057
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=99.91 system_s=5.68 wall_s=84.69 cpu_pct=124% max_rss_kb=1781780
+PASS tests/godot-recrutement-recherches.cjs (84 s)
+::endgroup::
+::group::tests/godot-recrutement-note-unique.cjs
+RECRUTEMENT_NOTE_UNIQUE 165 contrôles, 1 échec
+FAIL: Base en etoiles à 720 : étoiles d'au moins 10 px (80 rangées) ["BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot"]
+TAP version 13
+# Subtest: Recrutement : une seule note par joueur
+not ok 1 - Recrutement : une seule note par joueur
+  ---
+  duration_ms: 39224.945175
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:13:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECRUTEMENT_NOTE_UNIQUE 165 contrôles, 1 échec
+    FAIL: Base en etoiles à 720 : étoiles d'au moins 10 px (80 rangées) ["BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot"]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECRUTEMENT_NOTE_UNIQUE 165 contrôles, 1 échec
+    FAIL: Base en etoiles à 720 : étoiles d'au moins 10 px (80 rangées) ["BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot", "BaseNiveau recouvre BasePot"]
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:33:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39233.388407
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recrutement-note-unique.cjs user_s=39.98 system_s=1.73 wall_s=39.26 cpu_pct=106% max_rss_kb=1263896
+::error file=tests/godot-recrutement-note-unique.cjs::Godot : ECHEC (1), durée 39 s, limite 900s
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 98732.11801
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98739.211158
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=112.96 system_s=4.55 wall_s=98.77 cpu_pct=118% max_rss_kb=1851468
+PASS tests/godot-recrutement-da.cjs (99 s)
+::endgroup::
+::group::tests/godot-prets-entrants.cjs
+INFO payables 174 sur 214
+INFO 214 candidats, 15 lignes visibles
+PRETS ENTRANTS 309 controles, 0 echec
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 154759.57366
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154767.03095
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=149.69 system_s=9.90 wall_s=155.27 cpu_pct=102% max_rss_kb=2846652
+PASS tests/godot-prets-entrants.cjs (156 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+ARRET : phase interrompue après 40 min

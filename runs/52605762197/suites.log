@@ -1,0 +1,348 @@
+::group::tests/courrier-sans-limite-decisions.cjs
+Graine 4242, 3 matchs : 35 lettres avec la limite, 43 sans (à décision : 30 → 35) ; plan adverse 1 → 3
+Graine 99, 3 matchs : 34 lettres avec la limite, 43 sans (à décision : 29 → 35) ; plan adverse 0 → 3
+Graine 77, 3 matchs : 39 lettres avec la limite, 51 sans (à décision : 32 → 41) ; plan adverse 1 → 3
+TAP version 13
+# Subtest: Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 1 - Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 128728.7743
+  type: 'test'
+  ...
+# Subtest: Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 2 - Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 124684.822914
+  type: 'test'
+  ...
+# Subtest: Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 3 - Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 133867.194786
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 387291.157991
+CD_CPU_PROFILE suite=tests/courrier-sans-limite-decisions.cjs user_s=437.27 system_s=12.71 wall_s=387.98 cpu_pct=115% max_rss_kb=2879752
+PASS tests/courrier-sans-limite-decisions.cjs (388 s)
+::endgroup::
+::group::tests/textes-moteur-joueur.cjs
+TAP version 13
+# Subtest: Gabi nomme les joueurs de la feuille quand le banc est concerné
+ok 1 - Gabi nomme les joueurs de la feuille quand le banc est concerné
+  ---
+  duration_ms: 6.418825
+  type: 'test'
+  ...
+# Subtest: Gabi indique de remplacer le seul blessé ou plusieurs blessés
+ok 2 - Gabi indique de remplacer le seul blessé ou plusieurs blessés
+  ---
+  duration_ms: 1.297715
+  type: 'test'
+  ...
+# Subtest: Les deux formulations de chaque quota accordent le nom public du championnat
+ok 3 - Les deux formulations de chaque quota accordent le nom public du championnat
+  ---
+  duration_ms: 7.76944
+  type: 'test'
+  ...
+# Subtest: Les deux courriers de chaque changement de propriétaire accordent les articles
+ok 4 - Les deux courriers de chaque changement de propriétaire accordent les articles
+  ---
+  duration_ms: 2.928651
+  type: 'test'
+  ...
+# Subtest: Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations
+ok 5 - Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations
+  ---
+  duration_ms: 0.807894
+  type: 'test'
+  ...
+# Subtest: Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations
+ok 6 - Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations
+  ---
+  duration_ms: 4.221468
+  type: 'test'
+  ...
+# Subtest: Un doublon sans titulaire habituel absent omet ce complément dans les deux formulations
+ok 7 - Un doublon sans titulaire habituel absent omet ce complément dans les deux formulations
+  ---
+  duration_ms: 0.912117
+  type: 'test'
+  ...
+# Subtest: Le doublon accorde séparément les joueurs convoqués et les titulaires habituels
+ok 8 - Le doublon accorde séparément les joueurs convoqués et les titulaires habituels
+  ---
+  duration_ms: 165.607098
+  type: 'test'
+  ...
+# Subtest: Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations
+ok 9 - Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations
+  ---
+  duration_ms: 2.300462
+  type: 'test'
+  ...
+# Subtest: Les anciens courriers accordent leurs décomptes au rendu
+ok 10 - Les anciens courriers accordent leurs décomptes au rendu
+  ---
+  duration_ms: 8.24798
+  type: 'test'
+  ...
+# Subtest: Gabi nomme les contrats qui expirent et accorde leur nombre
+ok 11 - Gabi nomme les contrats qui expirent et accorde leur nombre
+  ---
+  duration_ms: 0.538442
+  type: 'test'
+  ...
+# Subtest: La Réception affiche l’objet du moteur sans repasser le nom par l’accord des libellés
+ok 12 - La Réception affiche l’objet du moteur sans repasser le nom par l’accord des libellés
+  ---
+  duration_ms: 0.911035
+  type: 'test'
+  ...
+# Subtest: La Réception reprend les noms du pack sans changer les courriers sauvegardés
+ok 13 - La Réception reprend les noms du pack sans changer les courriers sauvegardés
+  ---
+  duration_ms: 2794.182042
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20842.844655
+CD_CPU_PROFILE suite=tests/textes-moteur-joueur.cjs user_s=25.50 system_s=1.49 wall_s=21.42 cpu_pct=126% max_rss_kb=1606620
+PASS tests/textes-moteur-joueur.cjs (21 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 85068.847562
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85076.991816
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=100.51 system_s=5.01 wall_s=86.07 cpu_pct=122% max_rss_kb=2874548
+PASS tests/reprise-base-dettes-monde.cjs (86 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 66495.576758
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66503.03622
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=77.37 system_s=3.85 wall_s=67.46 cpu_pct=120% max_rss_kb=2724512
+PASS tests/banc-ancienne-carriere-calendrier.cjs (68 s)
+::endgroup::
+::group::tests/match-actions.cjs
+{"passed":true,"checks":["try before kickoff and reception","shared pitch and commentary action","both-direction lineout marks","named carrier highlight","current action survives highlights filter","historical roster before card","paused management reconciles to head","player click and legal replacement","automatic pauses at sequence boundary","clock held during playback","scene export/reload and hostile data"]}
+CD_CPU_PROFILE suite=tests/match-actions.cjs user_s=0.56 system_s=0.05 wall_s=0.47 cpu_pct=128% max_rss_kb=109868
+PASS tests/match-actions.cjs (0 s)
+::endgroup::
+::group::tests/opposition.cjs
+{"passed":true,"neutralIdenticalTeams":{"sample":2000,"firstSideWinRate":0.5655,"averageTotal":53.333},"unequalTeams":{"sample":800,"strongSideWinRate":0.87375,"draws":14,"upsetsHomeAway":[66,21],"averageTotal":57.4525},"checks":["eligible rotation","no attribute mutation","no difficulty modifier in physics","weather-aware tactics","score-aware penalty decisions","paced legal substitutions","user lineup preserved","saved match level locked","legacy match compatibility"]}
+CD_CPU_PROFILE suite=tests/opposition.cjs user_s=163.73 system_s=0.52 wall_s=157.97 cpu_pct=103% max_rss_kb=188944
+PASS tests/opposition.cjs (158 s)
+::endgroup::
+::group::tests/amicaux-saison2-touristes.cjs
+TAP version 13
+# Subtest: Amical de saison 2 : la proposition du staff écarte les internationaux en tournée, coup d’envoi direct
+ok 1 - Amical de saison 2 : la proposition du staff écarte les internationaux en tournée, coup d’envoi direct
+  ---
+  duration_ms: 82900.346807
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82914.189113
+CD_CPU_PROFILE suite=tests/amicaux-saison2-touristes.cjs user_s=98.32 system_s=4.69 wall_s=83.62 cpu_pct=123% max_rss_kb=2643496
+PASS tests/amicaux-saison2-touristes.cjs (84 s)
+::endgroup::
+::group::tests/veille-derby.cjs
+TAP version 13
+# Subtest: Données : le courrier de la veille du derby est sans réponse, varié et sans mot interdit
+ok 1 - Données : le courrier de la veille du derby est sans réponse, varié et sans mot interdit
+  ---
+  duration_ms: 1.199542
+  type: 'test'
+  ...
+# Subtest: Veille du derby : un courrier par match, jamais pour un adversaire ordinaire, textes qui changent
+ok 2 - Veille du derby : un courrier par match, jamais pour un adversaire ordinaire, textes qui changent
+  ---
+  duration_ms: 20755.989813
+  type: 'test'
+  ...
+# Subtest: Veille du derby : le rappel reprend le vrai dernier duel et le bilan ; écho au tableau des duels entre courrier et match
+ok 3 - Veille du derby : le rappel reprend le vrai dernier duel et le bilan ; écho au tableau des duels entre courrier et match
+  ---
+  duration_ms: 20066.975489
+  type: 'test'
+  ...
+# Subtest: Veille du derby : une carrière rejouée sans la marque du journal ne reçoit aucun de ces courriers
+ok 4 - Veille du derby : une carrière rejouée sans la marque du journal ne reçoit aucun de ces courriers
+  ---
+  duration_ms: 20119.378209
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60952.313672
+CD_CPU_PROFILE suite=tests/veille-derby.cjs user_s=72.17 system_s=4.21 wall_s=61.66 cpu_pct=123% max_rss_kb=3078836
+PASS tests/veille-derby.cjs (62 s)
+::endgroup::
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 149.417329
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 326.238636
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 152.392094
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 309.519403
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 307.465337
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 155.01122
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 322.138138
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 465.369431
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 5661.77587
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7919.718098
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=54.11 system_s=2.27 wall_s=44.32 cpu_pct=127% max_rss_kb=2622964
+PASS tests/raisons-staff.cjs (44 s)
+::endgroup::
+::group::tests/quota-feuille.cjs
+TAP version 13
+# Subtest: Objectif du staff : retard rattrapé, avance utilisable, rien pour un autre club ni une ligne d’avant
+ok 1 - Objectif du staff : retard rattrapé, avance utilisable, rien pour un autre club ni une ligne d’avant
+  ---
+  duration_ms: 89893.376225
+  type: 'test'
+  ...
+# Subtest: Feuille : le retard est rattrapé quand l’effectif le permet ; avant, le staff s’arrêtait à l’exigé
+ok 2 - Feuille : le retard est rattrapé quand l’effectif le permet ; avant, le staff s’arrêtait à l’exigé
+  ---
+  duration_ms: 305.182309
+  type: 'test'
+  ...
+# Subtest: Internationaux à faire souffler : leur relais ne fait plus passer la feuille sous le nombre visé
+ok 3 - Internationaux à faire souffler : leur relais ne fait plus passer la feuille sous le nombre visé
+  ---
+  duration_ms: 291.98309
+  type: 'test'
+  ...
+# Subtest: Feuille : le XV ne perd jamais plus que le niveau accepté pour le quota
+ok 4 - Feuille : le XV ne perd jamais plus que le niveau accepté pour le quota
+  ---
+  duration_ms: 1270.785628
+  type: 'test'
+  ...
+# Subtest: Veille du match : Gabi prévient quand l’effectif ne suffit pas, et seulement alors
+ok 5 - Veille du match : Gabi prévient quand l’effectif ne suffit pas, et seulement alors
+  ---
+  duration_ms: 1056.117404
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92830.550357
+CD_CPU_PROFILE suite=tests/quota-feuille.cjs user_s=107.97 system_s=2.47 wall_s=93.42 cpu_pct=118% max_rss_kb=2748564
+PASS tests/quota-feuille.cjs (93 s)
+::endgroup::

@@ -1,0 +1,18 @@
+DEBUT 212 volume { "version": 1, "interface_volume": 35, "stadium_volume": 25, "match_sounds": true, "music_volume": 30, "music_on": false }
+CLIC image 60 etat 1
+SON cachet image 61
+SON rabat image 73
+SON glisse image 94
+SON deplie image 109
+SON pose-1 image 137
+SON pose-2 image 144
+SON pose-3 image 151
+SON plume image 151
+FILM FIN 427 215 etat 2
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: cleanup (core/object/object.cpp:2536)
+BRUT 52294356 212 427
+stream,mjpeg,1440,900,14.266667,428
+stream,pcm_s16le,48000,N/A,684800
+
+FFMPEG 0 crf 19 760251

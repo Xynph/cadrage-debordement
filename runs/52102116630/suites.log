@@ -1,0 +1,302 @@
+CD_PREPARATION groupe=direct wall_s=112
+Carrières partagées du lot : 112 s
+::group::tests/point-de-crise.cjs
+série {
+  n: 3,
+  plaq: 23,
+  pen: 14.333333333333334,
+  penEux: 7,
+  touche: 57,
+  toucheEux: 88,
+  melee: 48,
+  meleeEux: 59,
+  bilan: '2026-09-21',
+  date: '2026-09-19'
+} [{"id":"touche","label":"Touches gagnées","affiche":"57 %","eux":"88 %","ratio":0.57,"repere":0.88,"etat":"rouge"},{"id":"penalites","label":"Pénalités concédées","affiche":"14,3","eux":"7","ratio":1,"repere":0.488,"etat":"rouge"},{"id":"melee","label":"Mêlées gagnées","affiche":"48 %","eux":"59 %","ratio":0.48,"repere":0.59,"etat":"orange"},{"id":"plaquages","label":"Plaquages manqués","affiche":"23","eux":null,"ratio":0.567,"repere":null,"etat":"vert"}] Les jambes et la tête vont bien. C’est la conquête qui lâche, mêlée et touche. [["entrainement","Conquête · fatigue +4","libre",""],["plan","Glissée prudente · moins de pénalités","libre",""],["vestiaire","Moral 76 · effet léger","libre",""]]
+TAP version 13
+# Subtest: Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+ok 1 - Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+  ---
+  duration_ms: 1.622684
+  type: 'test'
+  ...
+# Subtest: Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+ok 2 - Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+  ---
+  duration_ms: 24447.960488
+  type: 'test'
+  ...
+# Subtest: Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+ok 3 - Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+  ---
+  duration_ms: 22517.080141
+  type: 'test'
+  ...
+# Subtest: Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+ok 4 - Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+  ---
+  duration_ms: 22205.754945
+  type: 'test'
+  ...
+# Subtest: Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+ok 5 - Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+  ---
+  duration_ms: 166709.976571
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+ok 6 - Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 22922.109987
+  type: 'test'
+  ...
+# Subtest: Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+ok 7 - Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+  ---
+  duration_ms: 21398.105744
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280211.20235
+CD_CPU_PROFILE suite=tests/point-de-crise.cjs user_s=305.00 system_s=20.96 wall_s=280.82 cpu_pct=116% max_rss_kb=3211836
+PASS tests/point-de-crise.cjs (281 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.363062
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 108.757553
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.880479
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.807552
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 30
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"B","fin":"A","sup":"D","con":"D","gen":"C"} blessures 35
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 452616.697371
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.578624
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 452733.60277
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=966.37 system_s=29.43 wall_s=453.11 cpu_pct=219% max_rss_kb=3683912
+PASS tests/season-recap.cjs (453 s)
+::endgroup::
+::group::tests/consignes-capitaine.cjs
+TAP version 13
+# Subtest: Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+ok 1 - Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+  ---
+  duration_ms: 78306.322423
+  type: 'test'
+  ...
+# Subtest: Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+ok 2 - Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+  ---
+  duration_ms: 67250.163425
+  type: 'test'
+  ...
+# Subtest: Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+ok 3 - Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+  ---
+  duration_ms: 73017.94557
+  type: 'test'
+  ...
+# Subtest: Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+ok 4 - Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+  ---
+  duration_ms: 134248.951799
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352832.953527
+CD_CPU_PROFILE suite=tests/consignes-capitaine.cjs user_s=390.85 system_s=22.82 wall_s=353.36 cpu_pct=117% max_rss_kb=3317624
+PASS tests/consignes-capitaine.cjs (353 s)
+::endgroup::
+::group::tests/meme-semaine.cjs
+meme-semaine : ok
+CD_CPU_PROFILE suite=tests/meme-semaine.cjs user_s=234.14 system_s=20.87 wall_s=227.62 cpu_pct=112% max_rss_kb=3107968
+PASS tests/meme-semaine.cjs (228 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 151048.321672
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 27811.489554
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178883.111843
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=208.64 system_s=8.99 wall_s=179.54 cpu_pct=121% max_rss_kb=2873916
+PASS tests/selections-annonce-rejeu.cjs (180 s)
+::endgroup::
+::group::tests/native-press-followups06-worker.cjs
+Presse/recrutement06 vrai worker PASS : mission5000/deux journées, lecture pure, relance exacte Unicode, refus disque/rollback, export/import/reprise, anciennes archives et nouvelle carrière. Profil : /tmp/tmp.X1OaMc3Wii/suite.ewfqWb/cd-press-followups06-FIL9Dv
+CD_CPU_PROFILE suite=tests/native-press-followups06-worker.cjs user_s=183.88 system_s=14.85 wall_s=171.49 cpu_pct=115% max_rss_kb=3137780
+PASS tests/native-press-followups06-worker.cjs (171 s)
+::endgroup::
+::group::tests/match-banc-donnees.cjs
+Banc : minutes, disponibilité et changements restants dans le direct PASS
+CD_CPU_PROFILE suite=tests/match-banc-donnees.cjs user_s=141.64 system_s=11.35 wall_s=132.13 cpu_pct=115% max_rss_kb=3017956
+PASS tests/match-banc-donnees.cjs (132 s)
+::endgroup::
+::group::tests/ci-alerte-windows.cjs
+TAP version 13
+# Subtest: deux passages rouges de suite : un seul message, puis un seul au retour au vert
+ok 1 - deux passages rouges de suite : un seul message, puis un seul au retour au vert
+  ---
+  duration_ms: 8.576794
+  type: 'test'
+  ...
+# Subtest: un passage annulé ou sauté ne compte pas
+ok 2 - un passage annulé ou sauté ne compte pas
+  ---
+  duration_ms: 0.322766
+  type: 'test'
+  ...
+# Subtest: panne réelle du 19 au 26/12/2026 : prévenu au 2e passage rouge, une fois
+ok 3 - panne réelle du 19 au 26/12/2026 : prévenu au 2e passage rouge, une fois
+  ---
+  duration_ms: 0.296668
+  type: 'test'
+  ...
+# Subtest: jamais deux fois le même message, jamais un message perdu
+ok 4 - jamais deux fois le même message, jamais un message perdu
+  ---
+  duration_ms: 0.377397
+  type: 'test'
+  ...
+# Subtest: seuls les passages programmés de main et les messages du robot comptent
+ok 5 - seuls les passages programmés de main et les messages du robot comptent
+  ---
+  duration_ms: 0.173386
+  type: 'test'
+  ...
+# Subtest: le message dit le premier passage rouge et les étapes en échec
+ok 6 - le message dit le premier passage rouge et les étapes en échec
+  ---
+  duration_ms: 0.353782
+  type: 'test'
+  ...
+# Subtest: workflow : bon déclencheur, droits minimaux, aucun secret
+ok 7 - workflow : bon déclencheur, droits minimaux, aucun secret
+  ---
+  duration_ms: 0.503313
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.497092
+CD_CPU_PROFILE suite=tests/ci-alerte-windows.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=54692
+PASS tests/ci-alerte-windows.cjs (0 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 53/53/52/56/55/51/54/55 -> 39/39/41/43/44/38/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 89/87/88/92/90/87/88/96 min -> 23×3 39/39/41/43/44/38/40/42 min (estimation, pas une mesure) ; 1758 suites, 465 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=55.78 system_s=3.92 wall_s=58.30 cpu_pct=102% max_rss_kb=150888
+PASS tests/ci-shard-replay.cjs (59 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.7 min, préparations comprises), 10 en PR ; 465 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=20.82 system_s=1.66 wall_s=21.68 cpu_pct=103% max_rss_kb=143416
+PASS tests/ci-godot-nuit.cjs (21 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=40
+MATCH_SYNCHRO 802 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=76
+MATCH_SYNCHRO 2193 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=32
+MATCH_SYNCHRO 803 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=304.90 system_s=27.18 wall_s=143.55 cpu_pct=231% max_rss_kb=1913776
+PASS tests/godot-match-annonces-synchro.cjs (144 s)
+::endgroup::
+::group::tests/godot-match-en-but-libelles.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EN_BUT plan held-up -> Ballon tenu en but — Alder Fen XV | Ballon tenu en but / equipe 1
+EN_BUT deroule held-up -> Ballon tenu en but — Alder Fen XV | Ballon tenu en but / equipe 1
+EN_BUT deroule ingoal-knock-on -> En-avant dans l’en-but — Meadowbridge Rovers | En-avant dans l’en-but / equipe 0
+EN_BUT plan attacking-kick-grounded -> Coup de pied aplati — Meadowbridge Rovers | Coup de pied aplati / equipe 0
+EN_BUT deroule attacking-kick-grounded -> Coup de pied aplati — Meadowbridge Rovers | Coup de pied aplati / equipe 0
+EN_BUT_LIBELLES 26 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-en-but-libelles.cjs user_s=133.90 system_s=8.14 wall_s=122.47 cpu_pct=115% max_rss_kb=3057288
+PASS tests/godot-match-en-but-libelles.cjs (122 s)
+::endgroup::
+::group::tests/godot-point-de-crise.cjs
+ARRET : phase interrompue après 40 min

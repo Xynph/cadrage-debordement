@@ -1,0 +1,11 @@
+tests/godot-signature-joueur.cjs
+tests/godot-nego-donnant.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-transfert-bilan.cjs
+tests/godot-joker-medical.cjs
+tests/godot-centre-passerelle.cjs
+tests/godot-enveloppe-lettre.cjs
+tests/godot-coque-commune.cjs
+tests/godot-transferts-rival.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-fenetres-natives.cjs

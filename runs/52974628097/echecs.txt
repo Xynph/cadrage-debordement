@@ -1,0 +1,12 @@
+== suites (2) (code 1)
+not ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  name: 'AssertionError'
+::error file=tests/jeunes-avant-renforts.cjs::Godot : ECHEC (1), durée 133 s, limite 900s
+not ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+    FAIL: seuls : Bruno Faure à sa place n° 22
+    FAIL: seuls : Samuel Mounier à sa place n° 23
+    FAIL: mieux : Bruno Faure à sa place n° 22
+    FAIL: mieux : le renfort dit qui il remplace (En second choix, payés jusqu’à la fin de la saison :
+    FAIL: mieux : Samuel Mounier à sa place n° 23
+  name: 'AssertionError'
+::error file=tests/godot-jeunes-feuille.cjs::Godot : ECHEC (1), durée 88 s, limite 900s

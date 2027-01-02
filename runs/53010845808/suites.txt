@@ -1,0 +1,10 @@
+tests/godot-attributs-staff.cjs
+tests/godot-staff-fiche.cjs
+tests/godot-staff-negociation.cjs
+tests/godot-staff-reponse-contrat.cjs
+tests/godot-club-organigramme.cjs
+tests/godot-club-da.cjs
+tests/godot-billetterie.cjs
+tests/godot-conversations-staff-ecran.cjs
+tests/godot-entity-projections.cjs
+tests/jugement-staff.cjs

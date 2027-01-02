@@ -1,0 +1,7 @@
+tests/serie-defaites.cjs
+tests/club-mail.cjs
+tests/finitions-renvoi.cjs
+tests/argent-annonce-vrai.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs

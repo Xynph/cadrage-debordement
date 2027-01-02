@@ -1,0 +1,3 @@
+== revue E accueil de Gabi (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: Drapeau écrit à « Commencer »

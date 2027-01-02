@@ -1,0 +1,179 @@
+::group::tests/godot-presse-joueurs.cjs
+PRESSE JOUEURS : {"matchs":26,"nommes":26,"titres":26,"differents":26,"plusRepete":1,"sujets":{"simple":3,"homme":1,"triple":1,"serie_marqueur":5,"plaqueur":4,"fin_serie_noire":1,"percees":2,"jalon_essais":3,"serie_v":1,"retour":2,"revanche":2,"premier_essai":1}}
+TAP version 13
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison a)
+ok 1 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison a)
+  ---
+  duration_ms: 3540.282726
+  type: 'test'
+  ...
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+not ok 2 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+  ---
+  duration_ms: 3333.92168
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:33:28'
+  failureType: 'testCodeFailure'
+  error: 'chaque match du club a son article le soir même (challenge:2026:league:0:0:2)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:64:12)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:40:5)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+not ok 3 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+  ---
+  duration_ms: 3332.890176
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:33:28'
+  failureType: 'testCodeFailure'
+  error: 'chaque match du club a son article le soir même (champions:2026:league:2:0:0)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:64:12)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:40:5)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+not ok 4 - Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+  ---
+  duration_ms: 105435.62662
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ERROR: Parameter "synth" is null.
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : aucun texte coupé dans le Journal ["Media : Twin Posts Gazette · sam. 24 avr."]
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigationGodot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    PRESSE ECRAN : 7 échec(s)
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: Parameter "synth" is null.
+       at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+       GDScript backtrace (most recent call first):
+           [0] setup (res://guide/guide_speech.gd:135)
+           [1] setup (res://guide/coach_guide.gd:77)
+           [2] ready (res://main_demarrage.gd:90)
+           [3] _ready (res://main.gd:158)
+           [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs-ecran.gd:57)
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : aucun texte coupé dans le Journal ["Media : Twin Posts Gazette · sam. 24 avr."]
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    lancer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:29:10)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-joueurs.cjs:46:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115650.775725
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-presse-joueurs.cjs user_s=306.70 system_s=4.16 wall_s=115.68 cpu_pct=268% max_rss_kb=1416908
+::error file=tests/godot-presse-joueurs.cjs::Godot : ECHEC (1), durée 116 s, limite 900s
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1179 contrôles ; 7 échec(s)
+FAIL: Essais par période conformes à la mi-temps du moteur (42e) : Delta XV bute sur le mur de Gamma XV (lus [2, 1, 1], attendus [1, 1, 3, 0])
+FAIL: Pas de paragraphe par période sans mi-temps connue (Delta XV bute sur le mur de Gamma XV)
+FAIL: Essais par période conformes à la mi-temps du moteur (42e) : Alpha XV tombe sur plus fort que lui (lus [1, 2], attendus [0, 2, 1, 1])
+FAIL: Pas de paragraphe par période sans mi-temps connue (Alpha XV tombe sur plus fort que lui)
+FAIL: La recherche trouve aussi des articles de la 2e page d'archives (semaine la plus ancienne : 1, 4 semaines)
+FAIL: Mi-temps inconnue : aucun paragraphe par période (Alpha XV tombe sur plus fort que lui)
+FAIL: Journée partielle : l'article cite les points sans place : Démonstration d'Alpha XV contre Beta XV Alpha XV domine Beta XV 30 à 10, 20 points d'écart au final. Au compteur d'Alpha XV : 5 points après 1 match. Gagner sans tout réussir, c'est aussi une qualité. Au tableau d'affichage : Alpha XV a marqué 4 essais, Beta XV un essai. 2 340 spectateurs étaient dans les tribunes. Le ballon a surtout été dans les mains d'Alpha XV : possession de 53 % contre 47 %.
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+not ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 33911.601911
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    REVUE DE PRESSE : 1179 contrôles ; 7 échec(s)
+    FAIL: Essais par période conformes à la mi-temps du moteur (42e) : Delta XV bute sur le mur de Gamma XV (lus [2, 1, 1], attendus [1, 1, 3, 0])
+    FAIL: Pas de paragraphe par période sans mi-temps connue (Delta XV bute sur le mur de Gamma XV)
+    FAIL: Essais par période conformes à la mi-temps du moteur (42e) : Alpha XV tombe sur plus fort que lui (lus [1, 2], attendus [0, 2, 1, 1])
+    FAIL: Pas de paragraphe par période sans mi-temps connue (Alpha XV tombe sur plus fort que lui)
+    FAIL: La recherche trouve aussi des articles de la 2e page d'archives (semaine la plus ancienne : 1, 4 semaines)
+    FAIL: Mi-temps inconnue : aucun paragraphe par période (Alpha XV tombe sur plus fort que lui)
+    FAIL: Journée partielle : l'article cite les points sans place : Démonstration d'Alpha XV contre Beta XV Alpha XV domine Beta XV 30 à 10, 20 points d'écart au final. Au compteur d'Alpha XV : 5 points après 1 match. Gagner sans tout réussir, c'est aussi une qualité. Au tableau d'affichage : Alpha XV a marqué 4 essais, Beta XV un essai. 2 340 spectateurs étaient dans les tribunes. Le ballon a surtout été dans les mains d'Alpha XV : possession de 53 % contre 47 %.
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-presse-da.cjs:25:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33918.724347
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=36.99 system_s=1.90 wall_s=33.95 cpu_pct=114% max_rss_kb=1421900
+::error file=tests/godot-presse-da.cjs::Godot : ECHEC (1), durée 34 s, limite 900s
+::endgroup::

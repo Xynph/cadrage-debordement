@@ -1,0 +1,16 @@
+== suites (3) (code 1)
+FAIL: Ballon porté : bras liés croisés de 0.120 m au pire (0.04 m au plus)
+FAIL: Ballon porté : personne n'entre en courant dans les liés (0.180 m au pire)
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+    FAIL: Ballon porté : bras liés croisés de 0.120 m au pire (0.04 m au plus)
+    FAIL: Ballon porté : personne n'entre en courant dans les liés (0.180 m au pire)
+  name: 'AssertionError'
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 49 s, limite 900s
+FAIL: The tackler wraps the carrier: hands on his hips (0.95 m)
+FAIL: The tackler goes to ground with the carrier (chest 0.93 m high)
+FAIL: The grounded carrier keeps his feet down (0.82 m)
+FAIL: The carrier is on the ground within 0.9 s of the hit (1.08 s)
+FAIL: The ball in hand fits the hands (1.25)
+not ok 1 - Native match: tackle at the end of the carry, ruck gathering and try applause
+    FAIL: The tackler wraps the carrier: hands on his hips (0.95 m)
+    FAIL: The tackler goes to ground with the carrier (chest 0.93 m high)

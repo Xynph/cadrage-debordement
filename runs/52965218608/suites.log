@@ -1,0 +1,187 @@
+::group::tests/godot-creation-passe.cjs
+TAP version 13
+# Subtest: Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+ok 1 - Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+  ---
+  duration_ms: 11923.335848
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11928.229638
+CD_CPU_PROFILE suite=tests/godot-creation-passe.cjs user_s=13.29 system_s=1.04 wall_s=11.95 cpu_pct=119% max_rss_kb=673268
+PASS tests/godot-creation-passe.cjs (12 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 36931.84865
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36936.406095
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=50.88 system_s=2.68 wall_s=36.96 cpu_pct=144% max_rss_kb=1588796
+PASS tests/godot-creation-identite.cjs (37 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=6.60 system_s=0.46 wall_s=7.63 cpu_pct=92% max_rss_kb=615300
+PASS tests/godot-conversations-staff-ecran.cjs (8 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 68502.409322
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68507.081425
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=79.80 system_s=4.17 wall_s=68.53 cpu_pct=122% max_rss_kb=2075940
+PASS tests/godot-courrier-club.cjs (68 s)
+::endgroup::
+::group::tests/godot-carriere-fiche.cjs
+Contrôles : 2025
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 38186.864844
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38191.403837
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=41.67 system_s=2.47 wall_s=38.21 cpu_pct=115% max_rss_kb=1836500
+PASS tests/godot-carriere-fiche.cjs (38 s)
+::endgroup::
+::group::tests/native-systems.cjs
+Systèmes natifs : manifeste, vraie conférence, projections pures et reprise PASS.
+CD_CPU_PROFILE suite=tests/native-systems.cjs user_s=23.59 system_s=2.14 wall_s=20.51 cpu_pct=125% max_rss_kb=2263368
+PASS tests/native-systems.cjs (21 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 96995.188928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96999.008101
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=79.67 system_s=2.70 wall_s=97.02 cpu_pct=84% max_rss_kb=1416272
+PASS tests/godot-plancher-tous-ecrans-720.cjs (97 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 100797.650052
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100802.262285
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=84.15 system_s=2.71 wall_s=100.82 cpu_pct=86% max_rss_kb=1420856
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (101 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 103111.014109
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103115.648307
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=86.18 system_s=2.93 wall_s=103.14 cpu_pct=86% max_rss_kb=1422492
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (103 s)
+::endgroup::

@@ -1,0 +1,10 @@
+== suites (1) (code 1)
+FAIL: Ballon porté : 2046 couples-images de bras liés croisés de plus de 0.04 m (12 au plus ; pire 0.120 m)
+FAIL: Ballon porté : mains posées, sans sauts d'une image à l'autre (1103 sauts de plus de 10 cm, pire 0.99 m)
+FAIL: Ballon porté : personne n'entre en courant dans les liés (0.180 m au pire)
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+    FAIL: Ballon porté : 2046 couples-images de bras liés croisés de plus de 0.04 m (12 au plus ; pire 0.120 m)
+    FAIL: Ballon porté : mains posées, sans sauts d'une image à l'autre (1103 sauts de plus de 10 cm, pire 0.99 m)
+    FAIL: Ballon porté : personne n'entre en courant dans les liés (0.180 m au pire)
+  name: 'AssertionError'
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 48 s, limite 900s

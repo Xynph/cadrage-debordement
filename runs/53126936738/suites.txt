@@ -1,0 +1,8 @@
+tests/attributs-manager.cjs
+tests/attributs-staff.cjs
+tests/attributs-reprise.cjs
+tests/godot-attributs-staff.cjs
+tests/godot-carriere-fiche.cjs
+tests/godot-creation-identite.cjs
+tests/godot-staff-fiche.cjs
+tests/memo-projection-monde.cjs

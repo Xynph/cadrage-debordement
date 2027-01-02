@@ -1,0 +1,5 @@
+tests/poids-leviers.cjs
+tests/journal-marques.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/reprise-base-dettes-monde.cjs

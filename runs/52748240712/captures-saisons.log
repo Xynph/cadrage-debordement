@@ -1,0 +1,35 @@
+evalmachine.<anonymous>:1
+S.clubMail.seq
+           ^
+
+TypeError: Cannot read properties of undefined (reading 'seq')
+    at evalmachine.<anonymous>:1:12
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at Object.run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:3268:141)
+    at run (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-souvenirs-provisoire.cjs:10:34)
+    at releve (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-souvenirs-provisoire.cjs:18:48)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-souvenirs-provisoire.cjs:19:67)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+
+Node.js v22.23.5
+evalmachine.<anonymous>:1
+S.clubMail.seq
+           ^
+
+TypeError: Cannot read properties of undefined (reading 'seq')
+    at evalmachine.<anonymous>:1:12
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at Object.run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:3268:141)
+    at run (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-souvenirs-provisoire.cjs:10:34)
+    at releve (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-souvenirs-provisoire.cjs:18:48)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-souvenirs-provisoire.cjs:19:67)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+
+Node.js v22.23.5
+COMPARE saison 1-fin : 102 sections (graine comprise), écarts : aucun

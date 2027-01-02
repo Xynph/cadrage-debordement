@@ -1,0 +1,12 @@
+== suites (1) (code 1)
+FAIL: Deux joueurs hors de la célébration (0)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+FAIL: Deux joueurs hors de la célébration (0)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+not ok 1 - Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+    FAIL: Deux joueurs hors de la célébration (0)
+    SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+    FAIL: Deux joueurs hors de la célébration (0)
+    SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+  name: 'AssertionError'
+::error file=tests/godot-match-ralenti-essai.cjs::Godot : ECHEC (1), durée 12 s, limite 900s

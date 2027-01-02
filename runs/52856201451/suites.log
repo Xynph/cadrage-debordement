@@ -1,0 +1,21 @@
+::group::tests/mesure-variete-temp.cjs
+/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:38
+  if (simulation) bridge.vm.run('save=()=>{}');
+                            ^
+
+TypeError: Cannot read properties of undefined (reading 'run')
+    at ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:38:29)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/mesure-variete-temp.cjs:22:13)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/mesure-variete-temp.cjs user_s=1.81 system_s=0.35 wall_s=1.74 cpu_pct=124% max_rss_kb=392364
+::error file=tests/mesure-variete-temp.cjs::Godot : ECHEC (1), durée 2 s, limite 900s
+::endgroup::

@@ -1,0 +1,9 @@
+== suites (19) (code 1)
+SyntaxError: Unexpected identifier 'obtenue'
+::error file=tests/match-conquete.cjs::Godot : ECHEC (1), durée 0 s, limite 900s
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  name: 'AssertionError'
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 767 s, limite 900s
+not ok 3 - Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+  name: 'AssertionError'
+::error file=tests/match-stats-realistes.cjs::Godot : ECHEC (1), durée 13 s, limite 900s

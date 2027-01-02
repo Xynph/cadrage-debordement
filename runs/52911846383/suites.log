@@ -1,0 +1,22 @@
+CD_PREPARATION groupe=direct wall_s=108
+Carrières partagées du lot : 108 s
+::group::tests/godot-menu-joueur-match.cjs
+MENU_JOUEUR RELEVE reconstruit false ["_construire:89", "_ready:34", "setup:48", "_ready:117", "_open:304", "sync:261", "receive:219", "_receive_model:182"]
+MENU_JOUEUR RELEVE reconstruit false ["_construire:89", "_a_l_echelle:81"]
+MENU_JOUEUR RELEVE reconstruit false ["_construire:89", "_ready:34", "setup:48", "_ready:117", "_open:304", "sync:261", "receive:219", "_receive_model:182"]
+MENU_JOUEUR minute 50 atteinte en 44 s
+MENU_JOUEUR RELEVE reconstruit false ["_construire:89", "_a_l_echelle:81"]
+MENU_JOUEUR RELEVE reconstruit false ["_construire:89", "_a_l_echelle:81"]
+MENU_JOUEUR RELEVE reconstruit false ["_construire:89", "_a_l_echelle:81"]
+MENU_JOUEUR file des consignes vidée : minute 62 -> 62 en 0 s
+MENU_JOUEUR remplacement demandé : minute 62, fini false, pause true, file 1, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement attendu : minute 64, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement parti : minute 62 -> 64 en 3 s (fini false, pause false, file 0, fenêtre false)
+MENU_JOUEUR changement affiché, match en pause : minute 64, fini false, pause true, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR RELEVE reconstruit true ["_construire:89", "run:269", "capture:83"]
+MENU_JOUEUR 44 controles, 0 echec
+ERROR: Parameter "synth" is null.
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-menu-joueur-match.cjs user_s=406.79 system_s=18.53 wall_s=142.73 cpu_pct=297% max_rss_kb=1836328
+::error file=tests/godot-menu-joueur-match.cjs::Godot : ECHEC (1), durée 143 s, limite 1200s
+::endgroup::

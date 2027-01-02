@@ -1,0 +1,9 @@
+tests/elite-gain-plafond.cjs
+tests/declin-reste-note.cjs
+tests/releve-qualites.cjs
+tests/entrainement-cible.cjs
+tests/jeunes-centre-progression-etalee.cjs
+tests/pyramide-stable.cjs
+tests/bilan-declin-monde.cjs
+tests/bilan-entrainement-reprise-monde.cjs
+tests/journal-marques.cjs

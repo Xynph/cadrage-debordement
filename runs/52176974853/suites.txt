@@ -1,0 +1,4 @@
+tests/godot-presse-rapide.cjs
+tests/godot-presse-da.cjs
+tests/godot-presse-promesses.cjs
+tests/godot-bouton-rouge-courrier.cjs

@@ -1,0 +1,14 @@
+== suites (5) (code 1)
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6154 pour 6094
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 14 s, limite 900s
+== bilan seance (code 1)
+not ok 1 - fil de Continuer : bilan des séances
+    ERROR: Parameter "synth" is null.
+    FAIL: séances dans le fil : 1
+    FAIL: séances dans le fil : 1
+    FAIL: séances dans le fil : 1
+  name: 'AssertionError'
+    ERROR: Parameter "synth" is null.
+    FAIL: séances dans le fil : 1
+    FAIL: séances dans le fil : 1
+    FAIL: séances dans le fil : 1

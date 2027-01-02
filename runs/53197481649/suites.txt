@@ -1,0 +1,10 @@
+tests/godot-apres-match.cjs
+tests/godot-apres-match-jeu.cjs
+tests/godot-apres-match-bilan.cjs
+tests/godot-match-verdict-monde.cjs
+tests/match-direct.cjs
+tests/match-notes.cjs
+tests/recit-apres-match.cjs
+tests/godot-coque-commune.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-multiplex-b.cjs

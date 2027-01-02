@@ -1,0 +1,4 @@
+== composition guidee (code 1)
+not ok 1 - Composition guidée : bon match, feuille vide, manques et refus lisibles
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'

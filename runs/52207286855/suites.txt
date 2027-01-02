@@ -1,0 +1,2 @@
+tests/godot-renvoi-parcours.cjs
+tests/godot-regle-courrier.cjs

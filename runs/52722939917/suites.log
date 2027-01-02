@@ -1,0 +1,137 @@
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 29 lettres sur 8 saisons (3.6 par saison), 26 tournures, la plus reprise 2 fois, écart mini 16, 6 expéditeurs, 7 sortes
+  S2 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S2 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S3 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S3 · 1 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune2 · Premier essai, il y a un an. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S3 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S4 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S4 · 1 an(s) · large · Le service communication · 48-7, sans trembler · Vannes Morbihan XV n’avait pas vu le jour. | C’était à cette époque, il y a un an.
+  S4 · 2 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a deux ans. | Italie.
+  S4 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S5 · 3 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a trois ans, et on en parle encore.
+  S5 · 2 an(s) · debut · Le service communication · L’album de Théo Jeune3 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a deux ans.
+  S5 · 1 an(s) · selection · Le président · Une fierté du club · Sacha Cape débutait en sélection, il y a un an : Italie.
+  S5 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S6 · 3 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a trois ans. Je n’ai toujours pas tout digéré.
+  S6 · 5 an(s) · large · Les supporters · Un match sans stress · On s’était régalés : 46-7 contre Paris Deux-Rives XV, il y a cinq ans.
+  S6 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capf · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Italie, il y a un an.
+  S6 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S7 · 3 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a trois ans. J’aimerais bien en revoir un comme ça.
+  S7 · 2 an(s) · debut · Le centre de formation · Théo Jeune5, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S7 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capg en sélection · Premier match avec son pays : Italie.
+  S7 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S8 · 3 an(s) · arrachee · Le président · Mes nerfs s’en souviennent · 21-20. Montpellier Garrigues XV y a cru, il y a trois ans, et c’est nous qui avons gagné.
+  S8 · 2 an(s) · large · Le président · J’ai retrouvé une feuille de match · 51 pour nous, 7 pour Brive Corrèze XV. | Elle date d’il y a deux ans.
+  S8 · 5 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capd a connu sa première sélection en jouant ici. Il y a cinq ans. | Italie.
+  S8 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 3 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a trois ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 5 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune4. Premier essai, il y a cinq ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 2 an(s) · selection · Le président · Une fierté du club · Sacha Caph débutait en sélection, il y a deux ans : Italie.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+dix saisons : 50 moments, 6589 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 485.646718
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 277.724605
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 2058.814694
+  type: 'test'
+  ...
+# Subtest: Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+ok 4 - Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+  ---
+  duration_ms: 1617.143722
+  type: 'test'
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 5 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 162.06517
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 6 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 192.709914
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19803.360547
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=25.30 system_s=1.99 wall_s=20.98 cpu_pct=130% max_rss_kb=2032696
+PASS tests/memoire-longue.cjs (21 s)
+::endgroup::
+::group::tests/godot-defaite-recit.cjs
+RECIT 425 controles, 0 echec
+RECIT 825 controles, 0 echec
+TAP version 13
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+ok 1 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+  ---
+  duration_ms: 31595.546514
+  type: 'test'
+  ...
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+ok 2 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+  ---
+  duration_ms: 32671.314282
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64271.899268
+CD_CPU_PROFILE suite=tests/godot-defaite-recit.cjs user_s=73.16 system_s=5.76 wall_s=64.69 cpu_pct=122% max_rss_kb=2748432
+PASS tests/godot-defaite-recit.cjs (65 s)
+::endgroup::
+::group::tests/godot-souvenir-an.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUVENIR AN : 69 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+ok 1 - Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+  ---
+  duration_ms: 50965.100254
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50969.394801
+CD_CPU_PROFILE suite=tests/godot-souvenir-an.cjs user_s=54.97 system_s=3.80 wall_s=51.15 cpu_pct=114% max_rss_kb=2620572
+PASS tests/godot-souvenir-an.cjs (51 s)
+::endgroup::

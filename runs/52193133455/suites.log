@@ -1,0 +1,68 @@
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 104.32023
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 206.473733
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 103.831233
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 216.814114
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 210.198353
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 101.881298
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 204.930311
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 313.929849
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 3620.990664
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5135.009751
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=36.07 system_s=1.49 wall_s=28.39 cpu_pct=132% max_rss_kb=2629840
+PASS tests/raisons-staff.cjs (29 s)
+::endgroup::

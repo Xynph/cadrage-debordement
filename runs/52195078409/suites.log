@@ -1,0 +1,700 @@
+::group::tests/marche-date-selections.cjs
+TAP version 13
+# Subtest: date des sélections : listes du marché reprises ; convocation changée : listes refaites
+ok 1 - date des sélections : listes du marché reprises ; convocation changée : listes refaites
+  ---
+  duration_ms: 28321.030764
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28325.691485
+CD_CPU_PROFILE suite=tests/marche-date-selections.cjs user_s=33.61 system_s=1.94 wall_s=29.14 cpu_pct=121% max_rss_kb=2622712
+PASS tests/marche-date-selections.cjs (29 s)
+::endgroup::
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 17390.244639
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17396.377408
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=21.16 system_s=0.64 wall_s=17.74 cpu_pct=122% max_rss_kb=982956
+PASS tests/semaine-rapide-monde.cjs (18 s)
+::endgroup::
+::group::tests/reactivite-projection-verification.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 68844.009506
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68848.722018
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification.cjs user_s=82.31 system_s=6.88 wall_s=69.15 cpu_pct=128% max_rss_kb=2021432
+PASS tests/reactivite-projection-verification.cjs (69 s)
+::endgroup::
+::group::tests/reactivite-projection-verification-semaines.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 154790.430516
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154794.890262
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-semaines.cjs user_s=192.15 system_s=13.91 wall_s=155.09 cpu_pct=132% max_rss_kb=1969100
+PASS tests/reactivite-projection-verification-semaines.cjs (155 s)
+::endgroup::
+::group::tests/reactivite-projection-verification-direct.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 119784.132723
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119788.566295
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-direct.cjs user_s=149.27 system_s=8.88 wall_s=120.09 cpu_pct=131% max_rss_kb=2008036
+PASS tests/reactivite-projection-verification-direct.cjs (120 s)
+::endgroup::
+::group::tests/reactivite-projection-decisions.cjs
+TAP version 13
+# Subtest: Charge, délégation, axe et plan de travail : mêmes modèles et même profil, sans recalcul du marché
+ok 1 - Charge, délégation, axe et plan de travail : mêmes modèles et même profil, sans recalcul du marché
+  ---
+  duration_ms: 126085.278944
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126089.950859
+CD_CPU_PROFILE suite=tests/reactivite-projection-decisions.cjs user_s=148.92 system_s=12.76 wall_s=126.39 cpu_pct=127% max_rss_kb=1817040
+PASS tests/reactivite-projection-decisions.cjs (126 s)
+::endgroup::
+::group::tests/selections-annonce.cjs
+TAP version 13
+# Subtest: la liste sort dix jours avant le rassemblement, avec un seul courrier
+ok 1 - la liste sort dix jours avant le rassemblement, avec un seul courrier
+  ---
+  duration_ms: 162.552809
+  type: 'test'
+  ...
+# Subtest: la liste retouchée est celle du premier jour
+ok 2 - la liste retouchée est celle du premier jour
+  ---
+  duration_ms: 117.137055
+  type: 'test'
+  ...
+# Subtest: un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+ok 3 - un blessé de la liste est remplacé au premier jour, à son poste, et le courrier le dit
+  ---
+  duration_ms: 110.301313
+  type: 'test'
+  ...
+# Subtest: un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+ok 4 - un joueur sorti du jeu après l’annonce est remplacé tout de suite : la liste garde ses 30 lignes
+  ---
+  duration_ms: 96.268579
+  type: 'test'
+  ...
+# Subtest: la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+ok 5 - la liste annoncée ne pèse pas la condition du jour : un cadre fatigué en est
+  ---
+  duration_ms: 116.407384
+  type: 'test'
+  ...
+# Subtest: une carrière sans l’annonce garde le comportement d’avant
+ok 6 - une carrière sans l’annonce garde le comportement d’avant
+  ---
+  duration_ms: 90.338651
+  type: 'test'
+  ...
+# Subtest: sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+ok 7 - sans retouche ni forfait, la liste annoncée est celle que le staff aurait faite le premier jour
+  ---
+  duration_ms: 180.057128
+  type: 'test'
+  ...
+# Subtest: quitter la sélection retire la liste, un manager de club n’en a pas
+ok 8 - quitter la sélection retire la liste, un manager de club n’en a pas
+  ---
+  duration_ms: 162.983908
+  type: 'test'
+  ...
+# Subtest: une liste abîmée dans la sauvegarde est refusée
+ok 9 - une liste abîmée dans la sauvegarde est refusée
+  ---
+  duration_ms: 59.552781
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1106.735981
+CD_CPU_PROFILE suite=tests/selections-annonce.cjs user_s=1.39 system_s=0.04 wall_s=1.15 cpu_pct=124% max_rss_kb=122216
+PASS tests/selections-annonce.cjs (2 s)
+::endgroup::
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 41108.852137
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 23487.404373
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64609.395026
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=84.39 system_s=4.81 wall_s=65.01 cpu_pct=137% max_rss_kb=3014896
+PASS tests/selections-groupe.cjs (65 s)
+::endgroup::
+::group::tests/selections-annonce-rejeu.cjs
+TAP version 13
+# Subtest: liste annoncée, retouchée, puis rejouée du journal
+ok 1 - liste annoncée, retouchée, puis rejouée du journal
+  ---
+  duration_ms: 103834.836917
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : aucune annonce, reprise du journal comprise
+ok 2 - carrière créée sans la règle : aucune annonce, reprise du journal comprise
+  ---
+  duration_ms: 19646.746891
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123497.80469
+CD_CPU_PROFILE suite=tests/selections-annonce-rejeu.cjs user_s=154.71 system_s=6.42 wall_s=123.93 cpu_pct=130% max_rss_kb=2878428
+PASS tests/selections-annonce-rejeu.cjs (124 s)
+::endgroup::
+::group::tests/calendrier-mutations.cjs
+clôture de semaine : sans approche 6949 ms, avec approches 7352 ms (3 approches ; surcoûts des 3 mesures : 403 / 703 / 693 ms)
+TAP version 13
+# Subtest: Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+ok 1 - Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+  ---
+  duration_ms: 2.318585
+  type: 'test'
+  ...
+# Subtest: Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+ok 2 - Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+  ---
+  duration_ms: 0.164939
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+ok 3 - Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+  ---
+  duration_ms: 88904.977647
+  type: 'test'
+  ...
+# Subtest: Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+ok 4 - Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+  ---
+  duration_ms: 23121.260678
+  type: 'test'
+  ...
+# Subtest: Performance : clôture de semaine avec approches de pré-contrat
+ok 5 - Performance : clôture de semaine avec approches de pré-contrat
+  ---
+  duration_ms: 222817.234879
+  type: 'test'
+  ...
+# Subtest: Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+ok 6 - Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+  ---
+  duration_ms: 24486.914274
+  type: 'test'
+  ...
+# Subtest: Accords payés en attente : jamais écartés par la borne de la liste
+ok 7 - Accords payés en attente : jamais écartés par la borne de la liste
+  ---
+  duration_ms: 14485.653981
+  type: 'test'
+  ...
+# Subtest: Encaissement à l’accord, place réservée, retraite annoncée
+ok 8 - Encaissement à l’accord, place réservée, retraite annoncée
+  ---
+  duration_ms: 177050.331463
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 550882.02944
+CD_CPU_PROFILE suite=tests/calendrier-mutations.cjs user_s=662.38 system_s=39.78 wall_s=551.31 cpu_pct=127% max_rss_kb=3304220
+PASS tests/calendrier-mutations.cjs (551 s)
+::endgroup::
+::group::tests/clubs-geres-mutations.cjs
+clubs-geres-mutations : 22 accords, 2 pré-contrats, 160 s
+clubs-geres-mutations (rumeurs) : 2 fausses, 2 démenties, 2 vraies, 2 suivies, 174 s
+TAP version 13
+# Subtest: Calendrier des tours, indemnité plafonnée, réglage de mesure
+ok 1 - Calendrier des tours, indemnité plafonnée, réglage de mesure
+  ---
+  duration_ms: 1.745183
+  type: 'test'
+  ...
+# Subtest: Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+ok 2 - Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+  ---
+  duration_ms: 14005.142566
+  type: 'test'
+  ...
+# Subtest: Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+ok 3 - Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+  ---
+  duration_ms: 160144.407896
+  type: 'test'
+  ...
+# Subtest: Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+ok 4 - Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+  ---
+  duration_ms: 174044.539052
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 348204.749866
+CD_CPU_PROFILE suite=tests/clubs-geres-mutations.cjs user_s=406.33 system_s=23.29 wall_s=348.62 cpu_pct=123% max_rss_kb=3184180
+PASS tests/clubs-geres-mutations.cjs (349 s)
+::endgroup::
+::group::tests/interclub-market-monde.cjs
+TAP version 13
+# Subtest: vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+ok 1 - vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+  ---
+  duration_ms: 41397.498023
+  type: 'test'
+  ...
+# Subtest: vrai worker: suivre un joueur sous contrat ailleurs, sans toucher aux agents libres suivis
+ok 2 - vrai worker: suivre un joueur sous contrat ailleurs, sans toucher aux agents libres suivis
+  ---
+  duration_ms: 34689.177169
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76093.437032
+CD_CPU_PROFILE suite=tests/interclub-market-monde.cjs user_s=91.50 system_s=6.83 wall_s=76.24 cpu_pct=128% max_rss_kb=3482568
+PASS tests/interclub-market-monde.cjs (76 s)
+::endgroup::
+::group::tests/marche-demande-passe.cjs
+TAP version 13
+# Subtest: Monde : une passe de la liste « Entre clubs » lit les forces des clubs une seule fois
+ok 1 - Monde : une passe de la liste « Entre clubs » lit les forces des clubs une seule fois
+  ---
+  duration_ms: 12921.037956
+  type: 'test'
+  ...
+# Subtest: Monde : une passe de la liste « Entre clubs » ne lit pas la confiance et calcule une fois notre place
+ok 2 - Monde : une passe de la liste « Entre clubs » ne lit pas la confiance et calcule une fois notre place
+  ---
+  duration_ms: 12577.945738
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25508.843068
+CD_CPU_PROFILE suite=tests/marche-demande-passe.cjs user_s=31.80 system_s=2.01 wall_s=25.91 cpu_pct=130% max_rss_kb=2665696
+PASS tests/marche-demande-passe.cjs (26 s)
+::endgroup::
+::group::tests/projection-marche-memo.cjs
+TAP version 13
+# Subtest: marché : une demande de salaire de base par joueur et par passe
+ok 1 - marché : une demande de salaire de base par joueur et par passe
+  ---
+  duration_ms: 9444.473058
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9448.988428
+CD_CPU_PROFILE suite=tests/projection-marche-memo.cjs user_s=12.69 system_s=0.48 wall_s=9.79 cpu_pct=134% max_rss_kb=731860
+PASS tests/projection-marche-memo.cjs (10 s)
+::endgroup::
+::group::tests/salaire-annonce-recrue.cjs
+TAP version 13
+# Subtest: Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+ok 1 - Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+  ---
+  duration_ms: 176084.357171
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176090.855739
+CD_CPU_PROFILE suite=tests/salaire-annonce-recrue.cjs user_s=205.58 system_s=12.68 wall_s=176.49 cpu_pct=123% max_rss_kb=3218340
+PASS tests/salaire-annonce-recrue.cjs (176 s)
+::endgroup::
+::group::tests/salaire-maximum-niveau.cjs
+TAP version 13
+# Subtest: Paliers : les championnats sans plafond seulement, par pays quand le championnat en réunit plusieurs
+ok 1 - Paliers : les championnats sans plafond seulement, par pays quand le championnat en réunit plusieurs
+  ---
+  duration_ms: 1.064272
+  type: 'test'
+  ...
+# Subtest: Championnat sans plafond : borne selon le club sur toutes les propositions, jamais sous la demande
+ok 2 - Championnat sans plafond : borne selon le club sur toutes les propositions, jamais sous la demande
+  ---
+  duration_ms: 26901.825272
+  type: 'test'
+  ...
+# Subtest: Championnat plafonné : rien ne change
+ok 3 - Championnat plafonné : rien ne change
+  ---
+  duration_ms: 12649.259815
+  type: 'test'
+  ...
+# Subtest: Journal sans marque vSalaireMax : rejoué avec la borne de 100 000 €, laissé sans marque
+ok 4 - Journal sans marque vSalaireMax : rejoué avec la borne de 100 000 €, laissé sans marque
+  ---
+  duration_ms: 24277.208431
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63836.209393
+CD_CPU_PROFILE suite=tests/salaire-maximum-niveau.cjs user_s=78.24 system_s=5.11 wall_s=64.23 cpu_pct=129% max_rss_kb=3049456
+PASS tests/salaire-maximum-niveau.cjs (64 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.406688
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.207656
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 166050.979551
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166060.112495
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=192.43 system_s=9.21 wall_s=166.47 cpu_pct=121% max_rss_kb=2950584
+PASS tests/recherche-ciblee.cjs (167 s)
+::endgroup::
+::group::tests/international-manager.cjs
+TAP version 13
+# Subtest: career creation supports club, selection or a dual role
+ok 1 - career creation supports club, selection or a dual role
+  ---
+  duration_ms: 1.542846
+  type: 'test'
+  ...
+# Subtest: a dated national offer can add or replace the current club role
+ok 2 - a dated national offer can add or replace the current club role
+  ---
+  duration_ms: 0.487536
+  type: 'test'
+  ...
+# Subtest: a selection-only coach must actually take a new club job before gaining club permissions
+ok 3 - a selection-only coach must actually take a new club job before gaining club permissions
+  ---
+  duration_ms: 0.241129
+  type: 'test'
+  ...
+# Subtest: role imports reject forged jobs, future histories and incompatible shapes
+ok 4 - role imports reject forged jobs, future histories and incompatible shapes
+  ---
+  duration_ms: 0.158594
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8.671494
+CD_CPU_PROFILE suite=tests/international-manager.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=51360
+PASS tests/international-manager.cjs (0 s)
+::endgroup::
+::group::tests/international-avant-saison.cjs
+Avant-saison internationale : rien de futur affiché, tout réapparaît à sa date, sauvegarde inchangée.
+CD_CPU_PROFILE suite=tests/international-avant-saison.cjs user_s=44.26 system_s=5.97 wall_s=38.96 cpu_pct=128% max_rss_kb=3081724
+PASS tests/international-avant-saison.cjs (39 s)
+::endgroup::
+::group::tests/native-international-mail.cjs
+TAP version 13
+# Subtest: a new profile starting on the camp opening day immediately gets the call-up mail
+ok 1 - a new profile starting on the camp opening day immediately gets the call-up mail
+  ---
+  duration_ms: 37.07956
+  type: 'test'
+  ...
+# Subtest: international mail explains the camp and records the club return exactly once after reloading
+ok 2 - international mail explains the camp and records the club return exactly once after reloading
+  ---
+  duration_ms: 466.343969
+  type: 'test'
+  ...
+# Subtest: a closed club season retains the international date at the next opening after 2027
+ok 3 - a closed club season retains the international date at the next opening after 2027
+  ---
+  duration_ms: 101.542945
+  type: 'test'
+  ...
+# Subtest: the call-up mail ends on the same day as the camp window shown in Selections
+ok 4 - the call-up mail ends on the same day as the camp window shown in Selections
+  ---
+  duration_ms: 210.355251
+  type: 'test'
+  ...
+# Subtest: one call-up wave with several nations produces a single club mail listing every player
+ok 5 - one call-up wave with several nations produces a single club mail listing every player
+  ---
+  duration_ms: 8.324654
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+ok 6 - a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+  ---
+  duration_ms: 77.328591
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+ok 7 - a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+  ---
+  duration_ms: 231.408549
+  type: 'test'
+  ...
+# Subtest: French article and verb agreement for the 24 playable nations
+ok 8 - French article and verb agreement for the 24 playable nations
+  ---
+  duration_ms: 0.288992
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+ok 9 - an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+  ---
+  duration_ms: 65.57105
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+ok 10 - an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+  ---
+  duration_ms: 140.917223
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (ancien)
+ok 11 - a later offer from the same nation does not rewrite the archived letter (ancien)
+  ---
+  duration_ms: 17.803861
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (candidature)
+ok 12 - a later offer from the same nation does not rewrite the archived letter (candidature)
+  ---
+  duration_ms: 101.497311
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (ancien)
+ok 13 - an archived offer cannot take the current job for the same nation (ancien)
+  ---
+  duration_ms: 7.13613
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (candidature)
+ok 14 - an archived offer cannot take the current job for the same nation (candidature)
+  ---
+  duration_ms: 87.877034
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+ok 15 - choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+  ---
+  duration_ms: 5.448531
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+ok 16 - choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+  ---
+  duration_ms: 84.006663
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (ancien)
+ok 17 - an accepted letter stays spent after taking another open national post (ancien)
+  ---
+  duration_ms: 25.504155
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (candidature)
+ok 18 - an accepted letter stays spent after taking another open national post (candidature)
+  ---
+  duration_ms: 104.799178
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1781.415564
+CD_CPU_PROFILE suite=tests/native-international-mail.cjs user_s=2.31 system_s=0.05 wall_s=1.83 cpu_pct=128% max_rss_kb=121376
+PASS tests/native-international-mail.cjs (2 s)
+::endgroup::
+::group::tests/native-player-knowledge-worker.cjs
+weekly target completed twice; source lnr:10372 profile /tmp/tmp.vAHiGmcFla/suite.lVSwNo/oval-knowledge-worker-W8xWMJ
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 132607.758501
+  type: 'test'
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 69823.853293
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202438.78064
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=242.07 system_s=15.12 wall_s=202.87 cpu_pct=126% max_rss_kb=3612368
+PASS tests/native-player-knowledge-worker.cjs (203 s)
+::endgroup::
+::group::tests/precontrat-place-saison-suivante.cjs
+ARRET : phase interrompue après 40 min

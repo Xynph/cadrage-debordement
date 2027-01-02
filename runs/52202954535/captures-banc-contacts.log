@@ -1,0 +1,13 @@
+model name	: AMD EPYC 7763 64-Core Processor
+DUEL avant 1 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=10.65 duree_s=27.321 0
+DUEL avant 1 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=8.87 duree_s=11.708 0
+DUEL apres 1 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=14.28 duree_s=31.772 0
+DUEL apres 1 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=11.9 duree_s=13.601 0
+DUEL avant 2 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=10.7 duree_s=27.3 0
+DUEL avant 2 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=9.18 duree_s=11.931 0
+DUEL apres 2 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=14.41 duree_s=32.016 0
+DUEL apres 2 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=12.1 duree_s=13.753 0
+DUEL avant 3 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=10.66 duree_s=27.319 0
+DUEL avant 3 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=9.01 duree_s=11.858 0
+DUEL apres 3 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=14.38 duree_s=31.857 0
+DUEL apres 3 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=11.85 duree_s=13.594 0

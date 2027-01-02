@@ -1,0 +1,512 @@
+profils 22, total 74353 ms, moyenne 3380
+
+== temps propre (ms par clic)
+     249 ms   7.4 % get native-state-versions:207:6
+   200.4 ms   5.9 % nativeSaveText native-bootstrap:74:26
+     121 ms   3.6 % clubParts native-state-versions:36:19
+   102.1 ms   3.0 % (garbage collector) :0:-1
+      83 ms   2.5 % sjHash match-actions.js:191:15
+    52.6 ms   1.6 % quote native-systems:4391:15
+    41.6 ms   1.2 % refresh native-state-versions:72:17
+    40.5 ms   1.2 % roleNote rugby.js:24:17
+    38.6 ms   1.1 % visit player-knowledge.cjs:314:16
+    37.7 ms   1.1 % nombre native-systems:2045:15
+    37.3 ms   1.1 % (anonyme) evalmachine.<anonymous>:916:29
+    36.9 ms   1.1 % memoText native-state-versions:245:10
+    34.1 ms   1.0 % runInContext :0:-1
+      33 ms   1.0 % describe portraits.cjs:7:17
+      30 ms   0.9 % hash native-systems:8078:12
+    28.3 ms   0.8 % projectParts native-systems:31057:15
+    25.3 ms   0.7 % derive native-bootstrap:6280:16
+    24.9 ms   0.7 % globalThis.recrueMemoValeur evalmachine.<anonymous>:889:28
+    24.7 ms   0.7 % hash portraits.cjs:6:13
+    24.6 ms   0.7 % seedHash rugby.js:15:17
+    22.8 ms   0.7 % (anonyme) evalmachine.<anonymous>:918:40
+    21.4 ms   0.6 % walk media-packs.cjs:407:15
+      21 ms   0.6 % recrueSousContrat evalmachine.<anonymous>:859:26
+    20.4 ms   0.6 % finish projection-sections.cjs:115:17
+    19.8 ms   0.6 % hash native-systems:19516:14
+    19.8 ms   0.6 % surcoutTitulaire evalmachine.<anonymous>:1060:25
+    18.3 ms   0.5 % add evalmachine.<anonymous>:46:12
+    17.3 ms   0.5 % scouting evalmachine.<anonymous>:166:18
+    17.3 ms   0.5 % (anonyme) native-systems:7646:21
+    17.2 ms   0.5 % vedetteRefus evalmachine.<anonymous>:834:21
+    16.6 ms   0.5 % walk portrait-looks.cjs:106:15
+    16.3 ms   0.5 % (anonyme) staff.cjs:90:50
+    16.1 ms   0.5 % exactMarker native-bootstrap:390:19
+      16 ms   0.5 % qualites native-systems:2052:17
+    15.3 ms   0.5 % salaryDemandBreakdownRecrue evalmachine.<anonymous>:958:36
+    15.2 ms   0.4 % forState native-bootstrap:411:16
+      15 ms   0.4 % clamp game.js:11:91
+    14.6 ms   0.4 % profilsBruts native-systems:2110:21
+    14.2 ms   0.4 % salaryDemandBreakdown evalmachine.<anonymous>:899:30
+    14.2 ms   0.4 % roster worker.cjs:1224:247
+    13.5 ms   0.4 % niveauJoueur native-systems:2126:21
+    13.4 ms   0.4 % textOf projection-sections.cjs:26:15
+    13.3 ms   0.4 % players evalmachine.<anonymous>:44:17
+    13.1 ms   0.4 % agentId native-systems:20551:17
+      13 ms   0.4 % (anonyme) evalmachine.<anonymous>:1:192
+    11.8 ms   0.3 % project native-bootstrap:6349:17
+    11.3 ms   0.3 % copy native-systems:7354:12
+    10.9 ms   0.3 % (anonyme) evalmachine.<anonymous>:0:-1
+    10.6 ms   0.3 % projectLifeSections worker.cjs:1189:28
+    10.5 ms   0.3 % calPasse evalmachine.<anonymous>:20:15
+    10.3 ms   0.3 % hash evalmachine.<anonymous>:294:12
+      10 ms   0.3 % initialize native-systems:8157:20
+     9.8 ms   0.3 % profil native-systems:29869:16
+     9.7 ms   0.3 % project native-bootstrap:8714:24
+     9.4 ms   0.3 % display native-systems:7637:16
+     9.2 ms   0.3 % pick native-bootstrap:409:12
+     8.9 ms   0.3 % salaryDemandBreakdown economy.js:419:30
+     8.8 ms   0.3 % annonceRecrue native-systems:26188:23
+     8.7 ms   0.3 % calTrouver evalmachine.<anonymous>:21:17
+     8.7 ms   0.3 % dedoublerVisages staff.cjs:214:25
+
+== temps cumulé
+  3379.7 ms 100.0 % (root) :0:-1
+  3277.6 ms  97.0 % emit node:events:466:43
+  3276.4 ms  96.9 % (anonyme) worker.cjs:3381:17
+  3276.4 ms  96.9 % (anonyme) interface:412:11
+  3276.4 ms  96.9 % (anonyme) interface:578:16
+  3276.4 ms  96.9 % ondata interface:249:17
+  3276.4 ms  96.9 % addChunk readable:550:17
+  3276.4 ms  96.9 % readableAddChunkPushByteMode readable:463:37
+  3276.4 ms  96.9 % Readable.push readable:387:34
+  3276.4 ms  96.9 % onStreamRead stream_base_commons:166:21
+  3243.3 ms  96.0 % handleMeasured worker.cjs:1758:25
+  3243.3 ms  96.0 % handleFrontiere worker.cjs:2991:26
+  3243.3 ms  96.0 % handle worker.cjs:2978:17
+  3243.2 ms  96.0 % advanceUntilEvent worker.cjs:2887:28
+  2889.4 ms  85.5 % runInContext node:vm:290:21
+  2888.8 ms  85.5 % run worker.cjs:381:12
+  2886.7 ms  85.4 % runInContext node:vm:140:14
+  2885.9 ms  85.4 % runInContext :0:-1
+  2850.4 ms  84.3 % (anonyme) evalmachine.<anonymous>:0:-1
+  2559.1 ms  75.7 % finishAdvance worker.cjs:2838:24
+  2347.5 ms  69.5 % sub worker.cjs:1750:12
+  2227.9 ms  65.9 % attempt worker.cjs:1206:17
+  2227.9 ms  65.9 % snapshotRaw worker.cjs:1204:20
+  2226.5 ms  65.9 % snapshotProjection worker.cjs:1223:27
+    1386 ms  41.0 % (anonyme) worker.cjs:1223:1129
+  1385.9 ms  41.0 % projectLifeSections worker.cjs:1189:28
+  1373.6 ms  40.6 % projectParts native-systems:31057:15
+  1083.8 ms  32.1 % globalThis.recrueMemoAvec evalmachine.<anonymous>:881:26
+   912.7 ms  27.0 % project native-systems:4468:17
+   907.2 ms  26.8 % (anonyme) native-systems:4481:23
+   907.2 ms  26.8 % lire native-systems:4480:13
+   906.9 ms  26.8 % (anonyme) native-systems:4481:68
+   896.2 ms  26.5 % quote native-systems:4391:15
+   590.9 ms  17.5 % (anonyme) native-systems:4481:85
+   574.8 ms  17.0 % handleCommand worker.cjs:1779:24
+   442.3 ms  13.1 % (anonyme) native-bootstrap:4849:21
+     382 ms  11.3 % globalThis.negoDemandeRecrue native-systems:26648:33
+   379.4 ms  11.2 % annonceRecrue native-systems:26188:23
+   370.2 ms  11.0 % askingWage native-systems:20921:22
+   360.2 ms  10.7 % advanceDay native-bootstrap:5076:20
+     353 ms  10.4 % globalThis.affairesDemandeRecrue native-systems:22045:37
+   350.4 ms  10.4 % demandeRecrue native-systems:21416:23
+   347.5 ms  10.3 % askingWage native-systems:18375:22
+   344.2 ms  10.2 % ouvertureAgent native-systems:21396:24
+   341.6 ms  10.1 % askingWage native-systems:10131:22
+   326.2 ms   9.7 % askingWage economy.js:462:19
+   321.6 ms   9.5 % salaryDemandBreakdown evalmachine.<anonymous>:899:30
+   314.2 ms   9.3 % demandeAffichee native-systems:26016:25
+   295.7 ms   8.7 % wrapped native-systems:12190:119
+   294.2 ms   8.7 % wrapped native-systems:10946:25
+   293.9 ms   8.7 % wrapped native-systems:9590:135
+   284.4 ms   8.4 % wrapped native-systems:13107:46
+   284.4 ms   8.4 % finishRound native-systems:13347:85
+     283 ms   8.4 % wrapped native-systems:10774:46
+     283 ms   8.4 % wrapped native-systems:10743:46
+   282.9 ms   8.4 % finishRound native-systems:10133:80
+   274.8 ms   8.1 % wrapped native-systems:9122:46
+   274.7 ms   8.1 % finishRound native-systems:6788:55
+   274.7 ms   8.1 % wrapped native-systems:8046:46
+   274.7 ms   8.1 % wrapped native-systems:8529:46
+   274.7 ms   8.1 % wrapped native-systems:8874:46
+   274.6 ms   8.1 % g.finishRound native-systems:6332:854
+   274.6 ms   8.1 % finishWeek native-bootstrap:5791:20
+   274.6 ms   8.1 % finishRound native-bootstrap:6101:22
+   274.6 ms   8.1 % wrapped native-systems:3489:26
+   264.2 ms   7.8 % memoText native-state-versions:245:10
+   251.7 ms   7.4 % get native-state-versions:207:6
+     209 ms   6.2 % (anonyme) evalmachine.<anonymous>:1:42
+   200.4 ms   5.9 % save native-bootstrap:48:55
+   200.4 ms   5.9 % nativeSaveCurrent native-bootstrap:67:29
+   200.4 ms   5.9 % nativeSaveText native-bootstrap:74:26
+   172.3 ms   5.1 % (anonyme) worker.cjs:1223:132
+   171.4 ms   5.1 % withMatchSuspensions native-bootstrap:5780:30
+   167.3 ms   5.0 % read native-catalogue-sections:5:6
+   165.5 ms   4.9 % refreshVersions worker.cjs:1090:24
+   165.5 ms   4.9 % (anonyme) worker.cjs:1223:602
+     165 ms   4.9 % refresh native-state-versions:72:17
+   162.5 ms   4.8 % wrapped native-systems:16576:45
+   162.4 ms   4.8 % official native-systems:15710:18
+   162.4 ms   4.8 % simulate native-bootstrap:5689:18
+   162.4 ms   4.8 % play native-systems:12321:14
+   162.4 ms   4.8 % (anonyme) native-bootstrap:5689:451
+   162.4 ms   4.8 % play native-bootstrap:5689:420
+   162.3 ms   4.8 % full native-bootstrap:5689:44
+   162.3 ms   4.8 % isolated native-systems:12314:18
+   161.8 ms   4.8 % project native-bootstrap:8714:24
+   161.1 ms   4.8 % wrapped native-systems:10719:45
+   159.2 ms   4.7 % wrapped native-systems:8546:45
+   159.2 ms   4.7 % buildSheet native-systems:10122:22
+   157.3 ms   4.7 % reservedBuild native-bootstrap:6818:24
+   157.3 ms   4.7 % buildSheet native-bootstrap:6832:13
+   153.7 ms   4.5 % beginSections worker.cjs:1105:22
+   153.7 ms   4.5 % (anonyme) worker.cjs:1223:651
+   150.7 ms   4.5 % globalThis.recrueDemandeOuverture evalmachine.<anonymous>:877:34
+   148.9 ms   4.4 % salaryDemandBreakdownRecrue evalmachine.<anonymous>:958:36
+   148.3 ms   4.4 % globalThis.recrueMemoValeur evalmachine.<anonymous>:889:28
+   145.4 ms   4.3 % project international-native.cjs:865:18
+   145.4 ms   4.3 % (anonyme) worker.cjs:1224:200
+   144.4 ms   4.3 % memoNational worker.cjs:1155:21
+   138.1 ms   4.1 % nativeModel native-bootstrap:8296:45
+   133.6 ms   4.0 % visibility evalmachine.<anonymous>:254:20
+   131.7 ms   3.9 % withMemo native-bootstrap:6386:18
+   130.7 ms   3.9 % reservationWage native-systems:20926:27
+   128.6 ms   3.8 % trainWeek evalmachine.<anonymous>:488:44
+   127.2 ms   3.8 % trainWeek evalmachine.<anonymous>:277:21
+   126.5 ms   3.7 % minimumAgent native-systems:21385:22
+   122.3 ms   3.6 % projectKnowledge worker.cjs:917:25
+   122.2 ms   3.6 % projectKnowledgeSections worker.cjs:962:33
+     122 ms   3.6 % wrapped native-systems:19731:50
+   121.6 ms   3.6 % clubParts native-state-versions:36:19
+   113.3 ms   3.4 % reservationWage economy.js:502:24
+   111.2 ms   3.3 % demandeLibreCredible evalmachine.<anonymous>:930:29
+     110 ms   3.3 % globalThis.recrueNiveauJoueur evalmachine.<anonymous>:892:30
+   106.4 ms   3.1 % niveauJoueur native-systems:2126:21
+   104.6 ms   3.1 % composer native-systems:26133:18
+   104.1 ms   3.1 % shortage native-systems:10673:18
+   104.1 ms   3.1 % observed native-systems:31495:25
+   102.9 ms   3.0 % advanceRugby native-systems:27135:24
+   102.8 ms   3.0 % advanceRugby native-systems:3800:23
+   102.7 ms   3.0 % advanceRugby native-bootstrap:6639:24
+   102.3 ms   3.0 % pilotageMinute match-pilotage.js:1068:23
+   102.3 ms   3.0 % advanceRugby match-pilotage.js:1076:22
+   102.3 ms   3.0 % (anonyme) native-bootstrap:6642:29
+   102.1 ms   3.0 % (garbage collector) :0:-1
+   100.6 ms   3.0 % wrapped native-systems:23282:25
+    98.5 ms   2.9 % scouting evalmachine.<anonymous>:166:18
+      97 ms   2.9 % globalThis.negoDemandeLibre native-systems:26647:32
+    96.9 ms   2.9 % annonceLibre native-systems:26165:22
+    96.3 ms   2.8 % vedetteRefus evalmachine.<anonymous>:41:21
+    95.9 ms   2.8 % advanceSignal worker.cjs:2822:22
+    94.7 ms   2.8 % (anonyme) evalmachine.<anonymous>:1:24
+    93.9 ms   2.8 % (anonyme) worker.cjs:1224:1858
+    93.8 ms   2.8 % applyCareerPresentation staff.cjs:227:32
+    93.2 ms   2.8 % advanceRugby rugby.js:541:21
+      93 ms   2.8 % vedetteRefus evalmachine.<anonymous>:834:21
+    89.4 ms   2.6 % dedoublerVisages staff.cjs:214:25
+    88.2 ms   2.6 % (anonyme) evalmachine.<anonymous>:58:22
+    87.9 ms   2.6 % perceivedParts match-actions.js:334:23
+    87.7 ms   2.6 % demandeLibre0 native-systems:21424:23
+    87.7 ms   2.6 % globalThis.affairesDemandeLibre native-systems:22046:36
+    87.4 ms   2.6 % calcul native-systems:21428:17
+    87.3 ms   2.6 % avecOffre native-systems:21547:19
+    85.7 ms   2.5 % suite native-systems:30861:22
+    85.7 ms   2.5 % suite native-systems:30941:41
+      83 ms   2.5 % sjHash match-actions.js:191:15
+    82.4 ms   2.4 % project native-systems:7099:17
+    80.6 ms   2.4 % cleVisage staff.cjs:213:18
+    80.6 ms   2.4 % salaireDesPairs evalmachine.<anonymous>:913:24
+      79 ms   2.3 % trainWeek native-systems:23204:21
+      79 ms   2.3 % trainWeek native-systems:26658:23
+      79 ms   2.3 % trainWeek native-systems:27127:20
+      79 ms   2.3 % wrapped native-systems:27568:25
+      79 ms   2.3 % wrapped native-systems:27903:25
+      79 ms   2.3 % w native-systems:29968:37
+    78.9 ms   2.3 % globalThis.clausesPreparer native-systems:19723:29
+    78.9 ms   2.3 % trainWeek native-systems:17735:21
+    78.8 ms   2.3 % preparer native-systems:19642:18
+    77.3 ms   2.3 % profil native-systems:26029:16
+    75.2 ms   2.2 % describe portraits.cjs:7:17
+    74.4 ms   2.2 % globalThis.nativeInternationalRoster evalmachine.<anonymous>:1:37
+    74.4 ms   2.2 % (anonyme) evalmachine.<anonymous>:1:38
+    74.3 ms   2.2 % (anonyme) evalmachine.<anonymous>:1:169
+    67.5 ms   2.0 % (anonyme) native-bootstrap:8396:73
+    66.2 ms   2.0 % trainWeek native-systems:17192:21
+    66.2 ms   2.0 % trainWeek native-systems:17563:21
+    64.7 ms   1.9 % (anonyme) native-bootstrap:8396:174
+    64.6 ms   1.9 % a2rRefusRecrue evalmachine.<anonymous>:117:23
+    64.4 ms   1.9 % g.trainWeek native-systems:16886:22
+    64.4 ms   1.9 % wrapped native-systems:15585:50
+    62.8 ms   1.9 % a2rRefusRecrue evalmachine.<anonymous>:125:23
+    62.1 ms   1.8 % (anonyme) evalmachine.<anonymous>:916:29
+      62 ms   1.8 % project native-systems:7688:17
+    61.9 ms   1.8 % advanceDay native-systems:10859:20
+    60.8 ms   1.8 % vivre native-systems:30818:15
+    60.7 ms   1.8 % semaineMedicale native-systems:7072:18
+    60.7 ms   1.8 % semaineMedicale native-systems:7081:25
+    60.7 ms   1.8 % semaine native-systems:30788:17
+    60.7 ms   1.8 % (anonyme) native-systems:30790:76
+    60.3 ms   1.8 % travailler native-systems:30794:20
+    60.3 ms   1.8 % chronoMinute matchflow.js:226:21
+    60.2 ms   1.8 % (anonyme) evalmachine.<anonymous>:1:192
+    59.6 ms   1.8 % (anonyme) worker.cjs:968:20
+      59 ms   1.7 % advanceFlowPlay matchflow.js:95:24
+    58.2 ms   1.7 % (anonyme) evalmachine.<anonymous>:126:42
+    57.9 ms   1.7 % globalThis.tonAgentSeuilAffaire native-systems:20913:34
+    57.9 ms   1.7 % optimiseBack native-bootstrap:6689:23
+    57.4 ms   1.7 % calPreContratDevis evalmachine.<anonymous>:135:27
+    56.5 ms   1.7 % projectDecisionSections worker.cjs:1127:32
+    56.5 ms   1.7 % (anonyme) worker.cjs:1223:840
+    56.5 ms   1.7 % advanceCausalPlay restarts.js:417:26
+    55.5 ms   1.6 % ecartSeuil native-systems:20781:18
+    54.6 ms   1.6 % project native-systems:7627:17
+    54.6 ms   1.6 % attrait evalmachine.<anonymous>:969:15
+    54.5 ms   1.6 % buildSheet native-bootstrap:6180:20
+    54.3 ms   1.6 % buildSheet native-bootstrap:1894:21
+    53.8 ms   1.6 % buildSheet native-bootstrap:6075:21
+    53.7 ms   1.6 % (anonyme) native-systems:7646:21
+    52.5 ms   1.6 % qualites native-systems:2052:17
+    51.4 ms   1.5 % project player-knowledge.cjs:305:17
+    51.3 ms   1.5 % (anonyme) native-systems:7699:72
+    51.2 ms   1.5 % (anonyme) native-systems:7699:85
+    50.9 ms   1.5 % buildSheet rugby.js:34:19
+    50.7 ms   1.5 % edition native-bootstrap:4843:15
+    50.5 ms   1.5 % developmentTraining evalmachine.<anonymous>:486:68
+    50.4 ms   1.5 % forState native-bootstrap:411:16
+    49.9 ms   1.5 % perceived native-bootstrap:6594:19
+    49.7 ms   1.5 % (anonyme) native-systems:7107:79
+    49.1 ms   1.5 % projectCareer international-native.cjs:1143:24
+    49.1 ms   1.5 % compute international-native.cjs:871:20
+    49.1 ms   1.5 % withStream native-systems:15631:20
+    48.7 ms   1.4 % budgetSalairesRefus evalmachine.<anonymous>:78:28
+      48 ms   1.4 % judgementError match-actions.js:208:23
+    47.9 ms   1.4 % (anonyme) native-systems:7107:101
+    47.7 ms   1.4 % minimum native-systems:26012:17
+    47.2 ms   1.4 % players evalmachine.<anonymous>:44:17
+    47.2 ms   1.4 % enveloppe native-systems:30848:27
+    47.1 ms   1.4 % ecartDemande native-systems:20780:20
+    46.7 ms   1.4 % visit player-knowledge.cjs:314:16
+    44.4 ms   1.3 % calRaisonPreContrat evalmachine.<anonymous>:111:28
+    44.2 ms   1.3 % growPlayer evalmachine.<anonymous>:237:21
+
+== arbre
+3380 (racine)
+ 3276 onStreamRead stream_base_commons:166:21
+  3276 Readable.push readable:387:34
+   3276 readableAddChunkPushByteMode readable:463:37
+    3276 addChunk readable:550:17
+     3276 emit node:events:466:43
+      3276 ondata interface:249:17
+       3276 (anonyme) interface:578:16
+        3276 (anonyme) interface:412:11
+         3276 emit node:events:466:43
+          3276 (anonyme) worker.cjs:3381:17
+           3243 handle worker.cjs:2978:17
+            3243 handleFrontiere worker.cjs:2991:26
+             3243 handleMeasured worker.cjs:1758:25
+              3243 advanceUntilEvent worker.cjs:2887:28
+               2559 finishAdvance worker.cjs:2838:24
+                2211 snapshotRaw worker.cjs:1204:20
+                 2211 attempt worker.cjs:1206:17
+                  2210 snapshotProjection worker.cjs:1223:27
+                   2210 sub worker.cjs:1750:12
+                    1379 (anonyme) worker.cjs:1223:1129
+                     1379 projectLifeSections worker.cjs:1189:28
+                      1367 run worker.cjs:381:12
+                       1367 runInContext node:vm:290:21
+                        1367 runInContext node:vm:140:14
+                         1367 runInContext :0:-1
+                          1367 (anonyme) evalmachine.<anonymous>:0:-1
+                           1367 projectParts native-systems:31057:15
+                            913 project native-systems:4468:17
+                             907 lire native-systems:4480:13
+                              907 globalThis.recrueMemoAvec evalmachine.<anonymous>:881:26
+                               907 (anonyme) native-systems:4481:23
+                                907 (anonyme) native-systems:4481:68
+                                 591 (anonyme) native-systems:4481:85
+                                  585 quote native-systems:4391:15
+                                   250 globalThis.negoDemandeRecrue native-systems:26648:33
+                                    248 annonceRecrue native-systems:26188:23
+                                     144 demandeAffichee native-systems:26016:25
+                                      144 globalThis.affairesDemandeRecrue native-systems:22045:37
+                                       143 demandeRecrue native-systems:21416:23
+                                        140 ouvertureAgent native-systems:21396:24
+                                         62 globalThis.recrueDemandeOuverture evalmachine.<anonymous>:877:34
+                                          62 askingWage native-systems:20921:22
+                                           58 askingWage native-systems:18375:22
+                                            58 askingWage native-systems:10131:22
+                                             55 askingWage economy.js:462:19
+                                         49 minimumAgent native-systems:21385:22
+                                     63 composer native-systems:26133:18
+                                      45 profil native-systems:26029:16
+                                   85 globalThis.affairesDemandeRecrue native-systems:22045:37
+                                    84 demandeRecrue native-systems:21416:23
+                                     83 ouvertureAgent native-systems:21396:24
+                                   41 a2rRefusRecrue evalmachine.<anonymous>:117:23
+                                 311 quote native-systems:4391:15
+                                  132 globalThis.negoDemandeRecrue native-systems:26648:33
+                                   130 annonceRecrue native-systems:26188:23
+                                    80 demandeAffichee native-systems:26016:25
+                                     80 globalThis.affairesDemandeRecrue native-systems:22045:37
+                                      79 demandeRecrue native-systems:21416:23
+                                       78 ouvertureAgent native-systems:21396:24
+                                  43 globalThis.affairesDemandeRecrue native-systems:22045:37
+                                   43 demandeRecrue native-systems:21416:23
+                                    42 ouvertureAgent native-systems:21396:24
+                            82 project native-systems:7099:17
+                             50 globalThis.recrueMemoAvec evalmachine.<anonymous>:881:26
+                              50 (anonyme) native-systems:7107:79
+                               48 (anonyme) native-systems:7107:101
+                                46 globalThis.negoDemandeLibre native-systems:26647:32
+                                 46 annonceLibre native-systems:26165:22
+                                  42 demandeAffichee native-systems:26016:25
+                                   42 globalThis.affairesDemandeLibre native-systems:22046:36
+                                    42 demandeLibre0 native-systems:21424:23
+                                     42 calcul native-systems:21428:17
+                                      42 avecOffre native-systems:21547:19
+                            62 project native-systems:7688:17
+                             51 globalThis.recrueMemoAvec evalmachine.<anonymous>:881:26
+                              51 (anonyme) native-systems:7699:72
+                               51 (anonyme) native-systems:7699:85
+                                46 globalThis.negoDemandeLibre native-systems:26647:32
+                                 46 annonceLibre native-systems:26165:22
+                                  42 demandeAffichee native-systems:26016:25
+                                   42 globalThis.affairesDemandeLibre native-systems:22046:36
+                                    42 demandeLibre0 native-systems:21424:23
+                                     42 calcul native-systems:21428:17
+                                      42 avecOffre native-systems:21547:19
+                            42 project native-systems:23621:17
+                             42 gauges native-systems:23591:16
+                            41 project native-systems:7017:17
+                    165 (anonyme) worker.cjs:1223:602
+                     165 refreshVersions worker.cjs:1090:24
+                      165 run worker.cjs:381:12
+                       165 runInContext node:vm:290:21
+                        165 runInContext node:vm:140:14
+                         165 runInContext :0:-1
+                          165 (anonyme) evalmachine.<anonymous>:0:-1
+                           165 refresh native-state-versions:72:17
+                            122 clubParts native-state-versions:36:19
+                    165 (anonyme) worker.cjs:1223:132
+                     160 run worker.cjs:381:12
+                      160 runInContext node:vm:290:21
+                       160 runInContext node:vm:140:14
+                        160 runInContext :0:-1
+                         160 (anonyme) evalmachine.<anonymous>:0:-1
+                          160 read native-catalogue-sections:5:6
+                           155 project native-bootstrap:8714:24
+                            132 nativeModel native-bootstrap:8296:45
+                             65 globalThis.recrueMemoAvec evalmachine.<anonymous>:881:26
+                              65 (anonyme) native-bootstrap:8396:73
+                               62 (anonyme) native-bootstrap:8396:174
+                    154 (anonyme) worker.cjs:1223:651
+                     154 beginSections worker.cjs:1105:22
+                      153 run worker.cjs:381:12
+                       153 runInContext node:vm:290:21
+                        153 runInContext node:vm:140:14
+                         153 runInContext :0:-1
+                          153 (anonyme) evalmachine.<anonymous>:0:-1
+                           153 memoText native-state-versions:245:10
+                            135 (anonyme) evalmachine.<anonymous>:1:42
+                             134 visibility evalmachine.<anonymous>:254:20
+                              98 scouting evalmachine.<anonymous>:166:18
+                    145 (anonyme) worker.cjs:1224:200
+                     145 project international-native.cjs:865:18
+                      144 memoNational worker.cjs:1155:21
+                       94 run worker.cjs:381:12
+                        94 runInContext node:vm:290:21
+                         94 runInContext node:vm:140:14
+                          94 runInContext :0:-1
+                           93 (anonyme) evalmachine.<anonymous>:0:-1
+                            93 memoText native-state-versions:245:10
+                             74 (anonyme) evalmachine.<anonymous>:1:38
+                              74 globalThis.nativeInternationalRoster evalmachine.<anonymous>:1:37
+                               74 (anonyme) evalmachine.<anonymous>:1:42
+                                74 (anonyme) evalmachine.<anonymous>:1:169
+                                 60 (anonyme) evalmachine.<anonymous>:1:192
+                       49 compute international-native.cjs:871:20
+                        49 projectCareer international-native.cjs:1143:24
+                    94 (anonyme) worker.cjs:1224:1858
+                     94 applyCareerPresentation staff.cjs:227:32
+                      89 dedoublerVisages staff.cjs:214:25
+                       81 cleVisage staff.cjs:213:18
+                        75 describe portraits.cjs:7:17
+                         42 hash portraits.cjs:6:13
+                    56 (anonyme) worker.cjs:1223:840
+                     56 projectDecisionSections worker.cjs:1127:32
+                201 run worker.cjs:381:12
+                 201 runInContext node:vm:290:21
+                  201 runInContext node:vm:140:14
+                   201 runInContext :0:-1
+                    200 (anonyme) evalmachine.<anonymous>:0:-1
+                     200 nativeSaveCurrent native-bootstrap:67:29
+                      200 save native-bootstrap:48:55
+                       200 nativeSaveText native-bootstrap:74:26
+                121 projectKnowledge worker.cjs:917:25
+                 121 projectKnowledgeSections worker.cjs:962:33
+                  120 sub worker.cjs:1750:12
+                   59 (anonyme) worker.cjs:968:20
+                    51 project player-knowledge.cjs:305:17
+                     47 visit player-knowledge.cjs:314:16
+                      47 visit player-knowledge.cjs:314:16
+                       46 visit player-knowledge.cjs:314:16
+                        42 visit player-knowledge.cjs:314:16
+               575 handleCommand worker.cjs:1779:24
+                556 run worker.cjs:381:12
+                 556 runInContext node:vm:290:21
+                  555 runInContext node:vm:140:14
+                   554 runInContext :0:-1
+                    531 (anonyme) evalmachine.<anonymous>:0:-1
+                     359 (anonyme) native-bootstrap:4849:21
+                      359 advanceDay native-bootstrap:5076:20
+                       284 finishRound native-systems:13347:85
+                        284 wrapped native-systems:13107:46
+                         284 wrapped native-systems:12190:119
+                          283 wrapped native-systems:10946:25
+                           283 wrapped native-systems:10774:46
+                            283 wrapped native-systems:10743:46
+                             283 finishRound native-systems:10133:80
+                              283 wrapped native-systems:9590:135
+                               275 wrapped native-systems:9122:46
+                                275 wrapped native-systems:8874:46
+                                 275 wrapped native-systems:8529:46
+                                  275 wrapped native-systems:8046:46
+                                   275 finishRound native-systems:6788:55
+                                    275 g.finishRound native-systems:6332:854
+                                     275 wrapped native-systems:3489:26
+                                      275 finishRound native-bootstrap:6101:22
+                                       275 finishWeek native-bootstrap:5791:20
+                                        162 simulate native-bootstrap:5689:18
+                                         162 official native-systems:15710:18
+                                          113 play native-bootstrap:5689:420
+                                           113 withMatchSuspensions native-bootstrap:5780:30
+                                            113 (anonyme) native-bootstrap:5689:451
+                                             113 play native-systems:12321:14
+                                          49 withStream native-systems:15631:20
+                                           49 play native-bootstrap:5689:420
+                                            49 withMatchSuspensions native-bootstrap:5780:30
+                                             49 (anonyme) native-bootstrap:5689:451
+                                        89 trainWeek evalmachine.<anonymous>:488:44
+                                         89 trainWeek evalmachine.<anonymous>:277:21
+                                          57 suite native-systems:30941:41
+                                           57 observed native-systems:31495:25
+                                            57 suite native-systems:30861:22
+                                             54 w native-systems:29968:37
+                     62 advanceDay native-systems:10859:20
+                      47 vivre native-systems:30818:15
+                       47 semaine native-systems:30788:17
+                        47 semaineMedicale native-systems:7081:25
+                         47 semaineMedicale native-systems:7072:18
+                          47 (anonyme) native-systems:30790:76
+                           47 travailler native-systems:30794:20
+               71 advanceSignal worker.cjs:2822:22
+                71 run worker.cjs:381:12
+                 71 runInContext node:vm:290:21
+                  71 runInContext node:vm:140:14
+                   71 runInContext :0:-1
+                    71 (anonyme) evalmachine.<anonymous>:0:-1
+                     71 (anonyme) evalmachine.<anonymous>:1:24
+                      66 (anonyme) evalmachine.<anonymous>:58:22
+                       66 shortage native-systems:10673:18
+                        63 wrapped native-systems:16576:45
+                         62 wrapped native-systems:10719:45
+                          62 buildSheet native-systems:10122:22
+                           62 wrapped native-systems:8546:45
+                            62 buildSheet native-bootstrap:6832:13
+                             62 reservedBuild native-bootstrap:6818:24
+ 102 (garbage collector) :0:-1

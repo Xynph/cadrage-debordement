@@ -1,0 +1,16 @@
+== suites (10) (code 1)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [competitions-competitionmonde] : aucun défaut de mise en page nouveau (1) ["sur un filet « Bath Avon XV » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | MondeLigue#/Label[15]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+    ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [competitions-competitionmonde] : aucun défaut de mise en page nouveau (1) ["sur un filet « Bath Avon XV » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | MondeLigue#/Label[15]⟧"]
+    ERROR: 2 resources still in use at exit (run with --verbose for details).

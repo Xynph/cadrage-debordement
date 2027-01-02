@@ -1,0 +1,317 @@
+::group::tests/arrivee-club-changement.cjs
+TAP version 13
+# Subtest: Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+ok 1 - Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+  ---
+  duration_ms: 243738.584932
+  type: 'test'
+  ...
+# Subtest: Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+ok 2 - Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+  ---
+  duration_ms: 253832.365591
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 497582.613384
+CD_CPU_PROFILE suite=tests/arrivee-club-changement.cjs user_s=553.63 system_s=38.08 wall_s=498.25 cpu_pct=118% max_rss_kb=3531456
+PASS tests/arrivee-club-changement.cjs (498 s)
+::endgroup::
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 29286.676091
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29293.732632
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=34.28 system_s=1.04 wall_s=29.84 cpu_pct=118% max_rss_kb=1020348
+PASS tests/semaine-rapide-monde.cjs (30 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 77432.794968
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77455.035309
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=90.92 system_s=6.90 wall_s=78.47 cpu_pct=124% max_rss_kb=3311596
+PASS tests/effets-simules-rejeu-main.cjs (78 s)
+::endgroup::
+::group::tests/courrier-signature-rejeu-ancien.cjs
+TAP version 13
+# Subtest: Rejeu d’une ancienne journée : la signature est réannoncée comme sur l’ancien moteur
+ok 1 - Rejeu d’une ancienne journée : la signature est réannoncée comme sur l’ancien moteur
+  ---
+  duration_ms: 26124.383173
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26131.256889
+CD_CPU_PROFILE suite=tests/courrier-signature-rejeu-ancien.cjs user_s=31.01 system_s=1.85 wall_s=26.75 cpu_pct=122% max_rss_kb=2005164
+PASS tests/courrier-signature-rejeu-ancien.cjs (27 s)
+::endgroup::
+::group::tests/amicaux-staff-rejeu-main.cjs
+TAP version 13
+# Subtest: Journal de main avec des amicaux : rejoué à l’identique, sans match ni effet
+ok 1 - Journal de main avec des amicaux : rejoué à l’identique, sans match ni effet
+  ---
+  duration_ms: 29273.521536
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29286.027814
+CD_CPU_PROFILE suite=tests/amicaux-staff-rejeu-main.cjs user_s=33.80 system_s=3.66 wall_s=30.13 cpu_pct=124% max_rss_kb=2711004
+PASS tests/amicaux-staff-rejeu-main.cjs (30 s)
+::endgroup::
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 14920.390781
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 14042.183598
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 65103.98011
+  type: 'test'
+  ...
+# Subtest: conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+ok 4 - conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+  ---
+  duration_ms: 1815.481545
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 5 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 10097.308261
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 6 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 8508.848711
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 7 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 19596.744771
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 8 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 19121.908676
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 9 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 11779.204113
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 10 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 9176.712689
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 11 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 317.0256
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 12 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 7555.934192
+  type: 'test'
+  ...
+# Subtest: conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+ok 13 - conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+  ---
+  duration_ms: 9344.548823
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 14 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 97963.412296
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291238.861559
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=363.18 system_s=17.22 wall_s=306.56 cpu_pct=124% max_rss_kb=4345224
+PASS tests/courrier-changement-club.cjs (307 s)
+::endgroup::
+::group::tests/courrier-sans-limite-decisions.cjs
+Graine 4242, 3 matchs : 35 lettres avec la limite, 43 sans (à décision : 30 → 35) ; plan adverse 1 → 3
+Graine 99, 3 matchs : 34 lettres avec la limite, 43 sans (à décision : 29 → 35) ; plan adverse 0 → 3
+Graine 77, 3 matchs : 39 lettres avec la limite, 51 sans (à décision : 32 → 41) ; plan adverse 1 → 3
+TAP version 13
+# Subtest: Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 1 - Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 130903.380567
+  type: 'test'
+  ...
+# Subtest: Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 2 - Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 128463.171082
+  type: 'test'
+  ...
+# Subtest: Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 3 - Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 138592.791531
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 397970.095292
+CD_CPU_PROFILE suite=tests/courrier-sans-limite-decisions.cjs user_s=448.76 system_s=12.50 wall_s=398.69 cpu_pct=115% max_rss_kb=3060552
+PASS tests/courrier-sans-limite-decisions.cjs (398 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 343 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 359 s {"creation":35199,"reponses":27363,"controles":8668,"partie":342852}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 1.145038
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.541661
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 360729.857975
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 360743.257567
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=399.01 system_s=26.71 wall_s=361.44 cpu_pct=117% max_rss_kb=3355492
+PASS tests/club-mail.cjs (362 s)
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 19 jours, 7481 ms · Rencontre contre Penmar Tides aujourd’hui.
+après le match : 14 jours · match · Rencontre contre Suresnes Belvédère XV aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-01","match"],["2026-08-03","a_noter"]] · tranches partielles : 15
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 5.205151
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 39859.847102
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 148296.337714
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 63207.19175
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 270157.79845
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=298.52 system_s=27.86 wall_s=270.90 cpu_pct=120% max_rss_kb=3426596
+PASS tests/continuer-evenement-monde.cjs (271 s)
+::endgroup::

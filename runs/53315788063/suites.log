@@ -1,0 +1,141 @@
+::group::tests/godot-grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue
+not ok 1 - Grands moments : titre, montée, finale, finale perdue
+  ---
+  duration_ms: 45188.982595
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ence Romans Drôme XV »","montee 1280 : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 1280 long : confettis derrière « VDX »","montee 1280 long : confettis derrière « Valence Romans Drôme XV »","montee 1280 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 1440 : confettis derrière « VDX »","montee 1440 : confettis derrière « Valence Romans Drôme XV »","montee 1440 : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 1440 long : confettis derrière « VDX »","montee 1440 long : confettis derrière « Valence Romans Drôme XV »","montee 1440 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 1920 : confettis derrière « VDX »","montee 1920 : confettis derrière « Valence Romans Drôme XV »","montee 1920 : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 1920 long : confettis derrière « VDX »","montee 1920 long : confettis derrière « Valence Romans Drôme XV »","montee 1920 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 2560 : confettis derrière « VDX »","montee 2560 : confettis derrière « Valence Romans Drôme XV »","montee 2560 : confettis derrière « 21 victoires · 1 nul · 6 défaites »","montee 2560 long : confettis derrière « VDX »","montee 2560 long : confettis derrière « Valence Romans Drôme XV »","montee 2560 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »"]}
+    FAIL: montee 1280 : confettis derrière « VDX »
+    FAIL: montee 1280 : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 1280 : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 1280 long : confettis derrière « VDX »
+    FAIL: montee 1280 long : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 1280 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 1440 : confettis derrière « VDX »
+    FAIL: montee 1440 : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 1440 : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 1440 long : confettis derrière « VDX »
+    FAIL: montee 1440 long : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 1440 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 1920 : confettis derrière « VDX »
+    FAIL: montee 1920 : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 1920 : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 1920 long : confettis derrière « VDX »
+    FAIL: montee 1920 long : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 1920 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 2560 : confettis derrière « VDX »
+    FAIL: montee 2560 : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 2560 : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    FAIL: montee 2560 long : confettis derrière « VDX »
+    FAIL: montee 2560 long : confettis derrière « Valence Romans Drôme XV »
+    FAIL: montee 2560 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »
+    
+    + actual - expected
+    
+    + [
+    +   'montee 1280 : confettis derrière « VDX »',
+    +   'montee 1280 : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 1280 : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 1280 long : confettis derrière « VDX »',
+    +   'montee 1280 long : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 1280 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 1440 : confettis derrière « VDX »',
+    +   'montee 1440 : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 1440 : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 1440 long : confettis derrière « VDX »',
+    +   'montee 1440 long : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 1440 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 1920 : confettis derrière « VDX »',
+    +   'montee 1920 : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 1920 : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 1920 long : confettis derrière « VDX »',
+    +   'montee 1920 long : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 1920 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 2560 : confettis derrière « VDX »',
+    +   'montee 2560 : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 2560 : confettis derrière « 21 victoires · 1 nul · 6 défaites »',
+    +   'montee 2560 long : confettis derrière « VDX »',
+    +   'montee 2560 long : confettis derrière « Valence Romans Drôme XV »',
+    +   'montee 2560 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'montee 1280 : confettis derrière « VDX »'
+    1: 'montee 1280 : confettis derrière « Valence Romans Drôme XV »'
+    2: 'montee 1280 : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    3: 'montee 1280 long : confettis derrière « VDX »'
+    4: 'montee 1280 long : confettis derrière « Valence Romans Drôme XV »'
+    5: 'montee 1280 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    6: 'montee 1440 : confettis derrière « VDX »'
+    7: 'montee 1440 : confettis derrière « Valence Romans Drôme XV »'
+    8: 'montee 1440 : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    9: 'montee 1440 long : confettis derrière « VDX »'
+    10: 'montee 1440 long : confettis derrière « Valence Romans Drôme XV »'
+    11: 'montee 1440 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    12: 'montee 1920 : confettis derrière « VDX »'
+    13: 'montee 1920 : confettis derrière « Valence Romans Drôme XV »'
+    14: 'montee 1920 : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    15: 'montee 1920 long : confettis derrière « VDX »'
+    16: 'montee 1920 long : confettis derrière « Valence Romans Drôme XV »'
+    17: 'montee 1920 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    18: 'montee 2560 : confettis derrière « VDX »'
+    19: 'montee 2560 : confettis derrière « Valence Romans Drôme XV »'
+    20: 'montee 2560 : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+    21: 'montee 2560 long : confettis derrière « VDX »'
+    22: 'montee 2560 long : confettis derrière « Valence Romans Drôme XV »'
+    23: 'montee 2560 long : confettis derrière « 21 victoires · 1 nul · 6 défaites »'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45196.443091
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-grands-moments.cjs user_s=51.71 system_s=3.13 wall_s=45.25 cpu_pct=121% max_rss_kb=1740976
+::error file=tests/godot-grands-moments.cjs::Godot : ECHEC (1), durée 45 s, limite 900s
+::endgroup::
+::group::tests/grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue, souvenirs
+ok 1 - Grands moments : titre, montée, finale, finale perdue, souvenirs
+  ---
+  duration_ms: 36792.927078
+  type: 'test'
+  ...
+# Subtest: Textes des grands moments : au moins deux par liste, jamais deux fois le même, tutoiement
+ok 2 - Textes des grands moments : au moins deux par liste, jamais deux fois le même, tutoiement
+  ---
+  duration_ms: 0.777082
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36801.4246
+CD_CPU_PROFILE suite=tests/grands-moments.cjs user_s=40.56 system_s=4.00 wall_s=37.44 cpu_pct=119% max_rss_kb=2140740
+PASS tests/grands-moments.cjs (37 s)
+::endgroup::

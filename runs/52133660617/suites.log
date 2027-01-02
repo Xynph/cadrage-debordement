@@ -1,0 +1,366 @@
+CD_PREPARATION groupe=direct wall_s=88
+Carrières partagées du lot : 88 s
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 78 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 26803.370711
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26808.833753
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=29.33 system_s=1.82 wall_s=26.83 cpu_pct=116% max_rss_kb=1398032
+PASS tests/godot-raccourcis-clavier.cjs (27 s)
+::endgroup::
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 122 controles, 1 echec
+FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (lnr:1052)
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+not ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 71009.523054
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets.cjs:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    INFO glisser lnr:1117 vers PretsClub_18
+    INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+    INFO visage effectif v1fqqcs0:c5
+    PRETS 122 controles, 1 echec
+    FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (lnr:1052)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets.cjs:46:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71015.152368
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=78.12 system_s=5.69 wall_s=71.42 cpu_pct=117% max_rss_kb=2868752
+::error file=tests/godot-prets.cjs::Godot : ECHEC (1), durée 72 s, limite 600s
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 6118.90982
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6124.065962
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=5.82 system_s=0.27 wall_s=6.14 cpu_pct=99% max_rss_kb=587228
+PASS tests/godot-match-pourquoi.cjs (6 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 3′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 46 atteinte en 34 s, 374 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=276.21 system_s=10.68 wall_s=99.30 cpu_pct=288% max_rss_kb=1806028
+PASS tests/godot-conseil-adjoint.cjs (99 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 497 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.e1F6sLKO8O/suite.1S6Myr/oval-reprise-ui-fGpN57
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 50619.797776
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 45493.871172
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96118.754409
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=83.26 system_s=5.90 wall_s=96.14 cpu_pct=92% max_rss_kb=1808052
+PASS tests/godot-reprise.cjs (96 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.e1F6sLKO8O/suite.4YGAC4/rl27-vente-captures-84yby0
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 47007.611848
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47014.9144
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=49.31 system_s=3.62 wall_s=47.40 cpu_pct=111% max_rss_kb=2635164
+PASS tests/godot-vente-joueurs.cjs (48 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 10600 godot-contract-negotiation new_career
+SDK_COMMAND 24080 godot-contract-negotiation agent_ton
+SDK_COMMAND 36912 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.e1F6sLKO8O/suite.RsLgni/oval-negotiation-5FIWpl
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 111298.963324
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111304.100982
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=108.93 system_s=7.53 wall_s=111.32 cpu_pct=104% max_rss_kb=1881272
+PASS tests/godot-contract-negotiation.cjs (111 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=159.76 system_s=12.15 wall_s=144.05 cpu_pct=119% max_rss_kb=3014108
+PASS tests/godot-delegue-composition.cjs (144 s)
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 52 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=42.98 system_s=2.65 wall_s=41.83 cpu_pct=109% max_rss_kb=1817420
+PASS tests/godot-premiere-heure.cjs (42 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 10857.106791
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10862.26061
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=7.78 system_s=0.30 wall_s=10.88 cpu_pct=74% max_rss_kb=605076
+PASS tests/godot-match-entracte-da.cjs (11 s)
+::endgroup::
+::group::tests/godot-seance-ete.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SEANCE ETE : 48 contrôles ; 0 échec(s)
+Preuves séance d’été : /tmp/tmp.e1F6sLKO8O/suite.6sA4Vt/cd-seance-ete-D5BPlw
+TAP version 13
+# Subtest: Été vécu : la salle d’entraînement ne propose pas la séance avant l’ouverture
+ok 1 - Été vécu : la salle d’entraînement ne propose pas la séance avant l’ouverture
+  ---
+  duration_ms: 22511.503428
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22516.557188
+CD_CPU_PROFILE suite=tests/godot-seance-ete.cjs user_s=24.83 system_s=1.54 wall_s=22.54 cpu_pct=116% max_rss_kb=1244656
+PASS tests/godot-seance-ete.cjs (22 s)
+::endgroup::
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 33 contrôles, 0 échecs
+Preuves réception : /tmp/tmp.e1F6sLKO8O/suite.vQlHJF/cd-reception-ui-w1rP2B
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 102380.349055
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102385.526546
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=269.86 system_s=6.99 wall_s=102.41 cpu_pct=270% max_rss_kb=1742176
+PASS tests/godot-immersive-reception.cjs (104 s)
+::endgroup::
+::group::tests/godot-conversations-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_ECRAN checks=126 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-conversations-ecran.cjs user_s=6.12 system_s=0.28 wall_s=7.06 cpu_pct=90% max_rss_kb=561912
+PASS tests/godot-conversations-ecran.cjs (7 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 69043.923533
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69049.087512
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=81.98 system_s=3.68 wall_s=69.07 cpu_pct=124% max_rss_kb=2045368
+PASS tests/godot-courrier-club.cjs (69 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 40036.247288
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40041.559428
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=48.09 system_s=2.13 wall_s=40.06 cpu_pct=125% max_rss_kb=1815980
+PASS tests/godot-regle-courrier.cjs (40 s)
+::endgroup::
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 4371 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 109582.021962
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109587.157396
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=127.81 system_s=9.39 wall_s=109.61 cpu_pct=125% max_rss_kb=1921676
+PASS tests/godot-amicaux-direct.cjs (110 s)
+::endgroup::

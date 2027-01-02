@@ -1,0 +1,10 @@
+tests/godot-pastille-cap.cjs
+tests/godot-coque-commune.cjs
+tests/godot-squad-column-sort.cjs
+tests/godot-colonnes-vue.cjs
+tests/godot-effectif-da.cjs
+tests/godot-effectif-tri-niveau.cjs
+tests/godot-panneaux-effectif.cjs
+tests/godot-sante-lisible.cjs
+tests/godot-suspendu-pastille.cjs
+tests/godot-equilibre-postes.cjs

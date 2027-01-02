@@ -1,0 +1,124 @@
+MATCH_FILME_CARRIERE {"club":"Alder Fen XV","rencontre":"Meadowbridge Rovers – Alder Fen XV","date":"2026-09-19","export":"/tmp/tmp.AK6sR9Tngn/11/carriere.json","secondes":243}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+MATCH_FILME pas_fixe=30 attente=figee
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:330)
+MATCH_FILME import
+MATCH_FILME coup d'envoi
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME direct ouvert
+MATCH_FILME minute=0 score=[0.0, 0.0]
+MATCH_FILME minute=1 score=[7.0, 0.0]
+MATCH_FILME moment=essai minute=1 image=2
+MATCH_FILME minute=2 score=[7.0, 0.0]
+MATCH_FILME minute=3 score=[7.0, 0.0]
+MATCH_FILME minute=4 score=[7.0, 0.0]
+MATCH_FILME minute=5 score=[7.0, 0.0]
+MATCH_FILME minute=6 score=[7.0, 0.0]
+MATCH_FILME minute=7 score=[7.0, 0.0]
+MATCH_FILME choix_incident=P. HAINES · Deuxième ligne · 97 %
+MATCH_FILME minute=8 score=[7.0, 0.0]
+MATCH_FILME minute=9 score=[7.0, 0.0]
+MATCH_FILME minute=10 score=[7.0, 0.0]
+MATCH_FILME minute=11 score=[7.0, 0.0]
+MATCH_FILME minute=12 score=[7.0, 0.0]
+MATCH_FILME minute=13 score=[7.0, 0.0]
+MATCH_FILME minute=14 score=[7.0, 0.0]
+MATCH_FILME minute=15 score=[7.0, 0.0]
+MATCH_FILME minute=16 score=[7.0, 0.0]
+MATCH_FILME minute=17 score=[7.0, 0.0]
+MATCH_FILME minute=18 score=[7.0, 0.0]
+MATCH_FILME minute=19 score=[12.0, 0.0]
+MATCH_FILME moment=essai minute=19 image=4
+MATCH_FILME minute=20 score=[12.0, 0.0]
+MATCH_FILME minute=21 score=[12.0, 0.0]
+MATCH_FILME minute=22 score=[12.0, 0.0]
+MATCH_FILME minute=23 score=[19.0, 0.0]
+MATCH_FILME moment=essai minute=23 image=5
+MATCH_FILME minute=24 score=[19.0, 0.0]
+MATCH_FILME minute=25 score=[19.0, 0.0]
+MATCH_FILME minute=26 score=[19.0, 0.0]
+MATCH_FILME minute=27 score=[19.0, 0.0]
+MATCH_FILME minute=28 score=[19.0, 0.0]
+MATCH_FILME minute=29 score=[19.0, 0.0]
+MATCH_FILME minute=30 score=[19.0, 0.0]
+MATCH_FILME minute=31 score=[19.0, 0.0]
+MATCH_FILME minute=32 score=[19.0, 0.0]
+MATCH_FILME minute=33 score=[19.0, 0.0]
+MATCH_FILME minute=34 score=[19.0, 0.0]
+MATCH_FILME minute=35 score=[19.0, 5.0]
+MATCH_FILME moment=essai minute=35 image=7
+MATCH_FILME minute=36 score=[19.0, 5.0]
+MATCH_FILME minute=37 score=[19.0, 5.0]
+MATCH_FILME minute=38 score=[19.0, 5.0]
+MATCH_FILME minute=39 score=[19.0, 5.0]
+MATCH_FILME minute=40 score=[19.0, 8.0]
+MATCH_FILME moment=mi-temps minute=40 image=8
+MATCH_FILME minute=41 score=[19.0, 8.0]
+MATCH_FILME minute=42 score=[19.0, 8.0]
+MATCH_FILME minute=43 score=[26.0, 8.0]
+ERROR: Parameter "scenario" is null.
+   at: scenario_remove_viewport_visibility_mask (servers/rendering/renderer_scene_cull.cpp:497)
+   GDScript backtrace (most recent call first):
+       [0] _prendre (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/planches_gestes.gd:100)
+       [1] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/planches_gestes.gd:52)
+       [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:444)
+MATCH_FILME moment=essai minute=43 image=9
+MATCH_FILME minute=44 score=[26.0, 8.0]
+MATCH_FILME minute=45 score=[26.0, 8.0]
+MATCH_FILME minute=46 score=[26.0, 8.0]
+MATCH_FILME minute=47 score=[26.0, 8.0]
+MATCH_FILME minute=48 score=[26.0, 8.0]
+MATCH_FILME minute=49 score=[26.0, 8.0]
+MATCH_FILME minute=50 score=[33.0, 8.0]
+MATCH_FILME moment=essai minute=50 image=10
+MATCH_FILME minute=51 score=[33.0, 8.0]
+MATCH_FILME minute=52 score=[33.0, 8.0]
+MATCH_FILME minute=53 score=[33.0, 8.0]
+MATCH_FILME minute=54 score=[33.0, 8.0]
+MATCH_FILME minute=55 score=[40.0, 8.0]
+MATCH_FILME moment=essai minute=55 image=11
+MATCH_FILME minute=56 score=[40.0, 8.0]
+MATCH_FILME minute=57 score=[40.0, 8.0]
+MATCH_FILME minute=58 score=[40.0, 8.0]
+MATCH_FILME minute=59 score=[40.0, 8.0]
+MATCH_FILME minute=60 score=[40.0, 8.0]
+MATCH_FILME minute=61 score=[40.0, 8.0]
+MATCH_FILME minute=62 score=[40.0, 8.0]
+MATCH_FILME minute=63 score=[40.0, 8.0]
+MATCH_FILME minute=64 score=[40.0, 8.0]
+MATCH_FILME minute=65 score=[40.0, 8.0]
+MATCH_FILME minute=66 score=[40.0, 8.0]
+MATCH_FILME minute=67 score=[40.0, 8.0]
+MATCH_FILME minute=68 score=[40.0, 8.0]
+MATCH_FILME minute=69 score=[40.0, 8.0]
+MATCH_FILME minute=70 score=[40.0, 8.0]
+MATCH_FILME minute=71 score=[40.0, 8.0]
+MATCH_FILME minute=72 score=[47.0, 8.0]
+MATCH_FILME moment=essai minute=72 image=13
+MATCH_FILME minute=73 score=[47.0, 8.0]
+MATCH_FILME minute=74 score=[47.0, 8.0]
+MATCH_FILME minute=75 score=[47.0, 8.0]
+MATCH_FILME minute=76 score=[47.0, 8.0]
+MATCH_FILME minute=77 score=[47.0, 8.0]
+MATCH_FILME minute=78 score=[47.0, 8.0]
+MATCH_FILME minute=79 score=[47.0, 8.0]
+MATCH_FILME minute=80 score=[47.0, 8.0]
+MATCH_FILME moment=fin minute=80 image=14
+MATCH_FILME_CONTACTS {"debout":{"couples_franc":5787,"couples_franc_tronc_tete":1,"couples_images_proches":246955,"couples_leger":6598,"episodes_franc":1373,"episodes_leger":1355,"images_franc":3624,"membres":{"bras_bras":{"au_dela_4_cm":7262,"couples":4191,"episodes":878,"images":3335,"max_m":0.12,"moyenne_m":0.099},"bras_corps":{"au_dela_4_cm":1737,"couples":105,"episodes":81,"images":88,"max_m":0.199,"moyenne_m":0.107},"epaule":{"au_dela_4_cm":375,"couples":375,"episodes":137,"images":317,"max_m":0.151,"moyenne_m":0.102},"jambes":{"au_dela_4_cm":2323,"couples":1157,"episodes":361,"images":454,"max_m":0.158,"moyenne_m":0.101},"tronc_tete":{"au_dela_4_cm":4,"couples":1,"episodes":1,"images":1,"max_m":0.172,"moyenne_m":0.172}},"os":[["UpperArm.L/UpperArm.R",1534],["UpperArm.R/UpperArm.L",1315],["UpperArm.L/LowerArm.R",478],["LowerLeg.R/LowerLeg.L",464],["LowerArm.R/LowerArm.L",306],["LowerLeg.L/LowerLeg.R",198]],"os_tronc_tete":[["Torso/Head",1]],"penetration_max_m":0.199,"penetration_moyenne_m":0.1,"tronc_tete_max_m":0.172},"maul":{"couples_franc":1933,"couples_franc_tronc_tete":1,"couples_images_proches":35648,"couples_leger":371,"episodes_franc":38,"episodes_leger":64,"images_franc":494,"membres":{"bras_bras":{"au_dela_4_cm":4,"couples":0,"episodes":0,"images":0,"max_m":0.076,"moyenne_m":0.0},"bras_corps":{"au_dela_4_cm":708,"couples":2,"episodes":2,"images":2,"max_m":0.147,"moyenne_m":0.137},"epaule":{"au_dela_4_cm":1903,"couples":1903,"episodes":15,"images":478,"max_m":0.163,"moyenne_m":0.119},"jambes":{"au_dela_4_cm":57,"couples":29,"episodes":22,"images":29,"max_m":0.149,"moyenne_m":0.106},"tronc_tete":{"au_dela_4_cm":12,"couples":1,"episodes":1,"images":1,"max_m":0.083,"moyenne_m":0.083}},"os":[["UpperArm.R/Torso",720],["Torso/UpperArm.R",687],["Torso/UpperArm.L",455],["Head/UpperArm.L",17],["Abdomen/UpperArm.L",16],["UpperLeg.L/LowerLeg.R",12]],"os_tronc_tete":[["Torso/Head",1]],"penetration_max_m":0.163,"penetration_moyenne_m":0.119,"tronc_tete_max_m":0.083},"melee":{"couples_franc":295,"couples_franc_tronc_tete":1,"couples_images_proches":12854,"couples_leger":190,"episodes_franc":63,"episodes_leger":50,"images_franc":129,"membres":{"bras_bras":{"au_dela_4_cm":2,"couples":1,"episodes":1,"images":1,"max_m":0.096,"moyenne_m":0.096},"bras_corps":{"au_dela_4_cm":182,"couples":2,"episodes":2,"images":2,"max_m":0.127,"moyenne_m":0.106},"epaule":{"au_dela_4_cm":274,"couples":274,"episodes":47,"images":114,"max_m":0.155,"moyenne_m":0.091},"jambes":{"au_dela_4_cm":46,"couples":22,"episodes":19,"images":20,"max_m":0.131,"moyenne_m":0.103},"tronc_tete":{"au_dela_4_cm":4,"couples":1,"episodes":1,"images":1,"max_m":0.172,"moyenne_m":0.172}},"os":[["UpperArm.L/Head",75],["Head/UpperArm.L",75],["UpperArm.R/Head",49],["Head/UpperArm.R",41],["UpperArm.R/Torso",11],["Abdomen/UpperArm.R",7]],"os_tronc_tete":[["Head/Head",1]],"penetration_max_m":0.172,"penetration_moyenne_m":0.092,"tronc_tete_max_m":0.172},"plaquage":{"couples_franc":316,"couples_franc_tronc_tete":1,"couples_images_proches":13176,"couples_leger":627,"episodes_franc":137,"episodes_leger":172,"images_franc":307,"membres":{"bras_bras":{"au_dela_4_cm":248,"couples":99,"episodes":74,"images":97,"max_m":0.12,"moyenne_m":0.096},"bras_corps":{"au_dela_4_cm":348,"couples":22,"episodes":7,"images":22,"max_m":0.155,"moyenne_m":0.108},"epaule":{"au_dela_4_cm":102,"couples":102,"episodes":36,"images":102,"max_m":0.144,"moyenne_m":0.099},"jambes":{"au_dela_4_cm":218,"couples":100,"episodes":33,"images":100,"max_m":0.166,"moyenne_m":0.105},"tronc_tete":{"au_dela_4_cm":1,"couples":1,"episodes":1,"images":1,"max_m":0.13,"moyenne_m":0.13}},"os":[["LowerLeg.R/LowerLeg.L",46],["UpperArm.L/Torso",22],["Torso/UpperArm.L",22],["LowerArm.R/UpperArm.L",18],["UpperArm.R/Torso",16],["UpperArm.L/UpperArm.R",15]],"os_tronc_tete":[["Head/Torso",1]],"penetration_max_m":0.166,"penetration_moyenne_m":0.101,"tronc_tete_max_m":0.13},"ruck_sol":{"couples_franc":233,"couples_franc_tronc_tete":0,"couples_images_proches":11386,"couples_leger":416,"episodes_franc":73,"episodes_leger":95,"images_franc":220,"membres":{"bras_bras":{"au_dela_4_cm":11,"couples":5,"episodes":4,"images":5,"max_m":0.113,"moyenne_m":0.104},"bras_corps":{"au_dela_4_cm":215,"couples":2,"episodes":2,"images":2,"max_m":0.158,"moyenne_m":0.121},"epaule":{"au_dela_4_cm":69,"couples":69,"episodes":33,"images":69,"max_m":0.13,"moyenne_m":0.1},"jambes":{"au_dela_4_cm":251,"couples":168,"episodes":37,"images":167,"max_m":0.137,"moyenne_m":0.107},"tronc_tete":{"au_dela_4_cm":0,"couples":0,"episodes":0,"images":0,"max_m":0.0,"moyenne_m":0.0}},"os":[["LowerLeg.L/LowerLeg.L",77],["LowerLeg.L/LowerLeg.R",21],["Head/UpperArm.L",20],["LowerLeg.R/LowerLeg.L",18],["UpperLeg.L/LowerLeg.L",15],["LowerLeg.L/UpperLeg.R",11]],"os_tronc_tete":[],"penetration_max_m":0.158,"penetration_moyenne_m":0.106,"tronc_tete_max_m":0.0},"touche":{"couples_franc":13,"couples_franc_tronc_tete":0,"couples_images_proches":10529,"couples_leger":32,"episodes_franc":9,"episodes_leger":16,"images_franc":12,"membres":{"bras_bras":{"au_dela_4_cm":17,"couples":7,"episodes":6,"images":7,"max_m":0.113,"moyenne_m":0.094},"bras_corps":{"au_dela_4_cm":13,"couples":0,"episodes":0,"images":0,"max_m":0.08,"moyenne_m":0.0},"epaule":{"au_dela_4_cm":5,"couples":5,"episodes":4,"images":5,"max_m":0.151,"moyenne_m":0.118},"jambes":{"au_dela_4_cm":8,"couples":3,"episodes":2,"images":3,"max_m":0.13,"moyenne_m":0.108},"tronc_tete":{"au_dela_4_cm":0,"couples":0,"episodes":0,"images":0,"max_m":0.0,"moyenne_m":0.0}},"os":[["LowerArm.R/UpperArm.L",2],["UpperArm.R/Torso",2],["UpperLeg.L/LowerLeg.R",2],["Abdomen/UpperArm.L",1],["Abdomen/UpperArm.R",1],["LowerArm.L/UpperArm.R",1]],"os_tronc_tete":[],"penetration_max_m":0.151,"penetration_moyenne_m":0.105,"tronc_tete_max_m":0.0}}
+MATCH_FILME_PELOUSE {"images_3d":13859,"pelouse_vide":0}
+MATCH_FILME_FIN {"audio":"Dummy","duree_reelle_s":899.6,"images":14,"images_par_seconde_reelles":32.7,"minute":80,"moments":["essai 1′ image-0002.png","essai 19′ image-0004.png","essai 23′ image-0005.png","essai 35′ image-0007.png","mi-temps 40′ image-0008.png","essai 43′ image-0009.png","essai 50′ image-0010.png","essai 55′ image-0011.png","essai 72′ image-0013.png","fin 80′ image-0014.png"],"noires":0,"pilote":"opengl3","score":[47.0,8.0],"secondes":537.0,"termine":true}

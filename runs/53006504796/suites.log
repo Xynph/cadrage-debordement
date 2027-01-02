@@ -1,0 +1,32 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+ATTR {"g":4242,"cas":"staff-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":14,"sur":16,"points":53,"masse":41120,"monde":{"n75":679,"n80":624,"n85":340,"n90":57,"moy":67.43,"dettes":0,"ecart":13.5,"domination":1.47},"blesses":247,"gains":[3,1.5,0.5,-0.69]}
+ATTR {"g":4242,"cas":"staff-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":14,"sur":16,"points":49,"masse":41120,"monde":{"n75":679,"n80":624,"n85":340,"n90":57,"moy":67.43,"dettes":0,"ecart":13.5,"domination":1.46},"blesses":185,"gains":[3,1.5,0.56,-0.69]}
+ATTR {"g":7,"cas":"staff-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":10,"sur":16,"points":67,"masse":41350,"monde":{"n75":671,"n80":640,"n85":327,"n90":58,"moy":67.47,"dettes":1,"ecart":12.6,"domination":1.47},"blesses":158,"gains":[2,1.6,0.31,-0.69]}
+ATTR {"g":7,"cas":"staff-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":10,"sur":16,"points":67,"masse":41350,"monde":{"n75":673,"n80":639,"n85":329,"n90":58,"moy":67.47,"dettes":2,"ecart":12.6,"domination":1.5},"blesses":158,"gains":[2,1.3,0.38,-0.69]}
+ATTR {"g":7,"cas":"staff-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":11,"sur":16,"points":63,"masse":40510,"monde":{"n75":655,"n80":571,"n85":372,"n90":54,"moy":68.39,"dettes":2,"ecart":11.3,"domination":1.44},"blesses":162,"gains":[null,1,0,-0.67]}
+ATTR {"g":4242,"cas":"staff-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":16,"sur":16,"points":44,"masse":39920,"monde":{"n75":643,"n80":605,"n85":348,"n90":52,"moy":68.23,"dettes":2,"ecart":13.5,"domination":1.47},"blesses":226,"gains":[null,0.78,0,-0.67]}
+ATTR {"g":4242,"cas":"staff-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":11,"sur":16,"points":62,"masse":39170,"monde":{"n75":628,"n80":607,"n85":350,"n90":52,"moy":68.23,"dettes":2,"ecart":14.2,"domination":1.47},"blesses":150,"gains":[null,0.89,0,-0.67]}
+ATTR {"g":7,"cas":"staff-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":9,"sur":16,"points":67,"masse":40510,"monde":{"n75":658,"n80":566,"n85":375,"n90":55,"moy":68.35,"dettes":2,"ecart":12.6,"domination":1.46},"blesses":176,"gains":[null,0.88,0,-0.67]}
+ATTR {"g":99,"cas":"staff-fort","s":1,"note":"staff 61.1 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":13,"sur":16,"points":59,"masse":42330,"monde":{"n75":664,"n80":615,"n85":349,"n90":54,"moy":67.46,"dettes":1,"ecart":13.3,"domination":1.43},"blesses":123,"gains":[2,2,0.5,-0.69]}
+ATTR {"g":11,"cas":"staff-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":13,"sur":16,"points":65,"masse":39420,"monde":{"n75":669,"n80":625,"n85":339,"n90":54,"moy":67.44,"dettes":1,"ecart":12.9,"domination":1.48},"blesses":139,"gains":[3,1.9,0.56,-0.69]}
+ATTR {"g":99,"cas":"staff-faible","s":1,"note":"staff 61.1 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":15,"sur":16,"points":47,"masse":42330,"monde":{"n75":664,"n80":615,"n85":349,"n90":54,"moy":67.46,"dettes":1,"ecart":13.3,"domination":1.44},"blesses":107,"gains":[3,1.6,0.44,-0.69]}
+ATTR {"g":11,"cas":"staff-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":12,"sur":16,"points":60,"masse":39420,"monde":{"n75":667,"n80":625,"n85":339,"n90":54,"moy":67.44,"dettes":0,"ecart":12.9,"domination":1.49},"blesses":95,"gains":[2,1.6,0.75,-0.69]}
+COUPE staff-fort 11 s2 semaine 3
+COUPE staff-faible 99 s2 semaine 3
+COUPE staff-fort 99 s2 semaine 4
+COUPE staff-faible 11 s2 semaine 3
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2894.25 system_s=15.92 wall_s=744.69 cpu_pct=390% max_rss_kb=2185928
+PASS tests/tmp-mesure-attributs-1.cjs (745 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ATTR {"g":99,"cas":"staff-fort","s":2,"note":"staff 61.1 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":15,"sur":16,"points":53,"masse":40140,"monde":{"n75":643,"n80":588,"n85":373,"n90":52,"moy":68.29,"dettes":2,"ecart":13.2,"domination":1.48},"blesses":206,"gains":[null,1,0,-0.67]}
+ATTR {"g":11,"cas":"staff-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":14,"sur":16,"points":50,"masse":37830,"monde":{"n75":638,"n80":590,"n85":366,"n90":50,"moy":68.27,"dettes":3,"ecart":13.7,"domination":1.47},"blesses":262,"gains":[null,1.33,0.08,-0.67]}
+ATTR {"g":99,"cas":"staff-faible","s":2,"note":"staff 61.1 -> 55.7","pct":{"avants":-0.281,"arrieres":-0.92},"rang":16,"sur":16,"points":40,"masse":40200,"monde":{"n75":647,"n80":585,"n85":374,"n90":52,"moy":68.29,"dettes":2,"ecart":13.1,"domination":1.48},"blesses":179,"gains":[null,0.56,0,-0.67]}
+ATTR {"g":11,"cas":"staff-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.255,"arrieres":-0.496},"rang":16,"sur":16,"points":42,"masse":37530,"monde":{"n75":635,"n80":586,"n85":370,"n90":50,"moy":68.26,"dettes":3,"ecart":13.1,"domination":1.47},"blesses":133,"gains":[null,0.89,0.08,-0.67]}
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=909.94 system_s=5.82 wall_s=234.99 cpu_pct=389% max_rss_kb=2026644
+PASS tests/tmp-mesure-attributs-2.cjs (235 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=0.01 system_s=0.00 wall_s=0.01 cpu_pct=100% max_rss_kb=45992
+PASS tests/tmp-mesure-attributs-3.cjs (0 s)
+::endgroup::

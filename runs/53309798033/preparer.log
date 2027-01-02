@@ -1,0 +1,29 @@
+s1-milieu 1 league 2026-11-06 2880911 255 s
+s1-fin 1 ended 2027-07-05 3470917 971 s
+saison 1 matchs 31 tours 388
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: next_season : Termine les journées de l’intersaison avant de changer de saison.
+
+false !== true
+
+    at Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/mes/preparer.cjs:31:42)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5

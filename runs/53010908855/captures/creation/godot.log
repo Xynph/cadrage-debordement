@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+APERÇU DU CLUB : ready
+REPRISE UI : 363 contrôles ; 34 échecs
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+   at: connect (core/object/object.cpp:1562)
+   GDScript backtrace (most recent call first):
+       [0] _quand_pret (res://ui/signe_decision.gd:24)
+FAIL: Continuer s’arrête sur la décision des amicaux
+FAIL: Arrêt le jour de la reprise
+FAIL: La reprise s’ouvre d’elle-même sur la décision
+FAIL: Option rodage à domicile disponible
+FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+FAIL: Reprise déjà ouverte : aucune avance, même écran
+FAIL: Programme retenu par le moteur
+FAIL: Stage : carte « Stage foncier »
+FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+FAIL: Stage : carte « Stage de cohésion »
+FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+FAIL: Stage : carte « Stage technico-tactique »
+FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+FAIL: Stage : carte « Stage équilibré »
+FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+FAIL: Stage : carte « Stage foncier »
+FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+FAIL: Stage : carte « Stage de cohésion »
+FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+FAIL: Stage : carte « Stage technico-tactique »
+FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+FAIL: Stage : carte « Stage équilibré »
+FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+FAIL: Stage : carte « Stage foncier »
+FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+FAIL: Stage : carte « Stage de cohésion »
+FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+FAIL: Stage : carte « Stage technico-tactique »
+FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+FAIL: Stage : carte « Stage équilibré »
+FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+FAIL: Stage : confier à Gabi
+FAIL: Stage confié à Gabi (choix prudent)

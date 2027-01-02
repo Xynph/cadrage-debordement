@@ -1,0 +1,367 @@
+[
+ {
+  "date": "2026-07-13",
+  "type": "arrivee_club",
+  "expediteur": "Alfie Beckwith",
+  "sujet": "Bienvenue chez nous",
+  "ecran": "Club",
+  "categorie": "direction",
+  "arrivee": {
+   "accroche": "Bienvenue, coach",
+   "stade": {
+    "nom": "Fenbank Ground",
+    "places": 3500
+   },
+   "fonde": 1881,
+   "president": {
+    "id": "pres-102",
+    "nom": "Alfie Beckwith"
+   },
+   "mot": "La maison est petite mais elle tient debout depuis longtemps. Je te demande une équipe qui nous ressemble, pas un miracle.",
+   "rang": null,
+   "clubs": 14,
+   "objectif": {
+    "rang": 9
+   },
+   "cap": {
+    "court": "Top 7",
+    "annee": 2029
+   },
+   "palmares": {
+    "texte": "1 titre",
+    "detail": "Le dernier en 2019"
+   },
+   "supporters": {
+    "abonnes": 1346,
+    "detail": "1 950 au stade d’habitude"
+   },
+   "transferts": 120000,
+   "proprietaire": "Mécène",
+   "sante": {
+    "etiquette": "correcte",
+    "libelle": "Correcte",
+    "caisse": 600000
+   }
+  }
+ },
+ {
+  "date": "2026-07-13",
+  "type": "arrivee_effectif",
+  "expediteur": "Gabi, ton adjoint",
+  "sujet": "Ce que vaut le groupe",
+  "ecran": "Effectif",
+  "categorie": "staff",
+  "arrivee": {
+   "mot": "Notre force : la deuxième ligne. Le chantier : l’ouverture. Un nom à retenir : Kurt Wakefield.",
+   "lignes": [
+    {
+     "nom": "Piliers",
+     "rang": 6,
+     "clubs": 14
+    },
+    {
+     "nom": "Talonneur",
+     "rang": 6,
+     "clubs": 14
+    },
+    {
+     "nom": "Deuxième ligne",
+     "rang": 4,
+     "clubs": 14
+    },
+    {
+     "nom": "Troisième ligne",
+     "rang": 8,
+     "clubs": 14
+    },
+    {
+     "nom": "Mêlée",
+     "rang": 4,
+     "clubs": 14
+    },
+    {
+     "nom": "Ouverture",
+     "rang": 13,
+     "clubs": 14
+    },
+    {
+     "nom": "Centres",
+     "rang": 4,
+     "clubs": 14
+    },
+    {
+     "nom": "Trois du fond",
+     "rang": 8,
+     "clubs": 14
+    }
+   ],
+   "xv": [
+    {
+     "numero": 9,
+     "joueur": "world:champ:01dc5ae9176e9a2d51f4"
+    },
+    {
+     "numero": 10,
+     "joueur": "world:champ:7f37929a4d436686fbf8"
+    },
+    {
+     "numero": 2,
+     "joueur": "world:champ:7a61f3078518fe633645"
+    },
+    {
+     "numero": 1,
+     "joueur": "world:champ:1829a69149e374127b55"
+    },
+    {
+     "numero": 3,
+     "joueur": "world:champ:f929750abe07b92dc8ac"
+    },
+    {
+     "numero": 15,
+     "joueur": "world:champ:4ee4ac3e72919fd5f554"
+    },
+    {
+     "numero": 8,
+     "joueur": "world:champ:0a3aaed6a8197f2426b7"
+    },
+    {
+     "numero": 4,
+     "joueur": "world:champ:4c4885aae167c91efe9d"
+    },
+    {
+     "numero": 5,
+     "joueur": "world:champ:3bece39994c2ff0fdc25"
+    },
+    {
+     "numero": 6,
+     "joueur": "world:champ:6f4f701b56eaef769087"
+    },
+    {
+     "numero": 7,
+     "joueur": "world:champ:73f7001cc2f5b342e486"
+    },
+    {
+     "numero": 12,
+     "joueur": "world:champ:d334db157f04b0713c49"
+    },
+    {
+     "numero": 13,
+     "joueur": "world:champ:970c4ea303adc532baab"
+    },
+    {
+     "numero": 11,
+     "joueur": "world:champ:20209ca3118f2fba5aa2"
+    },
+    {
+     "numero": 14,
+     "joueur": "world:champ:c6871ef632cfc151e5c9"
+    }
+   ],
+   "noms": [
+    {
+     "titre": "Le patron",
+     "joueur": "world:champ:0a3aaed6a8197f2426b7",
+     "nom": "Kurt WAKEFIELD",
+     "poste": "Deuxième ligne",
+     "age": 22,
+     "detail": "Contrat : juin 2029"
+    },
+    {
+     "titre": "Le jeune à suivre",
+     "joueur": "world:champ:3bece39994c2ff0fdc25",
+     "nom": "Linden NORTH",
+     "poste": "Numéro 8",
+     "age": 20,
+     "detail": "Contrat : juin 2029"
+    },
+    {
+     "titre": "À renforcer",
+     "joueur": null,
+     "nom": "Ouverture",
+     "detail": "13e sur 14. C’est là qu’un renfort change tout."
+    }
+   ]
+  }
+ },
+ {
+  "date": "2026-07-13",
+  "type": "arrivee_vestiaire",
+  "expediteur": "Shaun BOWKER, capitaine",
+  "sujet": "Le vestiaire, vu de l’intérieur",
+  "ecran": "Vestiaire",
+  "categorie": "vestiaire",
+  "joueur": "world:champ:4ee4ac3e72919fd5f554",
+  "arrivee": {
+   "capitaine": "world:champ:4ee4ac3e72919fd5f554",
+   "mot": "Les gars reprennent et ils parlent déjà de toi. Commence par les anciens : ici, c’est eux qui donnent le ton.",
+   "cadres": [
+    {
+     "joueur": "world:champ:7c8b8a958fb0522bb063",
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:champ:01dc5ae9176e9a2d51f4",
+     "detail": "27 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:champ:9b7f326cee2f173345bb",
+     "detail": "30 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:champ:0a3aaed6a8197f2426b7",
+     "detail": "22 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:champ:6f4f701b56eaef769087",
+     "detail": "contrat : juin",
+     "alerte": true
+    }
+   ],
+   "relais": [
+    {
+     "joueur": "world:champ:d334db157f04b0713c49",
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:champ:c6871ef632cfc151e5c9",
+     "detail": "23 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:champ:3bece39994c2ff0fdc25",
+     "detail": "20 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:champ:6972f82edce12c845d43",
+     "detail": "20 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:champ:73f7001cc2f5b342e486",
+     "detail": "20 ans",
+     "alerte": false
+    }
+   ],
+   "moral": 75,
+   "moralCause": "La saison n’a pas encore parlé : le groupe vit sur sa préparation.",
+   "mecontents": 0,
+   "mecontentsDetail": "Aucune demande de départ",
+   "cadresFin": 2,
+   "cadresFinDetail": "À voir avant l’hiver"
+  }
+ },
+ {
+  "date": "2026-07-13",
+  "type": "arrivee_visite",
+  "expediteur": "Louis Blackburn, intendant",
+  "sujet": "Le tour de la maison",
+  "ecran": "Club",
+  "categorie": "moments",
+  "arrivee": {
+   "stade": {
+    "nom": "Fenbank Ground",
+    "places": 3500
+   },
+   "ville": "Est-Angleterre (Norfolk-Suffolk-Cambridgeshire)",
+   "installations": 2,
+   "guide": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:102:equipment:1",
+    "name": "Louis Blackburn",
+    "age": 47,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:102:equipment:1:v81"
+   },
+   "mot": "Ta clé ouvre tout, sauf la machine à café : celle-là a son caractère. Passe me voir pour ta tenue, je l’ai préparée à ta taille.",
+   "blesses": 0,
+   "jeunes": 60
+  }
+ },
+ {
+  "date": "2026-07-13",
+  "type": "arrivee_promesse",
+  "expediteur": "Alfie Beckwith",
+  "sujet": "Ta première parole",
+  "ecran": "Club",
+  "categorie": "direction",
+  "status": "nouveau",
+  "arrivee": {
+   "president": {
+    "id": "pres-102",
+    "nom": "Alfie Beckwith"
+   },
+   "mot": "Les supporters vont me demander ce qui change avec toi. Donne-moi une chose, une seule, que je puisse leur répéter. On en reparle dans trente jours.",
+   "options": [
+    {
+     "id": "ecoute",
+     "titre": "Voir les cadres",
+     "mesure": "Un tête-à-tête avec chacun",
+     "joueurs": [
+      "world:champ:7c8b8a958fb0522bb063",
+      "world:champ:01dc5ae9176e9a2d51f4",
+      "world:champ:9b7f326cee2f173345bb"
+     ],
+     "tenue": "moral +2",
+     "rompue": "−2"
+    },
+    {
+     "id": "jeunes",
+     "titre": "Lancer un jeune",
+     "mesure": "Un joueur du centre sur le terrain",
+     "joueurs": [
+      "youth-102-1-3",
+      "youth-102-1-10",
+      "youth-102-1-2"
+     ],
+     "tenue": "supporters +2",
+     "rompue": "−2"
+    },
+    {
+     "id": "garder",
+     "titre": "Garder nos meilleurs",
+     "mesure": "Aucun des trois ne part",
+     "joueurs": [
+      "world:champ:0a3aaed6a8197f2426b7",
+      "world:champ:4ee4ac3e72919fd5f554",
+      "world:champ:d334db157f04b0713c49"
+     ],
+     "tenue": "confiance +2",
+     "rompue": "−2"
+    }
+   ]
+  },
+  "reponses": [
+   {
+    "id": "ecoute",
+    "libelle": "Je verrai chaque cadre",
+    "effets": "Tenue : moral +2 · sinon −2",
+    "genre": "accepter",
+    "disponible": true,
+    "raison": "",
+    "ouvrir": false
+   },
+   {
+    "id": "jeunes",
+    "libelle": "Un jeune du centre jouera",
+    "effets": "Tenue : supporters +2 · sinon −2",
+    "genre": "accepter",
+    "disponible": true,
+    "raison": "",
+    "ouvrir": false
+   },
+   {
+    "id": "garder",
+    "libelle": "Je garde nos meilleurs",
+    "effets": "Tenue : confiance +2 · sinon −2",
+    "genre": "accepter",
+    "disponible": true,
+    "raison": "",
+    "ouvrir": false
+   }
+  ]
+ }
+]

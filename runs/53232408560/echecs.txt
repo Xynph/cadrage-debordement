@@ -1,0 +1,5 @@
+== vrais courriers (code 1)
+FAIL textes vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation."]
+FAIL textes saison-saison 720 ["coupé : Valence Romans Drôme XV"]
+FAIL textes saison-vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation."]
+FAIL textes saison-effectif 720 ["coupé : Demi d’ouverture"]

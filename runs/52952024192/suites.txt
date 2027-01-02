@@ -1,0 +1,8 @@
+tests/godot-carriere-fiche.cjs
+tests/tmp-mesure-passe-1.cjs
+tests/tmp-mesure-passe-2.cjs
+tests/tmp-mesure-passe-3.cjs
+tests/tmp-mesure-passe-4.cjs
+tests/tmp-mesure-passe-5.cjs
+tests/tmp-mesure-passe-6.cjs
+tests/tmp-mesure-passe-7.cjs

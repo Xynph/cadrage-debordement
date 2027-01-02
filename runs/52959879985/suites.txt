@@ -1,0 +1,12 @@
+tests/godot-carriere-fiche.cjs
+tests/diplomes-manager.cjs
+tests/passe-manager.cjs
+tests/passe-manager-mots.cjs
+tests/passe-manager-reprise.cjs
+tests/godot-creation-passe.cjs
+tests/journal-marques.cjs
+tests/native-press.cjs
+tests/courrier-classe.cjs
+tests/club-mail.cjs
+tests/native-systems.cjs
+tests/ci-shard-replay.cjs

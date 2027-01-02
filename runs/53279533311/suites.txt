@@ -1,0 +1,4 @@
+tests/arrivee-club.cjs
+tests/arrivee-club-changement.cjs
+tests/godot-arrivee-groupe.cjs
+tests/godot-courrier-arrivee.cjs

@@ -1,0 +1,16 @@
+== suites (5) (code 1)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd" with error "Compilation failed".
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd" with error "Compilation failed".
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+    SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+  name: 'AssertionError'
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 140 s, limite 900s
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+ERROR: Failed to load script "res://match_view.gd" with error "Parse error".

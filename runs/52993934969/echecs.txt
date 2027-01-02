@@ -1,0 +1,14 @@
+== suites (2) (code 1)
+not ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+    FAIL: mieux : « Faire monter les jeunes » sur la Composition
+    FAIL: Feuille complète : un renfort et un jeune
+    FAIL: Le renfort prend sa place
+  name: 'AssertionError'
+::error file=tests/godot-jeunes-feuille.cjs::Godot : ECHEC (1), durée 89 s, limite 900s
+== captures feuille incomplète (jeunes puis renforts) (code 1)
+not ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+    ERROR: Parameter "synth" is null.
+    FAIL: mieux : « Faire monter les jeunes » sur la Composition
+    FAIL: Feuille complète : un renfort et un jeune
+    FAIL: Le renfort prend sa place
+  name: 'AssertionError'

@@ -1,0 +1,10 @@
+tests/sauvegarde-journal-monde.cjs
+tests/club-mail.cjs
+tests/club-mail-delegation.cjs
+tests/programme-presaison.cjs
+tests/world-semaine-quotidienne.cjs
+tests/v68-medical-decisions.cjs
+tests/v67-training-plans.cjs
+tests/staff-services.cjs
+tests/feuille-fm-6.cjs
+tests/courrier-sans-limite-decisions.cjs

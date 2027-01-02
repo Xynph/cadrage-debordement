@@ -1,0 +1,4 @@
+tests/godot-match-gestes.cjs
+tests/godot-match-score-essai.cjs
+tests/godot-match-apres-essai.cjs
+tests/godot-match-framing.cjs

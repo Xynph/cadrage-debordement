@@ -1,0 +1,40 @@
+ARR [
+  'arrivee_sante Les voyants sont bons. Les anciens récupèrent moins vite, mais ne leur répète pas.\n' +
+    '\n' +
+    'Condit',
+  'arrivee_contrats Les noms à trancher sont là. Les agents ont mon numéro, et ils s’en servent.\n' +
+    '\n' +
+    'Salaires : 4',
+  'arrivee_visite Ta tenue est prête. J’ai deviné la taille, ne le prends pas mal.\n' +
+    '\n' +
+    'Stade des Bottiers, Vale',
+  'arrivee_promesse On juge vite, ici. Donne-moi quelque chose à montrer dans trente jours.\n' +
+    '\n' +
+    'Je te laisse choi',
+  'arrivee_accueil Ils ont des idées sur l’équipe. Beaucoup. J’ai gardé celles qui reviennent le plus.\n' +
+    '\n' +
+    'Ce qu',
+  'arrivee_vestiaire On parle déjà de toi au vestiaire. Commence par les anciens, ils donnent le ton.\n' +
+    '\n' +
+    'Les cadr',
+  'arrivee_effectif Ni champions ni touristes. Notre force : la troisième ligne. Le chantier : les piliers.\n' +
+    '\n' +
+    'N',
+  'arrivee_predecesseur Bonjour, je crois.\n' +
+    '\n' +
+    'Mon discours d’adieu à l’équipe est passé à la machine. On lisait enco',
+  'arrivee_club Je te laisse travailler. Je regarderai souvent, et plutôt vers le haut du tableau.\n' +
+    '\n' +
+    'Stade '
+]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+ARRIVEE []
+PLANCHE 63 []
+ libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+

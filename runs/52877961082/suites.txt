@@ -1,0 +1,7 @@
+tests/godot-gabi-vestiaire.cjs
+tests/godot-premiere-heure.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-bureau-da.cjs
+tests/godot-reception-da.cjs
+tests/godot-lettre-avis-gabi.cjs
+tests/godot-guide.cjs

@@ -1,0 +1,213 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=78
+CD_PREPARATION groupe=dossier-adverse wall_s=119
+Carrières partagées du lot : 119 s
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 76176.567092
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76183.67189
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=83.88 system_s=6.31 wall_s=76.86 cpu_pct=117% max_rss_kb=2680576
+PASS tests/godot-joker-medical.cjs (77 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.CjqJChOrpJ/suite.9HAX0v/rl27-nego-donnant-captures-c4VsCs
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 74836.342219
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74844.276166
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=82.70 system_s=5.18 wall_s=75.52 cpu_pct=116% max_rss_kb=2333288
+PASS tests/godot-nego-donnant.cjs (75 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 11363.125393
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11371.06479
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=9.64 system_s=0.60 wall_s=11.40 cpu_pct=89% max_rss_kb=580816
+PASS tests/godot-apres-match.cjs (12 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 327 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 224003.160551
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224010.711494
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=273.16 system_s=16.81 wall_s=224.04 cpu_pct=129% max_rss_kb=1896608
+PASS tests/godot-apres-match-bilan.cjs (224 s)
+::endgroup::
+::group::tests/godot-analyste-video.cjs
+Destinations :
+AnalysteVerdictLien_attaque -> petite fenêtre AnalysteOccasions
+AnalysteVerdictLien_occasions -> petite fenêtre AnalysteOccasions
+AnalysteVerdictLien_domination -> petite fenêtre AnalysteDomination
+AnalysteVerdictLien_conquete -> petite fenêtre AnalysteConquete
+AnalysteVerdictLien_discipline -> petite fenêtre AnalysteConquete
+AnalysteVerdictLien_defense -> petite fenêtre AnalysteJoueurs
+AnalysteEssaiLien -> Effectif
+Contrôles : 483
+TAP version 13
+# Subtest: Réception : message « Analyse vidéo » du dernier match
+ok 1 - Réception : message « Analyse vidéo » du dernier match
+  ---
+  duration_ms: 261625.771311
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 261633.32558
+CD_CPU_PROFILE suite=tests/godot-analyste-video.cjs user_s=313.83 system_s=18.42 wall_s=261.66 cpu_pct=126% max_rss_kb=2033888
+PASS tests/godot-analyste-video.cjs (262 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 88.388 ms
+RECRUTEMENT_BASE 103 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 70440.190072
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70447.987042
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=75.50 system_s=4.33 wall_s=70.48 cpu_pct=113% max_rss_kb=1800324
+PASS tests/godot-recrutement-base.cjs (70 s)
+::endgroup::
+::group::tests/godot-qui-mene-barre.cjs
+Contrôles : 714
+TAP version 13
+# Subtest: « Qui mène le match ? » : choix gardé à la préparation, suivi par le coup d’envoi
+ok 1 - « Qui mène le match ? » : choix gardé à la préparation, suivi par le coup d’envoi
+  ---
+  duration_ms: 113744.836952
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113751.6513
+CD_CPU_PROFILE suite=tests/godot-qui-mene-barre.cjs user_s=132.66 system_s=7.23 wall_s=113.78 cpu_pct=122% max_rss_kb=2253908
+PASS tests/godot-qui-mene-barre.cjs (114 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1177 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 36082.307414
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36089.847815
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=38.94 system_s=2.53 wall_s=36.12 cpu_pct=114% max_rss_kb=1468076
+PASS tests/godot-presse-da.cjs (36 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.CjqJChOrpJ/suite.ixgECK/cd-preparation-ecran-LUECor
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=149.03 system_s=6.63 wall_s=167.17 cpu_pct=93% max_rss_kb=1778324
+PASS tests/godot-preparation-ecran.cjs (167 s)
+::endgroup::
+::group::tests/godot-prets-entrants.cjs
+INFO payables 174 sur 214
+INFO 214 candidats, 15 lignes visibles
+PRETS ENTRANTS 309 controles, 0 echec
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 173951.281024
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 173960.063706
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=170.72 system_s=12.58 wall_s=174.54 cpu_pct=105% max_rss_kb=2844692
+PASS tests/godot-prets-entrants.cjs (175 s)
+::endgroup::

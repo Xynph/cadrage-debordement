@@ -1,0 +1,10 @@
+tests/godot-courrier-matin.cjs
+tests/club-mail-tour-lundi-plein.cjs
+tests/club-mail.cjs
+tests/godot-courrier-club.cjs
+tests/courrier-classe.cjs
+tests/club-mail-delegation.cjs
+tests/blessure-bulletin-coupe-monde.cjs
+tests/godot-reception-medicale.cjs
+tests/continuer-rythmes.cjs
+tests/godot-regle-courrier.cjs

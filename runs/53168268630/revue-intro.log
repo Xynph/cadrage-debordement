@@ -1,0 +1,20 @@
+--- premier
+INTRO moteur prêt + titre : 32130 ms
+INTRO 29 contrôles, 0 échecs
+ERROR: Parameter "synth" is null.
+--- second
+INTRO moteur prêt + titre : 22873 ms
+INTRO 28 contrôles, 0 échecs
+ERROR: Parameter "synth" is null.
+--- ancien
+INTRO moteur prêt + titre : 22569 ms
+INTRO 27 contrôles, 0 échecs
+ERROR: Parameter "synth" is null.
+--- court
+INTRO moteur prêt + titre : 17227 ms
+INTRO 9 contrôles, 0 échecs
+ERROR: Parameter "synth" is null.
+--- qa
+INTRO 2 contrôles, 0 échecs
+ERROR: Parameter "synth" is null.
+Journaux de l’ouverture : /tmp/cd-intro-VY60jm

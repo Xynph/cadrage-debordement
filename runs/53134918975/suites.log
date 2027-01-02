@@ -1,0 +1,303 @@
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 01/01 à 11 h 57
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":19,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 01/01 à 11 h 58
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":19,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RETOUR Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée.  En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250.  La journée du 14 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 13 juillet 2026.
+CONFIRMATION Tu reprends ta partie au 13 juillet 2026.  Ta partie actuelle, au 14 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.
+NOM 1280 AVANT RETOUR · ALDER FEN XV
+NOM 1920 AVANT RETOUR · ALDER FEN XV
+NOM 1280 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+NOM 1920 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+{"checks":30,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 29871.439201
+  type: 'test'
+  ...
+# Subtest: Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+ok 2 - Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 29158.378509
+  type: 'test'
+  ...
+# Subtest: Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+ok 3 - Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+  ---
+  duration_ms: 50357.756867
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109394.474325
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=127.83 system_s=8.64 wall_s=110.25 cpu_pct=123% max_rss_kb=3056124
+PASS tests/godot-sauvegarde-precedente.cjs (110 s)
+::endgroup::
+::group::tests/godot-profile-safety.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COPIES DE SÉCURITÉ : 155 contrôles ; 0 échec(s)
+Preuves copies : /tmp/tmp.5mdX8voP1Y/suite.sJ0BwV/rl27-securite-ui-yOdGQF
+TAP version 13
+# Subtest: Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+ok 1 - Copies de sécurité : huit places, comparaison, clavier, reprise et suppression dans la vraie application
+  ---
+  duration_ms: 53392.676908
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53397.249696
+CD_CPU_PROFILE suite=tests/godot-profile-safety.cjs user_s=53.96 system_s=3.96 wall_s=53.42 cpu_pct=108% max_rss_kb=1820392
+PASS tests/godot-profile-safety.cjs (53 s)
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 154 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 58062.793391
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58068.229698
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=68.04 system_s=4.09 wall_s=58.09 cpu_pct=124% max_rss_kb=1831152
+PASS tests/godot-feuille-selection.cjs (58 s)
+::endgroup::
+::group::tests/godot-quitter-pendant-match.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+QUITTER PENDANT LE MATCH : 15 contrôles, 0 échec(s)
+
+TAP version 13
+# Subtest: Quitter pendant un match : confirmation claire, aucune hors match
+ok 1 - Quitter pendant un match : confirmation claire, aucune hors match
+  ---
+  duration_ms: 11801.666804
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11806.984832
+CD_CPU_PROFILE suite=tests/godot-quitter-pendant-match.cjs user_s=11.37 system_s=0.66 wall_s=11.83 cpu_pct=101% max_rss_kb=646020
+PASS tests/godot-quitter-pendant-match.cjs (12 s)
+::endgroup::
+::group::tests/godot-renforts-signature.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : la confirmation du vrai jeu signe le devis
+ok 1 - Renforts d'urgence : la confirmation du vrai jeu signe le devis
+  ---
+  duration_ms: 39453.146418
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39458.037715
+CD_CPU_PROFILE suite=tests/godot-renforts-signature.cjs user_s=45.40 system_s=3.42 wall_s=39.86 cpu_pct=122% max_rss_kb=2113784
+PASS tests/godot-renforts-signature.cjs (40 s)
+::endgroup::
+::group::tests/godot-centre-filieres.cjs
+Filières (Godot) : {"controles":242,"failures":[],"mesures":{"1280x720":{"cible":24.4,"regions":6,"texte":12.7},"1920x1080":{"cible":24.3,"regions":6,"texte":12.7},"2560x1440":{"cible":32.1,"regions":6,"texte":15.6}}}
+Captures : /tmp/tmp.5mdX8voP1Y/suite.y4Nz8j/rl27-filieres-captures-HheIKX
+TAP version 13
+# Subtest: Centre › Filières : carte du monde et panneau de la région
+ok 1 - Centre › Filières : carte du monde et panneau de la région
+  ---
+  duration_ms: 56895.669484
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56900.414281
+CD_CPU_PROFILE suite=tests/godot-centre-filieres.cjs user_s=59.39 system_s=3.69 wall_s=57.30 cpu_pct=110% max_rss_kb=2105180
+PASS tests/godot-centre-filieres.cjs (57 s)
+::endgroup::
+::group::tests/godot-reactivite-interface.cjs
+REACTIVITE mesures {"affichage_optimiste_ms":{"mediane":26.491,"valeurs":[26.963,26.491,38.166,23.482,25.697,24.355]},"decision_hors_moteur_ms":{"max":2.616,"mediane":2.37,"valeurs":[2.37,1.86,2.105,2.297,2.616,2.44]},"decision_rendu_ms":{"mediane":27.15,"valeurs":[26.522,27.86,29.825,27.15,26.703,26.546]},"fiche_club_retour_ms":50.196,"sauvegarde_rendu_ms":{"apres":[11.793,12.486,17.019,13.51,13.238,11.233,15.127,13.312,15.104,10.503],"apres_mediane":13.312,"avant":[94.636,261.943,180.323,107.037,78.221,90.03,87.985,111.479,86.261,33.581],"avant_mediane":94.636},"suivi_club_rendus":{"apres":0,"avant":6}}
+TAP version 13
+# Subtest: Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+ok 1 - Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+  ---
+  duration_ms: 62872.564331
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62877.864495
+CD_CPU_PROFILE suite=tests/godot-reactivite-interface.cjs user_s=76.56 system_s=5.34 wall_s=62.90 cpu_pct=130% max_rss_kb=1888428
+PASS tests/godot-reactivite-interface.cjs (63 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 30443.843628
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30449.247638
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.31 system_s=1.78 wall_s=30.47 cpu_pct=115% max_rss_kb=1615836
+PASS tests/godot-raccourcis-clavier.cjs (31 s)
+::endgroup::
+::group::tests/godot-echelle-4k.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI (1280, 720) Bureau size=(452.0, 246.0) echelle=(1.0, 1.0) pos=(810.0, 431.342)
+GABI (1280, 720) Effectif size=(452.0, 246.0) echelle=(1.0, 1.0) pos=(810.0, 431.342)
+GABI (2560, 1440) Bureau size=(676.0, 406.0) echelle=(1.0, 1.0) pos=(1866.0, 979.9594)
+GABI (2560, 1440) Effectif size=(676.0, 406.0) echelle=(1.0, 1.0) pos=(1866.0, 979.9594)
+GABI (3840, 2160) Bureau size=(1014.0, 609.0) echelle=(1.5, 1.5) pos=(2808.0, 1473.939)
+GABI (3840, 2160) Effectif size=(1014.0, 609.0) echelle=(1.5, 1.5) pos=(2808.0, 1473.939)
+ENTRETIEN_SUJET lnr:1009 normal
+ENTRETIEN (1280, 720) ouvert=true
+ENTRETIEN (2560, 1440) ouvert=true
+ENTRETIEN (3840, 2160) ouvert=true
+ECHELLE_4K 42 controles, 0 echec
+WARNING: 10 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+CAUSERIE (1280, 720) k=1.0 s=0.66666666666667
+CAUSERIE (2560, 1440) k=2.0 s=1.33333333333333
+CAUSERIE (3840, 2160) k=3.0 s=2.0
+ECHELLE_4K 189 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-echelle-4k.cjs user_s=150.63 system_s=9.65 wall_s=123.28 cpu_pct=130% max_rss_kb=1839124
+PASS tests/godot-echelle-4k.cjs (123 s)
+::endgroup::

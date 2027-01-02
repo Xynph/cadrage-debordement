@@ -1,0 +1,8 @@
+== suites (8) (code 137)
+not ok 1 - Carrière : la fiche du manager
+    SCRIPT ERROR: Invalid cast: could not convert value to 'Dictionary'.
+  name: 'AssertionError'
+    SCRIPT ERROR: Invalid cast: could not convert value to 'Dictionary'.
+::error file=tests/godot-carriere-fiche.cjs::Godot : ECHEC (1), durée 44 s, limite 900s
+::error file=tests/tmp-mesure-passe-1.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::error file=tests/tmp-mesure-passe-2.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

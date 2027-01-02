@@ -1,0 +1,8 @@
+-veille REFUS advance_day : Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. La journée du 25 octobre bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou rouvre une sauvegarde plus ancienne dans « Mes carrières ».
+
+false !== true
+
+-bloque REFUS advance_day : Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. Ta partie ne peut pas être enregistrée en l’état.
+
+false !== true
+

@@ -1,0 +1,12 @@
+tests/godot-match-gestes.cjs
+tests/godot-match-contacts.cjs
+tests/godot-match-formations.cjs
+tests/godot-match-ralenti-essai.cjs
+tests/godot-match-filme.cjs
+tests/godot-match-apres-essai.cjs
+tests/godot-match-framing.cjs
+tests/godot-match-score-essai.cjs
+tests/godot-match-stadium-evening.cjs
+tests/godot-match-robustesse.cjs
+tests/godot-match-choregraphie.cjs
+tests/godot-match-presentation.cjs

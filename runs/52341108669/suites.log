@@ -1,0 +1,330 @@
+CD_PREPARATION groupe=direct-2026 wall_s=114
+Carrières partagées du lot : 114 s
+::group::tests/conquete-penalite.cjs
+conquête, 60 matchs : mêlée 56.9 % → 75.2 %, touche 73.5 % → 80.2 % (13 s)
+CD_CPU_PROFILE suite=tests/conquete-penalite.cjs user_s=33.80 system_s=0.95 wall_s=28.25 cpu_pct=123% max_rss_kb=1072168
+PASS tests/conquete-penalite.cjs (28 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 89 marques, 1883 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.95 system_s=0.11 wall_s=0.97 cpu_pct=110% max_rss_kb=159464
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/match-conquete.cjs
+conquête gardée : mêlée 90.9 % (9378), touche 84.7 % (18568)
+conquête gardée, gros pack / pack faible : mêlée 98.3 / 80.4 %, touche 95.5 / 71.1 %
+TAP version 13
+# Subtest: Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+ok 1 - Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+  ---
+  duration_ms: 16.681271
+  type: 'test'
+  ...
+# Subtest: Gros pack contre pack faible : écart net, sans écraser le plus faible
+ok 2 - Gros pack contre pack faible : écart net, sans écraser le plus faible
+  ---
+  duration_ms: 5.997661
+  type: 'test'
+  ...
+# Subtest: Pénalités de mêlée inchangées : environ un quart des mêlées
+ok 3 - Pénalités de mêlée inchangées : environ un quart des mêlées
+  ---
+  duration_ms: 4.00147
+  type: 'test'
+  ...
+# Subtest: Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+ok 4 - Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+  ---
+  duration_ms: 55.824497
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138.509367
+CD_CPU_PROFILE suite=tests/match-conquete.cjs user_s=210.01 system_s=2.33 wall_s=195.54 cpu_pct=108% max_rss_kb=1854532
+PASS tests/match-conquete.cjs (195 s)
+::endgroup::
+::group::tests/godot-cote-terrain.cjs
+Côté du terrain Godot · 31 contrôles réussis
+TAP version 13
+# Subtest: Terrain 2D : l’équipe qui reçoit à gauche au coup d’envoi, changement de camp à la mi-temps
+ok 1 - Terrain 2D : l’équipe qui reçoit à gauche au coup d’envoi, changement de camp à la mi-temps
+  ---
+  duration_ms: 8845.526417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8852.733266
+CD_CPU_PROFILE suite=tests/godot-cote-terrain.cjs user_s=8.32 system_s=0.55 wall_s=8.88 cpu_pct=99% max_rss_kb=596044
+PASS tests/godot-cote-terrain.cjs (9 s)
+::endgroup::
+::group::tests/godot-match-stats-capture.cjs
+SKIP godot-match-stats-capture : outil manuel (CD_STATS_PNG_ENTRACTE et CD_STATS_PNG_FIN absents).
+CD_CPU_PROFILE suite=tests/godot-match-stats-capture.cjs user_s=0.02 system_s=0.00 wall_s=0.02 cpu_pct=103% max_rss_kb=46372
+PASS tests/godot-match-stats-capture.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=22 en_avance=8 redessins=6 pastilles=0 attributions=12 minute=37
+MATCH_STATS_DIRECT checks=191 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=489.62 system_s=18.68 wall_s=192.68 cpu_pct=263% max_rss_kb=2392168
+PASS tests/godot-match-stats-direct.cjs (193 s)
+::endgroup::
+::group::tests/match-direct.cjs
+TAP version 13
+# Subtest: Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+ok 1 - Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+  ---
+  duration_ms: 55572.558466
+  type: 'test'
+  ...
+# Subtest: Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+ok 2 - Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+  ---
+  duration_ms: 128964.6356
+  type: 'test'
+  ...
+# Subtest: Le pas « minute » et la sélection ne changent ni le match ni le tirage
+ok 3 - Le pas « minute » et la sélection ne changent ni le match ni le tirage
+  ---
+  duration_ms: 90231.20884
+  type: 'test'
+  ...
+# Subtest: Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+ok 4 - Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+  ---
+  duration_ms: 127384.481791
+  type: 'test'
+  ...
+# Subtest: Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+ok 5 - Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+  ---
+  duration_ms: 131367.353124
+  type: 'test'
+  ...
+# Subtest: Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+ok 6 - Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+  ---
+  duration_ms: 0.826129
+  type: 'test'
+  ...
+# Subtest: Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+ok 7 - Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+  ---
+  duration_ms: 0.457393
+  type: 'test'
+  ...
+# Subtest: Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+ok 8 - Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+  ---
+  duration_ms: 127522.135073
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 661071.597712
+CD_CPU_PROFILE suite=tests/match-direct.cjs user_s=740.08 system_s=59.63 wall_s=661.70 cpu_pct=120% max_rss_kb=3536820
+PASS tests/match-direct.cjs (662 s)
+::endgroup::
+::group::tests/match-notes.cjs
+Pourquoi : nul [["tactique","22 plaquages manqués contre 13 : notre défense a laissé trop d’espaces."]]
+TAP version 13
+# Subtest: Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+ok 1 - Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+  ---
+  duration_ms: 4.500141
+  type: 'test'
+  ...
+# Subtest: Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+ok 2 - Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+  ---
+  duration_ms: 3.756218
+  type: 'test'
+  ...
+# Subtest: Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+ok 3 - Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+  ---
+  duration_ms: 1.672826
+  type: 'test'
+  ...
+# Subtest: Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+ok 4 - Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+  ---
+  duration_ms: 2.898299
+  type: 'test'
+  ...
+# Subtest: Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+ok 5 - Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+  ---
+  duration_ms: 1.296977
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+ok 6 - Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+  ---
+  duration_ms: 3.066457
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+ok 7 - Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+  ---
+  duration_ms: 1.837146
+  type: 'test'
+  ...
+# Subtest: Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+ok 8 - Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+  ---
+  duration_ms: 11.215894
+  type: 'test'
+  ...
+# Subtest: Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+ok 9 - Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+  ---
+  duration_ms: 147.900512
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+ok 10 - Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+  ---
+  duration_ms: 231208.680324
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  ---
+  duration_ms: 1.657717
+  type: 'test'
+  ...
+# Subtest: Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+ok 12 - Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+  ---
+  duration_ms: 1.507175
+  type: 'test'
+  ...
+# Subtest: Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+ok 13 - Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+  ---
+  duration_ms: 8097.403871
+  type: 'test'
+  ...
+# Subtest: Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+ok 14 - Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+  ---
+  duration_ms: 51051.865828
+  type: 'test'
+  ...
+# Subtest: Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+ok 15 - Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+  ---
+  duration_ms: 131088.310481
+  type: 'test'
+  ...
+# Subtest: Équipe-type : déterministe (même graine, même équipe)
+ok 16 - Équipe-type : déterministe (même graine, même équipe)
+  ---
+  duration_ms: 122000.583599
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 543647.409602
+CD_CPU_PROFILE suite=tests/match-notes.cjs user_s=619.37 system_s=30.67 wall_s=544.40 cpu_pct=119% max_rss_kb=3885116
+PASS tests/match-notes.cjs (544 s)
+::endgroup::
+::group::tests/match-notes-agents-libres.cjs
+OK match-notes-agents-libres — reprise v1, 16 matchs, ancien club et moyenne 7,3
+CD_CPU_PROFILE suite=tests/match-notes-agents-libres.cjs user_s=30.44 system_s=1.93 wall_s=26.44 cpu_pct=122% max_rss_kb=1282996
+PASS tests/match-notes-agents-libres.cjs (27 s)
+::endgroup::
+::group::tests/match-notes-agents-libres-sans-effet.cjs
+OK match-notes-agents-libres-sans-effet — 16 matchs conservés, demande, valeur et joker inchangés
+CD_CPU_PROFILE suite=tests/match-notes-agents-libres-sans-effet.cjs user_s=17.80 system_s=0.70 wall_s=14.62 cpu_pct=126% max_rss_kb=710888
+PASS tests/match-notes-agents-libres-sans-effet.cjs (14 s)
+::endgroup::
+::group::tests/match-notes-club-joueur-libre.cjs
+OK match-notes-club-joueur-libre — club du bilan prouvé, origine incertaine préservée
+CD_CPU_PROFILE suite=tests/match-notes-club-joueur-libre.cjs user_s=18.21 system_s=0.68 wall_s=14.88 cpu_pct=126% max_rss_kb=714392
+PASS tests/match-notes-club-joueur-libre.cjs (15 s)
+::endgroup::
+::group::tests/match-notes-effets.cjs
+40 matchs
+ sans marque {"ecart":-8.4,"essais":3.8,"encaisses":5,"points":63.1} 
+ neutre {"ecart":-8.325,"essais":4.175,"encaisses":5.35,"points":67.125} 
+ +15 avant {"ecart":-2.8,"essais":4.15,"encaisses":4.675,"points":63.45} 
+ −15 avant {"ecart":-7.5,"essais":3.775,"encaisses":4.875,"points":61.65} 
+ +15 {"ecart":4.2,"essais":4.75,"encaisses":4.025,"points":63.15} 
+ −15 {"ecart":-11.525,"essais":3.4,"encaisses":5.05,"points":62.525}
+Qualités des joueurs : marque, règles et effets vérifiés.
+CD_CPU_PROFILE suite=tests/match-notes-effets.cjs user_s=137.31 system_s=5.56 wall_s=122.97 cpu_pct=116% max_rss_kb=2809188
+PASS tests/match-notes-effets.cjs (123 s)
+::endgroup::
+::group::tests/match-stats-realistes.cjs
+TAP version 13
+# Subtest: Déterministe : même rencontre et même journal, même feuille ; aucun tirage du moteur
+ok 1 - Déterministe : même rencontre et même journal, même feuille ; aucun tirage du moteur
+  ---
+  duration_ms: 36.20524
+  type: 'test'
+  ...
+# Subtest: Préfixe : la feuille bornée (entracte) ne fait que croître et rejoint la feuille finale
+ok 2 - Préfixe : la feuille bornée (entracte) ne fait que croître et rejoint la feuille finale
+  ---
+  duration_ms: 237.052718
+  type: 'test'
+  ...
+# Subtest: Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+ok 3 - Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+  ---
+  duration_ms: 147.439427
+  type: 'test'
+  ...
+# Subtest: Fourchettes réalistes par poste et par équipe (40 matchs)
+ok 4 - Fourchettes réalistes par poste et par équipe (40 matchs)
+  ---
+  duration_ms: 101.064812
+  type: 'test'
+  ...
+# Subtest: Entrées dégradées : journal vide, sans attributs, ancienne sauvegarde sans `tackler`
+ok 5 - Entrées dégradées : journal vide, sans attributs, ancienne sauvegarde sans `tackler`
+  ---
+  duration_ms: 5.912702
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 537.083386
+CD_CPU_PROFILE suite=tests/match-stats-realistes.cjs user_s=26.61 system_s=0.91 wall_s=21.51 cpu_pct=128% max_rss_kb=1075880
+PASS tests/match-stats-realistes.cjs (22 s)
+::endgroup::

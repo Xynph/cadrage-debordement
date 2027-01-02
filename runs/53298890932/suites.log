@@ -1,0 +1,38 @@
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 1162 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.SxLAZS3RxR/suite.L1oEaS/oval-reprise-ui-FCVhPJ
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 55931.241316
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 63160.686601
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119097.171137
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=108.17 system_s=5.93 wall_s=119.12 cpu_pct=95% max_rss_kb=1829120
+PASS tests/godot-reprise.cjs (119 s)
+::endgroup::

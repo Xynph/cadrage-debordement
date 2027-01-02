@@ -1,0 +1,26 @@
+LETTRE {"affaireId":null,"arret":false,"arrivee":{"auteur":"L’ancien coach, côté buvette","blocs":["Coucou, c’est le tiroir !","Enfin, c’est l’ancien coach. Tu cherchais le stylo « Bourg Bresse XV » ? Je l’ai emporté. En échange, je te laisse l’équipe. Tu y gagnes.","Antoine Leroux chante peut-être juste. Avec les autres autour, on ne saura jamais.","Le vendredi 28 août, contre Carcassonne Cité XV, je referai tous tes remplacements depuis la tribune. Avec un sandwich, c’est bien plus facile."],"ici":"Bourg Bresse XV","joueur":{"age":36.0,"joueur":"world:nat:49492fdf0cef4f1b984e","nom":"Antoine LEROUX","poste":"Troisième ligne"},"match":{"club":101.0,"date":"2026-08-28","nom":"Carcassonne Cité XV"},"mot":"Coucou, c’est le tiroir !","stade":{"nom":"Stade des Toits Hauts","places":4500.0},"voix":"blagueur"},"categorie":"moments","categorieLabel":"Club","choice":null,"classe":"savoir","club":null,"corps":"Coucou, c’est le tiroir !\n\nEnfin, c’est l’ancien coach. Tu cherchais le stylo « Bourg Bresse XV » ? Je l’ai emporté. En échange, je te laisse l’équipe. Tu y gagnes. Antoine Leroux chante peut-être juste. Avec les autres autour, on ne saura jamais. Le vendredi 28 août, contre Carcassonne Cité XV, je referai tous tes remplacements depuis la tribune. Avec un sandwich, c’est bien plus facile. — L’ancien coach, côté buvette","date":"2026-07-13","delegue":false,"ecran":"Calendrier","expediteur":"L’ancien coach","id":"mail-900000002","importance":981.0,"joueur":null,"nature":"routine","reponse":null,"reponses":[],"resultat":null,"status":"info","sujet":"L’ancien coach t’a laissé une lettre","type":"arrivee_predecesseur"}
+ATTENTE ["Les clés du club", "L’ancien coach t’a laissé une lettre", "", "", "", "", "", "", "", "Présentation à la presse", "Entretien · Étienne Berger", "Entretien · Simon BAYLE"]
+CAPTURE fermee-720
+CAPTURE posee-720
+CAPTURE longue-09-bourru-720
+CAPTURE fermee-1080
+CAPTURE survol-1080
+CAPTURE t-0.24
+CAPTURE t-0.32
+CAPTURE t-0.60
+CAPTURE t-0.74
+CAPTURE t-1.00
+CAPTURE t-1.40
+CAPTURE t-1.80
+CAPTURE t-1.90
+CAPTURE t-2.00
+CAPTURE t-2.10
+CAPTURE t-2.30
+CAPTURE t-2.70
+CAPTURE t-3.10
+CAPTURE posee-1080
+CLIC image 60 etat 1
+FILM FIN 215 etat 2
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+FFMPEG 0 crf 17 1395692
+FFMPEG 0 crf 19 1033025

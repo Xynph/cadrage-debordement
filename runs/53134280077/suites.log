@@ -1,0 +1,220 @@
+CD_PREPARATION groupe=jour-de-match wall_s=129
+Carrières partagées du lot : 129 s
+::group::tests/attributs-reprise.cjs
+TAP version 13
+# Subtest: attributs : réouverture, rejeu et carrière d’avant
+ok 1 - attributs : réouverture, rejeu et carrière d’avant
+  ---
+  duration_ms: 49990.606611
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49996.519366
+CD_CPU_PROFILE suite=tests/attributs-reprise.cjs user_s=61.60 system_s=4.15 wall_s=50.48 cpu_pct=130% max_rss_kb=3167552
+PASS tests/attributs-reprise.cjs (51 s)
+::endgroup::
+::group::tests/godot-staff-fictional-labels.cjs
+TAP version 13
+# Subtest: Staff characters are presented without origin warnings
+ok 1 - Staff characters are presented without origin warnings
+  ---
+  duration_ms: 6862.426802
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6868.401619
+CD_CPU_PROFILE suite=tests/godot-staff-fictional-labels.cjs user_s=6.54 system_s=0.26 wall_s=6.89 cpu_pct=98% max_rss_kb=524820
+PASS tests/godot-staff-fictional-labels.cjs (7 s)
+::endgroup::
+::group::tests/godot-attributs-staff.cjs
+ATTRIBUTS {"failures":[]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 43714.339027
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43720.146091
+CD_CPU_PROFILE suite=tests/godot-attributs-staff.cjs user_s=83.12 system_s=2.79 wall_s=43.74 cpu_pct=196% max_rss_kb=1859956
+PASS tests/godot-attributs-staff.cjs (43 s)
+::endgroup::
+::group::tests/godot-avis-staff.cjs
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":34,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"],"raisons":{"1280":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"],"1920":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"],"2560":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"]}}
+Captures : /tmp/tmp.SMH9GxOAmu/suite.YX7nRQ/rl27-avis-captures-XPuh9k
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 31367.906162
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31373.004854
+CD_CPU_PROFILE suite=tests/godot-avis-staff.cjs user_s=34.49 system_s=2.52 wall_s=31.82 cpu_pct=116% max_rss_kb=1840392
+PASS tests/godot-avis-staff.cjs (32 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=8.48 system_s=0.29 wall_s=9.39 cpu_pct=93% max_rss_kb=579120
+PASS tests/godot-conversations-staff-ecran.cjs (10 s)
+::endgroup::
+::group::tests/godot-prolongations-staff-carriere.cjs
+Prolongations (Godot) : {"controles":211,"detail":"Le directeur sportif tranche en mars les échéances que tu n'as pas réglées, dans la masse que le club s'autorise et sous le plafond de la ligue ; chaque décision arrive au courrier, annulable. Consigne : équilibre. Cette saison : 9 prolongés, 14 laissés partir.","failures":[]}
+Captures : /tmp/tmp.SMH9GxOAmu/suite.6PqTZP/rl27-prolongations-captures-5xczBl
+TAP version 13
+# Subtest: Contrats : case des prolongations au staff dans le vrai jeu
+ok 1 - Contrats : case des prolongations au staff dans le vrai jeu
+  ---
+  duration_ms: 42769.287632
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42774.307819
+CD_CPU_PROFILE suite=tests/godot-prolongations-staff-carriere.cjs user_s=48.11 system_s=2.91 wall_s=43.24 cpu_pct=118% max_rss_kb=2248216
+PASS tests/godot-prolongations-staff-carriere.cjs (43 s)
+::endgroup::
+::group::tests/godot-prolongations-staff.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATIONS_STAFF 17 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-prolongations-staff.cjs user_s=0.59 system_s=0.05 wall_s=0.91 cpu_pct=70% max_rss_kb=149604
+PASS tests/godot-prolongations-staff.cjs (1 s)
+::endgroup::
+::group::tests/godot-staff-fiche.cjs
+Fiche du staff (Godot) : 6119 contrôles
+Captures : /tmp/tmp.SMH9GxOAmu/suite.0xUBtt/rl27-staff-fiche-captures-pqLod0
+TAP version 13
+# Subtest: Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+ok 1 - Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+  ---
+  duration_ms: 50097.301183
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50102.329798
+CD_CPU_PROFILE suite=tests/godot-staff-fiche.cjs user_s=47.00 system_s=3.04 wall_s=50.53 cpu_pct=99% max_rss_kb=2648000
+PASS tests/godot-staff-fiche.cjs (50 s)
+::endgroup::
+::group::tests/godot-staff-mentoring.cjs
+TAP version 13
+# Subtest: Godot mentorat : activation, choix du jeune et commande contextualisée
+ok 1 - Godot mentorat : activation, choix du jeune et commande contextualisée
+  ---
+  duration_ms: 6770.553601
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6776.457504
+CD_CPU_PROFILE suite=tests/godot-staff-mentoring.cjs user_s=6.48 system_s=0.27 wall_s=6.80 cpu_pct=99% max_rss_kb=523176
+PASS tests/godot-staff-mentoring.cjs (7 s)
+::endgroup::
+::group::tests/godot-staff-negociation.cjs
+Contrat du staff (Godot) : 4884 contrôles
+Captures : /tmp/tmp.SMH9GxOAmu/suite.wPwC52/rl27-staff-nego-captures-b9MKRT
+Contrat du staff (Godot) : 1208 contrôles
+Captures : /tmp/tmp.SMH9GxOAmu/suite.wPwC52/rl27-staff-nego-captures-IbPjBk
+TAP version 13
+# Subtest: Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+ok 1 - Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+  ---
+  duration_ms: 54014.299419
+  type: 'test'
+  ...
+# Subtest: Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+ok 2 - Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+  ---
+  duration_ms: 45412.703839
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99434.285731
+CD_CPU_PROFILE suite=tests/godot-staff-negociation.cjs user_s=106.18 system_s=6.84 wall_s=99.91 cpu_pct=113% max_rss_kb=2870332
+PASS tests/godot-staff-negociation.cjs (100 s)
+::endgroup::
+::group::tests/godot-staff-reponse-contrat.cjs
+TAP version 13
+# Subtest: Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+  ---
+  duration_ms: 62276.774083
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62281.935931
+CD_CPU_PROFILE suite=tests/godot-staff-reponse-contrat.cjs user_s=75.61 system_s=5.60 wall_s=62.72 cpu_pct=129% max_rss_kb=1720780
+PASS tests/godot-staff-reponse-contrat.cjs (63 s)
+::endgroup::

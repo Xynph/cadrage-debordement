@@ -1,0 +1,230 @@
+::group::tests/godot-gabi-variete.cjs
+TAP version 13
+# Subtest: Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+not ok 1 - Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+  ---
+  duration_ms: 2617.633386
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-variete.cjs:20:1'
+  failureType: 'testCodeFailure'
+  error: 'conseil du Bureau : {"affiches":159,"distincts":67,"plusRepete":15,"ecartMin":3,"deSuite":0}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-variete.cjs:43:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2623.509812
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-variete.cjs user_s=2.42 system_s=0.12 wall_s=2.67 cpu_pct=95% max_rss_kb=283364
+::error file=tests/godot-gabi-variete.cjs::Godot : ECHEC (1), durée 3 s, limite 900s
+::endgroup::
+::group::tests/mesure-gabi-temp.cjs
+avant 0 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VARIETE 159 jours
+
+apres 0 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VARIETE 159 jours
+
+CD_CPU_PROFILE suite=tests/mesure-gabi-temp.cjs user_s=4.85 system_s=0.25 wall_s=5.20 cpu_pct=98% max_rss_kb=287832
+PASS tests/mesure-gabi-temp.cjs (5 s)
+::endgroup::
+::group::tests/mesure-variete-temp.cjs
+29 match 1 2026-08-28 124 s, ticks ok, fil 193
+29 match 2 2026-09-04 191 s, ticks ok, fil 188
+102 match 1 2026-09-19 211 s, ticks ok, fil 197
+29 match 3 2026-09-11 263 s, ticks ok, fil 191
+102 match 2 2026-09-26 289 s, ticks ok, fil 191
+29 match 4 2026-09-18 339 s, ticks ok, fil 198
+102 match 3 2026-10-02 364 s, ticks ok, fil 178
+29 match 5 2026-09-25 418 s, ticks ok, fil 208
+102 match 4 2026-10-10 442 s, ticks ok, fil 188
+102 match 5 2026-10-17 535 s, ticks ok, fil 188
+29 match 6 2026-10-09 537 s, ticks ok, fil 190
+29 match 7 2026-10-16 627 s, ticks ok, fil 191
+102 match 6 2026-10-31 660 s, ticks ok, fil 208
+29 match 8 2026-10-23 713 s, ticks ok, fil 188
+102 match 7 2026-11-07 746 s, ticks ok, fil 183
+29 match 9 2026-10-30 797 s, ticks ok, fil 184
+102 match 8 2026-11-15 839 s, ticks ok, fil 177
+29 match 10 2026-11-06 880 s, ticks ok, fil 178
+60 match 1 2027-02-13 913 s, ticks ok, fil 194
+102 match 9 2026-11-21 919 s, ticks ok, fil 192
+29 match 11 2026-11-20 989 s, ticks ok, fil 196
+60 match 2 2027-02-21 1021 s, ticks ok, fil 196
+102 match 10 2026-12-06 1030 s, ticks ok, fil 194
+29 match 12 2026-11-27 1092 s, ticks ok, fil 226
+60 match 3 2027-02-27 1114 s, ticks ok, fil 199
+102 match 11 2026-12-12 1123 s, ticks ok, fil 218
+29 match 13 2026-12-04 1177 s, ticks ok, fil 199
+60 match 4 2027-03-06 1214 s, ticks ok, fil 180
+102 match 12 2026-12-18 1215 s, ticks ok, fil 175
+29 match 14 2026-12-11 1273 s, ticks ok, fil 192
+102 match 13 2026-12-26 1311 s, ticks ok, fil 204
+60 match 5 2027-03-13 1311 s, ticks ok, fil 179
+29 match 15 2026-12-18 1362 s, ticks ok, fil 195
+29 FIN ok jours 159 matchs 15 presse 5
+octets 161024
+102 match 14 2027-01-01 1395 s, ticks ok, fil 197
+60 match 6 2027-03-20 1404 s, ticks ok, fil 188
+60 match 7 2027-03-28 1492 s, ticks ok, fil 194
+102 match 15 2027-01-23 1538 s, ticks ok, fil 204
+102 FIN ok jours 195 matchs 15 presse 5
+octets 169465
+60 match 8 2027-04-03 1575 s, ticks ok, fil 191
+60 match 9 2027-04-09 1649 s, ticks ok, fil 189
+60 FIN ok jours 271 matchs 9 presse 3
+octets 117918
+CD_CPU_PROFILE suite=tests/mesure-variete-temp.cjs user_s=4640.81 system_s=262.42 wall_s=1652.95 cpu_pct=296% max_rss_kb=3614284
+PASS tests/mesure-variete-temp.cjs (1653 s)
+::endgroup::
+::group::tests/godot-gabi-avis-varie.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI jeune : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI ancien : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI gros match : Contre Meadowbridge Rovers, je veux mes cadres. Je vais les garder : Fairclough et Ollerenshaw, quitte à changer tôt. | Contre Meadowbridge Rovers, je veux mes cadres. Je vais les garder : Fairclough et Ollerenshaw, quitte à changer tôt.
+GABI ordinaire : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI à plat : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI_AVIS_VARIE 285 controles, 0 echec
+
+TAP version 13
+# Subtest: Gabi : avis variés selon la situation, parfois contraires
+ok 1 - Gabi : avis variés selon la situation, parfois contraires
+  ---
+  duration_ms: 75170.167837
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75180.938945
+CD_CPU_PROFILE suite=tests/godot-gabi-avis-varie.cjs user_s=83.58 system_s=4.97 wall_s=75.64 cpu_pct=117% max_rss_kb=2815124
+PASS tests/godot-gabi-avis-varie.cjs (76 s)
+::endgroup::
+::group::tests/godot-gabi-adjoint.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AVIS creation.json Réception : Commence par les messages du staff : une décision sur le groupe mérite ton attention avant le courrier des partenaires.
+AVIS creation.json Bureau : Du temps devant nous. Pense à un poste où tu n'es pas tranquille, et règle-le.
+AVIS creation.json Effectif : 8 fins de contrat, autant de conversations. La première est la plus facile, lance-toi.
+AVIS creation.json Composition : En pilier droit, Atherton ne vaut que D à ce poste, mais Smart est à 94 % et vaut B- au poste ; devant, je ne transige pas sur la conquête. Je ferais ce changement.
+AVIS creation.json Préparation : Le groupe est frais. Une bonne séance de touche, les sauteurs et les lanceurs ensemble : c'est là qu'on gagne les ballons qui comptent.
+AVIS creation.json Recrutement : Pas besoin de courir, il reste 6 places libres. Le premier poste à regarder : demi d’ouverture (8 fin(s) de contrat cette saison).
+AVIS creation.json Club : Rien ne grince. Un bon club, c'est celui où on n'a pas besoin de parler du club.
+AVIS creation.json Finances : Il sort 12 000 € de plus qu'il n'en rentre chaque semaine. Garde ça en tête à la prochaine prolongation.
+AVIS creation.json Classements : Pas encore de classement : personne n'a joué. Le premier match dira qui a bien préparé l'été.
+AVIS creation.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+AVIS apres-match.json Réception : 29-43, ça se lit dans l'épaisseur du courrier. Réponds aux joueurs avant tout le monde.
+AVIS apres-match.json Bureau : Il est temps de laisser souffler 6 des 10 titulaires fatigués : Chandler (97 %) pour Downes, Bond (97 %) pour Booth et 4 autres.
+AVIS apres-match.json Effectif : Downes est à 58 % de condition et il n'est pas le seul (14 sous 75 %). Une séance sans contact et il devrait repartir.
+AVIS apres-match.json Composition : En arrière, Booth est à 60 % de condition et tourne à 4,9 de moyenne, mais Bond est frais (97 %) et vaut B- au poste. En centre, Downes est à 58 % de condition et tourne à 4,5 de moyenne, mais Chandler est frais (97 %) et vaut D au poste. Je ferais ces deux changements.
+AVIS apres-match.json Préparation : Laisse-les tranquilles : ce qui n'est pas appris ne le sera pas ce soir.
+AVIS apres-match.json Recrutement : 6 places libres et pas de feu à éteindre. S'il faut anticiper, c'est au poste de demi de mêlée : 8 fin(s) de contrat cette saison.
+AVIS apres-match.json Club : Rien d'urgent au club. Regarde les objectifs du conseil tant que l'ambiance est bonne.
+AVIS apres-match.json Finances : 12 000 € de moins chaque semaine dans la caisse. Regarde la masse salariale avant le reste.
+AVIS apres-match.json Classements : 12e sur 14. Les bonus feront la différence à la fin, va les chercher.
+AVIS apres-match.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+SEMAINE creation.json match : Samedi 19/09, Meadowbridge Rovers chez eux : dans 68 jours. On a le temps de bien construire.
+SEMAINE creation.json groupe : 36 disponibles, 0 blessé, 94 % de condition, moral à 75. Le groupe est frais.
+SEMAINE creation.json alerte : 8 contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver.
+SEMAINE creation.json conseil : Regarde jouer Meadowbridge Rovers avant de décider quoi que ce soit : on travaillera ce qui les gêne. -> Préparation
+SEMAINE apres-match.json match : Samedi 26/09, Trentwood Archers à la maison : dans 5 jours. Cette semaine compte.
+SEMAINE apres-match.json groupe : 34 disponibles, 2 blessés, 82 % de condition, moral à 76. Mais 10 titulaires de la feuille sous 70 % : à ménager.
+SEMAINE apres-match.json alerte : 10 titulaires de la feuille sous 70 % de condition. Il faut les faire souffler.
+SEMAINE apres-match.json conseil : 29 points marqués contre Meadowbridge Rovers : refais-leur jouer ces lancements, ils y croient. -> Entraînement
+GABI_ADJOINT 176 controles, 2 echecs
+FAIL: Finances : trésorerie négative signalée
+FAIL: Bureau jour de match : feuille bonne -> consigne générique : Trentwood Archers, c'est aujourd'hui. Regarde qui a la tête au match, ça se voit dès le matin.
+TAP version 13
+# Subtest: Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+not ok 1 - Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+  ---
+  duration_ms: 97107.044865
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-adjoint.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    AVIS creation.json Réception : Commence par les messages du staff : une décision sur le groupe mérite ton attention avant le courrier des partenaires.
+    AVIS creation.json Bureau : Du temps devant nous. Pense à un poste où tu n'es pas tranquille, et règle-le.
+    AVIS creation.json Effectif : 8 fins de contrat, autant de conversations. La première est la plus facile, lance-toi.
+    AVIS creation.json Composition : En pilier droit, Atherton ne vaut que D à ce poste, mais Smart est à 94 % et vaut B- au poste ; devant, je ne transige pas sur la conquête. Je ferais ce changement.
+    AVIS creation.json Préparation : Le groupe est frais. Une bonne séance de touche, les sauteurs et les lanceurs ensemble : c'est là qu'on gagne les ballons qui comptent.
+    AVIS creation.json Recrutement : Pas besoin de courir, il reste 6 places libres. Le premier poste à regarder : demi d’ouverture (8 fin(s) de contrat cette saison).
+    AVIS creation.json Club : Rien ne grince. Un bon club, c'est celui où on n'a pas besoin de parler du club.
+    AVIS creation.json Finances : Il sort 12 000 € de plus qu'il n'en rentre chaque semaine. Garde ça en tête à la prochaine prolongation.
+    AVIS creation.json Classements : Pas encore de classement : personne n'a joué. Le premier match dira qui a bien préparé l'été.
+    AVIS creation.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+    AVIS apres-match.json Réception : 29-43, ça se lit dans l'épaisseur du courrier. Réponds aux joueurs avant tout le monde.
+    AVIS apres-match.json Bureau : Il est temps de laisser souffler 6 des 10 titulaires fatigués : Chandler (97 %) pour Downes, Bond (97 %) pour Booth et 4 autres.
+    AVIS apres-match.json Effectif : Downes est à 58 % de condition et il n'est pas le seul (14 sous 75 %). Une séance sans contact et il devrait repartir.
+    AVIS apres-match.json Composition : En arrière, Booth est à 60 % de condition et tourne à 4,9 de moyenne, mais Bond est frais (97 %) et vaut B- au poste. En centre, Downes est à 58 % de condition et tourne à 4,5 de moyenne, mais Chandler est frais (97 %) et vaut D au poste. Je ferais ces deux changements.
+    AVIS apres-match.json Préparation : Laisse-les tranquilles : ce qui n'est pas appris ne le sera pas ce soir.
+    AVIS apres-match.json Recrutement : 6 places libres et pas de feu à éteindre. S'il faut anticiper, c'est au poste de demi de mêlée : 8 fin(s) de contrat cette saison.
+    AVIS apres-match.json Club : Rien d'urgent au club. Regarde les objectifs du conseil tant que l'ambiance est bonne.
+    AVIS apres-match.json Finances : 12 000 € de moins chaque semaine dans la caisse. Regarde la masse salariale avant le reste.
+    AVIS apres-match.json Classements : 12e sur 14. Les bonus feront la différence à la fin, va les chercher.
+    AVIS apres-match.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+    SEMAINE creation.json match : Samedi 19/09, Meadowbridge Rovers chez eux : dans 68 jours. On a le temps de bien construire.
+    SEMAINE creation.json groupe : 36 disponibles, 0 blessé, 94 % de condition, moral à 75. Le groupe est frais.
+    SEMAINE creation.json alerte : 8 contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver.
+    SEMAINE creation.json conseil : Regarde jouer Meadowbridge Rovers avant de décider quoi que ce soit : on travaillera ce qui les gêne. -> Préparation
+    SEMAINE apres-match.json match : Samedi 26/09, Trentwood Archers à la maison : dans 5 jours. Cette semaine compte.
+    SEMAINE apres-match.json groupe : 34 disponibles, 2 blessés, 82 % de condition, moral à 76. Mais 10 titulaires de la feuille sous 70 % : à ménager.
+    SEMAINE apres-match.json alerte : 10 titulaires de la feuille sous 70 % de condition. Il faut les faire souffler.
+    SEMAINE apres-match.json conseil : 29 points marqués contre Meadowbridge Rovers : refais-leur jouer ces lancements, ils y croient. -> Entraînement
+    GABI_ADJOINT 176 controles, 2 echecs
+    FAIL: Finances : trésorerie négative signalée
+    FAIL: Bureau jour de match : feuille bonne -> consigne générique : Trentwood Archers, c'est aujourd'hui. Regarde qui a la tête au match, ça se voit dès le matin.
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-adjoint.cjs:34:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97118.584385
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-adjoint.cjs user_s=107.99 system_s=6.91 wall_s=97.59 cpu_pct=117% max_rss_kb=2938128
+::error file=tests/godot-gabi-adjoint.cjs::Godot : ECHEC (1), durée 97 s, limite 900s
+::endgroup::

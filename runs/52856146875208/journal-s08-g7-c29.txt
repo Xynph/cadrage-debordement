@@ -1,0 +1,10 @@
+g7 c29 s8 sem. 5, 224 s
+g7 c29 s8 sem. 10, 416 s
+g7 c29 s8 sem. 15, 616 s
+g7 c29 s8 sem. 20, 826 s
+g7 c29 s8 sem. 25, 1039 s
+g7 c29 s8 sem. 30, 1271 s
+g7 c29 s8 sem. 35, 1500 s
+g7 c29 s8 sem. 40, 1705 s
+g7 c29 s8 sem. 45, 1875 s
+graine 7 club 29 saison 8 : 33 min, confiance 78, renvois 1

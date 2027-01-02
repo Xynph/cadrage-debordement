@@ -1,0 +1,5 @@
+tests/godot-reprise.cjs
+tests/godot-coque-commune.cjs
+tests/godot-gabi-guidage.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-amicaux-choix.cjs

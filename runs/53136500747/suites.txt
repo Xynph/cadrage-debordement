@@ -1,0 +1,9 @@
+tests/godot-courrier-arbitre.cjs
+tests/godot-courrier-depart-suivi.cjs
+tests/godot-tests-physiques.cjs
+tests/godot-joker-medical.cjs
+tests/godot-courrier-replie.cjs
+tests/godot-reception-liste-a.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-recap-saison.cjs
+tests/godot-debuts-jeune.cjs

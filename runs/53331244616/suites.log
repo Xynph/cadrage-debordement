@@ -1,0 +1,304 @@
+::group::tests/godot-entre-clubs-accord.cjs
+TAP version 13
+# Subtest: Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+ok 1 - Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+  ---
+  duration_ms: 50988.801695
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50995.774713
+CD_CPU_PROFILE suite=tests/godot-entre-clubs-accord.cjs user_s=63.03 system_s=2.52 wall_s=51.03 cpu_pct=128% max_rss_kb=1832948
+PASS tests/godot-entre-clubs-accord.cjs (51 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":122,"failures":[]}
+Captures : /tmp/tmp.8H0gsHeH6Y/suite.zyM8te/rl27-calendrier-captures-NHrg4h
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 128591.25359
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128602.310299
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=139.49 system_s=11.77 wall_s=129.16 cpu_pct=117% max_rss_kb=2855248
+PASS tests/godot-calendrier-mutations.cjs (129 s)
+::endgroup::
+::group::tests/godot-precontrat-demande.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+precontrat-demande.gd : 0 échec(s)
+
+Pré-contrat, carte Demande exacte : PASS
+CD_CPU_PROFILE suite=tests/godot-precontrat-demande.cjs user_s=8.35 system_s=0.36 wall_s=8.76 cpu_pct=99% max_rss_kb=592996
+PASS tests/godot-precontrat-demande.cjs (9 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-ecran.cjs
+RECHERCHE connus=3 lignes=2
+RECHERCHE ECRAN 138 controles, 0 echec(s)
+TAP version 13
+# Subtest: Recherche ciblée en fenêtre dessinée (carrière Monde)
+ok 1 - Recherche ciblée en fenêtre dessinée (carrière Monde)
+  ---
+  duration_ms: 53444.301877
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53450.327208
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-ecran.cjs user_s=60.40 system_s=3.66 wall_s=53.96 cpu_pct=118% max_rss_kb=1599312
+PASS tests/godot-recherche-ciblee-ecran.cjs (54 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 92.112 ms
+RECRUTEMENT_BASE 103 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 62093.508521
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62100.065092
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=67.28 system_s=3.17 wall_s=62.13 cpu_pct=113% max_rss_kb=1832416
+PASS tests/godot-recrutement-base.cjs (62 s)
+::endgroup::
+::group::tests/godot-traitement-fenetre.cjs
+Fenêtre Traitement Godot · 2532 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+ok 1 - Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+  ---
+  duration_ms: 141741.109056
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141747.711908
+CD_CPU_PROFILE suite=tests/godot-traitement-fenetre.cjs user_s=180.59 system_s=9.79 wall_s=141.78 cpu_pct=134% max_rss_kb=1959148
+PASS tests/godot-traitement-fenetre.cjs (142 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 31862.421785
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31869.121175
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=36.94 system_s=2.03 wall_s=31.90 cpu_pct=122% max_rss_kb=1472108
+PASS tests/godot-barre-temps.cjs (31 s)
+::endgroup::
+::group::tests/godot-premiers-pas.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+PREMIERS_PAS 277 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiers-pas.cjs user_s=309.67 system_s=19.02 wall_s=251.17 cpu_pct=130% max_rss_kb=2030968
+PASS tests/godot-premiers-pas.cjs (252 s)
+::endgroup::
+::group::tests/godot-feuille-continuer.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-prodige_convoite-1", "choix": "prime" }
+FEUILLE CONTINUER 58 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+ok 1 - Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+  ---
+  duration_ms: 80551.315408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80558.086865
+CD_CPU_PROFILE suite=tests/godot-feuille-continuer.cjs user_s=106.31 system_s=4.97 wall_s=80.59 cpu_pct=138% max_rss_kb=1842028
+PASS tests/godot-feuille-continuer.cjs (80 s)
+::endgroup::
+::group::tests/godot-presse-arrivee.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== creation | 2026-07-13 route=Réception bouton=MESSAGES bloquants=9 nonlus=9 actions=["rendez_vous", "rendez_vous", "entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 todo lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+    9f873991367024b9e9ee9c5f171c5ec8cc38ac7503c6be49d81389d072bd7926-1 info lu=false jour=2026-07-13 
+    7d2e95062e7da67e5c70d46f5bc85ce48e1be9c3a67fca2fd80cd29241dd8ad8-1 info lu=false jour=2026-07-13 
+    f05b1c0cf94a91d5f56ba0b5ad23a5831b0e526f45732b57475c5d6fb6ae1c13-1 info lu=false jour=2026-07-13 
+    8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1 info lu=false jour=2026-07-13 
+    348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1 info lu=false jour=2026-07-13 
+== apres rendez-vous | 2026-07-13 route=Bureau bouton=MESSAGES bloquants=9 nonlus=9 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+    9f873991367024b9e9ee9c5f171c5ec8cc38ac7503c6be49d81389d072bd7926-1 info lu=false jour=2026-07-13 
+    7d2e95062e7da67e5c70d46f5bc85ce48e1be9c3a67fca2fd80cd29241dd8ad8-1 info lu=false jour=2026-07-13 
+    f05b1c0cf94a91d5f56ba0b5ad23a5831b0e526f45732b57475c5d6fb6ae1c13-1 info lu=false jour=2026-07-13 
+    8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1 info lu=false jour=2026-07-13 
+    348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1 info lu=false jour=2026-07-13 
+== appui 1 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=5 nonlus=5 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+    9f873991367024b9e9ee9c5f171c5ec8cc38ac7503c6be49d81389d072bd7926-1 info lu=false jour=2026-07-13 
+== appui 2 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=4 nonlus=4 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+== appui 3 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=3 nonlus=3 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+== appui 4 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=2 nonlus=2 actions=["entretien", "entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+== appui 5 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=1 nonlus=1 actions=["entretien", "entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=true jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+== appui 6 | 2026-07-13 route=Réception bouton=ACTION À FAIRE bloquants=0 nonlus=0 actions=["entretien", "entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=true jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=true jour=2026-07-13 Entretien · Nolan BELKACEM
+== decline 1 | 2026-07-13 route=Réception bouton=ACTION À FAIRE bloquants=0 nonlus=0 actions=["entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=true jour=2026-07-13 Entretien · Michel Prigent
+== decline 2 | 2026-07-13 route=Réception bouton=CONTINUER bloquants=0 nonlus=0 actions=[] stop=<null>
+== reprise 1 | 2026-07-27 route=Préparation bouton=LA REPRISE  → bloquants=0 nonlus=0 actions=[] stop={ "kind": "decision", "label": "Décision attendue", "detail": "Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.", "heure": "09:15" }
+    fenetre motif=Décision attendue / Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui. comptes=["0", "0", "0"] recus=0
+PRESSE_ARRIVEE {"checks":18,"failures":[]}
+
+TAP version 13
+# Subtest: Premier jour : rien ne se saute tant qu’une réponse est attendue
+ok 1 - Premier jour : rien ne se saute tant qu’une réponse est attendue
+  ---
+  duration_ms: 45197.086278
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45203.787158
+CD_CPU_PROFILE suite=tests/godot-presse-arrivee.cjs user_s=51.65 system_s=2.77 wall_s=45.23 cpu_pct=120% max_rss_kb=1745540
+PASS tests/godot-presse-arrivee.cjs (46 s)
+::endgroup::
+::group::tests/godot-reactivite-tous-ecrans.cjs
+| Écran | 1re ouverture (ms) | 2e ouverture (ms) |
+| --- | ---: | ---: |
+| Effectif | 662 | 567 |
+| Vestiaire | 489 | 325 |
+| Formation | 486 | 321 |
+| Sélections | 547 | 311 |
+| Composition | 382 | 304 |
+| Centre | 339 | 299 |
+| Suivi des jeunes | 280 | 242 |
+| Calendrier | 210 | 183 |
+| Recrutement | 1272 (lecture du moteur comprise) | 178 |
+| Stratégie | 206 | 173 |
+| Travail du club | 348 | 172 |
+| Bureau | 167 | 162 |
+| Fiche joueur | 175 | 162 |
+| Suivi | 155 | 134 |
+| Classements | 160 | 133 |
+| Rivalités | 163 | 130 |
+| Finances | 272 | 130 |
+| Plan de jeu | 240 | 129 |
+| Staff | 136 | 127 |
+| Match | 337 | 126 |
+| Club | 191 | 122 |
+| Fiche joueur du marché | 131 | 122 |
+| Carrière | 297 | 121 |
+| Réglages | 783 (lecture du moteur comprise) | 107 |
+| Fiche club | 589 (lecture du moteur comprise) | 95 |
+| Préparation | 116 | 86 |
+| Réception | 169 | 85 |
+TAP version 13
+# Subtest: Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+ok 1 - Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+  ---
+  duration_ms: 67675.768637
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67681.431877
+CD_CPU_PROFILE suite=tests/godot-reactivite-tous-ecrans.cjs user_s=60.19 system_s=2.15 wall_s=67.71 cpu_pct=92% max_rss_kb=1313796
+PASS tests/godot-reactivite-tous-ecrans.cjs (67 s)
+::endgroup::

@@ -1,0 +1,10 @@
+tests/season-recap.cjs
+tests/godot-carriere-fiche.cjs
+tests/continuer-arrets-saison.cjs
+tests/jugement-saison-suite.cjs
+tests/lettre-fin-saison-suite.cjs
+tests/reactivite-projection-verification.cjs
+tests/courrier-classe.cjs
+tests/godot-recap-saison.cjs
+tests/club-mail.cjs
+tests/reprise-journal-barrage-japon.cjs

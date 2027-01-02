@@ -1,0 +1,160 @@
+::group::tests/season-recap-soiree.cjs
+TAP version 13
+# Subtest: Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+ok 1 - Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+  ---
+  duration_ms: 27720.083334
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27732.445173
+CD_CPU_PROFILE suite=tests/season-recap-soiree.cjs user_s=34.41 system_s=1.58 wall_s=28.25 cpu_pct=127% max_rss_kb=1416164
+PASS tests/season-recap-soiree.cjs (28 s)
+::endgroup::
+::group::tests/native-club-strategy.cjs
+Stratégie native : sponsors, formation, projets, supporters, devis34semaines et rollback/reprise PASS.
+::error file=tests/native-club-strategy.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/succes-carriere-monde.cjs
+TAP version 13
+# Subtest: Carrière neuve : succès tous à faux, état S inchangé, réponse rapide
+ok 1 - Carrière neuve : succès tous à faux, état S inchangé, réponse rapide
+  ---
+  duration_ms: 13620.721067
+  type: 'test'
+  ...
+# Subtest: Vrai achat et vraie vente : écrits par la mémoire des joueurs, lus par les succès de recrutement
+ok 2 - Vrai achat et vraie vente : écrits par la mémoire des joueurs, lus par les succès de recrutement
+  ---
+  duration_ms: 59167.64067
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72795.314786
+CD_CPU_PROFILE suite=tests/succes-carriere-monde.cjs user_s=91.36 system_s=2.86 wall_s=73.38 cpu_pct=128% max_rss_kb=2636308
+PASS tests/succes-carriere-monde.cjs (74 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":945,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 42215.356231
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42222.163473
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=23.96 system_s=0.61 wall_s=42.25 cpu_pct=58% max_rss_kb=868808
+PASS tests/godot-recap-saison.cjs (42 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+not ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 72992.607318
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CLUB_DA {"checks":455,"failures":["Aucune couleur or dans l'écran Club (1)","Onglet overview : aucune couleur or (1) ClubCap"]}
+    ERROR: 10 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    OR sur /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@971/@VBoxContainer@985/ImmersiveContentStage/@MarginContainer@1006/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1010/ImmersiveClub/ClubOverview/ClubObjectives/ClubObjectiveRow0/ClubCap
+    FAIL: Aucune couleur or dans l'écran Club (1)
+    FAIL: Onglet overview : aucune couleur or (1) ClubCap
+    WARNING: 32 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 175 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    + actual - expected
+    
+    + [
+    +   "Aucune couleur or dans l'écran Club (1)",
+    +   'Onglet overview : aucune couleur or (1) ClubCap'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "Aucune couleur or dans l'écran Club (1)"
+    1: 'Onglet overview : aucune couleur or (1) ClubCap'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-club-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72999.845842
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=76.84 system_s=2.65 wall_s=73.03 cpu_pct=108% max_rss_kb=1837940
+::error file=tests/godot-club-da.cjs::Godot : ECHEC (1), durée 73 s, limite 900s
+::endgroup::
+::group::tests/carriere-longue-recap-editions.cjs
+TAP version 13
+# Subtest: Le Challenge gagné en S5 figure dans le récap sans titre national
+ok 1 - Le Challenge gagné en S5 figure dans le récap sans titre national
+  ---
+  duration_ms: 8036.814775
+  type: 'test'
+  ...
+# Subtest: La Coupe du monde 2031 achevée reste consultable en janvier 2033
+ok 2 - La Coupe du monde 2031 achevée reste consultable en janvier 2033
+  ---
+  duration_ms: 3366.090026
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25059.841923
+CD_CPU_PROFILE suite=tests/carriere-longue-recap-editions.cjs user_s=32.09 system_s=1.28 wall_s=25.57 cpu_pct=130% max_rss_kb=1319532
+PASS tests/carriere-longue-recap-editions.cjs (26 s)
+::endgroup::

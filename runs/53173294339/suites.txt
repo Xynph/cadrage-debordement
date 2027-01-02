@@ -1,0 +1,10 @@
+tests/godot-defauts-1280.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-alternance-partout.cjs
+tests/godot-textes-coupes-lot2.cjs
+tests/godot-chevrons.cjs
+tests/godot-robustesse-club-contextuel.cjs
+tests/godot-formation-preparation-robustesse.cjs
+tests/godot-mentorat-ecran.cjs
+tests/godot-attributs-staff.cjs

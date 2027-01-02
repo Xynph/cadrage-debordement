@@ -1,0 +1,10 @@
+tests/godot-traitement-fil-vide.cjs
+tests/godot-avis-staff.cjs
+tests/godot-reperes-cliquables.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-effectif-1366.cjs
+tests/godot-composition.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-recrutement-base.cjs
+tests/reprise-journal-barrage-japon.cjs

@@ -1,0 +1,154 @@
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 2.216111
+  type: 'test'
+  ...
+# Subtest: Treize courriers : aucun double point
+ok 2 - Treize courriers : aucun double point
+  ---
+  duration_ms: 0.73888
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+ok 3 - Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+  ---
+  duration_ms: 5.31329
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+ok 4 - Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+  ---
+  duration_ms: 84304.590027
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 5 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 2.477355
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 6 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 36117.37749
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 7 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 131749.065848
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 8 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 36847.412118
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289041.994792
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=340.06 system_s=17.71 wall_s=289.93 cpu_pct=123% max_rss_kb=3377936
+PASS tests/arrivee-club.cjs (290 s)
+::endgroup::
+::group::tests/arrivee-club-changement.cjs
+TAP version 13
+# Subtest: Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+ok 1 - Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+  ---
+  duration_ms: 249871.957008
+  type: 'test'
+  ...
+# Subtest: Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+ok 2 - Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+  ---
+  duration_ms: 260207.674937
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 510091.015475
+CD_CPU_PROFILE suite=tests/arrivee-club-changement.cjs user_s=567.25 system_s=38.97 wall_s=510.79 cpu_pct=118% max_rss_kb=3531344
+PASS tests/arrivee-club-changement.cjs (511 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 131 marques, 2765 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=2.14 system_s=0.11 wall_s=2.11 cpu_pct=106% max_rss_kb=164208
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 67512.787408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67520.431204
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=80.40 system_s=3.75 wall_s=67.55 cpu_pct=124% max_rss_kb=1869176
+PASS tests/godot-regle-courrier.cjs (67 s)
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 11363.856563
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11370.620173
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=10.59 system_s=0.73 wall_s=11.40 cpu_pct=99% max_rss_kb=831240
+PASS tests/godot-arrivee-groupe.cjs (12 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 733 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 79858.750001
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79866.313
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=70.47 system_s=2.95 wall_s=79.90 cpu_pct=91% max_rss_kb=1481516
+PASS tests/godot-courrier-arrivee.cjs (80 s)
+::endgroup::

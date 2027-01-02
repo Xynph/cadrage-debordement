@@ -1,0 +1,16 @@
+== suites (11) (code 1)
+not ok 4 - Choix du club : président et effectif ont les visages de la carrière créée ; même carrière hors visages
+  name: 'AssertionError'
+not ok 5 - Trois clubs, avec et sans la règle des jeunes : les trois visages de l’aperçu sont ceux de l’effectif
+  name: 'AssertionError'
+not ok 6 - Le journal porte la règle ; une carrière d’avant garde les visages qu’elle montrait
+  name: 'AssertionError'
+::error file=tests/un-visage-par-personne.cjs::Godot : ECHEC (1), durée 43 s, limite 900s
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+SCRIPT ERROR: Parse Error: Static function "fill_portrait()" not found in base "res://ui/carnet_skin.gd".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: Failed to load script "res://ui/immersive08/creation_club_identite.gd" with error "Compilation failed".
+FAIL: Choix du club, leader : le visage de la carrière
+FAIL: Choix du club, best : le visage de la carrière

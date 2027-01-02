@@ -1,0 +1,35 @@
+SAISON 2 : 2027-08-16, club 0, coupes champions:2* challenge:2
+SAISON 2 : courriers « tirage » du moteur : []
+COURRIER tirage : [{ "id": "tirage:champions:2", "ceremonie": "champions:2" }]
+CAPTURE coupe (1280, 720)
+CAPTURE coupe-fin (1280, 720)
+CAPTURE mondial (1280, 720)
+CAPTURE mondial-fin (1280, 720)
+COURRIER tirage : [{ "id": "tirage:champions:2", "ceremonie": "champions:2" }]
+CAPTURE coupe (1920, 1080)
+CAPTURE coupe-fin (1920, 1080)
+CAPTURE mondial (1920, 1080)
+CAPTURE mondial-fin (1920, 1080)
+COURRIER tirage : [{ "id": "tirage:champions:2", "ceremonie": "champions:2" }]
+CAPTURE coupe (2560, 1440)
+CAPTURE coupe-fin (2560, 1440)
+CAPTURE mondial (2560, 1440)
+CAPTURE mondial-fin (2560, 1440)
+TIRAGE_CEREMONIE 562 controles, 0 echec(s)
+ERROR: Parameter "synth" is null.
+TAP version 13
+# Subtest: Tirage au sort : courrier, cérémonie A (coupe) et C (Mondial), trois tailles
+ok 1 - Tirage au sort : courrier, cérémonie A (coupe) et C (Mondial), trois tailles
+  ---
+  duration_ms: 939368.495331
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 939382.048084

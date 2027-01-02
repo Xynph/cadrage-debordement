@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)

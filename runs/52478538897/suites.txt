@@ -1,0 +1,11 @@
+tests/poids-leviers.cjs
+tests/investissements-excedents.cjs
+tests/finances-classement.cjs
+tests/conseil-discussion-moteur.cjs
+tests/recap-financier-cloture.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-finances-ecran.cjs
+tests/godot-billetterie.cjs
+tests/sante-financiere.cjs
+tests/ci-shard-replay.cjs
+tests/ci-godot-nuit.cjs

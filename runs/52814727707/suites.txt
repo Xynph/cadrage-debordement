@@ -1,0 +1,5 @@
+tests/club-preview-pack.cjs
+tests/club-preview.cjs
+tests/pack-talents.cjs
+tests/noms-base-pack-monde.cjs
+tests/pack-repli-monde.cjs

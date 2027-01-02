@@ -1,0 +1,2 @@
+Suite inconnue : godot-three-rooms-flow
+Suite world-native-ui EXCLUE, non exécutée (ancien mode de carrière)

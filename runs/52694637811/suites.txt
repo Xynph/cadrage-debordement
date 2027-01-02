@@ -1,0 +1,9 @@
+tests/elite-stable.cjs
+tests/clubs-geres-mutations.cjs
+tests/masse-clubs-geres.cjs
+tests/world-mutations-promus.cjs
+tests/pyramide-stable.cjs
+tests/releve-qualites.cjs
+tests/godot-suivi-touche.cjs
+tests/godot-textes-coupes-lot2.cjs
+tests/rejeu-integral-barrage-japon.cjs

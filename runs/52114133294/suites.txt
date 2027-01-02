@@ -1,0 +1,6 @@
+tests/godot-vente-joueurs.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-finances-ecran.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-recap-saison.cjs
+tests/godot-coherence-recette.cjs

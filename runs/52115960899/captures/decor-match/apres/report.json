@@ -1,0 +1,3826 @@
+{
+  "attente": "figee",
+  "audio": "Dummy",
+  "carte": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "chrono": [
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 5.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+        "0' Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "carry",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 17.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 17.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 17.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 17.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 18.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 18.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 18.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 18.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 19.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 19.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 19.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+      },
+      "direct": {
+        "borne": 6.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 6,
+      "horloge": "1′",
+      "image": 2,
+      "journal": [
+        "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+        "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+      ],
+      "journal_visible": false,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "try",
+        "nb": 4,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+      "regie": {
+        "etat": 1,
+        "index": 2,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 20.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    }
+  ],
+  "decor": {
+    "images": 601,
+    "mesures": [
+      {
+        "appels": 397,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 226.9,
+        "p95_ms": 232.1,
+        "qualite": "economy",
+        "triangles": 424961,
+        "triangles_ombre": 0,
+        "vue": "large"
+      },
+      {
+        "appels": 397,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 226.6,
+        "p95_ms": 232.7,
+        "qualite": "economy",
+        "triangles": 424961,
+        "triangles_ombre": 0,
+        "vue": "large"
+      },
+      {
+        "appels": 1002,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 469.6,
+        "p95_ms": 474.7,
+        "qualite": "detail",
+        "triangles": 462632,
+        "triangles_ombre": 214978,
+        "vue": "large"
+      },
+      {
+        "appels": 1002,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 469.9,
+        "p95_ms": 475.2,
+        "qualite": "detail",
+        "triangles": 462632,
+        "triangles_ombre": 214978,
+        "vue": "large"
+      },
+      {
+        "appels": 559,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 239.1,
+        "p95_ms": 245.4,
+        "qualite": "economy",
+        "triangles": 408567,
+        "triangles_ombre": 0,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 558,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 239.5,
+        "p95_ms": 244.3,
+        "qualite": "economy",
+        "triangles": 408527,
+        "triangles_ombre": 0,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 1042,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 462.8,
+        "p95_ms": 468.2,
+        "qualite": "detail",
+        "triangles": 427735,
+        "triangles_ombre": 97583,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 1041,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 458.4,
+        "p95_ms": 463.4,
+        "qualite": "detail",
+        "triangles": 427695,
+        "triangles_ombre": 97583,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 444,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 224.9,
+        "p95_ms": 231.3,
+        "qualite": "economy",
+        "triangles": 422392,
+        "triangles_ombre": 0,
+        "vue": "sortie"
+      },
+      {
+        "appels": 443,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 223.4,
+        "p95_ms": 227.8,
+        "qualite": "economy",
+        "triangles": 422352,
+        "triangles_ombre": 0,
+        "vue": "sortie"
+      },
+      {
+        "appels": 880,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 464.0,
+        "p95_ms": 469.8,
+        "qualite": "detail",
+        "triangles": 456515,
+        "triangles_ombre": 136755,
+        "vue": "sortie"
+      },
+      {
+        "appels": 879,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 462.0,
+        "p95_ms": 468.6,
+        "qualite": "detail",
+        "triangles": 456475,
+        "triangles_ombre": 136755,
+        "vue": "sortie"
+      }
+    ],
+    "proches_m": {
+      "abri": 11.1999950408936,
+      "ballon_drapeau": 10.714864730835,
+      "drapeau": 4.88774061203003,
+      "poteau": 2.52640533447266
+    },
+    "secondes_3d": 20.0,
+    "traversees": []
+  },
+  "duree_reelle_s": 589.7,
+  "duree_s": 20.1,
+  "equipes": [
+    "Meadowbridge Rovers",
+    "Alder Fen XV"
+  ],
+  "fenetre": {
+    "mode": 0,
+    "taille": [
+      1280,
+      720
+    ]
+  },
+  "images": [
+    {
+      "affichage": {
+        "dernier_fait_moteur": {
+          "kind": "",
+          "min": 0.0,
+          "text": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’éq"
+        },
+        "direct": {
+          "borne": 3.0,
+          "horloge": "0′",
+          "horlogeMontree": "0′",
+          "possession": 0.0
+        },
+        "faits_moteur": 3,
+        "horloge": "0′",
+        "journal": [
+          "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+        ],
+        "journal_visible": true,
+        "minute_moteur": 0,
+        "plan": {
+          "fin": 2.0,
+          "horloge": "0′",
+          "i": 1.0,
+          "kind": "kickoff",
+          "nb": 2,
+          "possession": 0.0
+        },
+        "porteur_3d": -1,
+        "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+        "regie": {
+          "etat": 1,
+          "index": 0,
+          "loi": false,
+          "phase": "jeu",
+          "retenu": false,
+          "vus": 0
+        },
+        "score": "0 — 0",
+        "tiroir": {
+          "faits": 2,
+          "min": 0.0
+        }
+      },
+      "etat": "temps_fort",
+      "fichier": "image-0001.png",
+      "foule": {
+        "debout": 2.0,
+        "intensite": 0.22,
+        "sons": []
+      },
+      "luminance": 0.244,
+      "mention_ralenti": false,
+      "minute": 0,
+      "moment": "",
+      "ralenti": false,
+      "score": [
+        0.0,
+        0.0
+      ],
+      "secondes": 0.0
+    },
+    {
+      "affichage": {
+        "dernier_fait_moteur": {
+          "kind": "",
+          "min": 1.0,
+          "text": "MBR · Essai de Jacob BICKLEY, transformé. 7 – 0."
+        },
+        "direct": {
+          "borne": 6.0,
+          "horloge": "1′",
+          "horlogeMontree": "1′",
+          "possession": 0.0
+        },
+        "faits_moteur": 6,
+        "horloge": "1′",
+        "journal": [
+          "1' Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+          "1' Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses."
+        ],
+        "journal_visible": false,
+        "minute_moteur": 1,
+        "plan": {
+          "fin": 5.0,
+          "horloge": "1′",
+          "i": 5.0,
+          "kind": "try",
+          "nb": 4,
+          "possession": 0.0
+        },
+        "porteur_3d": -1,
+        "possession": "Meadowbridge Rovers a le ballon dans les 22 mètres adverses",
+        "regie": {
+          "etat": 1,
+          "index": 2,
+          "loi": false,
+          "phase": "jeu",
+          "retenu": false,
+          "vus": 3
+        },
+        "score": "0 — 0",
+        "tiroir": {
+          "faits": 5,
+          "min": 1.0
+        }
+      },
+      "etat": "temps_fort",
+      "fichier": "image-0002.png",
+      "foule": {
+        "debout": 33.3,
+        "intensite": 0.8,
+        "sons": [
+          "sifflet-arbitre"
+        ]
+      },
+      "luminance": 0.362,
+      "mention_ralenti": false,
+      "minute": 1,
+      "moment": "essai",
+      "ralenti": false,
+      "score": [
+        7.0,
+        0.0
+      ],
+      "secondes": 17.1
+    }
+  ],
+  "images_par_seconde_reelles": 1.0,
+  "images_ralenti": 0,
+  "images_rendues": 603,
+  "legendes": [
+    {
+      "ecart_ms": 0,
+      "horloge": "0′",
+      "image_s": 0.0,
+      "kind": "kickoff",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Torquil TURNBULL (MBR) effectue le coup d’envoi.",
+      "texte_s": 0.0
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "0′",
+      "image_s": 2.27,
+      "kind": "reception",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Renvoi court : Fraser BUSH (MBR) reprend le ballon pour l’équipe qui l’a botté.",
+      "texte_s": 2.27
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "1′",
+      "image_s": 5.83,
+      "kind": "carry",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Anthony WAKEFIELD avance de 15 mètres avant le plaquage sur une séquence de jeu au large dans les 22 adverses.",
+      "texte_s": 5.83
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "1′",
+      "image_s": 12.1,
+      "kind": "carry",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Beau SMART prend le relais après le regroupement et gagne 7 mètres : la ligne est tout près.",
+      "texte_s": 12.1
+    }
+  ],
+  "minute": 1,
+  "moments": [
+    {
+      "bandeau": {
+        "equipe": "",
+        "fond": "(0.0431, 0.0824, 0.0902, 1.0)",
+        "nom": "",
+        "points": "",
+        "titre": "",
+        "visible": false
+      },
+      "minute": 1,
+      "moment": "essai",
+      "premiere_image": "image-0002.png",
+      "secondes": 17.1
+    }
+  ],
+  "noires": 0,
+  "options": {
+    "attente": "figee",
+    "cadence": 60.0,
+    "cadence_moments": 60.0,
+    "camera": "tv",
+    "duree_max": 400.0,
+    "minutes": 0,
+    "niveau": "integral",
+    "taille": [
+      1280,
+      720
+    ]
+  },
+  "pas_fixe": 30,
+  "pelouse": {
+    "episodes": 0,
+    "images_3d": 603,
+    "pelouse_vide": 0,
+    "pires": []
+  },
+  "pilote": "opengl3",
+  "ralentis": [],
+  "score": [
+    7.0,
+    0.0
+  ],
+  "termine": false
+}

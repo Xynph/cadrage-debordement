@@ -1,0 +1,5 @@
+tests/godot-manager-planning.cjs
+tests/godot-manager-planning-flow.cjs
+tests/native-manager-planning.cjs
+tests/native-manager-planning-world.cjs
+tests/godot-formation-preparation-robustesse.cjs

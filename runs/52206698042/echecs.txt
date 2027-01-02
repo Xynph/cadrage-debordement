@@ -1,0 +1,2 @@
+Suite godot-club-life-strategy EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-guide-layout EXCLUE, non exécutée (ancien mode de carrière)

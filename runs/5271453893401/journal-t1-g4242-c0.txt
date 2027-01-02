@@ -1,0 +1,20 @@
+g4242 c0 s1 sem. 5, 128 s
+g4242 c0 s1 sem. 10, 234 s
+g4242 c0 s1 sem. 15, 340 s
+g4242 c0 s1 sem. 20, 456 s
+g4242 c0 s1 sem. 25, 569 s
+g4242 c0 s1 sem. 30, 666 s
+g4242 c0 s1 sem. 35, 800 s
+g4242 c0 s1 sem. 40, 927 s
+g4242 c0 s1 sem. 45, 1067 s
+graine 4242 club 0 saison 1 : 19 min, confiance 84, renvois 0
+g4242 c0 s2 sem. 5, 1307 s
+g4242 c0 s2 sem. 10, 1462 s
+g4242 c0 s2 sem. 15, 1625 s
+g4242 c0 s2 sem. 20, 1807 s
+g4242 c0 s2 sem. 25, 1987 s
+g4242 c0 s2 sem. 30, 2172 s
+g4242 c0 s2 sem. 35, 2355 s
+g4242 c0 s2 sem. 40, 2533 s
+g4242 c0 s2 sem. 45, 2695 s
+graine 4242 club 0 saison 2 : 47 min, confiance 66, renvois 0

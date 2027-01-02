@@ -1,0 +1,3 @@
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-en-but-libelles.cjs
+tests/godot-point-de-crise.cjs

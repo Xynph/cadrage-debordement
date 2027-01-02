@@ -1,0 +1,180 @@
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 709 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 56688.007993
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56692.966432
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=45.34 system_s=1.82 wall_s=56.73 cpu_pct=83% max_rss_kb=1672204
+PASS tests/godot-courrier-arrivee.cjs (57 s)
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 8349.280979
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8353.607845
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=7.83 system_s=0.38 wall_s=8.38 cpu_pct=98% max_rss_kb=818708
+PASS tests/godot-arrivee-groupe.cjs (8 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 43928.179875
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43933.291387
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=43.10 system_s=1.88 wall_s=43.95 cpu_pct=102% max_rss_kb=1614712
+PASS tests/godot-coque-commune.cjs (44 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 35000.658641
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35005.928462
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=42.03 system_s=2.09 wall_s=35.03 cpu_pct=125% max_rss_kb=1839940
+PASS tests/godot-reception-da.cjs (35 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 68724.831259
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68730.190121
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=81.08 system_s=3.71 wall_s=68.75 cpu_pct=123% max_rss_kb=2120596
+PASS tests/godot-courrier-club.cjs (69 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 103713.592747
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103717.964336
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=88.19 system_s=2.33 wall_s=103.74 cpu_pct=87% max_rss_kb=1421048
+PASS tests/godot-plancher-tous-ecrans-720.cjs (104 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 57/57/58/61/61/55/62/56 -> 40/39/41/42/44/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 95/91/92/93/95/90/92/93 min -> 24×3 40/39/41/42/44/39/40/42 min (estimation, pas une mesure) ; 1846 suites, 485 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=49.33 system_s=1.86 wall_s=50.00 cpu_pct=102% max_rss_kb=155988
+PASS tests/ci-shard-replay.cjs (50 s)
+::endgroup::
+::group::tests/espacements-echelle.cjs
+TAP version 13
+# Subtest: l’échelle est celle validée
+ok 1 - l’échelle est celle validée
+  ---
+  duration_ms: 1.024298
+  type: 'test'
+  ...
+# Subtest: le relevé lit les formes d’écriture du projet
+ok 2 - le relevé lit les formes d’écriture du projet
+  ---
+  duration_ms: 0.987127
+  type: 'test'
+  ...
+# Subtest: aucun écart hors échelle dans les écrans
+ok 3 - aucun écart hors échelle dans les écrans
+  ---
+  duration_ms: 163.657264
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.560837
+CD_CPU_PROFILE suite=tests/espacements-echelle.cjs user_s=0.19 system_s=0.02 wall_s=0.19 cpu_pct=111% max_rss_kb=65808
+PASS tests/espacements-echelle.cjs (0 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1510 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=4.62 system_s=0.19 wall_s=4.59 cpu_pct=104% max_rss_kb=337404
+PASS tests/textes-jeu-base.cjs (5 s)
+::endgroup::

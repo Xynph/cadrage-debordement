@@ -1,0 +1,9 @@
+tests/arrivee-club-changement.cjs
+tests/semaine-rapide-monde.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/courrier-signature-rejeu-ancien.cjs
+tests/amicaux-staff-rejeu-main.cjs
+tests/courrier-changement-club.cjs
+tests/courrier-sans-limite-decisions.cjs
+tests/club-mail.cjs
+tests/continuer-evenement-monde.cjs

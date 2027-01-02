@@ -1,0 +1,10 @@
+Suite godot-lifecycle EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-player-knowledge-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-recruitment-sorting EXCLUE, non exécutée (ancien mode de carrière)
+== suites (7) (code 1)
+FAIL: Nouvelle recherche : aucun aplat doré dans la page ["BesoinLancer_0"]
+not ok 1 - Recrutement : Recherches
+    FAIL: Nouvelle recherche : aucun aplat doré dans la page ["BesoinLancer_0"]
+  name: 'AssertionError'
+    FAIL: Nouvelle recherche : aucun aplat doré dans la page ["BesoinLancer_0"]
+::error file=tests/godot-recrutement-recherches.cjs::Godot : ECHEC (1), durée 60 s, limite 900s

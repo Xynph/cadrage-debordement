@@ -1,0 +1,8 @@
+tests/match-commentaire.cjs
+tests/match-direct.cjs
+tests/match-lois-completes.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-texte-image.cjs
+tests/godot-match-arrets-ecran.cjs
+tests/godot-horloge-2d.cjs

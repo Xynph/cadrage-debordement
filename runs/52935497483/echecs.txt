@@ -1,0 +1,7 @@
+== suites (10) (code 1)
+ERROR: Error calling deferred method: 'GDScript::_settle_reading': Cannot convert argument 1 from Object to Object.
+ERROR: Error calling deferred method: 'GDScript::_fit': Cannot convert argument 2 from Object to Object.
+not ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+    FAIL: equilibre : appui inchangé
+  name: 'AssertionError'
+::error file=tests/godot-rythme-avancee.cjs::Godot : ECHEC (1), durée 38 s, limite 900s

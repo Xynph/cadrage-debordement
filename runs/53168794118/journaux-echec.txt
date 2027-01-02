@@ -1,0 +1,4 @@
+CD_ADIEUX_CAPTURES=/home/runner/work/_temp/resultats/captures/courrier-adieux
+CD_ARBITRE_CAPTURES=/home/runner/work/_temp/resultats/captures/courrier-arbitre
+CD_DEBUTS_CAPTURES=/home/runner/work/_temp/resultats/captures/debuts-jeune
+CD_DEPART_SUIVI_CAPTURES=/home/runner/work/_temp/resultats/captures/courrier-depart-suivi

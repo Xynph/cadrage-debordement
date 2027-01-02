@@ -1,0 +1,170 @@
+CD_PREPARATION groupe=direct wall_s=81
+Carrières partagées du lot : 81 s
+::group::tests/meme-semaine.cjs
+meme-semaine : ok
+CD_CPU_PROFILE suite=tests/meme-semaine.cjs user_s=173.25 system_s=17.72 wall_s=165.30 cpu_pct=115% max_rss_kb=3150412
+PASS tests/meme-semaine.cjs (165 s)
+::endgroup::
+::group::tests/consignes-capitaine.cjs
+TAP version 13
+# Subtest: Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+ok 1 - Consignes gardées d’un match à l’autre, réglables avant et pendant, retour au neutre
+  ---
+  duration_ms: 56847.339223
+  type: 'test'
+  ...
+# Subtest: Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+ok 2 - Brassard : capitaine, vice, suppléants dans l’ordre, puis le plus capé ; Leadership sur nos pénalités
+  ---
+  duration_ms: 49500.457115
+  type: 'test'
+  ...
+# Subtest: Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+ok 3 - Carrière d’avant (sans la marque) : aucun état, commandes refusées, chaque match repart au neutre
+  ---
+  duration_ms: 52009.03387
+  type: 'test'
+  ...
+# Subtest: Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+ok 4 - Match confié au staff : consignes du manager et brassard au coup d’envoi, les réglages du staff ne sont pas gardés
+  ---
+  duration_ms: 100000.148298
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 258364.937901
+CD_CPU_PROFILE suite=tests/consignes-capitaine.cjs user_s=293.14 system_s=19.71 wall_s=258.87 cpu_pct=120% max_rss_kb=3236956
+PASS tests/consignes-capitaine.cjs (259 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=33
+MATCH_SYNCHRO 802 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=62
+MATCH_SYNCHRO 2193 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=26
+MATCH_SYNCHRO 803 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=250.80 system_s=23.11 wall_s=118.25 cpu_pct=231% max_rss_kb=1910384
+PASS tests/godot-match-annonces-synchro.cjs (119 s)
+::endgroup::
+::group::tests/godot-match-en-but-libelles.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EN_BUT plan held-up -> Ballon tenu en but — Alder Fen XV | Ballon tenu en but / equipe 1
+EN_BUT deroule held-up -> Ballon tenu en but — Alder Fen XV | Ballon tenu en but / equipe 1
+EN_BUT deroule ingoal-knock-on -> En-avant dans l’en-but — Meadowbridge Rovers | En-avant dans l’en-but / equipe 0
+EN_BUT plan attacking-kick-grounded -> Coup de pied aplati — Meadowbridge Rovers | Coup de pied aplati / equipe 0
+EN_BUT deroule attacking-kick-grounded -> Coup de pied aplati — Meadowbridge Rovers | Coup de pied aplati / equipe 0
+EN_BUT_LIBELLES 26 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-en-but-libelles.cjs user_s=104.47 system_s=7.18 wall_s=94.03 cpu_pct=118% max_rss_kb=3124064
+PASS tests/godot-match-en-but-libelles.cjs (94 s)
+::endgroup::
+::group::tests/godot-point-de-crise.cjs
+POINT_CRISE 205 controles, 0 echec
+TAP version 13
+# Subtest: Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+ok 1 - Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+  ---
+  duration_ms: 112394.322793
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112400.16326
+CD_CPU_PROFILE suite=tests/godot-point-de-crise.cjs user_s=126.37 system_s=9.20 wall_s=112.85 cpu_pct=120% max_rss_kb=2979576
+PASS tests/godot-point-de-crise.cjs (113 s)
+::endgroup::
+::group::tests/ci-alerte-windows.cjs
+TAP version 13
+# Subtest: deux passages rouges de suite : un seul message, puis un seul au retour au vert
+ok 1 - deux passages rouges de suite : un seul message, puis un seul au retour au vert
+  ---
+  duration_ms: 6.594355
+  type: 'test'
+  ...
+# Subtest: un passage annulé ou sauté ne compte pas
+ok 2 - un passage annulé ou sauté ne compte pas
+  ---
+  duration_ms: 0.250208
+  type: 'test'
+  ...
+# Subtest: panne réelle du 19 au 26/12/2026 : prévenu au 2e passage rouge, une fois
+ok 3 - panne réelle du 19 au 26/12/2026 : prévenu au 2e passage rouge, une fois
+  ---
+  duration_ms: 0.201104
+  type: 'test'
+  ...
+# Subtest: jamais deux fois le même message, jamais un message perdu
+ok 4 - jamais deux fois le même message, jamais un message perdu
+  ---
+  duration_ms: 0.268125
+  type: 'test'
+  ...
+# Subtest: seuls les passages programmés de main et les messages du robot comptent
+ok 5 - seuls les passages programmés de main et les messages du robot comptent
+  ---
+  duration_ms: 0.104608
+  type: 'test'
+  ...
+# Subtest: le message dit le premier passage rouge et les étapes en échec
+ok 6 - le message dit le premier passage rouge et les étapes en échec
+  ---
+  duration_ms: 0.259813
+  type: 'test'
+  ...
+# Subtest: workflow : bon déclencheur, droits minimaux, aucun secret
+ok 7 - workflow : bon déclencheur, droits minimaux, aucun secret
+  ---
+  duration_ms: 0.406513
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13.668886
+CD_CPU_PROFILE suite=tests/ci-alerte-windows.cjs user_s=0.02 system_s=0.01 wall_s=0.03 cpu_pct=100% max_rss_kb=54884
+PASS tests/ci-alerte-windows.cjs (0 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 53/53/52/56/55/51/53/55 -> 39/39/40/41/44/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 86/86/86/89/92/85/88/97 min -> 23×3 39/39/40/41/44/39/40/42 min (estimation, pas une mesure) ; 1758 suites, 465 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=40.88 system_s=3.33 wall_s=43.02 cpu_pct=102% max_rss_kb=156408
+PASS tests/ci-shard-replay.cjs (43 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.6 min, préparations comprises), 10 en PR ; 465 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=15.05 system_s=1.36 wall_s=15.75 cpu_pct=104% max_rss_kb=142368
+PASS tests/ci-godot-nuit.cjs (15 s)
+::endgroup::
+::group::tests/ci-poids-complets.cjs
+ci-poids-complets PASS : 1758 suites JS et 465 suites Godot pesées, défaut de répartition 60 s
+CD_CPU_PROFILE suite=tests/ci-poids-complets.cjs user_s=9.88 system_s=0.73 wall_s=10.10 cpu_pct=105% max_rss_kb=154832
+PASS tests/ci-poids-complets.cjs (10 s)
+::endgroup::

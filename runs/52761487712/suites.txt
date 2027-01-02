@@ -1,0 +1,6 @@
+tests/continuer-rythmes.cjs
+tests/godot-rythme-avancee.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-courrier-matin.cjs
+tests/continuer-courrier.cjs
+tests/godot-continuer.cjs

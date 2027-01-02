@@ -1,0 +1,372 @@
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 153.957301
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 314.738482
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 165.923462
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 313.644585
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 312.873889
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 154.945395
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 325.315981
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 468.75803
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 5766.692711
+  type: 'test'
+  ...
+# Subtest: mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+ok 10 - mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+  ---
+  duration_ms: 173.898283
+  type: 'test'
+  ...
+# Subtest: même poste vide quatre semaines : une alerte, puis seulement les veilles
+ok 11 - même poste vide quatre semaines : une alerte, puis seulement les veilles
+  ---
+  duration_ms: 147.303838
+  type: 'test'
+  ...
+# Subtest: la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+ok 12 - la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+  ---
+  duration_ms: 1.493687
+  type: 'test'
+  ...
+# Subtest: match lointain : rien avant la dernière semaine
+ok 13 - match lointain : rien avant la dernière semaine
+  ---
+  duration_ms: 0.706998
+  type: 'test'
+  ...
+# Subtest: ligne de journal d’avant : rien n’est écrit
+ok 14 - ligne de journal d’avant : rien n’est écrit
+  ---
+  duration_ms: 0.53227
+  type: 'test'
+  ...
+# Subtest: la vraie carrière avance de la même façon avec et sans la mémoire
+ok 15 - la vraie carrière avance de la même façon avec et sans la mémoire
+  ---
+  duration_ms: 1697.332495
+  type: 'test'
+  ...
+# Subtest: « Continuer » suit la mémoire de la carrière
+ok 16 - « Continuer » suit la mémoire de la carrière
+  ---
+  duration_ms: 2.555212
+  type: 'test'
+  ...
+# Subtest: huit tournures par moment, toutes différentes, sans trou ni accord faux
+ok 17 - huit tournures par moment, toutes différentes, sans trou ni accord faux
+  ---
+  duration_ms: 0.831062
+  type: 'test'
+  ...
+# Subtest: rien n’a bougé : aucun bilan
+ok 18 - rien n’a bougé : aucun bilan
+  ---
+  duration_ms: 172.999394
+  type: 'test'
+  ...
+# Subtest: un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+ok 19 - un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+  ---
+  duration_ms: 19.757969
+  type: 'test'
+  ...
+# Subtest: blessé : jamais cité ; fatigue réelle seulement, une fois
+ok 20 - blessé : jamais cité ; fatigue réelle seulement, une fois
+  ---
+  duration_ms: 19.645237
+  type: 'test'
+  ...
+# Subtest: tournures : huit par cas, jamais deux fois de suite, sans trou
+ok 21 - tournures : huit par cas, jamais deux fois de suite, sans trou
+  ---
+  duration_ms: 1248.481699
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11483.496771
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=60.35 system_s=2.58 wall_s=49.25 cpu_pct=127% max_rss_kb=2714716
+PASS tests/raisons-staff.cjs (49 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 54/53/52/53/53/53/54/58 -> 40/40/41/42/44/39/41/44 min
+ci-shard-replay PASS : pic rejoué 10×2 90/89/91/95/91/90/91/94 min -> 23×3 40/40/41/42/44/39/41/44 min (estimation, pas une mesure) ; 1819 suites, 479 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=74.78 system_s=4.19 wall_s=77.24 cpu_pct=102% max_rss_kb=151480
+PASS tests/ci-shard-replay.cjs (78 s)
+::endgroup::
+::group::tests/ci-poids-complets.cjs
+ci-poids-complets PASS : 1819 suites JS et 479 suites Godot pesées, défaut de répartition 60 s
+CD_CPU_PROFILE suite=tests/ci-poids-complets.cjs user_s=19.07 system_s=1.08 wall_s=19.34 cpu_pct=104% max_rss_kb=148980
+PASS tests/ci-poids-complets.cjs (19 s)
+::endgroup::
+::group::tests/ci-modules-tests.cjs
+TAP version 13
+# Subtest: chaque fichier et chaque suite de la table existent, sans doublon
+ok 1 - chaque fichier et chaque suite de la table existent, sans doublon
+  ---
+  duration_ms: 2.550443
+  type: 'test'
+  ...
+# Subtest: la table ne cite que des suites des lots JS : ni Godot, ni ancien mode de carrière
+ok 2 - la table ne cite que des suites des lots JS : ni Godot, ni ancien mode de carrière
+  ---
+  duration_ms: 776.244722
+  type: 'test'
+  ...
+# Subtest: un fichier de module touché ajoute ses suites longues, pas les courtes
+ok 3 - un fichier de module touché ajoute ses suites longues, pas les courtes
+  ---
+  duration_ms: 3.90264
+  type: 'test'
+  ...
+# Subtest: un fichier du moteur hors table ou une suite déjà prévue n’ajoutent rien
+ok 4 - un fichier du moteur hors table ou une suite déjà prévue n’ajoutent rien
+  ---
+  duration_ms: 0.617122
+  type: 'test'
+  ...
+# Subtest: le plafond est tenu et ce qui est coupé est annoncé
+ok 5 - le plafond est tenu et ce qui est coupé est annoncé
+  ---
+  duration_ms: 0.984434
+  type: 'test'
+  ...
+# Subtest: les modules touchés se partagent le plafond à tour de rôle
+ok 6 - les modules touchés se partagent le plafond à tour de rôle
+  ---
+  duration_ms: 0.244591
+  type: 'test'
+  ...
+# Subtest: le JSON ne peut qu’ajouter : l’union garde toutes les suites modifiées
+ok 7 - le JSON ne peut qu’ajouter : l’union garde toutes les suites modifiées
+  ---
+  duration_ms: 0.491296
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 794.625272
+CD_CPU_PROFILE suite=tests/ci-modules-tests.cjs user_s=2.04 system_s=0.17 wall_s=1.77 cpu_pct=125% max_rss_kb=119300
+PASS tests/ci-modules-tests.cjs (2 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 14.200497
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 3.756896
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 1.541534
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.331835
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 1.219817
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.948336
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.4618
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.410513
+  type: 'test'
+  ...
+# Subtest: Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+ok 9 - Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+  ---
+  duration_ms: 0.56329
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33.833235
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.09 system_s=0.02 wall_s=0.10 cpu_pct=106% max_rss_kb=71684
+PASS tests/continuer-rythmes.cjs (0 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 78808.42792
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78817.147658
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=86.97 system_s=4.68 wall_s=78.85 cpu_pct=116% max_rss_kb=1818236
+PASS tests/godot-composition.cjs (79 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 146445.365612
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146452.091445
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=137.80 system_s=3.69 wall_s=146.48 cpu_pct=96% max_rss_kb=1420768
+PASS tests/godot-plancher-tous-ecrans-720.cjs (146 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=362.61 system_s=12.63 wall_s=305.45 cpu_pct=122% max_rss_kb=3284840
+PASS tests/reprise-journal-barrage-japon.cjs (306 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.217487
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.089176
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.160972
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.789482
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 236883.981279
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236899.707645
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=265.58 system_s=13.45 wall_s=237.60 cpu_pct=117% max_rss_kb=3181704
+PASS tests/courrier-classe.cjs (237 s)
+::endgroup::

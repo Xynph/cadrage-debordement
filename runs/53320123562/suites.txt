@@ -1,0 +1,10 @@
+tests/godot-traitement-fenetre.cjs
+tests/godot-traitement-fil-vide.cjs
+tests/godot-traitement-selection.cjs
+tests/godot-barre-temps.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-rythme-avancee.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-effectif-juillet.cjs
+tests/godot-ecrans-chargement.cjs
+tests/godot-continuer.cjs

@@ -1,0 +1,21 @@
+Fenêtre du promu (Godot) : 56 contrôles
+BaseMarcheClubs (2-recrutement à 1280) : Marché entre clubs | Jusqu’au 1er août | 
+BaseMarcheClubs (2-recrutement à 1920) : Marché entre clubs | Jusqu’au 1er août | 
+InterclubWindow (3-marche à 1280) : Achats ouverts jusqu’au 1er août | 
+InterclubWindow (3-marche à 1920) : Achats ouverts jusqu’au 1er août | 
+TAP version 13
+# Subtest: Fenêtre d’achat du promu : courrier, Recrutement, marché, offre, responsabilités
+ok 1 - Fenêtre d’achat du promu : courrier, Recrutement, marché, offre, responsabilités
+  ---
+  duration_ms: 103618.779506
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103623.186948

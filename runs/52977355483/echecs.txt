@@ -1,0 +1,34 @@
+== suites (10) (code 1)
+not ok 1 - Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+  name: 'AssertionError'
+::error file=tests/godot-creation-identite.cjs::Godot : ECHEC (1), durée 47 s, limite 900s
+not ok 1 - Carrière : la fiche du manager
+    FAIL: Même effet écrit : attaque (Lancements et jeu de ligne : −0,2 % de progrès. / Lancements et jeu de ligne : −0,1 % de progrès.)
+    FAIL: Même effet écrit : pied (Jeu au pied : −0,2 % de progrès. / Jeu au pied : −0,1 % de progrès.)
+    FAIL: Même effet écrit : physique (Force et vitesse : −0,2 % de progrès. / Force et vitesse : −0,1 % de progrès.)
+    FAIL: Même effet écrit : determination (Moral après une défaite : −0,1 point. / Moral après une défaite : 0 point.)
+  name: 'AssertionError'
+::error file=tests/godot-carriere-fiche.cjs::Godot : ECHEC (1), durée 51 s, limite 900s
+== captures création (choix du club, options de carrière ; 1080p) (code 1)
+# ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+# FAIL: Continuer s’arrête sur la décision des amicaux
+# FAIL: Arrêt le jour de la reprise
+# FAIL: La reprise s’ouvre d’elle-même sur la décision
+# FAIL: Option rodage à domicile disponible
+# FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+# FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+# FAIL: Reprise déjà ouverte : aucune avance, même écran
+# FAIL: Programme retenu par le moteur
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+== captures fiche du manager et diplôme (720p, 1080p, 1440p) (code 1)
+not ok 1 - Carrière : la fiche du manager
+    FAIL: Même effet écrit : attaque (Lancements et jeu de ligne : −0,2 % de progrès. / Lancements et jeu de ligne : −0,1 % de progrès.)
+    FAIL: Même effet écrit : pied (Jeu au pied : −0,2 % de progrès. / Jeu au pied : −0,1 % de progrès.)
+    FAIL: Même effet écrit : physique (Force et vitesse : −0,2 % de progrès. / Force et vitesse : −0,1 % de progrès.)
+    FAIL: Même effet écrit : determination (Moral après une défaite : −0,1 point. / Moral après une défaite : 0 point.)
+  name: 'AssertionError'

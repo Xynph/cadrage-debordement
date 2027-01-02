@@ -1,0 +1,232 @@
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.652429
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.244046
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 205432.403423
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205442.580415
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=231.33 system_s=11.67 wall_s=206.21 cpu_pct=117% max_rss_kb=2866004
+PASS tests/recherche-ciblee.cjs (207 s)
+::endgroup::
+::group::tests/recherche-ciblee-fm.cjs
+classement du recruteur : 45 listes, 0 triées par la vraie note, 44 têtes différentes, tau moyen 0.85
+base_joueurs : 6052 lignes, 261750 octets, 304 ms
+TAP version 13
+# Subtest: avant-saison : deux recruteurs, deux recherches en même temps, réponse au jour annoncé, joueurs nommés et estimés
+ok 1 - avant-saison : deux recruteurs, deux recherches en même temps, réponse au jour annoncé, joueurs nommés et estimés
+  ---
+  duration_ms: 51796.2197
+  type: 'test'
+  ...
+# Subtest: note : jamais observé = aucune note ni ordre tiré de la note ; observé = note estimée ; le recruteur classe sur son estimation, courrier sans note
+ok 2 - note : jamais observé = aucune note ni ordre tiré de la note ; observé = note estimée ; le recruteur classe sur son estimation, courrier sans note
+  ---
+  duration_ms: 54581.620958
+  type: 'test'
+  ...
+# Subtest: capacité : un seul recruteur envoyé par recherche, la 3e attend une place libre et annonce son vrai jour
+ok 3 - capacité : un seul recruteur envoyé par recherche, la 3e attend une place libre et annonce son vrai jour
+  ---
+  duration_ms: 24732.239071
+  type: 'test'
+  ...
+# Subtest: critères : salaire, origine, type ; joker refusé sans blessé
+ok 4 - critères : salaire, origine, type ; joker refusé sans blessé
+  ---
+  duration_ms: 23874.918751
+  type: 'test'
+  ...
+# Subtest: rapport d’un joueur sous contrat dans un autre club : pas annoncé « disparu »
+ok 5 - rapport d’un joueur sous contrat dans un autre club : pas annoncé « disparu »
+  ---
+  duration_ms: 15074.901997
+  type: 'test'
+  ...
+# Subtest: base des joueurs : une ligne par joueur, aucune note pour les non observés, compacte et rapide
+ok 6 - base des joueurs : une ligne par joueur, aucune note pour les non observés, compacte et rapide
+  ---
+  duration_ms: 14946.492629
+  type: 'test'
+  ...
+# Subtest: journal : marque écrite pour les commandes et les jours avancés, ancienne recherche sans elle
+ok 7 - journal : marque écrite pour les commandes et les jours avancés, ancienne recherche sans elle
+  ---
+  duration_ms: 32252.729226
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217268.574024
+CD_CPU_PROFILE suite=tests/recherche-ciblee-fm.cjs user_s=265.88 system_s=17.11 wall_s=217.98 cpu_pct=129% max_rss_kb=4399396
+PASS tests/recherche-ciblee-fm.cjs (218 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.67704
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 9707.833821
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 8549.343381
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 32314.786585
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63724.538003
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=78.34 system_s=5.88 wall_s=64.29 cpu_pct=131% max_rss_kb=2175448
+PASS tests/sauvegarde-journal-monde.cjs (64 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 96073.013798
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124752.922226
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=157.95 system_s=8.56 wall_s=125.32 cpu_pct=132% max_rss_kb=2304824
+PASS tests/sauvegarde-journal-plantage-monde.cjs (125 s)
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 19 jours, 5126 ms · Rencontre contre Penmar Tides aujourd’hui.
+après le match : 14 jours · match · Rencontre contre Suresnes Belvédère XV aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-01","match"],["2026-08-03","a_noter"]] · tranches partielles : 15
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 3.838836
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 29370.424977
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 113250.411257
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 50566.43904
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208105.424664
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=226.78 system_s=23.24 wall_s=208.70 cpu_pct=119% max_rss_kb=3410644
+PASS tests/continuer-evenement-monde.cjs (209 s)
+::endgroup::
+::group::tests/native-save-hotpaths06.cjs
+TAP version 13
+# Subtest: Sauvegardes : 205 checksums strictement identiques à la fonction historique, sans mutation
+ok 1 - Sauvegardes : 205 checksums strictement identiques à la fonction historique, sans mutation
+  ---
+  duration_ms: 96.761392
+  type: 'test'
+  ...
+# Subtest: Sauvegardes : mêmes contrôles, messages, limites et ordre de visite pour les arbres hostiles
+ok 2 - Sauvegardes : mêmes contrôles, messages, limites et ordre de visite pour les arbres hostiles
+  ---
+  duration_ms: 1176.22233
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1278.692123
+CD_CPU_PROFILE suite=tests/native-save-hotpaths06.cjs user_s=1.31 system_s=0.06 wall_s=1.31 cpu_pct=105% max_rss_kb=149412
+PASS tests/native-save-hotpaths06.cjs (1 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 42.8 min, préparations comprises), 10 en PR ; 486 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=22.74 system_s=1.72 wall_s=23.66 cpu_pct=103% max_rss_kb=151716
+PASS tests/ci-godot-nuit.cjs (24 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 51/49/50/52/51/49/50/52 -> 40/40/40/41/43/39/41/44 min
+ci-shard-replay PASS : pic rejoué 10×2 92/92/94/96/97/91/95/95 min -> 24×3 40/40/40/41/43/39/41/44 min (estimation, pas une mesure) ; 1854 suites, 486 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=58.02 system_s=4.09 wall_s=60.70 cpu_pct=102% max_rss_kb=155468
+PASS tests/ci-shard-replay.cjs (61 s)
+::endgroup::
+::group::tests/ci-poids-complets.cjs
+ci-poids-complets PASS : 1854 suites JS et 486 suites Godot pesées, défaut de répartition 60 s
+CD_CPU_PROFILE suite=tests/ci-poids-complets.cjs user_s=14.57 system_s=1.04 wall_s=14.93 cpu_pct=104% max_rss_kb=150616
+PASS tests/ci-poids-complets.cjs (15 s)
+::endgroup::

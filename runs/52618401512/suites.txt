@@ -1,0 +1,7 @@
+tests/world-mutations-promus.cjs
+tests/world-division-changee.cjs
+tests/journal-marques.cjs
+tests/prets-entrants-carriere.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/rendez-vous-joueur-parti.cjs
+tests/world-objectif-effectif.cjs

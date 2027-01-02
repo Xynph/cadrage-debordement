@@ -1,0 +1,10 @@
+tests/godot-club-history-clicks.cjs
+tests/godot-club-legendes.cjs
+tests/godot-club-records.cjs
+tests/godot-conversations-ecran.cjs
+tests/godot-conversations-groupe-ecran.cjs
+tests/godot-conversations-staff-ecran.cjs
+tests/godot-apres-match.cjs
+tests/godot-apres-match-bilan.cjs
+tests/godot-apres-match-jeu.cjs
+tests/godot-match-apres-essai.cjs

@@ -1,0 +1,1 @@
+CD_BILAN_CAPTURES=/home/runner/work/_temp/resultats/captures/choix

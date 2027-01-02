@@ -1,0 +1,6 @@
+tests/recuperation-semaine.cjs
+tests/journal-marques.cjs
+tests/raisons-staff.cjs
+tests/prolongations-staff-groupe-complet.cjs
+tests/delegue-composition-staff.cjs
+tests/club-mail.cjs

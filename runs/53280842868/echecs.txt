@@ -1,0 +1,6 @@
+Suite inconnue : ci-suite-weights
+Suite regen-appearance-projection EXCLUE, non exécutée (ancien mode de carrière)
+Suite native-academy-validation EXCLUE, non exécutée (ancien mode de carrière)
+Suite regen-scouting EXCLUE, non exécutée (ancien mode de carrière)
+Suite portraits-carrure EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-academy-portraits EXCLUE, non exécutée (ancien mode de carrière)

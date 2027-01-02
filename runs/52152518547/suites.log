@@ -1,0 +1,41 @@
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 11043.886751
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11049.281133
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=8.16 system_s=0.27 wall_s=11.07 cpu_pct=76% max_rss_kb=604448
+PASS tests/godot-match-entracte-da.cjs (12 s)
+::endgroup::
+::group::tests/godot-renvoi-parcours.cjs
+RENVOI_PARCOURS 116 controles, 0 echec(s)
+TAP version 13
+# Subtest: Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+  ---
+  duration_ms: 116587.654129
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116592.620672
+CD_CPU_PROFILE suite=tests/godot-renvoi-parcours.cjs user_s=124.19 system_s=9.92 wall_s=117.35 cpu_pct=114% max_rss_kb=2754700
+PASS tests/godot-renvoi-parcours.cjs (117 s)
+::endgroup::

@@ -1,0 +1,46 @@
+MANAGER {"choix":{"adaptation":-2.0,"analyse":-2.0,"attaque":3.0,"conquete":-3.0,"defense":1.0,"discipline":2.0,"jugeStaff":-1.0,"nego":-2.0,"pied":1.0,"soins":-2.0,"tactique":3.0,"technique":2.0},"plafond":16.0,"total":178.0,"v":{"adaptation":7.0,"analyse":8.0,"attaque":12.0,"conquete":6.0,"defense":10.0,"determination":9.0,"discipline":12.0,"gestion":10.0,"jeunes":9.0,"jugeStaff":9.0,"motivation":9.0,"nego":7.0,"niveau":10.0,"physique":9.0,"pied":10.0,"potentiel":9.0,"soins":7.0,"tactique":13.0,"technique":12.0}}
+STAFF {"choisi":{"a":{"N":13.4,"cles":["jeunes","potentiel","technique","motivation","gestion","niveau"],"fonction":"formation","id":"staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:102:formation:1","imp":{"adaptation":1.0,"analyse":1.0,"attaque":2.0,"conquete":1.0,"defense":2.0,"determination":2.0,"discipline":2.0,"gestion":3.0,"jeunes":4.0,"jugeStaff":1.0,"motivation":3.0,"nego":1.0,"niveau":3.0,"physique":1.0,"pied":1.0,"potentiel":4.0,"soins":0.0,"tactique":1.0,"technique":3.0},"v":{"adaptation":10.0,"analyse":9.0,"attaque":8.0,"conquete":10.0,"defense":15.0,"determination":13.0,"discipline":11.0,"gestion":14.0,"jeunes":14.0,"jugeStaff":6.0,"motivation":15.0,"nego":7.0,"niveau":12.0,"physique":10.0,"pied":10.0,"potentiel":15.0,"soins":4.0,"tactique":10.0,"technique":9.0}},"p":{"age":37.0,"club":102.0,"id":"staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:102:formation:1","invente":true,"level":67.0,"role":"formation","roleLabel":"Responsable de la formation"}},"memes":154,"moyennes":{"adaptation":9.01298701298701,"analyse":8.74675324675325,"attaque":10.8506493506494,"conquete":8.87012987012987,"defense":11.1428571428571,"determination":10.7337662337662,"discipline":10.8246753246753,"gestion":12.6623376623377,"jeunes":13.2792207792208,"jugeStaff":8.83766233766234,"motivation":12.3636363636364,"nego":8.55194805194805,"niveau":12.5714285714286,"physique":8.69480519480519,"pied":9.01948051948052,"potentiel":13.7077922077922,"soins":7.00649350649351,"tactique":8.82467532467532,"technique":12.7142857142857},"tous":3104}
+ESQUISSE {"failures":["Coupé « Travail avec les jeunes » attributs-staff","Coupé « Ses causeries portent plus quand il dirige le match à ta place » attributs-staff"]}
+TAP version 13
+# Subtest: Esquisse des attributs : fiche du staff et « Ta fiche »
+not ok 1 - Esquisse des attributs : fiche du staff et « Ta fiche »
+  ---
+  duration_ms: 79331.358338
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-esquisse-attributs.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    2 échecs :
+    Coupé « Travail avec les jeunes » attributs-staff
+    Coupé « Ses causeries portent plus quand il dirige le match à ta place » attributs-staff
+    + actual - expected
+    
+    + [
+    +   'Coupé « Travail avec les jeunes » attributs-staff',
+    +   'Coupé « Ses causeries portent plus quand il dirige le match à ta place » attributs-staff'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Coupé « Travail avec les jeunes » attributs-staff'
+    1: 'Coupé « Ses causeries portent plus quand il dirige le match à ta place » attributs-staff'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-esquisse-attributs.cjs:28:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79336.955761

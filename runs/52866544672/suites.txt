@@ -1,0 +1,5 @@
+tests/godot-gabi-variete.cjs
+tests/mesure-gabi-temp.cjs
+tests/mesure-variete-temp.cjs
+tests/godot-gabi-avis-varie.cjs
+tests/godot-gabi-adjoint.cjs

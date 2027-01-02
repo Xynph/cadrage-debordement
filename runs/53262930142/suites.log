@@ -1,0 +1,159 @@
+::group::tests/godot-pastille-cap.cjs
+PASTILLE CAP : 0 échec(s)
+TAP version 13
+# Subtest: Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+ok 1 - Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+  ---
+  duration_ms: 34463.532257
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34468.208655
+CD_CPU_PROFILE suite=tests/godot-pastille-cap.cjs user_s=33.83 system_s=2.00 wall_s=34.49 cpu_pct=103% max_rss_kb=1419004
+PASS tests/godot-pastille-cap.cjs (34 s)
+::endgroup::
+::group::tests/godot-caps-reference.cjs
+CAPS REFERENCE : référence écran 64.047693, moteur 64.047693 ; jugement écran 60.2778, moteur 60.2778
+CAPS REFERENCE : 36 joueurs comparés, 0 écart(s)
+TAP version 13
+# Subtest: Caps : la lettre du moteur est celle de l’Effectif, pour chaque joueur de notre effectif
+ok 1 - Caps : la lettre du moteur est celle de l’Effectif, pour chaque joueur de notre effectif
+  ---
+  duration_ms: 39273.318926
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39284.320435
+CD_CPU_PROFILE suite=tests/godot-caps-reference.cjs user_s=37.91 system_s=7.01 wall_s=39.77 cpu_pct=112% max_rss_kb=2770728
+PASS tests/godot-caps-reference.cjs (40 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 31775.079226
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31779.910116
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=32.94 system_s=2.06 wall_s=31.80 cpu_pct=110% max_rss_kb=1422476
+PASS tests/godot-effectif-da.cjs (32 s)
+::endgroup::
+::group::tests/godot-effectif-tri-niveau.cjs
+EFFECTIF TRI NIVEAU : 112 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+ok 1 - Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+  ---
+  duration_ms: 98657.39918
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98662.286608
+CD_CPU_PROFILE suite=tests/godot-effectif-tri-niveau.cjs user_s=114.44 system_s=8.33 wall_s=98.68 cpu_pct=124% max_rss_kb=1945732
+PASS tests/godot-effectif-tri-niveau.cjs (98 s)
+::endgroup::
+::group::tests/godot-prets-entrants.cjs
+INFO payables 174 sur 214
+INFO 214 candidats, 15 lignes visibles
+PRETS ENTRANTS 309 controles, 0 echec
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 122931.834551
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122937.473052
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=108.31 system_s=9.70 wall_s=123.38 cpu_pct=95% max_rss_kb=2850244
+PASS tests/godot-prets-entrants.cjs (124 s)
+::endgroup::
+::group::tests/godot-squad-column-sort.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EFFECTIF TRI : 71 contrôles ; 0 échecs
+Preuves tri effectif : /tmp/tmp.IwupzV2nuw/suite.tmE0p2/oval-squad-sort-8TNbfw
+TAP version 13
+# Subtest: Effectif : chaque colonne triable, liste complète et scroll interne sans mutation
+ok 1 - Effectif : chaque colonne triable, liste complète et scroll interne sans mutation
+  ---
+  duration_ms: 31979.804422
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31984.625952
+CD_CPU_PROFILE suite=tests/godot-squad-column-sort.cjs user_s=32.86 system_s=2.30 wall_s=32.01 cpu_pct=109% max_rss_kb=1426260
+PASS tests/godot-squad-column-sort.cjs (32 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 112769.684691
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112773.962724
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=98.63 system_s=3.04 wall_s=112.80 cpu_pct=90% max_rss_kb=1423288
+PASS tests/godot-plancher-tous-ecrans-720.cjs (113 s)
+::endgroup::

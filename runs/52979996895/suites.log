@@ -1,0 +1,154 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 83701.065296
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83708.486335
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=68.19 system_s=2.41 wall_s=83.74 cpu_pct=84% max_rss_kb=1565188
+PASS tests/godot-creation-da.cjs (84 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 56340.44953
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56347.484375
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=78.29 system_s=2.55 wall_s=56.37 cpu_pct=143% max_rss_kb=1548472
+PASS tests/godot-creation-identite.cjs (56 s)
+::endgroup::
+::group::tests/godot-creation-passe.cjs
+TAP version 13
+# Subtest: Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+ok 1 - Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+  ---
+  duration_ms: 18158.146475
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18165.341827
+CD_CPU_PROFILE suite=tests/godot-creation-passe.cjs user_s=20.76 system_s=0.92 wall_s=18.19 cpu_pct=119% max_rss_kb=674476
+PASS tests/godot-creation-passe.cjs (19 s)
+::endgroup::
+::group::tests/godot-creation-tenue.cjs
+TAP version 13
+# Subtest: Création, première carrière à 1280×720 : panneau et options sans défilement
+ok 1 - Création, première carrière à 1280×720 : panneau et options sans défilement
+  ---
+  duration_ms: 76424.859586
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76430.896933
+CD_CPU_PROFILE suite=tests/godot-creation-tenue.cjs user_s=84.80 system_s=1.95 wall_s=76.46 cpu_pct=113% max_rss_kb=750548
+PASS tests/godot-creation-tenue.cjs (76 s)
+::endgroup::
+::group::tests/godot-creation-depuis-fichier.cjs
+TAP version 13
+# Subtest: Création : « Nouvelle carrière » depuis un fichier de personnalisation passe par le manager
+ok 1 - Création : « Nouvelle carrière » depuis un fichier de personnalisation passe par le manager
+  ---
+  duration_ms: 18372.89725
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18380.018017
+CD_CPU_PROFILE suite=tests/godot-creation-depuis-fichier.cjs user_s=16.76 system_s=0.90 wall_s=18.41 cpu_pct=95% max_rss_kb=668972
+PASS tests/godot-creation-depuis-fichier.cjs (18 s)
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 56 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=66.12 system_s=3.47 wall_s=59.51 cpu_pct=116% max_rss_kb=1837596
+PASS tests/godot-premiere-heure.cjs (60 s)
+::endgroup::
+::group::tests/godot-premiers-pas.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+PREMIERS_PAS 289 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiers-pas.cjs user_s=352.47 system_s=22.33 wall_s=285.87 cpu_pct=131% max_rss_kb=2116316
+PASS tests/godot-premiers-pas.cjs (286 s)
+::endgroup::
+::group::tests/godot-accueil-gabi.cjs
+--- premier
+ACCUEIL 51 contrôles, 0 échecs
+--- deja
+ACCUEIL 14 contrôles, 0 échecs
+--- revue
+ACCUEIL 17 contrôles, 0 échecs
+--- ci
+ACCUEIL 14 contrôles, 0 échecs
+Journaux de l’accueil : /tmp/tmp.De39hgsvTK/suite.faDTF3/cd-accueil-tt8ico
+CD_CPU_PROFILE suite=tests/godot-accueil-gabi.cjs user_s=63.45 system_s=3.36 wall_s=63.40 cpu_pct=105% max_rss_kb=612036
+PASS tests/godot-accueil-gabi.cjs (63 s)
+::endgroup::

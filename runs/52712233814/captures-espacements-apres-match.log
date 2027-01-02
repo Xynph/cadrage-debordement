@@ -1,0 +1,131 @@
+TAP version 13
+# APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+# FAIL: 1920 : ligne du classement n° 4
+# FAIL: 1920 : ligne du classement n° 10
+# FAIL: 1920 : ligne du classement n° 11
+# FAIL: 1920 : ligne du classement n° 12
+# FAIL: 1920 : ligne du classement n° 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+not ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 328674.925293
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-bilan.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-06" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-07" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-08" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-09" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-10" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-11" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-12" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+    APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: Parameter "synth" is null.
+       at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+       GDScript backtrace (most recent call first):
+           [0] setup (res://guide/guide_speech.gd:135)
+           [1] setup (res://guide/coach_guide.gd:77)
+           [2] ready (res://main_demarrage.gd:90)
+           [3] _ready (res://main.gd:158)
+           [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-bilan.gd:176)
+    FAIL: 1920 : ligne du classement n° 4
+    FAIL: 1920 : ligne du classement n° 10
+    FAIL: 1920 : ligne du classement n° 11
+    FAIL: 1920 : ligne du classement n° 12
+    FAIL: 1920 : ligne du classement n° 13
+    Après-match bilan Godot · 5 échec(s) sur 337
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-bilan.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 328726.141874

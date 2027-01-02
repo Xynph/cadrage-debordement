@@ -1,0 +1,311 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=69
+Carrières partagées du lot : 69 s
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 64023.801509
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 21594.397952
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 18704.308955
+  type: 'test'
+  ...
+# Subtest: Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+ok 4 - Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+  ---
+  duration_ms: 14336.281496
+  type: 'test'
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 5 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 24563.123087
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 6 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 38519.415033
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181755.005105
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=215.59 system_s=12.42 wall_s=182.46 cpu_pct=124% max_rss_kb=3811140
+PASS tests/jeunes-avant-renforts.cjs (182 s)
+::endgroup::
+::group::tests/renfort-joker-qualifie.cjs
+TAP version 13
+# Subtest: Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+ok 1 - Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+  ---
+  duration_ms: 58704.488968
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58713.532373
+CD_CPU_PROFILE suite=tests/renfort-joker-qualifie.cjs user_s=69.74 system_s=3.97 wall_s=59.32 cpu_pct=124% max_rss_kb=2748160
+PASS tests/renfort-joker-qualifie.cjs (59 s)
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+MIEUX : renfort trouvé sans rien changer aux libres
+[[22,"Demi d’ouverture",77,"Bruno Faure"]]
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 127573.611177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127582.559706
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=143.25 system_s=11.36 wall_s=128.24 cpu_pct=120% max_rss_kb=2825796
+PASS tests/godot-jeunes-feuille.cjs (129 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 43 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=75.64 system_s=5.54 wall_s=66.45 cpu_pct=122% max_rss_kb=1835620
+PASS tests/godot-feuille-espoir.cjs (66 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 127638.288698
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127646.536399
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=134.86 system_s=12.91 wall_s=128.21 cpu_pct=115% max_rss_kb=2701644
+PASS tests/godot-renforts-texte.cjs (128 s)
+::endgroup::
+::group::tests/amicaux-choix.cjs
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et journal
+ok 1 - Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et journal
+  ---
+  duration_ms: 158438.899649
+  type: 'test'
+  ...
+# Subtest: Sans choix : mêmes adversaires, aucune trace, journal repris
+ok 2 - Sans choix : mêmes adversaires, aucune trace, journal repris
+  ---
+  duration_ms: 54541.345808
+  type: 'test'
+  ...
+# Subtest: Quatre amicaux, puis la saison suivante : choix faits à l’intersaison et retrouvés
+ok 3 - Quatre amicaux, puis la saison suivante : choix faits à l’intersaison et retrouvés
+  ---
+  duration_ms: 55997.000859
+  type: 'test'
+  ...
+# Subtest: Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir
+ok 4 - Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir
+  ---
+  duration_ms: 33747.198594
+  type: 'test'
+  ...
+# Subtest: Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux
+ok 5 - Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux
+  ---
+  duration_ms: 15890.579164
+  type: 'test'
+  ...
+# Subtest: Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois
+ok 6 - Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois
+  ---
+  duration_ms: 49400.040961
+  type: 'test'
+  ...
+# Subtest: Changer la date de reprise garde les choix
+ok 7 - Changer la date de reprise garde les choix
+  ---
+  duration_ms: 23272.297395
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 391340.642366
+CD_CPU_PROFILE suite=tests/amicaux-choix.cjs user_s=448.78 system_s=32.40 wall_s=392.12 cpu_pct=122% max_rss_kb=3831344
+PASS tests/amicaux-choix.cjs (393 s)
+::endgroup::
+::group::tests/amicaux-staff.cjs
+TAP version 13
+# Subtest: Amicaux confiés au staff : figés, disputés, fatigue et blessures, été soigné, journal repris
+ok 1 - Amicaux confiés au staff : figés, disputés, fatigue et blessures, été soigné, journal repris
+  ---
+  duration_ms: 148201.813856
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148227.431609
+CD_CPU_PROFILE suite=tests/amicaux-staff.cjs user_s=165.43 system_s=13.77 wall_s=148.97 cpu_pct=120% max_rss_kb=3129280
+PASS tests/amicaux-staff.cjs (149 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 79146.038901
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79166.177039
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=92.87 system_s=7.02 wall_s=80.16 cpu_pct=124% max_rss_kb=3317172
+PASS tests/effets-simules-rejeu-main.cjs (80 s)
+::endgroup::
+::group::tests/observer-region-estimation.cjs
+TAP version 13
+# Subtest: Observer la région : estimation du staff, passages suivants utiles, refus sans débit
+ok 1 - Observer la région : estimation du staff, passages suivants utiles, refus sans débit
+  ---
+  duration_ms: 38550.572034
+  type: 'test'
+  ...
+# Subtest: Observer la région : lignes marquées rejouées à l’identique, lignes sans marque vRegion rejouées comme l’ancien moteur
+ok 2 - Observer la région : lignes marquées rejouées à l’identique, lignes sans marque vRegion rejouées comme l’ancien moteur
+  ---
+  duration_ms: 73858.701239
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112418.384348
+CD_CPU_PROFILE suite=tests/observer-region-estimation.cjs user_s=129.18 system_s=8.35 wall_s=113.15 cpu_pct=121% max_rss_kb=3270680
+PASS tests/observer-region-estimation.cjs (113 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 6.691927
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 12754.776309
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 12699.469143
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 41096.905852
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84014.472654
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=103.71 system_s=7.29 wall_s=84.68 cpu_pct=131% max_rss_kb=2225036
+PASS tests/sauvegarde-journal-monde.cjs (85 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-semaine.cjs
+# avance de 14 jours jusqu’au 2027-01-04, 7 avec les séances d’une semaine passée
+TAP version 13
+# Subtest: Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique
+ok 1 - Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique
+  ---
+  duration_ms: 679027.541344
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 679236.785581
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-semaine.cjs user_s=811.73 system_s=38.32 wall_s=679.89 cpu_pct=125% max_rss_kb=2230740
+PASS tests/reprise-ancien-journal-semaine.cjs (680 s)
+::endgroup::
+::group::tests/reprise-direct-journal-monde.cjs
+Reprise du journal en direct Monde · PASS
+CD_CPU_PROFILE suite=tests/reprise-direct-journal-monde.cjs user_s=85.04 system_s=4.90 wall_s=72.61 cpu_pct=123% max_rss_kb=2858808
+PASS tests/reprise-direct-journal-monde.cjs (72 s)
+::endgroup::

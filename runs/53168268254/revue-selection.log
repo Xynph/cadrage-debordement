@@ -1,0 +1,22 @@
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 704 contrôles ; 0 échec(s)
+ERROR: Parameter "synth" is null.
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 382 contrôles ; 0 échec(s)
+ERROR: Parameter "synth" is null.
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 497145.447683
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 497163.303759

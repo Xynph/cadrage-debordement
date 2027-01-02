@@ -1,0 +1,288 @@
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 27/12 à 23 h 59
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":17,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 27/12 à 23 h 59
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":17,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RETOUR Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée.  En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250.  La journée du 14 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 13 juillet 2026.
+CONFIRMATION Tu reprends ta partie au 13 juillet 2026.  Ta partie actuelle, au 14 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.
+NOM 1280 AVANT RETOUR · ALDER FEN XV
+NOM 1920 AVANT RETOUR · ALDER FEN XV
+NOM 1280 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+NOM 1920 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+{"checks":30,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 32812.89249
+  type: 'test'
+  ...
+# Subtest: Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+ok 2 - Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 31775.664126
+  type: 'test'
+  ...
+# Subtest: Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+ok 3 - Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+  ---
+  duration_ms: 55761.831759
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120357.913237
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=133.39 system_s=11.27 wall_s=121.41 cpu_pct=119% max_rss_kb=2641684
+PASS tests/godot-sauvegarde-precedente.cjs (121 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1138 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 69226 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2822 ms
+ERROR: The process 71526 does not exist or is not a child of the calling process.
+Continuer Godot · 83 contrôles réussis
+Parcours de Continuer · 1417 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 153 arrivées, Bureau 42 %, Réception 15 % des occasionnelles, ailleurs 49 %, 7 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1129279.55827
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 835188.162982
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 2045.14492
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 37507.661548
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 30311.400224
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 59690.516391
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 85585.495311
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 78946.998241
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 1129280.365627
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1129286.028246
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2554.58 system_s=133.67 wall_s=1129.31 cpu_pct=238% max_rss_kb=2306024
+PASS tests/godot-continuer.cjs (1130 s)
+::endgroup::
+::group::tests/sauvegardes-pertes-moteur.cjs
+TAP version 13
+# Subtest: point 3 : fichier principal absent, secours tenu un instant : rien n’est perdu en repartant de zéro
+ok 1 - point 3 : fichier principal absent, secours tenu un instant : rien n’est perdu en repartant de zéro
+  ---
+  duration_ms: 15672.098373
+  type: 'test'
+  ...
+# Subtest: point 7 : principal sans carrière, club 102 dans le secours : proposé, puis gardé si l’on crée le club 103
+ok 2 - point 7 : principal sans carrière, club 102 dans le secours : proposé, puis gardé si l’on crée le club 103
+  ---
+  duration_ms: 20260.795574
+  type: 'test'
+  ...
+# Subtest: même carrière : les sauvegardes suivantes ne laissent aucune copie en plus
+ok 3 - même carrière : les sauvegardes suivantes ne laissent aucune copie en plus
+  ---
+  duration_ms: 9992.654446
+  type: 'test'
+  ...
+# Subtest: point 4 : sauvegarde abîmée, le journal rend les décisions prises depuis la précédente
+ok 4 - point 4 : sauvegarde abîmée, le journal rend les décisions prises depuis la précédente
+  ---
+  duration_ms: 10182.240133
+  type: 'test'
+  ...
+# Subtest: point 4 : profil tenu un instant au lancement : au lancement suivant, la dernière décision est là
+ok 5 - point 4 : profil tenu un instant au lancement : au lancement suivant, la dernière décision est là
+  ---
+  duration_ms: 11989.175969
+  type: 'test'
+  ...
+# Subtest: point 5 : disque plein pendant la reprise du journal, au second lancement rien ne manque
+ok 6 - point 5 : disque plein pendant la reprise du journal, au second lancement rien ne manque
+  ---
+  duration_ms: 24259.392885
+  type: 'test'
+  ...
+# Subtest: point 8 : toute première sauvegarde trop grosse, aucune sauvegarde n’est annoncée
+ok 7 - point 8 : toute première sauvegarde trop grosse, aucune sauvegarde n’est annoncée
+  ---
+  duration_ms: 10520.209268
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119045.503288
+CD_CPU_PROFILE suite=tests/sauvegardes-pertes-moteur.cjs user_s=136.17 system_s=9.79 wall_s=119.61 cpu_pct=122% max_rss_kb=3443320
+PASS tests/sauvegardes-pertes-moteur.cjs (119 s)
+::endgroup::
+::group::tests/sauvegarde-secours.cjs
+TAP version 13
+# Subtest: verrou resté après une coupure, numéro repris par un autre programme : le jeu s’ouvre
+ok 1 - verrou resté après une coupure, numéro repris par un autre programme : le jeu s’ouvre
+  ---
+  duration_ms: 1738.158774
+  type: 'test'
+  ...
+# Subtest: jeu vraiment ouvert : la seconde ouverture reste refusée
+ok 2 - jeu vraiment ouvert : la seconde ouverture reste refusée
+  ---
+  duration_ms: 721.812236
+  type: 'test'
+  ...
+# Subtest: garde d’ouverture abandonnée par une coupure : le jeu s’ouvre
+ok 3 - garde d’ouverture abandonnée par une coupure : le jeu s’ouvre
+  ---
+  duration_ms: 2722.188366
+  type: 'test'
+  ...
+# Subtest: sauvegarde principale abîmée : la précédente est proposée puis reprise
+ok 4 - sauvegarde principale abîmée : la précédente est proposée puis reprise
+  ---
+  duration_ms: 27403.909478
+  type: 'test'
+  ...
+# Subtest: repartir de zéro puis sauvegarder : la sauvegarde précédente saine existe toujours
+ok 5 - repartir de zéro puis sauvegarder : la sauvegarde précédente saine existe toujours
+  ---
+  duration_ms: 26379.816626
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58973.785059
+CD_CPU_PROFILE suite=tests/sauvegarde-secours.cjs user_s=68.45 system_s=4.89 wall_s=59.51 cpu_pct=123% max_rss_kb=3376044
+PASS tests/sauvegarde-secours.cjs (60 s)
+::endgroup::
+::group::tests/sauvegarder-sous.cjs
+TAP version 13
+# Subtest: fichiers : plusieurs sauvegardes nommées, remplacement et suppression confirmés
+ok 1 - fichiers : plusieurs sauvegardes nommées, remplacement et suppression confirmés
+  ---
+  duration_ms: 22.904262
+  type: 'test'
+  ...
+# Subtest: fichiers : échec ou coupure pendant un remplacement, l’ancienne sauvegarde reste
+ok 2 - fichiers : échec ou coupure pendant un remplacement, l’ancienne sauvegarde reste
+  ---
+  duration_ms: 4.235831
+  type: 'test'
+  ...
+# Subtest: fichiers : fiche abîmée, la carrière reste dans la liste ; carrière abîmée, message français
+ok 3 - fichiers : fiche abîmée, la carrière reste dans la liste ; carrière abîmée, message français
+  ---
+  duration_ms: 5.852496
+  type: 'test'
+  ...
+# Subtest: fichiers : rouvrir une carrière n’efface ni un journal conservé ni la dernière copie d’une carrière perdue
+ok 4 - fichiers : rouvrir une carrière n’efface ni un journal conservé ni la dernière copie d’une carrière perdue
+  ---
+  duration_ms: 16.963463
+  type: 'test'
+  ...
+# Subtest: fichiers : secours verrouillé pendant un changement de carrière, rien n’est changé à moitié
+ok 5 - fichiers : secours verrouillé pendant un changement de carrière, rien n’est changé à moitié
+  ---
+  duration_ms: 54.297802
+  type: 'test'
+  ...
+# Subtest: moteur Monde : sauvegarder sous, continuer, rouvrir ; profil abîmé expliqué en français
+ok 6 - moteur Monde : sauvegarder sous, continuer, rouvrir ; profil abîmé expliqué en français
+  ---
+  duration_ms: 53143.942415
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53256.1235
+CD_CPU_PROFILE suite=tests/sauvegarder-sous.cjs user_s=61.53 system_s=5.66 wall_s=53.83 cpu_pct=124% max_rss_kb=3080952
+PASS tests/sauvegarder-sous.cjs (54 s)
+::endgroup::

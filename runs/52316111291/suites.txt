@@ -1,0 +1,2 @@
+tests/godot-finances-ecran.cjs
+tests/godot-nego-donnant.cjs

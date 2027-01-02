@@ -1,0 +1,323 @@
+::group::tests/godot-un-visage-par-personne.cjs
+UN VISAGE : 1900 portraits, 315 personnes, 286 sur plusieurs écrans, 149 vues ; 952 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Même personne, même visage, du choix du club à tous les écrans
+ok 1 - Même personne, même visage, du choix du club à tous les écrans
+  ---
+  duration_ms: 110426.949408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110431.307719
+CD_CPU_PROFILE suite=tests/godot-un-visage-par-personne.cjs user_s=100.18 system_s=2.37 wall_s=110.45 cpu_pct=92% max_rss_kb=1492072
+PASS tests/godot-un-visage-par-personne.cjs (110 s)
+::endgroup::
+::group::tests/un-visage-par-personne.cjs
+TAP version 13
+# Subtest: Effectif de départ : même résultat quel que soit l’ordre, aucun doublon, portraits jeunes laissés au centre
+ok 1 - Effectif de départ : même résultat quel que soit l’ordre, aucun doublon, portraits jeunes laissés au centre
+  ---
+  duration_ms: 10.031925
+  type: 'test'
+  ...
+# Subtest: Dirigeants et staff : pas de sosie dans un club ; celui qui arrive s’adapte, personne d’autre ne change
+ok 2 - Dirigeants et staff : pas de sosie dans un club ; celui qui arrive s’adapte, personne d’autre ne change
+  ---
+  duration_ms: 15.354932
+  type: 'test'
+  ...
+# Subtest: Lecture répétée : le visage gardé se pose une fois, sans s’empiler
+ok 3 - Lecture répétée : le visage gardé se pose une fois, sans s’empiler
+  ---
+  duration_ms: 7.327788
+  type: 'test'
+  ...
+# Subtest: Choix du club : président et joueurs ont les visages de la carrière créée, dans tous les clubs ; aucun sosie parmi dirigeants et staff
+ok 4 - Choix du club : président et joueurs ont les visages de la carrière créée, dans tous les clubs ; aucun sosie parmi dirigeants et staff
+  ---
+  duration_ms: 13052.699675
+  type: 'test'
+  ...
+# Subtest: Même carrière hors visages, à la création et trois semaines plus tard
+ok 5 - Même carrière hors visages, à la création et trois semaines plus tard
+  ---
+  duration_ms: 63869.785577
+  type: 'test'
+  ...
+# Subtest: Trois clubs, avec et sans la règle des jeunes : les trois visages de l’aperçu sont ceux de l’effectif
+ok 6 - Trois clubs, avec et sans la règle des jeunes : les trois visages de l’aperçu sont ceux de l’effectif
+  ---
+  duration_ms: 28442.137974
+  type: 'test'
+  ...
+# Subtest: Le journal porte la règle ; une carrière d’avant garde les visages qu’elle montrait
+ok 7 - Le journal porte la règle ; une carrière d’avant garde les visages qu’elle montrait
+  ---
+  duration_ms: 36265.188443
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141670.828692
+CD_CPU_PROFILE suite=tests/un-visage-par-personne.cjs user_s=181.23 system_s=6.58 wall_s=142.11 cpu_pct=132% max_rss_kb=3724920
+PASS tests/un-visage-par-personne.cjs (142 s)
+::endgroup::
+::group::tests/visages-partout.cjs
+un joueur, un visage : 5962 joueurs comparés, sans et avec pack
+CD_CPU_PROFILE suite=tests/visages-partout.cjs user_s=26.40 system_s=1.41 wall_s=21.85 cpu_pct=127% max_rss_kb=1928760
+PASS tests/visages-partout.cjs (22 s)
+::endgroup::
+::group::tests/liste-suivi.cjs
+Liste de suivi PASS : épinglage, catégories, anciennes étoiles lues et adoptées, mouvements, départ du circuit sans fantôme, retrait, refus, plafond de 60.
+CD_CPU_PROFILE suite=tests/liste-suivi.cjs user_s=35.07 system_s=2.42 wall_s=29.64 cpu_pct=126% max_rss_kb=2732344
+PASS tests/liste-suivi.cjs (30 s)
+::endgroup::
+::group::tests/season-recap-soiree.cjs
+TAP version 13
+# Subtest: Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+ok 1 - Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+  ---
+  duration_ms: 20864.356062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20874.49999
+CD_CPU_PROFILE suite=tests/season-recap-soiree.cjs user_s=26.14 system_s=1.19 wall_s=21.25 cpu_pct=128% max_rss_kb=1416412
+PASS tests/season-recap-soiree.cjs (21 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 26184.368309
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 186452.900344
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 28496.014189
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 15301.884402
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 15269.652439
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 16377.900729
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : aucun dilemme avant le premier match, puis il arrive dès qu’un sujet se présente
+ok 7 - Carrière commencée la veille : aucun dilemme avant le premier match, puis il arrive dès qu’un sujet se présente
+  ---
+  duration_ms: 48652.243648
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 336746.709849
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=392.69 system_s=20.85 wall_s=337.20 cpu_pct=122% max_rss_kb=3692484
+PASS tests/dilemmes-carriere.cjs (337 s)
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.619613
+  type: 'test'
+  ...
+# Subtest: Treize courriers : aucun double point
+ok 2 - Treize courriers : aucun double point
+  ---
+  duration_ms: 0.55259
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+ok 3 - Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+  ---
+  duration_ms: 3.747765
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+ok 4 - Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+  ---
+  duration_ms: 54414.310622
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 5 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 1.833405
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 6 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 23678.006595
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 7 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 85164.512909
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 8 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 24066.050455
+  type: 'test'
+  ...
+# Subtest: Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+ok 9 - Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+  ---
+  duration_ms: 33985.91272
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221329.247845
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=274.45 system_s=13.20 wall_s=221.81 cpu_pct=129% max_rss_kb=3755684
+PASS tests/arrivee-club.cjs (222 s)
+::endgroup::
+::group::tests/board-identity-pack.cjs
+PASS rubrique boards : présidents et directeurs sportifs par identifiant, refus, nom de base, remplacement
+CD_CPU_PROFILE suite=tests/board-identity-pack.cjs user_s=0.12 system_s=0.04 wall_s=0.13 cpu_pct=126% max_rss_kb=106860
+PASS tests/board-identity-pack.cjs (0 s)
+::endgroup::
+::group::tests/pack-repli-monde.cjs
+Pack retiré : reprise, match joué, aperçu et création Monde avec les noms de base, sans alerte PASS
+Manifeste altéré : création et import Monde en repli, liaison préservée et réinstallation réparatrice PASS
+Import ZIP : refus lisible et détail réservé au journal technique PASS
+Fichiers installés : ordre d’installation conservé PASS
+CD_CPU_PROFILE suite=tests/pack-repli-monde.cjs user_s=154.26 system_s=10.49 wall_s=131.98 cpu_pct=124% max_rss_kb=3214528
+PASS tests/pack-repli-monde.cjs (132 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=239.07 system_s=8.44 wall_s=192.93 cpu_pct=128% max_rss_kb=3291172
+PASS tests/reprise-journal-barrage-japon.cjs (193 s)
+::endgroup::
+::group::tests/world-catalogue-dedup.cjs
+TAP version 13
+# Subtest: Le catalogue actif retire réellement les six doublons, seul le lecteur de compatibilité les conserve
+ok 1 - Le catalogue actif retire réellement les six doublons, seul le lecteur de compatibilité les conserve
+  ---
+  duration_ms: 115.084706
+  type: 'test'
+  ...
+# Subtest: Le vrai lecteur conserve les six fiches présentes dans un ancien export : état, RNG et reprise exacts
+ok 2 - Le vrai lecteur conserve les six fiches présentes dans un ancien export : état, RNG et reprise exacts
+  ---
+  duration_ms: 56760.191671
+  type: 'test'
+  ...
+# Subtest: Un pack historique complet à 5 884 IDs reste accepté, sans autoriser un ID inconnu
+ok 3 - Un pack historique complet à 5 884 IDs reste accepté, sans autoriser un ID inconnu
+  ---
+  duration_ms: 48.934724
+  type: 'test'
+  ...
+# Subtest: Ancien pack : ID historique accepté, photo reliée au canonique et aucune carrière modifiée
+ok 4 - Ancien pack : ID historique accepté, photo reliée au canonique et aucune carrière modifiée
+  ---
+  duration_ms: 45289.782112
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102221.319026
+CD_CPU_PROFILE suite=tests/world-catalogue-dedup.cjs user_s=119.86 system_s=9.67 wall_s=102.40 cpu_pct=126% max_rss_kb=3625484
+PASS tests/world-catalogue-dedup.cjs (102 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.532013
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.219175
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 178210.979762
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178220.391299
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=206.54 system_s=9.22 wall_s=178.66 cpu_pct=120% max_rss_kb=2805544
+PASS tests/recherche-ciblee.cjs (179 s)
+::endgroup::

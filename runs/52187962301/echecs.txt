@@ -1,0 +1,8 @@
+== suites (1) (code 1)
+not ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  name: 'AssertionError'
+not ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  name: 'AssertionError'
+not ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  name: 'AssertionError'
+::error file=tests/raisons-staff.cjs::Godot : ECHEC (1), durée 25 s, limite 900s

@@ -1,0 +1,10 @@
+tests/reprise-ancien-journal-journee.cjs
+tests/reprise-ancien-journal-semaine.cjs
+tests/reprise-ancien-journal-decisions.cjs
+tests/journal-marques.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/sauvegarde-journal-plantage-monde.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/reprise-journal-main-dettes.cjs
+tests/match-renvoi-rejeu.cjs
+tests/marche-ia-journal-main.cjs

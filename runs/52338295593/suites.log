@@ -1,0 +1,87 @@
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 12 → 12
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 12 (avant 16 et 6).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=41.70 system_s=1.14 wall_s=35.67 cpu_pct=120% max_rss_kb=1756176
+PASS tests/world-division-changee.cjs (36 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 89 marques, 1883 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.66 system_s=0.08 wall_s=0.66 cpu_pct=111% max_rss_kb=160272
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 0.869523
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 34487.325065
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34493.479676
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=42.65 system_s=2.38 wall_s=34.87 cpu_pct=129% max_rss_kb=2959604
+PASS tests/budget-salaires.cjs (34 s)
+::endgroup::
+::group::tests/world-academy-centre.cjs
+TAP version 13
+# Subtest: Centre Monde : centre du temps 1 complété
+ok 1 - Centre Monde : centre du temps 1 complété
+  ---
+  duration_ms: 14445.86751
+  type: 'test'
+  ...
+# Subtest: Centre : prix historiques hors Monde et à 4 M€
+ok 2 - Centre : prix historiques hors Monde et à 4 M€
+  ---
+  duration_ms: 10795.253812
+  type: 'test'
+  ...
+# Subtest: Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+ok 3 - Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+  ---
+  duration_ms: 95043.124986
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 102 (activation, décisions)
+ok 4 - Centre Monde : club 102 (activation, décisions)
+  ---
+  duration_ms: 49162.689951
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 91 (activation, décisions)
+ok 5 - Centre Monde : club 91 (activation, décisions)
+  ---
+  duration_ms: 149574.777887
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 0 (activation, décisions)
+ok 6 - Centre Monde : club 0 (activation, décisions)
+  ---
+  duration_ms: 50622.877677
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 369659.975836
+CD_CPU_PROFILE suite=tests/world-academy-centre.cjs user_s=415.60 system_s=37.51 wall_s=370.08 cpu_pct=122% max_rss_kb=3571840
+PASS tests/world-academy-centre.cjs (370 s)
+::endgroup::

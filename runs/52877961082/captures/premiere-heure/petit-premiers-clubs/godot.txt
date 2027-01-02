@@ -1,0 +1,81 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Can't create shader cache folder, no shader caching will happen: user://
+   at: RasterizerGLES3 (drivers/gles3/rasterizer_gles3.cpp:352)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:77)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/sonde-premiere-heure.gd:171)
+PH 1  Accueil > EntryNewCareer «NOUVELLE CARRIÈRE» 
+PH 2  Création > CreationFirstName «Prénom» saisie
+PH 3  Création > CreationLastName «Nom» saisie
+PH 4  Création > CreationIdentityNext «VISAGE  →» 
+PH 5  Création > CreationFace_manager-h09 «[]» 
+PH 6  Création > CreationIdentityNext «PARCOURS  →» 
+PH 7  Création > CreationIdentityNext «PERSONNAGE  →» 
+PH 8  Création > CreationIdentityNext «CHOISIR MON CLUB  →» 
+PH CLUBS 0 ["CreationClub0|1 / Toulouse Capitole XV / Toulouse · Stade des Briques Roses / Classe mondiale / 7,5 M€ / 61 / Jouer le titre", "CreationClub1|2 / Bordeaux Estuaire Rugby / Bordeaux · Stade du Croissant de Lune / Classe mondiale / 6,4 M€ / 58 / Jouer le titre", "CreationClub3|3 / Toulon Rade Rugby / Toulon · Stade de la Rade / Élite / 5,6 M€ / 52 / Top 4", "CreationClub8|4 / Montpellier Garrigues XV / Montpellier · Stade des Cigales / Élite / 4,9 M€ / 59 / Top 6", "CreationClub2|5 / La Rochelle Océan XV / La Rochelle · Stade des Trois Tours / Élite / 5,8 M€ / 58 / Top 4", "CreationClub7|6 / Lyon Confluences XV / Lyon · Stade des Canuts / Élite / 4,5 M€ / 56 / Top 6", "CreationClub4|7 / Pau Béarn XV / Pau · Parc des Cimes Béarnaises / Élite / 4,6 M€ / 63 / Top 6", "CreationClub5|8 / Bayonne Nive Rugby / Bayonne · Stade des Remparts / Haut niveau / 4,3 M€ / 56 / Top 6", "CreationClub11|9 / Paris Deux-Rives XV / Paris · Stade des Passerelles / Haut niveau / 4,6 M€ / 62 / Top 8", "CreationClub6|10 / Clermont-Ferrand Volcans XV / Clermont-Ferrand · Stade de la Pierre Noire / Haut niveau / 4,8 M€ / 50 / Top 6", "CreationClub10|11 / Nanterre Ciel XV / Nanterre · Arène des Nuages / Haut niveau / 5,7 M€ / 52 / Top 6", "CreationClub12|12 / Perpignan Catalan XV / Perpignan · Stade de la Tramontane / Haut niveau / 2,8 M€ / 51 / Maintien", "CreationClub9|13 / Castres Tarn Rugby / Castres · Stade des Tisserands / Haut niveau / 3,7 M€ / 53 / Top 8", "CreationClub13|14 / Vannes Morbihan XV / Vannes · Parc des Cent Îles / Haut niveau / 2,5 M€ / 61 / Maintien"]
+PH 9  Création > CreationDefi_promu «Sauver un promu ★★★★★» choix du club
+PH SELECTION 13 Vannes Morbihan XV
+PH 10  Création > CreationNext «CONTINUER AVEC VANNES MORBIHAN XV» 
+PH 11  Création > CreationStart «Prendre les rênes  →» jour 2026-07-13
+PH 12 2026-07-13 Réception > GabiVestiaire_voyons «VOYONS CE QU’ILS VEULENT» 
+PH 13 2026-07-13 Réception > GabiVestiaire_suite «ALLONS-Y» 
+PH 14 2026-07-13 Réception > ImmersiveContinue «MESSAGES» 
+PH 15 2026-07-13 Réception > ImmersiveContinue «MESSAGES» 
+PH 16 2026-07-13 Réception > ImmersiveContinue «MESSAGES» 
+PH 17 2026-07-13 Réception > ImmersiveContinue «MESSAGES» 
+PH 18 2026-07-13 Réception > ImmersiveContinue «MESSAGES» 
+PH 19 2026-07-13 Réception > ImmersiveContinue «MESSAGES» 
+PH 20 2026-07-13 Réception > ImmersiveContinue «ACTION À FAIRE» 
+PH 21 2026-07-13 Réception > PressAnswer_carriere-2-3_r0 «[]» 
+PH 22 2026-07-13 Réception > PressAnswer_recrutement-0-1_r0 «[]» 
+PH 23 2026-07-13 Réception > PressAnswer_joueurs-0-1_r0 «[]» 
+PH 24 2026-07-13 Réception > PressAnswer_direction-0-0_r0 «[]» 
+PH 25 2026-07-13 Réception > PressReturn «CONTINUER  →» 
+PH 26 2026-07-13 Réception > BoardReply_ok «Les douze premiers, on y va.» 
+PH 27 2026-07-13 Réception > BoardReply_performance «RÉSULTATS» 
+PH 28 2026-07-13 Réception > BoardReply_ok «2,25 M€ au 24 janvier, d’accord.» 
+PH 29 2026-07-13 Réception > BoardReply_5 «5 victoires» 
+PH 30 2026-07-13 Réception > BoardReply_video «Analyse vidéo / 12 k€» 
+PH 31 2026-07-13 Réception > BoardRoomClose «Continuer» 
+PH 32 2026-07-13 Bureau > ImmersiveContinue «ACTION À FAIRE» 
+PH 33 2026-07-13 Réception > InboxOpenSceneInvitation «Ouvrir l’entretien» 
+PH 34 2026-07-13 Réception > ConversationPhrase_in_ecoute «[D’abord, je t’écoute. Comment tu vois ce groupe ?]» 
+PH 35 2026-07-13 Réception > ConversationPhrase_in_collectif «[J’aurai besoin de toi pour faire le lien avec le vestiaire.]» 
+PH 36 2026-07-13 Réception > ConversationPhrase_in_soutien «[Ma porte est ouverte, pour toi comme pour les autres.]» 
+PH 37 2026-07-13 Réception > ConversationPhrase_in_eloge «[On m’a dit du bien de toi. J’ai hâte de le voir.]» 
+PH 38 2026-07-13 Réception > ConversationFermer «Fermer» 
+PH 39 2026-07-13 Réception > InboxOpenSceneInvitation «Ouvrir l’entretien» 
+PH 40 2026-07-13 Réception > ConversationPhrase_frm_p_ecoute «[Dis-moi comment tu les sens, physiquement.]» 
+PH 41 2026-07-13 Réception > ConversationPhrase_frm_p_franchise «[Dis-moi franchement ce que ça donne, même si ça coince.]» 
+PH 42 2026-07-13 Réception > ConversationPhrase_frm_p_collectif «[Le physique, ça se travaille avec tout le groupe, pas qu’avec les tit» 
+PH 43 2026-07-13 Réception > ConversationPhrase_frm_p_conclure «[Garde-moi au courant.]» 
+PH 44 2026-07-13 Réception > ConversationFermer «Fermer» 
+PH 45 2026-07-13 Réception > ImmersiveContinue «CONTINUER» jour 2026-07-15
+PH 46 2026-07-15 Préparation > ImmersiveContinue «LA REPRISE  →» 
+PH 47 2026-07-15 Préparation > ImmersiveContinue «LA REPRISE  →» SANS EFFET
+PH 48 2026-07-15 Préparation > RepriseOnglet_amicaux «MATCHS AMICAUX  3  · À VALIDER AUJOURD’HUI» SANS EFFET
+PH 49 2026-07-15 Préparation > RepriseDecisionOption_amicaux_rodage «Rodage» 
+PH 50 2026-07-15 Préparation > ImmersiveContinue «CONTINUER» jour 2026-07-22
+PH 51 2026-07-22 Préparation > ImmersiveContinue «LA REPRISE  →» 
+PH 52 2026-07-22 Préparation > RepriseDecisionStaff_stage «Confier à Gabi» 
+PH 53 2026-07-22 Préparation > ImmersiveContinue «MESSAGES» 
+PH 54 2026-07-22 Réception > ImmersiveContinue «CONTINUER» jour 2026-07-26
+PH 55 2026-07-26 Bureau > ImmersiveContinue «MESSAGES» 
+PH 56 2026-07-26 Réception > ImmersiveContinue «CONTINUER» jour 2026-08-01
+PH 57 2026-08-01 Composition > ImmersiveContinue «COMPOSITION  →» 
+PH 58 2026-08-01 Composition > LineupAutomatic «Proposition du staff» 
+PH 59 2026-08-01 Composition > LineupAutomatic «Proposition du staff» SANS EFFET
+PH 60 2026-08-01 Composition > TacticsValidate «VALIDER LA FEUILLE» 
+PH 61 2026-08-01 Préparation > ImmersiveContinue «AVANT-MATCH  →» 
+PH 62 2026-08-01 Match > MatchKickoff «COUP D'ENVOI» 
+PH FIN n=62 jour=2026-08-01 matchs=0 duree=400

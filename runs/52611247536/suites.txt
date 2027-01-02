@@ -1,0 +1,8 @@
+tests/jeunes-centre-niveau.cjs
+tests/formation-prodiges-15ans.cjs
+tests/centre-generations-riviere.cjs
+tests/academy-intake.cjs
+tests/world-academy-intake-prodigy.cjs
+tests/choix-formation.cjs
+tests/formation-fees.cjs
+tests/reprise-journal-banc-marque.cjs

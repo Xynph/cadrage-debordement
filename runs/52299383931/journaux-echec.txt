@@ -1,0 +1,2 @@
+CD_POURQUOI_PNG=/home/runner/work/_temp/resultats/captures/vestiaire/pourquoi-1080p.png
+CD_CONTEXTUAL_GRAPHICS=1

@@ -1,0 +1,13 @@
+tests/point-de-crise.cjs
+tests/season-recap.cjs
+tests/consignes-capitaine.cjs
+tests/meme-semaine.cjs
+tests/selections-annonce-rejeu.cjs
+tests/native-press-followups06-worker.cjs
+tests/match-banc-donnees.cjs
+tests/ci-alerte-windows.cjs
+tests/ci-shard-replay.cjs
+tests/ci-godot-nuit.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-en-but-libelles.cjs
+tests/godot-point-de-crise.cjs

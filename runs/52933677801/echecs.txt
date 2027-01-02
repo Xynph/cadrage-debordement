@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+FAIL: Aide du courrier ouverte : pas de flèche vers Club
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_VESTIAIRE \d+ controles, 0 echec/. Input:
+  'FAIL: Aide du courrier ouverte : pas de flèche vers Club\n'
+    'FAIL: Aide du courrier ouverte : pas de flèche vers Club\n',
+::error file=tests/godot-gabi-vestiaire.cjs::Godot : ECHEC (1), durée 68 s, limite 900s

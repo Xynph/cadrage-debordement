@@ -1,0 +1,3 @@
+PASSE {"graine":3,"passe":"preparateur","caractere":"calme","rugby":"equilibre","saison":1,"rang":14,"sur":16,"points":55,"confiance":48,"depart":61,"supporters":13,"moral":88,"caisse":2477170,"conferences":0,"tons":78,"regle":true,"contact":"staff"}
+PASSE {"graine":3,"passe":"formateur","caractere":"calme","rugby":"equilibre","saison":1,"rang":14,"sur":16,"points":55,"confiance":48,"depart":61,"supporters":13,"moral":88,"caisse":2477170,"conferences":0,"tons":78,"regle":true,"contact":"eleve"}
+PASSE {"graine":3,"passe":"analyste","caractere":"calme","rugby":"equilibre","saison":1,"rang":12,"sur":16,"points":60,"confiance":46,"depart":61,"supporters":25,"moral":96,"caisse":2478630,"conferences":0,"tons":80,"regle":true,"contact":"staff"}

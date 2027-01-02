@@ -1,0 +1,133 @@
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 987 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 72397 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2287 ms
+ERROR: The process 74495 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1243 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 113 arrivées, Bureau 42 %, Réception 9 % des occasionnelles, ailleurs 53 %, 6 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 922714.103679
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 665737.668353
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1841.536888
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 36318.43091
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 27156.129761
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 58471.364883
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 74633.370503
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 58551.114143
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 922714.815881
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 922719.820637
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2173.87 system_s=105.02 wall_s=922.74 cpu_pct=246% max_rss_kb=2342336
+PASS tests/godot-continuer.cjs (923 s)
+::endgroup::
+::group::tests/godot-rythme-avancee.cjs
+TAP version 13
+# Subtest: Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+  ---
+  duration_ms: 38171.81916
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38177.312972
+CD_CPU_PROFILE suite=tests/godot-rythme-avancee.cjs user_s=46.09 system_s=2.01 wall_s=38.20 cpu_pct=125% max_rss_kb=1786188
+PASS tests/godot-rythme-avancee.cjs (38 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 47778.279424
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47783.847314
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=57.88 system_s=2.32 wall_s=47.80 cpu_pct=125% max_rss_kb=1864084
+PASS tests/godot-regle-courrier.cjs (48 s)
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 56 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=52.45 system_s=2.78 wall_s=48.46 cpu_pct=113% max_rss_kb=1852352
+PASS tests/godot-premiere-heure.cjs (49 s)
+::endgroup::

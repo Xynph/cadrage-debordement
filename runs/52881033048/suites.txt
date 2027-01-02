@@ -1,0 +1,6 @@
+tests/godot-gabi-vestiaire.cjs
+tests/godot-premiere-heure.cjs
+tests/godot-gabi-pointe.cjs
+tests/godot-gabi-guidage.cjs
+tests/ci-shard-replay.cjs
+tests/courrier-classe.cjs

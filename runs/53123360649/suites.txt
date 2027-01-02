@@ -1,0 +1,12 @@
+tests/jeunes-avant-renforts.cjs
+tests/renfort-joker-qualifie.cjs
+tests/godot-jeunes-feuille.cjs
+tests/godot-feuille-espoir.cjs
+tests/godot-renforts-texte.cjs
+tests/amicaux-choix.cjs
+tests/amicaux-staff.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/observer-region-estimation.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/reprise-ancien-journal-semaine.cjs
+tests/reprise-direct-journal-monde.cjs

@@ -1,0 +1,17 @@
+POINT_CRISE 205 controles, 0 echec
+TAP version 13
+# Subtest: Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+ok 1 - Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+  ---
+  duration_ms: 147711.922094
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147717.718977

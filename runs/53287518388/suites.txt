@@ -1,0 +1,4 @@
+tests/godot-enveloppe-lettre.cjs
+tests/godot-arrivee-groupe.cjs
+tests/godot-courrier-arrivee.cjs
+tests/arrivee-club.cjs

@@ -1,0 +1,14 @@
+tests/attributs-manager-neutre.cjs
+tests/attributs-manager.cjs
+tests/attributs-reprise.cjs
+tests/attributs-staff.cjs
+tests/godot-attributs-staff.cjs
+tests/jeunes-avant-renforts.cjs
+tests/diplomes-manager.cjs
+tests/passe-manager.cjs
+tests/godot-carriere-fiche.cjs
+tests/godot-creation-passe.cjs
+tests/godot-creation-identite.cjs
+tests/godot-creation-da.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/effets-simules-rejeu-main.cjs

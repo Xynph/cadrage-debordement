@@ -1,0 +1,217 @@
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 308 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 237963.189617
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237970.950725
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=292.08 system_s=17.98 wall_s=238.00 cpu_pct=130% max_rss_kb=1868408
+PASS tests/godot-apres-match-jeu.cjs (238 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 329 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 230463.903492
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 230471.456344
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=281.64 system_s=16.98 wall_s=230.50 cpu_pct=129% max_rss_kb=1901216
+PASS tests/godot-apres-match-bilan.cjs (230 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 14.414826
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 3.723853
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 1.575081
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.307915
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 1.584209
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.747906
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.456122
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.437577
+  type: 'test'
+  ...
+# Subtest: Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+ok 9 - Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+  ---
+  duration_ms: 0.587126
+  type: 'test'
+  ...
+# Subtest: Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+ok 10 - Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+  ---
+  duration_ms: 0.718512
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35.307429
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.09 system_s=0.02 wall_s=0.10 cpu_pct=107% max_rss_kb=71744
+PASS tests/continuer-rythmes.cjs (0 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 989 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 88227 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 3082 ms
+ERROR: The process 90691 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1250 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 115 arrivées, Bureau 43 %, Réception 9 % des occasionnelles, ailleurs 52 %, 6 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1427319.228221
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1024078.096546
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 2888.668861
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 49817.070923
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 41476.845588
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 73866.782393
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 114393.575225
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 120792.997632
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 1427320.293209
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1427328.464997
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=3304.13 system_s=161.78 wall_s=1427.36 cpu_pct=242% max_rss_kb=2341956
+PASS tests/godot-continuer.cjs (1428 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 70320.714663
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70328.734325
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=84.61 system_s=4.12 wall_s=70.36 cpu_pct=126% max_rss_kb=1848036
+PASS tests/godot-regle-courrier.cjs (70 s)
+::endgroup::

@@ -1,0 +1,4 @@
+== suites (5) (code 1)
+not ok 1 - Aucun refus de sauvegarde jusqu’en novembre, graine 7, club 29
+  name: 'AssertionError'
+::error file=tests/arrivee-club-octobre.cjs::Godot : ECHEC (1), durée 269 s, limite 900s

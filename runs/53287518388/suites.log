@@ -1,0 +1,206 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 27882.440187
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    ENVELOPPE {"checks":15,"failures":["Lettre de l'ancien coach reçue le premier jour"]}
+    FAIL: Lettre de l'ancien coach reçue le premier jour
+    
+    + actual - expected
+    
+    + [
+    +   "Lettre de l'ancien coach reçue le premier jour"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "Lettre de l'ancien coach reçue le premier jour"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27888.666582
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=31.38 system_s=2.45 wall_s=27.92 cpu_pct=121% max_rss_kb=1722660
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 28 s, limite 900s
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 9486.915131
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9492.031379
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=8.74 system_s=0.70 wall_s=9.52 cpu_pct=99% max_rss_kb=831992
+PASS tests/godot-arrivee-groupe.cjs (9 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 737 controles, 13 echec(s)
+FAIL: arrivee_predecesseur 720 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur 900 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur 1080 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur 1440 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur sans voix : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur sans auteur : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur sans blocs : textes ["hors fiche : À toi qui arrives,"]
+FAIL: arrivee_predecesseur sans joueur : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur sans match : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur sans stade : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur sans ici : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+FAIL: arrivee_predecesseur réduit à l'indispensable : textes ["hors fiche : À toi qui arrives,"]
+FAIL: arrivee_predecesseur au mot long : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 66812.648679
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    COURRIER_ARRIVEE 737 controles, 13 echec(s)
+    FAIL: arrivee_predecesseur 720 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur 900 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur 1080 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur 1440 : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur sans voix : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur sans auteur : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur sans blocs : textes ["hors fiche : À toi qui arrives,"]
+    FAIL: arrivee_predecesseur sans joueur : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur sans match : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur sans stade : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur sans ici : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    FAIL: arrivee_predecesseur réduit à l'indispensable : textes ["hors fiche : À toi qui arrives,"]
+    FAIL: arrivee_predecesseur au mot long : textes ["hors fiche : À toi qui arrives,", "hors fiche : Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.", "hors fiche : Tu vas connaître le vestiaire juste avant un match. C’est un beau silence.", "hors fiche : Et puis il y aura Vienne Rhône Rugby, ici, le vendredi 11 septembre. Je t’envie un peu, tu sais.", "hors fiche : Ça me fait du bien que ce soit toi."]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66817.760435
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=55.33 system_s=2.64 wall_s=66.84 cpu_pct=86% max_rss_kb=1600728
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 67 s, limite 900s
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.690483
+  type: 'test'
+  ...
+# Subtest: Treize courriers : aucun double point
+ok 2 - Treize courriers : aucun double point
+  ---
+  duration_ms: 0.565965
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+ok 3 - Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+  ---
+  duration_ms: 3.903174
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+ok 4 - Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+  ---
+  duration_ms: 66999.150986
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 5 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 2.099909
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 6 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 27700.60753
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 7 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 103411.227081
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 8 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 28231.950468
+  type: 'test'
+  ...
+# Subtest: Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+ok 9 - Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+  ---
+  duration_ms: 39553.493911
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 265917.756752
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=308.24 system_s=16.95 wall_s=266.52 cpu_pct=122% max_rss_kb=3414360
+PASS tests/arrivee-club.cjs (267 s)
+::endgroup::

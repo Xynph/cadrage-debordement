@@ -1,0 +1,2 @@
+== captures fiches club et prêts (code 1)
+ERROR: Parameter "synth" is null.

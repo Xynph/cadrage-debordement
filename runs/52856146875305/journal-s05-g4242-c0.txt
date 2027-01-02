@@ -1,0 +1,10 @@
+g4242 c0 s5 sem. 5, 159 s
+g4242 c0 s5 sem. 10, 302 s
+g4242 c0 s5 sem. 15, 456 s
+g4242 c0 s5 sem. 20, 624 s
+g4242 c0 s5 sem. 25, 783 s
+g4242 c0 s5 sem. 30, 966 s
+g4242 c0 s5 sem. 35, 1139 s
+g4242 c0 s5 sem. 40, 1299 s
+g4242 c0 s5 sem. 45, 1436 s
+graine 4242 club 0 saison 5 : 26 min, confiance 31, renvois 1

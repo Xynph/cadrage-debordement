@@ -1,0 +1,4 @@
+== suites (29) (code 1)
+not ok 2 - Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+  name: 'AssertionError'
+::error file=tests/clubs-geres-mutations.cjs::Godot : ECHEC (1), durée 343 s, limite 900s

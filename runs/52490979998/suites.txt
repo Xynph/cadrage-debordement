@@ -1,0 +1,16 @@
+tests/responsabilites.cjs
+tests/world-finance-flow-audit.cjs
+tests/world-finance-flow-audit-intersaison.cjs
+tests/calendrier-mutations.cjs
+tests/godot-engine.cjs
+tests/conseil-fatigue-coherent.cjs
+tests/world-nouvelle-saison-rapide.cjs
+tests/godot-textes-coupes-lot2.cjs
+tests/godot-alternance-partout.cjs
+tests/godot-chevrons.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/godot-match-temps-forts.cjs
+tests/godot-imprevu-fenetre.cjs
+tests/godot-guide.cjs
+tests/confrontations-archivees-monde.cjs
+tests/journal-marques.cjs

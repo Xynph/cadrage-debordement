@@ -1,0 +1,4 @@
+tests/world-finance-flow-audit-intersaison.cjs
+tests/world-mutations-promus.cjs
+tests/journal-marques.cjs
+tests/masse-clubs-geres.cjs

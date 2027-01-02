@@ -1,0 +1,33 @@
+Budget salaires de la saison (Godot) : 121 contrôles
+NegoDonnantSalaires (achat-accepte à 1280) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-accepte à 1920) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-refuse à 1280) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1280) : Hors budget
+NegoDonnantSalaires (achat-refuse à 1920) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1920) : Hors budget
+Demande à 1280 : DEMANDER + 4 500 € AU CONSEIL
+Demande à 1920 : DEMANDER + 4 500 € AU CONSEIL
+BaseSalairesLibres (recrutement à 1280) : Salaires libres
+BaseSalairesSuivants (recrutement à 1280) : Libres 2027-2028
+BaseSalairesLibres (recrutement à 1920) : Salaires libres
+BaseSalairesSuivants (recrutement à 1920) : Libres 2027-2028
+FinanceWagesBudgetDetail (finances-salaires à 1280) : Conseil 199 000 € · 2027-2028 : reste 10 800 € /sem.
+FinanceWagesBudgetValue (finances-salaires à 1280) : Reste 0 € /sem.
+FinanceWagesBudgetDetail (finances-salaires à 1920) : Conseil 199 000 € · 2027-2028 : reste 10 800 € /sem.
+FinanceWagesBudgetValue (finances-salaires à 1920) : Reste 0 € /sem.
+TAP version 13
+# Subtest: Budget salaires de la saison suivante : négociation, Finances et Recrutement
+ok 1 - Budget salaires de la saison suivante : négociation, Finances et Recrutement
+  ---
+  duration_ms: 107080.689584
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107085.865364

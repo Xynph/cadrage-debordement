@@ -1,0 +1,2 @@
+CD_REPRISE_UI_GRAPHICS=1
+CD_CREATION_IDENTITE_CAPTURES=/home/runner/work/_temp/resultats/captures/creation

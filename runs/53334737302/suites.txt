@@ -1,0 +1,12 @@
+tests/godot-un-visage-par-personne.cjs
+tests/un-visage-par-personne.cjs
+tests/visages-partout.cjs
+tests/liste-suivi.cjs
+tests/season-recap-soiree.cjs
+tests/dilemmes-carriere.cjs
+tests/arrivee-club.cjs
+tests/board-identity-pack.cjs
+tests/pack-repli-monde.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/world-catalogue-dedup.cjs
+tests/recherche-ciblee.cjs

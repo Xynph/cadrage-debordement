@@ -1,0 +1,3 @@
+ci/run-godot-suites.sh
+CD_REPRISE_UI_GRAPHICS=1
+CD_CARRIERE_CAPTURES=/home/runner/work/_temp/resultats/captures/creation

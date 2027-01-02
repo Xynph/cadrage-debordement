@@ -1,0 +1,1 @@
+{"etat":"g7-c29-s7.br","jours":14,"depuis":"2032-10-05","appuis":10,"genres":{"rendez_vous":2,"info:veille":1,"match":1,"info:lendemain":1,"info:courrier":5},"medianeMs":5663,"maxMs":12951,"exportOctets":24530559,"refus":[]}

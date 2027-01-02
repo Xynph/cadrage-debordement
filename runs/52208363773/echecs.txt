@@ -1,0 +1,9 @@
+== suites (7) (code 1)
+ERROR: The process 69432 does not exist or is not a child of the calling process.
+ERROR: The process 71320 does not exist or is not a child of the calling process.
+FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+not ok 1 - Recrutement : Base des joueurs
+    FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+  name: 'AssertionError'
+    FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+::error file=tests/godot-recrutement-base.cjs::Godot : ECHEC (1), durée 62 s, limite 900s

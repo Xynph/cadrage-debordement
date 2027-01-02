@@ -1,0 +1,190 @@
+::group::tests/formation-prodiges-15ans.cjs
+OK prodiges de 15 ans : sans contrat à 15 ans, règle commune à 16 ans, ancien rejeu inchangé
+CD_CPU_PROFILE suite=tests/formation-prodiges-15ans.cjs user_s=25.18 system_s=2.17 wall_s=22.29 cpu_pct=122% max_rss_kb=2630288
+PASS tests/formation-prodiges-15ans.cjs (22 s)
+::endgroup::
+::group::tests/renfort-vieillissement-monde.cjs
+TAP version 13
+# Subtest: Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+ok 1 - Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+  ---
+  duration_ms: 8964.018882
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8968.331096
+CD_CPU_PROFILE suite=tests/renfort-vieillissement-monde.cjs user_s=11.74 system_s=0.57 wall_s=9.32 cpu_pct=132% max_rss_kb=723188
+PASS tests/renfort-vieillissement-monde.cjs (9 s)
+::endgroup::
+::group::tests/bilan-declin-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+ok 1 - Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+  ---
+  duration_ms: 12884.63562
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12888.99829
+CD_CPU_PROFILE suite=tests/bilan-declin-reprise-monde.cjs user_s=16.37 system_s=0.77 wall_s=13.30 cpu_pct=128% max_rss_kb=1004032
+PASS tests/bilan-declin-reprise-monde.cjs (14 s)
+::endgroup::
+::group::tests/bilan-entrainement-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette la note de reprise avec la préparation au pied du club
+ok 1 - Le Bilan projette la note de reprise avec la préparation au pied du club
+  ---
+  duration_ms: 21912.201227
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21916.525181
+CD_CPU_PROFILE suite=tests/bilan-entrainement-reprise-monde.cjs user_s=26.33 system_s=1.74 wall_s=22.35 cpu_pct=125% max_rss_kb=1788692
+PASS tests/bilan-entrainement-reprise-monde.cjs (22 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 25314.674965
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 35683.031139
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61012.604024
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=72.27 system_s=5.08 wall_s=61.76 cpu_pct=125% max_rss_kb=3209284
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (62 s)
+::endgroup::
+::group::tests/world-academy-intake-prodigy.cjs
+TAP version 13
+# Subtest: La génération plafonnée conserve le prodige tiré parmi tous les candidats
+ok 1 - La génération plafonnée conserve le prodige tiré parmi tous les candidats
+  ---
+  duration_ms: 9504.818286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9509.064838
+CD_CPU_PROFILE suite=tests/world-academy-intake-prodigy.cjs user_s=12.54 system_s=0.57 wall_s=9.86 cpu_pct=133% max_rss_kb=759348
+PASS tests/world-academy-intake-prodigy.cjs (10 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 49656.922568
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49674.861161
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=58.13 system_s=5.43 wall_s=50.41 cpu_pct=126% max_rss_kb=3247856
+PASS tests/effets-simules-rejeu-main.cjs (50 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5544.359152
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5416.002187
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 4829.483313
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 9031.893004
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36355.69182
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=42.99 system_s=4.02 wall_s=36.88 cpu_pct=127% max_rss_kb=3666796
+PASS tests/rejeu-journal-accord.cjs (37 s)
+::endgroup::
+::group::tests/sauvegarde-idempotente.cjs
+TAP version 13
+# Subtest: Monde : export -> import -> export identique à la création (avant-saison, reprise)
+ok 1 - Monde : export -> import -> export identique à la création (avant-saison, reprise)
+  ---
+  duration_ms: 25990.224349
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26129.413639
+CD_CPU_PROFILE suite=tests/sauvegarde-idempotente.cjs user_s=29.59 system_s=3.05 wall_s=26.57 cpu_pct=122% max_rss_kb=2928588
+PASS tests/sauvegarde-idempotente.cjs (26 s)
+::endgroup::

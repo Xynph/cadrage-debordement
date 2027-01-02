@@ -1,0 +1,10 @@
+g7 c0 s4 sem. 5, 186 s
+g7 c0 s4 sem. 10, 377 s
+g7 c0 s4 sem. 15, 579 s
+g7 c0 s4 sem. 20, 786 s
+g7 c0 s4 sem. 25, 989 s
+g7 c0 s4 sem. 30, 1219 s
+g7 c0 s4 sem. 35, 1443 s
+g7 c0 s4 sem. 40, 1656 s
+g7 c0 s4 sem. 45, 1855 s
+graine 7 club 0 saison 4 : 33 min, confiance 91, renvois 0

@@ -1,0 +1,37 @@
+::group::tests/dettes-equilibre-monde.cjs
+TAP version 13
+# Subtest: objectif d’un club endetté : au moins l’équilibre et l’échéance, jamais moins ambitieux qu’avant
+ok 1 - objectif d’un club endetté : au moins l’équilibre et l’échéance, jamais moins ambitieux qu’avant
+  ---
+  duration_ms: 0.971488
+  type: 'test'
+  ...
+# Subtest: carrière Monde : le club endetté économise, le club du manager et les clubs sans dette ne changent pas
+ok 2 - carrière Monde : le club endetté économise, le club du manager et les clubs sans dette ne changent pas
+  ---
+  duration_ms: 19892.645721
+  type: 'test'
+  ...
+# Subtest: la règle suit la carrière : gardée à la reprise, jamais donnée à une carrière d’avant ; même monde à la création
+ok 3 - la règle suit la carrière : gardée à la reprise, jamais donnée à une carrière d’avant ; même monde à la création
+  ---
+  duration_ms: 53998.863852
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73902.149132
+CD_CPU_PROFILE suite=tests/dettes-equilibre-monde.cjs user_s=90.05 system_s=5.35 wall_s=74.90 cpu_pct=127% max_rss_kb=3259168
+PASS tests/dettes-equilibre-monde.cjs (75 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 119 marques, 2513 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.77 system_s=0.13 wall_s=1.73 cpu_pct=110% max_rss_kb=164916
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::

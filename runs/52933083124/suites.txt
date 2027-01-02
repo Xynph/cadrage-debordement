@@ -1,0 +1,10 @@
+tests/renfort-joker-qualifie.cjs
+tests/devis-renfort-signe-monde.cjs
+tests/salaires-joker-recalage-plafond.cjs
+tests/presse-arrivee.cjs
+tests/godot-apres-match.cjs
+tests/godot-renforts-signature.cjs
+tests/godot-presse-arrivee.cjs
+tests/jiff.cjs
+tests/native-press-invitations-monde.cjs
+tests/presse-blocages-conference.cjs

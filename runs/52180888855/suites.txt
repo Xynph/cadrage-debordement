@@ -1,0 +1,12 @@
+tests/serie-defaites.cjs
+tests/moral-vestiaire-resultats.cjs
+tests/defaite-recit.cjs
+tests/point-de-crise.cjs
+tests/vraies-decisions.cjs
+tests/journal-marques.cjs
+tests/gabi-repliques.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/godot-lettre-avis-gabi.cjs
+tests/godot-gabi-avis-varie.cjs
+tests/godot-defaite-recit.cjs

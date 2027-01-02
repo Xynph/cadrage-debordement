@@ -1,0 +1,4 @@
+OUBLIES-PETIT [nation-competitions (1280, 720)] ["Filtre_rencontres_tous « Toutes  42 » 11.7", "Filtre_rencontres_nous « France  6 » 11.7", "Filtre_rencontres_poules « Poules  36 » 11.7", "Filtre_rencontres_finales « Phases finales  6 » 11.7", "Filtre_rencontres_avenir « À jouer  30 » 11.7"]
+OUBLIES : 25 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

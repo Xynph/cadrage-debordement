@@ -1,0 +1,8 @@
+tests/godot-creation-passe.cjs
+tests/godot-carriere-fiche.cjs
+tests/passe-manager.cjs
+tests/diplomes-manager.cjs
+tests/passe-manager-mots.cjs
+tests/ci-shard-replay.cjs
+tests/espacements-echelle.cjs
+tests/native-press.cjs

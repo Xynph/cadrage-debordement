@@ -1,0 +1,201 @@
+::group::tests/godot-courrier-arbitre.cjs
+COURRIER_ARBITRE 461 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+ok 1 - Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+  ---
+  duration_ms: 85039.719674
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85045.39328
+CD_CPU_PROFILE suite=tests/godot-courrier-arbitre.cjs user_s=101.17 system_s=5.72 wall_s=85.07 cpu_pct=125% max_rss_kb=2010568
+PASS tests/godot-courrier-arbitre.cjs (85 s)
+::endgroup::
+::group::tests/godot-courrier-depart-suivi.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER DEPART SUIVI : 291 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+ok 1 - Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+  ---
+  duration_ms: 77750.229068
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77755.995473
+CD_CPU_PROFILE suite=tests/godot-courrier-depart-suivi.cjs user_s=86.35 system_s=5.45 wall_s=77.97 cpu_pct=117% max_rss_kb=2789516
+PASS tests/godot-courrier-depart-suivi.cjs (78 s)
+::endgroup::
+::group::tests/godot-tests-physiques.cjs
+TESTS_PHYSIQUES 51 controles, 0 echec(s)
+TAP version 13
+# Subtest: Tests physiques : sous-page, fiche Blessures, message du médecin (carrière Monde)
+ok 1 - Tests physiques : sous-page, fiche Blessures, message du médecin (carrière Monde)
+  ---
+  duration_ms: 217249.515651
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217257.142227
+CD_CPU_PROFILE suite=tests/godot-tests-physiques.cjs user_s=222.73 system_s=22.00 wall_s=217.79 cpu_pct=112% max_rss_kb=3032760
+PASS tests/godot-tests-physiques.cjs (218 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 60175.254832
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60182.836411
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=63.22 system_s=5.46 wall_s=60.74 cpu_pct=113% max_rss_kb=2671096
+PASS tests/godot-joker-medical.cjs (61 s)
+::endgroup::
+::group::tests/godot-courrier-replie.cjs
+TAP version 13
+# Subtest: Réception sobre : Tous, Non lus, À traiter, recherche, étiquettes et états des lignes
+ok 1 - Réception sobre : Tous, Non lus, À traiter, recherche, étiquettes et états des lignes
+  ---
+  duration_ms: 114312.554503
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114318.603952
+CD_CPU_PROFILE suite=tests/godot-courrier-replie.cjs user_s=138.18 system_s=7.50 wall_s=114.34 cpu_pct=127% max_rss_kb=2026308
+PASS tests/godot-courrier-replie.cjs (114 s)
+::endgroup::
+::group::tests/godot-reception-liste-a.cjs
+TAP version 13
+# Subtest: Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+ok 1 - Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+  ---
+  duration_ms: 58640.208937
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58646.277838
+CD_CPU_PROFILE suite=tests/godot-reception-liste-a.cjs user_s=69.77 system_s=4.12 wall_s=58.67 cpu_pct=125% max_rss_kb=2020316
+PASS tests/godot-reception-liste-a.cjs (59 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 52368.713809
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52374.529356
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=61.54 system_s=3.37 wall_s=52.40 cpu_pct=123% max_rss_kb=1856012
+PASS tests/godot-regle-courrier.cjs (52 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":951,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 36458.734291
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36464.425593
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=17.94 system_s=0.89 wall_s=36.49 cpu_pct=51% max_rss_kb=877184
+PASS tests/godot-recap-saison.cjs (37 s)
+::endgroup::
+::group::tests/godot-debuts-jeune.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUTS JEUNE : 122 contrôles, 0 échec(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DEBUTS JEUNE : 17 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+ok 1 - Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+  ---
+  duration_ms: 68717.320862
+  type: 'test'
+  ...
+# Subtest: Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club
+ok 2 - Débuts d’un jeune : au nouveau club, aucune fiche pour un jeune de l’ancien club
+  ---
+  duration_ms: 67636.701084
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136361.751079
+CD_CPU_PROFILE suite=tests/godot-debuts-jeune.cjs user_s=153.12 system_s=8.99 wall_s=136.58 cpu_pct=118% max_rss_kb=3261188
+PASS tests/godot-debuts-jeune.cjs (137 s)
+::endgroup::

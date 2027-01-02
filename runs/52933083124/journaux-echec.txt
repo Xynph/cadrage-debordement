@@ -1,0 +1,1 @@
+CD_APRES_MATCH_BILAN_CAPTURES=/home/runner/work/_temp/resultats/captures/detail

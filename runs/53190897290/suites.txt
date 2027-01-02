@@ -1,0 +1,9 @@
+tests/native-player-knowledge-worker.cjs
+tests/qualites-fourchette.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-tris-lettre.cjs
+tests/attributs-visibles.cjs
+tests/native-player-knowledge.cjs
+tests/godot-prospect-profile.cjs

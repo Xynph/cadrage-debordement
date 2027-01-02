@@ -1,0 +1,6 @@
+tests/godot-recrutement-base.cjs
+tests/marche-date-selections.cjs
+tests/semaine-rapide-monde.cjs
+tests/journal-marques.cjs
+tests/international-career.cjs
+tests/reactivite-projection-verification-direct.cjs

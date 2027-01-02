@@ -1,0 +1,21 @@
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1800 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 37187.886377
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37193.498242
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=42.22 system_s=3.27 wall_s=37.22 cpu_pct=122% max_rss_kb=1755096
+PASS tests/godot-fiche-joueur.cjs (37 s)
+::endgroup::

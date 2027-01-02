@@ -1,0 +1,9 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 397 vérifications
+
+Preuves Finances : /tmp/tmp.JBx0DqPde0/suite.oevgLh/cd-finances-ecran-z6LUA7
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=197.67 system_s=10.60 wall_s=211.52 cpu_pct=98% max_rss_kb=3024460
+PASS tests/godot-finances-ecran.cjs (211 s)
+::endgroup::

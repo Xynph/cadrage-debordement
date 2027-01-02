@@ -1,0 +1,148 @@
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 329 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 218690.768393
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218698.370905
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=262.27 system_s=16.28 wall_s=218.73 cpu_pct=127% max_rss_kb=1881724
+PASS tests/godot-apres-match-bilan.cjs (219 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=362.40 system_s=12.53 wall_s=305.36 cpu_pct=122% max_rss_kb=3285328
+PASS tests/reprise-journal-barrage-japon.cjs (305 s)
+::endgroup::
+::group::tests/native-press-worker.cjs
+Presse vrai worker intégré : effets, doublon, contexte, live, lecture pure, import/export, reprise et rollback disque PASS. Profils : /tmp/tmp.kNNXBKTmu5/suite.lqfHBb/cd-native-press-1XBFeT
+CD_CPU_PROFILE suite=tests/native-press-worker.cjs user_s=160.32 system_s=11.77 wall_s=142.96 cpu_pct=120% max_rss_kb=3091920
+PASS tests/native-press-worker.cjs (143 s)
+::endgroup::
+::group::tests/native-press-contextual.cjs
+Presse contextuelle : calendrier, résultat orienté, indisponibilité, effets et archives exactes PASS.
+CD_CPU_PROFILE suite=tests/native-press-contextual.cjs user_s=0.12 system_s=0.01 wall_s=0.12 cpu_pct=109% max_rss_kb=65216
+PASS tests/native-press-contextual.cjs (1 s)
+::endgroup::
+::group::tests/presse-derby-monde.cjs
+conférences ouvertes avant le derby : [{"date":"2026-08-31","moment":"arrivee","kind":"arrival"}]
+TAP version 13
+# Subtest: Presse : conférence de derby avant un derby, rien avant un match ordinaire
+ok 1 - Presse : conférence de derby avant un derby, rien avant un match ordinaire
+  ---
+  duration_ms: 212761.788057
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 212772.755473
+CD_CPU_PROFILE suite=tests/presse-derby-monde.cjs user_s=233.76 system_s=18.88 wall_s=213.48 cpu_pct=118% max_rss_kb=2957612
+PASS tests/presse-derby-monde.cjs (213 s)
+::endgroup::
+::group::tests/presse-calendrier-fm.cjs
+TAP version 13
+# Subtest: Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière
+ok 1 - Champ Rugby : une seule conférence avant le 1er match, pas d’après-match juste derrière
+  ---
+  duration_ms: 206962.464853
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 206971.394266
+CD_CPU_PROFILE suite=tests/presse-calendrier-fm.cjs user_s=225.11 system_s=19.83 wall_s=207.60 cpu_pct=117% max_rss_kb=2787756
+PASS tests/presse-calendrier-fm.cjs (208 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 127144.924117
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127153.070895
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=134.65 system_s=12.85 wall_s=127.71 cpu_pct=115% max_rss_kb=2697140
+PASS tests/godot-renforts-texte.cjs (127 s)
+::endgroup::
+::group::tests/presse-promesses-monde.cjs
+TAP version 13
+# Subtest: la conférence pose une question d’objectif facultative, avec vraisemblance et réactions
+ok 1 - la conférence pose une question d’objectif facultative, avec vraisemblance et réactions
+  ---
+  duration_ms: 20963.696573
+  type: 'test'
+  ...
+# Subtest: promesse tenue : supporters, direction et crédibilité (réputation du manager) progressent
+ok 2 - promesse tenue : supporters, direction et crédibilité (réputation du manager) progressent
+  ---
+  duration_ms: 27096.764672
+  type: 'test'
+  ...
+# Subtest: promesse irréaliste : presse et direction réagissent, puis la promesse ratée coûte cher
+ok 3 - promesse irréaliste : presse et direction réagissent, puis la promesse ratée coûte cher
+  ---
+  duration_ms: 57130.121982
+  type: 'test'
+  ...
+# Subtest: refuser de promettre : médias −1, question close pour la saison
+ok 4 - refuser de promettre : médias −1, question close pour la saison
+  ---
+  duration_ms: 29774.101697
+  type: 'test'
+  ...
+# Subtest: objectif du conseil : une promesse en dessous de sa place le froisse, sans créer d’objectif en double
+ok 5 - objectif du conseil : une promesse en dessous de sa place le froisse, sans créer d’objectif en double
+  ---
+  duration_ms: 32979.035312
+  type: 'test'
+  ...
+# Subtest: sauvegarde, rechargement et validateur
+ok 6 - sauvegarde, rechargement et validateur
+  ---
+  duration_ms: 36446.903188
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204425.313012
+CD_CPU_PROFILE suite=tests/presse-promesses-monde.cjs user_s=226.90 system_s=12.32 wall_s=206.27 cpu_pct=115% max_rss_kb=3061068
+PASS tests/presse-promesses-monde.cjs (207 s)
+::endgroup::

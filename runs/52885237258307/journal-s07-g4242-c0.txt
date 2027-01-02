@@ -1,0 +1,10 @@
+g4242 c0 s7 sem. 5, 275 s
+g4242 c0 s7 sem. 10, 510 s
+g4242 c0 s7 sem. 15, 761 s
+g4242 c0 s7 sem. 20, 1032 s
+g4242 c0 s7 sem. 25, 1283 s
+g4242 c0 s7 sem. 30, 1567 s
+g4242 c0 s7 sem. 35, 1836 s
+g4242 c0 s7 sem. 40, 2077 s
+g4242 c0 s7 sem. 45, 2308 s
+graine 4242 club 0 saison 7 : 40 min, confiance 95, renvois 1

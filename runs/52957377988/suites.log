@@ -1,0 +1,294 @@
+::group::tests/feuille-espoirs.cjs
+TAP version 13
+# Subtest: Nationale : sélection du staff complète la feuille avec le meilleur jeune apte, qui retourne au centre après la journée
+ok 1 - Nationale : sélection du staff complète la feuille avec le meilleur jeune apte, qui retourne au centre après la journée
+  ---
+  duration_ms: 72386.070182
+  type: 'test'
+  ...
+# Subtest: Le titulaire manquant est remplacé par le jeune : il joue, reçoit une note de match et de l’expérience
+ok 2 - Le titulaire manquant est remplacé par le jeune : il joue, reçoit une note de match et de l’expérience
+  ---
+  duration_ms: 68081.519753
+  type: 'test'
+  ...
+# Subtest: « Jouer à 22 » n’appelle aucun jeune ; sans jeune apte, la feuille reste à 22 ; choix manuel du jeune
+ok 3 - « Jouer à 22 » n’appelle aucun jeune ; sans jeune apte, la feuille reste à 22 ; choix manuel du jeune
+  ---
+  duration_ms: 103620.450607
+  type: 'test'
+  ...
+# Subtest: Règle JIFF : un jeune JIFF passe devant un jeune non JIFF de note proche quand la feuille est sous l’exigence
+ok 4 - Règle JIFF : un jeune JIFF passe devant un jeune non JIFF de note proche quand la feuille est sous l’exigence
+  ---
+  duration_ms: 79035.481273
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 323132.783344
+CD_CPU_PROFILE suite=tests/feuille-espoirs.cjs user_s=367.89 system_s=38.99 wall_s=324.03 cpu_pct=125% max_rss_kb=3351264
+PASS tests/feuille-espoirs.cjs (324 s)
+::endgroup::
+::group::tests/devis-renfort-signe-monde.cjs
+TAP version 13
+# Subtest: Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+ok 1 - Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+  ---
+  duration_ms: 22492.281274
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22497.004067
+CD_CPU_PROFILE suite=tests/devis-renfort-signe-monde.cjs user_s=26.29 system_s=1.94 wall_s=22.90 cpu_pct=123% max_rss_kb=2365168
+PASS tests/devis-renfort-signe-monde.cjs (23 s)
+::endgroup::
+::group::tests/renfort-joker-qualifie.cjs
+TAP version 13
+# Subtest: Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+ok 1 - Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+  ---
+  duration_ms: 37777.853491
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37782.78772
+CD_CPU_PROFILE suite=tests/renfort-joker-qualifie.cjs user_s=46.97 system_s=2.80 wall_s=38.18 cpu_pct=130% max_rss_kb=2736688
+PASS tests/renfort-joker-qualifie.cjs (38 s)
+::endgroup::
+::group::tests/renfort-premiere-ligne-japon.cjs
+ok renfort-premiere-ligne-japon : 68 +20, 69 +1, 70 +4, 71 +1, 72 +1, 73 +1, 74 +3, 75 +1, 76 +8, 77 +1, 78 +1, 79 +1
+CD_CPU_PROFILE suite=tests/renfort-premiere-ligne-japon.cjs user_s=18.33 system_s=0.55 wall_s=15.62 cpu_pct=120% max_rss_kb=661972
+PASS tests/renfort-premiere-ligne-japon.cjs (15 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=237.20 system_s=8.39 wall_s=190.97 cpu_pct=128% max_rss_kb=3277608
+PASS tests/reprise-journal-barrage-japon.cjs (191 s)
+::endgroup::
+::group::tests/feuille-fm-3.cjs
+TAP version 13
+# Subtest: Manuel, impasse : feuille vide non déclarée complète, rien n’est écrit, le jeune ne couvre que le poste impossible
+ok 1 - Manuel, impasse : feuille vide non déclarée complète, rien n’est écrit, le jeune ne couvre que le poste impossible
+  ---
+  duration_ms: 36061.971823
+  type: 'test'
+  ...
+# Subtest: Manuel, impasse partielle : le coup d’envoi refusé ne place aucun jeune ni n’envoie de message (simulation rapide intacte)
+ok 2 - Manuel, impasse partielle : le coup d’envoi refusé ne place aucun jeune ni n’envoie de message (simulation rapide intacte)
+  ---
+  duration_ms: 25722.802505
+  type: 'test'
+  ...
+# Subtest: Manuel → staff en cours de saison : le staff compose dès le choix
+ok 3 - Manuel → staff en cours de saison : le staff compose dès le choix
+  ---
+  duration_ms: 15772.162951
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77563.777773
+CD_CPU_PROFILE suite=tests/feuille-fm-3.cjs user_s=97.53 system_s=4.92 wall_s=78.01 cpu_pct=131% max_rss_kb=3558180
+PASS tests/feuille-fm-3.cjs (78 s)
+::endgroup::
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 105.97861
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 206.027891
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 101.852323
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 212.030771
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 206.213999
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 115.623764
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 212.94324
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 312.689347
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 3621.373831
+  type: 'test'
+  ...
+# Subtest: mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+ok 10 - mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+  ---
+  duration_ms: 121.243194
+  type: 'test'
+  ...
+# Subtest: même poste vide quatre semaines : une alerte, puis seulement les veilles
+ok 11 - même poste vide quatre semaines : une alerte, puis seulement les veilles
+  ---
+  duration_ms: 98.867926
+  type: 'test'
+  ...
+# Subtest: la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+ok 12 - la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+  ---
+  duration_ms: 1.101788
+  type: 'test'
+  ...
+# Subtest: match lointain : rien avant la dernière semaine
+ok 13 - match lointain : rien avant la dernière semaine
+  ---
+  duration_ms: 0.570027
+  type: 'test'
+  ...
+# Subtest: ligne de journal d’avant : rien n’est écrit
+ok 14 - ligne de journal d’avant : rien n’est écrit
+  ---
+  duration_ms: 0.414095
+  type: 'test'
+  ...
+# Subtest: la vraie carrière avance de la même façon avec et sans la mémoire
+ok 15 - la vraie carrière avance de la même façon avec et sans la mémoire
+  ---
+  duration_ms: 1066.698675
+  type: 'test'
+  ...
+# Subtest: « Continuer » suit la mémoire de la carrière
+ok 16 - « Continuer » suit la mémoire de la carrière
+  ---
+  duration_ms: 2.621657
+  type: 'test'
+  ...
+# Subtest: huit tournures par moment, toutes différentes, sans trou ni accord faux
+ok 17 - huit tournures par moment, toutes différentes, sans trou ni accord faux
+  ---
+  duration_ms: 0.83714
+  type: 'test'
+  ...
+# Subtest: rien n’a bougé : aucun bilan
+ok 18 - rien n’a bougé : aucun bilan
+  ---
+  duration_ms: 278.98982
+  type: 'test'
+  ...
+# Subtest: un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+ok 19 - un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+  ---
+  duration_ms: 12.701269
+  type: 'test'
+  ...
+# Subtest: blessé : jamais cité ; fatigue réelle seulement, une fois
+ok 20 - blessé : jamais cité ; fatigue réelle seulement, une fois
+  ---
+  duration_ms: 12.168883
+  type: 'test'
+  ...
+# Subtest: tournures : huit par cas, jamais deux fois de suite, sans trou
+ok 21 - tournures : huit par cas, jamais deux fois de suite, sans trou
+  ---
+  duration_ms: 768.619531
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7475.72795
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=40.31 system_s=1.84 wall_s=31.06 cpu_pct=135% max_rss_kb=2748228
+PASS tests/raisons-staff.cjs (31 s)
+::endgroup::
+::group::tests/delegue-composition-staff.cjs
+feuille confiée au staff : condition au coup d'envoi par journée : 97 96 98 93 94 97 98 97 96 97 ; moyenne 96.4 %
+alerte de fatigue à la journée 5 : 11 titulaire(s) sous 70 %, 11 conseil(s), 0 sans solution
+TAP version 13
+# Subtest: Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+ok 1 - Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+  ---
+  duration_ms: 266367.538968
+  type: 'test'
+  ...
+# Subtest: Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+ok 2 - Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+  ---
+  duration_ms: 82589.014044
+  type: 'test'
+  ...
+# Subtest: Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+ok 3 - Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+  ---
+  duration_ms: 51330.556765
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 400298.82643
+CD_CPU_PROFILE suite=tests/delegue-composition-staff.cjs user_s=462.35 system_s=25.79 wall_s=400.73 cpu_pct=121% max_rss_kb=3274704
+PASS tests/delegue-composition-staff.cjs (401 s)
+::endgroup::

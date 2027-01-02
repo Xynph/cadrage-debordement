@@ -1,0 +1,6 @@
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 12 → 12
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 12 (avant 16 et 6).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=50.11 system_s=1.41 wall_s=44.14 cpu_pct=116% max_rss_kb=1749648
+PASS tests/world-division-changee.cjs (44 s)
+::endgroup::

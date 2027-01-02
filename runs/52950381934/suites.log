@@ -1,0 +1,205 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=119
+Carrières partagées du lot : 119 s
+::group::tests/preparer-suite.cjs
+preparer-suite : ok
+CD_CPU_PROFILE suite=tests/preparer-suite.cjs user_s=216.62 system_s=12.14 wall_s=185.50 cpu_pct=123% max_rss_kb=3454340
+PASS tests/preparer-suite.cjs (186 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=373.02 system_s=12.76 wall_s=311.84 cpu_pct=123% max_rss_kb=3286920
+PASS tests/reprise-journal-barrage-japon.cjs (312 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 6.620966
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 12812.344917
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 12868.092338
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 42953.996298
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86252.686374
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=107.63 system_s=7.20 wall_s=86.86 cpu_pct=132% max_rss_kb=2444312
+PASS tests/sauvegarde-journal-monde.cjs (87 s)
+::endgroup::
+::group::tests/reactivite-projection-refus.cjs
+TAP version 13
+# Subtest: Commande refusée : réponse légère « rien n’a changé », même modèle reconstruit
+ok 1 - Commande refusée : réponse légère « rien n’a changé », même modèle reconstruit
+  ---
+  duration_ms: 22870.843146
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22877.79658
+CD_CPU_PROFILE suite=tests/reactivite-projection-refus.cjs user_s=27.32 system_s=1.79 wall_s=23.51 cpu_pct=123% max_rss_kb=2035788
+PASS tests/reactivite-projection-refus.cjs (23 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 179 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 85119.042592
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85126.263165
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=86.59 system_s=5.04 wall_s=85.74 cpu_pct=106% max_rss_kb=1866380
+PASS tests/godot-planificateur.cjs (86 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 80529.284663
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80536.831636
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=89.96 system_s=4.53 wall_s=80.57 cpu_pct=117% max_rss_kb=1746368
+PASS tests/godot-composition.cjs (80 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.rcqf30oc8v/suite.7WaYnO/cd-preparation-ecran-whsOxx
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=149.12 system_s=6.44 wall_s=168.07 cpu_pct=92% max_rss_kb=1786820
+PASS tests/godot-preparation-ecran.cjs (169 s)
+::endgroup::
+::group::tests/godot-historique-redimensionnement.cjs
+HISTORIQUE REDIMENSIONNEMENT : 27 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Navigation : redimensionner la fenêtre n'ajoute aucune étape d'historique
+ok 1 - Navigation : redimensionner la fenêtre n'ajoute aucune étape d'historique
+  ---
+  duration_ms: 52070.039648
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52077.743223
+CD_CPU_PROFILE suite=tests/godot-historique-redimensionnement.cjs user_s=47.66 system_s=2.69 wall_s=52.11 cpu_pct=96% max_rss_kb=1473888
+PASS tests/godot-historique-redimensionnement.cjs (52 s)
+::endgroup::
+::group::tests/godot-reader-history.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+READER HISTORY : 27 contrôles ; 0 échec(s)
+Preuves historique lecteurs : /tmp/tmp.rcqf30oc8v/suite.gA5xch/cd-reader-history-k5yfMb
+TAP version 13
+# Subtest: Lecteurs natifs : fenêtres exactes, chaîne modale et retour sans mutation
+ok 1 - Lecteurs natifs : fenêtres exactes, chaîne modale et retour sans mutation
+  ---
+  duration_ms: 159051.360328
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159058.237731
+CD_CPU_PROFILE suite=tests/godot-reader-history.cjs user_s=174.96 system_s=17.16 wall_s=159.09 cpu_pct=120% max_rss_kb=2801768
+PASS tests/godot-reader-history.cjs (159 s)
+::endgroup::
+::group::tests/world-composition-staff.cjs
+TAP version 13
+# Subtest: Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+ok 1 - Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+  ---
+  duration_ms: 15769.11307
+  type: 'test'
+  ...
+# Subtest: Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+ok 2 - Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+  ---
+  duration_ms: 56944.035318
+  type: 'test'
+  ...
+# Subtest: Monde : la composition du staff est déterministe
+ok 3 - Monde : la composition du staff est déterministe
+  ---
+  duration_ms: 30513.712175
+  type: 'test'
+  ...
+# Subtest: Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+ok 4 - Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+  ---
+  duration_ms: 22653.177309
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125890.439015
+CD_CPU_PROFILE suite=tests/world-composition-staff.cjs user_s=155.31 system_s=4.41 wall_s=126.65 cpu_pct=126% max_rss_kb=3395028
+PASS tests/world-composition-staff.cjs (126 s)
+::endgroup::

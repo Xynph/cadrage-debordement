@@ -1,0 +1,120 @@
+::group::tests/defis-depart.cjs
+douceur : Oyonnax Haut-Bugey XV (Top 6, Abordable), Montpellier Garrigues XV (Top 6, Abordable)
+defis-depart : ok (douceur:2, promu:2, nationale:3, petit-budget:3, geant:3)
+CD_CPU_PROFILE suite=tests/defis-depart.cjs user_s=31.67 system_s=1.78 wall_s=26.30 cpu_pct=127% max_rss_kb=1850900
+PASS tests/defis-depart.cjs (26 s)
+::endgroup::
+::group::tests/club-cree.cjs
+club-cree : ok
+CD_CPU_PROFILE suite=tests/club-cree.cjs user_s=493.90 system_s=21.32 wall_s=424.40 cpu_pct=121% max_rss_kb=3474440
+PASS tests/club-cree.cjs (425 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1343 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=249.60 system_s=11.92 wall_s=128.73 cpu_pct=203% max_rss_kb=2013648
+PASS tests/godot-gabi-guidage.cjs (128 s)
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 16 contrôles, 0 échecs, 3 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 48322.942085
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48330.460389
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=50.29 system_s=3.83 wall_s=48.36 cpu_pct=111% max_rss_kb=1703432
+PASS tests/godot-accueil-carrieres-sans-club.cjs (49 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 78144.954083
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    CREATION_DA {"checks":568,"failures":["Commande utilisable · CreationNext","Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause","Commande utilisable · CreationNext","Commande utilisable · CreationStart","Commande utilisable · CreationStart","Confirmation de remplacement ouverte une seule fois · clic bref (0)","Commande utilisable · CreationClub3","Commande utilisable · CreationClub3","Commande utilisable · CreationClub3"]}
+    FAIL: Commande utilisable · CreationNext
+    FAIL: Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause
+    FAIL: Commande utilisable · CreationNext
+    FAIL: Commande utilisable · CreationStart
+    FAIL: Commande utilisable · CreationStart
+    FAIL: Confirmation de remplacement ouverte une seule fois · clic bref (0)
+    FAIL: Commande utilisable · CreationClub3
+    FAIL: Commande utilisable · CreationClub3
+    FAIL: Commande utilisable · CreationClub3
+    
+    + actual - expected
+    
+    + [
+    +   'Commande utilisable · CreationNext',
+    +   "Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause",
+    +   'Commande utilisable · CreationNext',
+    +   'Commande utilisable · CreationStart',
+    +   'Commande utilisable · CreationStart',
+    +   'Confirmation de remplacement ouverte une seule fois · clic bref (0)',
+    +   'Commande utilisable · CreationClub3',
+    +   'Commande utilisable · CreationClub3',
+    +   'Commande utilisable · CreationClub3'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Commande utilisable · CreationNext'
+    1: "Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause"
+    2: 'Commande utilisable · CreationNext'
+    3: 'Commande utilisable · CreationStart'
+    4: 'Commande utilisable · CreationStart'
+    5: 'Confirmation de remplacement ouverte une seule fois · clic bref (0)'
+    6: 'Commande utilisable · CreationClub3'
+    7: 'Commande utilisable · CreationClub3'
+    8: 'Commande utilisable · CreationClub3'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78153.367209
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=62.90 system_s=2.95 wall_s=78.19 cpu_pct=84% max_rss_kb=1525724
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 78 s, limite 900s
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=104.12 system_s=54.74 wall_s=129.85 cpu_pct=122% max_rss_kb=1904552
+PASS tests/career-slots.cjs (130 s)
+::endgroup::

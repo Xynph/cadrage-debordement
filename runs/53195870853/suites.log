@@ -1,0 +1,563 @@
+::group::tests/godot-calendrier-da.cjs
+CALENDRIER DA : 134 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Classements : tableau et rendez-vous a droite, liens partout, aucune fenetre (carriere Monde)
+ok 1 - Classements : tableau et rendez-vous a droite, liens partout, aucune fenetre (carriere Monde)
+  ---
+  duration_ms: 41945.199488
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41952.942486
+CD_CPU_PROFILE suite=tests/godot-calendrier-da.cjs user_s=42.76 system_s=2.54 wall_s=41.99 cpu_pct=107% max_rss_kb=1474960
+PASS tests/godot-calendrier-da.cjs (42 s)
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 67579.78658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67587.277506
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=75.38 system_s=5.11 wall_s=67.62 cpu_pct=119% max_rss_kb=1915268
+PASS tests/godot-agenda-calendrier.cjs (67 s)
+::endgroup::
+::group::tests/godot-reception-lettre-a.cjs
+TAP version 13
+# Subtest: Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+ok 1 - Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+  ---
+  duration_ms: 50826.982761
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50834.831235
+CD_CPU_PROFILE suite=tests/godot-reception-lettre-a.cjs user_s=60.09 system_s=2.97 wall_s=50.86 cpu_pct=123% max_rss_kb=1741816
+PASS tests/godot-reception-lettre-a.cjs (51 s)
+::endgroup::
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 33 contrôles, 0 échecs
+Preuves réception : /tmp/tmp.BtkvkiUzhK/suite.BpXD5h/cd-reception-ui-DVqvU5
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 60456.808491
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60464.359137
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=64.03 system_s=5.40 wall_s=60.50 cpu_pct=114% max_rss_kb=1662088
+PASS tests/godot-immersive-reception.cjs (61 s)
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 9 prévus, 3 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites.
+MATIN arrivee · NOTE D’ARRIVÉE | Pose ton sac : voilà où on en est. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs. | Staff technique | Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés
+MATIN premier jour : 13 lettres
+MATIN 478 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 181011.179769
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181020.269717
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=209.80 system_s=11.76 wall_s=181.62 cpu_pct=121% max_rss_kb=2944200
+PASS tests/godot-courrier-matin.cjs (182 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 169 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 218193.227661
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218200.781856
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=453.17 system_s=21.59 wall_s=218.23 cpu_pct=217% max_rss_kb=2085788
+PASS tests/godot-bouton-rouge-courrier.cjs (218 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 58387.867299
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58395.424038
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=61.45 system_s=3.04 wall_s=58.43 cpu_pct=110% max_rss_kb=1558880
+PASS tests/godot-plancher-12px.cjs (59 s)
+::endgroup::
+::group::tests/godot-selections-robustesse.cjs
+TAP version 13
+# Subtest: Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+ok 1 - Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+  ---
+  duration_ms: 54658.833303
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54666.640058
+CD_CPU_PROFILE suite=tests/godot-selections-robustesse.cjs user_s=63.93 system_s=3.16 wall_s=54.70 cpu_pct=122% max_rss_kb=1834604
+PASS tests/godot-selections-robustesse.cjs (54 s)
+::endgroup::
+::group::tests/native-international-mail.cjs
+TAP version 13
+# Subtest: a new profile starting on the camp opening day immediately gets the call-up mail
+ok 1 - a new profile starting on the camp opening day immediately gets the call-up mail
+  ---
+  duration_ms: 52.249675
+  type: 'test'
+  ...
+# Subtest: international mail explains the camp and records the club return exactly once after reloading
+ok 2 - international mail explains the camp and records the club return exactly once after reloading
+  ---
+  duration_ms: 679.223558
+  type: 'test'
+  ...
+# Subtest: a closed club season retains the international date at the next opening after 2027
+ok 3 - a closed club season retains the international date at the next opening after 2027
+  ---
+  duration_ms: 151.425845
+  type: 'test'
+  ...
+# Subtest: the call-up mail ends on the same day as the camp window shown in Selections
+ok 4 - the call-up mail ends on the same day as the camp window shown in Selections
+  ---
+  duration_ms: 288.91606
+  type: 'test'
+  ...
+# Subtest: one call-up wave with several nations produces a single club mail listing every player
+ok 5 - one call-up wave with several nations produces a single club mail listing every player
+  ---
+  duration_ms: 11.731136
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+ok 6 - a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+  ---
+  duration_ms: 119.785135
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+ok 7 - a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+  ---
+  duration_ms: 330.490273
+  type: 'test'
+  ...
+# Subtest: French article and verb agreement for the 24 playable nations
+ok 8 - French article and verb agreement for the 24 playable nations
+  ---
+  duration_ms: 0.358921
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+ok 9 - an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+  ---
+  duration_ms: 91.703973
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+ok 10 - an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+  ---
+  duration_ms: 213.571789
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (ancien)
+ok 11 - a later offer from the same nation does not rewrite the archived letter (ancien)
+  ---
+  duration_ms: 25.49906
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (candidature)
+ok 12 - a later offer from the same nation does not rewrite the archived letter (candidature)
+  ---
+  duration_ms: 143.035056
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (ancien)
+ok 13 - an archived offer cannot take the current job for the same nation (ancien)
+  ---
+  duration_ms: 9.374159
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (candidature)
+ok 14 - an archived offer cannot take the current job for the same nation (candidature)
+  ---
+  duration_ms: 125.67064
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+ok 15 - choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+  ---
+  duration_ms: 6.472844
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+ok 16 - choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+  ---
+  duration_ms: 112.54175
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (ancien)
+ok 17 - an accepted letter stays spent after taking another open national post (ancien)
+  ---
+  duration_ms: 31.970662
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (candidature)
+ok 18 - an accepted letter stays spent after taking another open national post (candidature)
+  ---
+  duration_ms: 141.940412
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2548.964241
+CD_CPU_PROFILE suite=tests/native-international-mail.cjs user_s=3.22 system_s=0.10 wall_s=2.62 cpu_pct=127% max_rss_kb=126912
+PASS tests/native-international-mail.cjs (3 s)
+::endgroup::
+::group::tests/finitions-renvoi.cjs
+TAP version 13
+# Subtest: poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+ok 1 - poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+  ---
+  duration_ms: 12797.219725
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+ok 2 - pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+  ---
+  duration_ms: 1060.97452
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+ok 3 - pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+  ---
+  duration_ms: 147.698503
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+ok 4 - nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+  ---
+  duration_ms: 1011.895864
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+ok 5 - pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+  ---
+  duration_ms: 148.968655
+  type: 'test'
+  ...
+# Subtest: même club : pré-contrat inchangé
+ok 6 - même club : pré-contrat inchangé
+  ---
+  duration_ms: 109.017463
+  type: 'test'
+  ...
+# Subtest: nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+ok 7 - nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+  ---
+  duration_ms: 4422.582364
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+ok 8 - nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+  ---
+  duration_ms: 4326.255858
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+ok 9 - nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+  ---
+  duration_ms: 2145.022937
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+ok 10 - nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+  ---
+  duration_ms: 3443.929613
+  type: 'test'
+  ...
+# Subtest: sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre
+ok 11 - sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre
+  ---
+  duration_ms: 34573.381945
+  type: 'test'
+  ...
+# Subtest: Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+ok 12 - Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+  ---
+  duration_ms: 135635.553388
+  type: 'test'
+  ...
+# Subtest: préparation : été passé sans club
+ok 13 - préparation : été passé sans club
+  ---
+  duration_ms: 56850.110314
+  type: 'test'
+  ...
+# Subtest: prise de poste : aucune décision périmée demandée, « Continuer » repart, le staff a choisi
+ok 14 - prise de poste : aucune décision périmée demandée, « Continuer » repart, le staff a choisi
+  ---
+  duration_ms: 8947.800932
+  type: 'test'
+  ...
+# Subtest: carrière déjà dans cet état : « Jour suivant » et la délégation de l’été passent
+ok 15 - carrière déjà dans cet état : « Jour suivant » et la délégation de l’été passent
+  ---
+  duration_ms: 13203.513233
+  type: 'test'
+  ...
+# Subtest: poste accepté en semaine, pris le lundi pendant « Continuer » : pas d’arrêt sur une décision périmée
+ok 16 - poste accepté en semaine, pris le lundi pendant « Continuer » : pas d’arrêt sur une décision périmée
+  ---
+  duration_ms: 21570.767964
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 300643.867634
+CD_CPU_PROFILE suite=tests/finitions-renvoi.cjs user_s=366.53 system_s=25.01 wall_s=316.82 cpu_pct=123% max_rss_kb=4151532
+PASS tests/finitions-renvoi.cjs (317 s)
+::endgroup::
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 81.231635
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 168798.960631
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 24676.165986
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 30233.927514
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 37789.527948
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 37950.071987
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 91621.018978
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 21783.744628
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 15888.751592
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 428885.499021
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=495.01 system_s=33.67 wall_s=429.65 cpu_pct=123% max_rss_kb=3624672
+PASS tests/selection-direct.cjs (429 s)
+::endgroup::
+::group::tests/selectionneur-seul-arrets.cjs
+TAP version 13
+# Subtest: chaque affaire du club arrête le manager du club, jamais le sélectionneur sans club
+ok 1 - chaque affaire du club arrête le manager du club, jamais le sélectionneur sans club
+  ---
+  duration_ms: 5.065634
+  type: 'test'
+  ...
+# Subtest: sa sélection et le calendrier de la saison l’arrêtent toujours
+ok 2 - sa sélection et le calendrier de la saison l’arrêtent toujours
+  ---
+  duration_ms: 0.348812
+  type: 'test'
+  ...
+# Subtest: vraie carrière : de juillet à novembre, aucun arrêt pour le club de fond
+ok 3 - vraie carrière : de juillet à novembre, aucun arrêt pour le club de fond
+  ---
+  duration_ms: 204591.272284
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204606.643261
+CD_CPU_PROFILE suite=tests/selectionneur-seul-arrets.cjs user_s=227.01 system_s=6.41 wall_s=205.27 cpu_pct=113% max_rss_kb=2687816
+PASS tests/selectionneur-seul-arrets.cjs (206 s)
+::endgroup::
+::group::tests/international-avant-saison.cjs
+Avant-saison internationale : rien de futur affiché, tout réapparaît à sa date, sauvegarde inchangée.
+CD_CPU_PROFILE suite=tests/international-avant-saison.cjs user_s=67.91 system_s=8.43 wall_s=62.23 cpu_pct=122% max_rss_kb=3106536
+PASS tests/international-avant-saison.cjs (62 s)
+::endgroup::
+::group::tests/boutons-fermes.cjs
+TAP version 13
+# Subtest: Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+ok 1 - Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+  ---
+  duration_ms: 1.943976
+  type: 'test'
+  ...
+# Subtest: Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+ok 2 - Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+  ---
+  duration_ms: 212.572285
+  type: 'test'
+  ...
+# Subtest: Les clés passées au composant existent dans le vocabulaire commun
+ok 3 - Les clés passées au composant existent dans le vocabulaire commun
+  ---
+  duration_ms: 91.376657
+  type: 'test'
+  ...
+# Subtest: Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+ok 4 - Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+  ---
+  duration_ms: 0.445253
+  type: 'test'
+  ...
+# Subtest: Aucune raison écrite ne disparaît (nombre par fichier)
+ok 5 - Aucune raison écrite ne disparaît (nombre par fichier)
+  ---
+  duration_ms: 82.869385
+  type: 'test'
+  ...
+# Subtest: Une pilule fermable porte sa raison
+ok 6 - Une pilule fermable porte sa raison
+  ---
+  duration_ms: 70.522964
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 472.803271
+CD_CPU_PROFILE suite=tests/boutons-fermes.cjs user_s=0.51 system_s=0.06 wall_s=0.51 cpu_pct=114% max_rss_kb=78216
+PASS tests/boutons-fermes.cjs (1 s)
+::endgroup::

@@ -1,0 +1,3 @@
+== preparer (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: snapshot : Simulation rapide arrêtée par un échec précédent : rouvre la carrière.

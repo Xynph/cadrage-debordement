@@ -1,0 +1,3 @@
+== suites (17) (code 1)
+AssertionError [ERR_ASSERTION]: le promu recrute
+::error file=tests/world-division-changee.cjs::Godot : ECHEC (1), durée 55 s, limite 900s

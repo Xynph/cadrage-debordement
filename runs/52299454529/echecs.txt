@@ -1,0 +1,8 @@
+== suites (10) (code 1)
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  name: 'AssertionError'
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 719 s, limite 900s
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).

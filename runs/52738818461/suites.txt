@@ -1,0 +1,10 @@
+tests/godot-mesure-courrier-temp.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-continuer.cjs
+tests/continuer-courrier.cjs
+tests/courrier-classe.cjs
+tests/club-mail.cjs
+tests/courrier-routine-variete.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/meteo-veille.cjs

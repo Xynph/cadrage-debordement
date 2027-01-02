@@ -1,0 +1,7 @@
+tests/precontrat-place-saison-suivante.cjs
+tests/selectionneur-seul-arrets.cjs
+tests/marche-date-selections.cjs
+tests/reactivite-projection-verification-semaines.cjs
+tests/prolongations-staff-groupe-complet.cjs
+tests/selection-direct-seul-ete.cjs
+tests/recap-attente-selection.cjs

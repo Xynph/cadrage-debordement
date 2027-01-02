@@ -1,0 +1,168 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=44
+Carrières partagées du lot : 44 s
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.834796
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.786438
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.113082
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.269489
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 146898.003142
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146908.752191
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=170.99 system_s=8.52 wall_s=147.30 cpu_pct=121% max_rss_kb=2958048
+PASS tests/courrier-classe.cjs (147 s)
+::endgroup::
+::group::tests/godot-retouches-coherence.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE fiche_club
+PHASE gabi
+PHASE finances
+PHASE calendrier
+PHASE delegation_a_22
+DIAG import : vacant=17 next=true jour=2026-08-21 reduced={ "size": 22.0, "vacantNumber": 17.0 } valid=false
+RETOUCHES COHERENCE 188 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-retouches-coherence.cjs user_s=47.37 system_s=3.25 wall_s=43.03 cpu_pct=117% max_rss_kb=1956816
+PASS tests/godot-retouches-coherence.cjs (43 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 49162.758597
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49169.833727
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=54.73 system_s=3.88 wall_s=49.56 cpu_pct=118% max_rss_kb=2673976
+PASS tests/godot-joker-medical.cjs (50 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=160.87 system_s=11.08 wall_s=139.78 cpu_pct=123% max_rss_kb=2999296
+PASS tests/godot-delegue-composition.cjs (139 s)
+::endgroup::
+::group::tests/deepen-analytics-real-ui.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+Analyses vraie application : 211 contrôles, 0 échecs.
+
+Preuves analyses vraie application : /tmp/tmp.Y1iqil4EAI/suite.0XVOt4/cd-analytics-app-fEZfrF
+TAP version 13
+# Subtest: Analyses : vraie application, activation, rencontre, lecture et reprise
+ok 1 - Analyses : vraie application, activation, rencontre, lecture et reprise
+  ---
+  duration_ms: 111124.706095
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111129.235257
+CD_CPU_PROFILE suite=tests/deepen-analytics-real-ui.cjs user_s=134.87 system_s=10.33 wall_s=111.15 cpu_pct=130% max_rss_kb=1981376
+PASS tests/deepen-analytics-real-ui.cjs (112 s)
+::endgroup::

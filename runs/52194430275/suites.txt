@@ -1,0 +1,10 @@
+tests/raisons-staff.cjs
+tests/avis-staff-feuille.cjs
+tests/godot-avis-staff.cjs
+tests/godot-composition.cjs
+tests/godot-composition-designations.cjs
+tests/godot-delegue-composition.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/world-composition-staff.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs

@@ -1,0 +1,1 @@
+Suite godot-gestion-carnet EXCLUE, non exécutée (ancien mode de carrière)

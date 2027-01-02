@@ -1,0 +1,107 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 50106.820644
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50115.131234
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=47.42 system_s=2.92 wall_s=50.15 cpu_pct=100% max_rss_kb=1620032
+PASS tests/godot-enveloppe-lettre.cjs (50 s)
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 11360.979613
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11367.777073
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=10.62 system_s=0.75 wall_s=11.40 cpu_pct=99% max_rss_kb=833992
+PASS tests/godot-arrivee-groupe.cjs (12 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 737 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 76443.038521
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76450.384547
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=66.33 system_s=2.88 wall_s=76.48 cpu_pct=90% max_rss_kb=1596484
+PASS tests/godot-courrier-arrivee.cjs (76 s)
+::endgroup::
+::group::tests/godot-soundscape06.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Readonly Windows non applicable sur cet OS ; aucun succès Windows revendiqué.
+SOUNDS_DUMMY_CHECKS {"checks":83,"driver":"Dummy","failures":[]}
+
+Preuves Dummy : /tmp/tmp.1hdj1P0AWI/suite.eCEDa0/cd-soundscape06-é XTiQ31
+TAP version 13
+# Subtest: Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+ok 1 - Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+  ---
+  duration_ms: 2064.972234
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2071.867213
+CD_CPU_PROFILE suite=tests/godot-soundscape06.cjs user_s=0.67 system_s=0.14 wall_s=2.11 cpu_pct=38% max_rss_kb=118360
+PASS tests/godot-soundscape06.cjs (2 s)
+::endgroup::
+::group::tests/sons-enveloppe.cjs
+TAP version 13
+# Subtest: Sons de l’enveloppe : reproductibles, doux, bornés
+ok 1 - Sons de l’enveloppe : reproductibles, doux, bornés
+  ---
+  duration_ms: 265.893505
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 272.549196
+CD_CPU_PROFILE suite=tests/sons-enveloppe.cjs user_s=0.38 system_s=0.04 wall_s=0.31 cpu_pct=138% max_rss_kb=78840
+PASS tests/sons-enveloppe.cjs (0 s)
+::endgroup::

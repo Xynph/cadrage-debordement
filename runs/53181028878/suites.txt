@@ -1,0 +1,10 @@
+tests/godot-defauts-1280.cjs
+tests/godot-alternance-partout.cjs
+tests/godot-formation-da.cjs
+tests/godot-club-da.cjs
+tests/godot-attributs-staff.cjs
+tests/godot-staff-reponse-contrat.cjs
+tests/godot-coque-commune.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-club-organigramme.cjs

@@ -1,0 +1,3692 @@
+{
+  "attente": "figee",
+  "audio": "Dummy",
+  "carte": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "chrono": [
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Alder Fen XV a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 0.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception.",
+        "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 5.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+        "0' Fraser BUSH (MBR) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "penalty",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Pénalité pour Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 5.0,
+        "horloge": "1′",
+        "i": 5.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 6,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Avantage terminé : bénéfice réel obtenu."
+      },
+      "direct": {
+        "borne": 7.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 7,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+        "1' Mains au sol dans le ruck pour AFN : pénalité pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 2,
+        "index": -1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 16.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 16.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 16.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 17.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 17.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 17.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 17.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Avantage sur en-avant pour AFN."
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 0.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' MBR commet un en-avant.",
+        "1' Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 7.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "hand-fault",
+        "nb": 1,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Meadowbridge Rovers",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 7
+      },
+      "s": 18.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 18.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 18.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 18.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 19.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 19.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 19.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 3.0,
+        "text": "Torquil TURNBULL (MBR) joue vite le coup franc ; Torquil TUR"
+      },
+      "direct": {
+        "borne": 14.0,
+        "horloge": "3′",
+        "horlogeMontree": "3′",
+        "possession": 0.0
+      },
+      "faits_moteur": 14,
+      "horloge": "3′",
+      "image": 1,
+      "journal": [
+        "3' AFN commet un en-avant.",
+        "2' MBR commet un en-avant."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 3,
+      "plan": {
+        "fin": 13.0,
+        "horloge": "3′",
+        "i": 9.0,
+        "kind": "hand-fault",
+        "nb": 4,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "En-avant — Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 9
+      },
+      "s": 20.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 10,
+        "min": 3.0
+      }
+    }
+  ],
+  "decor": {
+    "images": 603,
+    "mesures": [
+      {
+        "appels": 297,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 200.8,
+        "p95_ms": 206.7,
+        "qualite": "economy",
+        "triangles": 406241,
+        "triangles_ombre": 0,
+        "vue": "large"
+      },
+      {
+        "appels": 717,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 405.4,
+        "p95_ms": 411.6,
+        "qualite": "detail",
+        "triangles": 432938,
+        "triangles_ombre": 163740,
+        "vue": "large"
+      },
+      {
+        "appels": 562,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 239.1,
+        "p95_ms": 244.4,
+        "qualite": "economy",
+        "triangles": 409815,
+        "triangles_ombre": 0,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 1091,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 454.4,
+        "p95_ms": 460.6,
+        "qualite": "detail",
+        "triangles": 428844,
+        "triangles_ombre": 103088,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 439,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 216.5,
+        "p95_ms": 223.3,
+        "qualite": "economy",
+        "triangles": 419802,
+        "triangles_ombre": 0,
+        "vue": "sortie"
+      },
+      {
+        "appels": 868,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 440.7,
+        "p95_ms": 448.1,
+        "qualite": "detail",
+        "triangles": 453029,
+        "triangles_ombre": 131997,
+        "vue": "sortie"
+      }
+    ],
+    "proches_m": {
+      "abri": 11.1999950408936,
+      "ballon_drapeau": 14.0937805175781,
+      "drapeau": 6.0,
+      "poteau": 12.3223371505737
+    },
+    "secondes_3d": 20.0,
+    "traversees": []
+  },
+  "duree_reelle_s": 455.7,
+  "duree_s": 20.2,
+  "equipes": [
+    "Meadowbridge Rovers",
+    "Alder Fen XV"
+  ],
+  "fenetre": {
+    "mode": 0,
+    "taille": [
+      1280,
+      720
+    ]
+  },
+  "images": [
+    {
+      "affichage": {
+        "dernier_fait_moteur": {
+          "kind": "",
+          "min": 0.0,
+          "text": "Fraser BUSH (MBR) récupère le ballon à la réception."
+        },
+        "direct": {
+          "borne": 3.0,
+          "horloge": "0′",
+          "horlogeMontree": "0′",
+          "possession": 0.0
+        },
+        "faits_moteur": 3,
+        "horloge": "0′",
+        "journal": [
+          "0' Monty ABBOTT (AFN) effectue le coup d’envoi."
+        ],
+        "journal_visible": true,
+        "minute_moteur": 0,
+        "plan": {
+          "fin": 2.0,
+          "horloge": "0′",
+          "i": 1.0,
+          "kind": "kickoff",
+          "nb": 2,
+          "possession": 1.0
+        },
+        "porteur_3d": -1,
+        "possession": "Alder Fen XV a le ballon dans le camp adverse",
+        "regie": {
+          "etat": 1,
+          "index": 0,
+          "loi": false,
+          "phase": "jeu",
+          "retenu": false,
+          "vus": 0
+        },
+        "score": "0 — 0",
+        "tiroir": {
+          "faits": 2,
+          "min": 0.0
+        }
+      },
+      "etat": "temps_fort",
+      "fichier": "image-0001.png",
+      "foule": {
+        "debout": 2.0,
+        "intensite": 0.22,
+        "sons": []
+      },
+      "luminance": 0.244,
+      "mention_ralenti": false,
+      "minute": 0,
+      "moment": "",
+      "ralenti": false,
+      "score": [
+        0.0,
+        0.0
+      ],
+      "secondes": 0.0
+    }
+  ],
+  "images_par_seconde_reelles": 1.3,
+  "images_ralenti": 0,
+  "images_rendues": 609,
+  "legendes": [
+    {
+      "ecart_ms": 0,
+      "horloge": "0′",
+      "image_s": 0.0,
+      "kind": "kickoff",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Monty ABBOTT (AFN) effectue le coup d’envoi.",
+      "texte_s": 0.0
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "0′",
+      "image_s": 2.27,
+      "kind": "reception",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Fraser BUSH (MBR) récupère le ballon à la réception.",
+      "texte_s": 2.27
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "1′",
+      "image_s": 5.83,
+      "kind": "penalty",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Mains au sol dans le ruck pour AFN : pénalité pour MBR.",
+      "texte_s": 5.83
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "1′",
+      "image_s": 8.43,
+      "kind": "carry",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Anthony WAKEFIELD avance de 27 mètres avant le plaquage sur une séquence de jeu au large.",
+      "texte_s": 8.43
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "2′",
+      "image_s": 16.03,
+      "kind": "hand-fault",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "MBR commet un en-avant.",
+      "texte_s": 16.03
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "3′",
+      "image_s": 18.2,
+      "kind": "hand-fault",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "AFN commet un en-avant.",
+      "texte_s": 18.2
+    }
+  ],
+  "minute": 3,
+  "moments": [],
+  "noires": 0,
+  "options": {
+    "attente": "figee",
+    "cadence": 60.0,
+    "cadence_moments": 60.0,
+    "camera": "tv",
+    "duree_max": 400.0,
+    "minutes": 0,
+    "niveau": "integral",
+    "taille": [
+      1280,
+      720
+    ]
+  },
+  "pas_fixe": 30,
+  "pelouse": {
+    "episodes": 0,
+    "images_3d": 609,
+    "pelouse_vide": 0,
+    "pires": []
+  },
+  "pilote": "opengl3",
+  "ralentis": [],
+  "score": [
+    0.0,
+    0.0
+  ],
+  "termine": false
+}

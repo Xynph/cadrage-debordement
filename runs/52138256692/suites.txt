@@ -1,0 +1,14 @@
+tests/godot-match-temps-forts.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-pelouse-vide.cjs
+tests/godot-match-liaison-monde.cjs
+tests/godot-match-verdict-monde.cjs
+tests/godot-match-2d-seul.cjs
+tests/godot-match-complet-regression.cjs
+tests/godot-match-direct-da.cjs
+tests/godot-match-stats-direct.cjs
+tests/godot-match-score-essai.cjs
+tests/godot-match-arrets-ecran.cjs
+tests/godot-match-echantillon.cjs
+tests/godot-match-foule.cjs
+tests/godot-match-en-but-libelles.cjs

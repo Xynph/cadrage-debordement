@@ -1,0 +1,4 @@
+tests/ci-shard-replay.cjs
+tests/godot-ce-soir.cjs
+tests/godot-banc-2d.cjs
+tests/godot-gabi-variete.cjs

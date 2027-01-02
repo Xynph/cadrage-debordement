@@ -1,0 +1,10 @@
+g7 c29 s10 sem. 5, 187 s
+g7 c29 s10 sem. 10, 375 s
+g7 c29 s10 sem. 15, 567 s
+g7 c29 s10 sem. 20, 773 s
+g7 c29 s10 sem. 25, 978 s
+g7 c29 s10 sem. 30, 1193 s
+g7 c29 s10 sem. 35, 1415 s
+g7 c29 s10 sem. 40, 1631 s
+g7 c29 s10 sem. 45, 1799 s
+graine 7 club 29 saison 10 : 32 min, confiance 39, renvois 2

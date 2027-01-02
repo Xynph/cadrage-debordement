@@ -1,0 +1,6 @@
+Suite club-budget EXCLUE, non exécutée (ancien mode de carrière)
+== suites (14) (code 1)
+not ok 5 - Journal : création rejouée avec la règle après une coupure
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/poids-leviers.cjs::Godot : ECHEC (1), durée 61 s, limite 900s
+::error file=tests/native-club-strategy.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

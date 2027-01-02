@@ -1,0 +1,7 @@
+REVUE prise preparation route=Préparation
+REVUE prise reprise-date route=Préparation
+REVUE prise reprise-amicaux route=Préparation
+REVUE prise reprise-stage route=Préparation
+REVUE : 4 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

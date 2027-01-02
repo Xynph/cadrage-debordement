@@ -1,0 +1,1 @@
+{"etat":"g7-c29-s3.br","jours":14,"depuis":"2028-10-05","appuis":17,"genres":{"info:veille":2,"match":2,"info:lendemain":2,"rendez_vous":3,"info:courrier":6,"conversation":2},"medianeMs":2578,"maxMs":10840,"exportOctets":22588010,"refus":[]}

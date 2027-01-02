@@ -1,0 +1,8 @@
+tests/billetterie-staff-reels.cjs
+tests/conversations-staff.cjs
+tests/responsabilites.cjs
+tests/native-academy-potential.cjs
+tests/staff-medical-ete.cjs
+tests/staff-negociation.cjs
+tests/reprise-journal-roles-staff.cjs
+tests/entrainement-cible.cjs

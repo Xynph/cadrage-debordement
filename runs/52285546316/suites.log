@@ -1,0 +1,71 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=109
+Carrières partagées du lot : 109 s
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1343 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=259.09 system_s=12.24 wall_s=133.57 cpu_pct=203% max_rss_kb=1938252
+PASS tests/godot-gabi-guidage.cjs (133 s)
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2103 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 139464.219261
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139471.166585
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=161.80 system_s=11.97 wall_s=139.50 cpu_pct=124% max_rss_kb=2023920
+PASS tests/godot-amicaux-choix.cjs (140 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 152.3193), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 168.4271), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.98126), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 190.643), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 210.7493), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 54.16404), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 228.9326), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 253.0388), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 65.30257), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.ENLeqCzSkv/suite.vBExVa/cd-preparation-tabs-DW7O2W
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=102.02 system_s=8.74 wall_s=95.78 cpu_pct=115% max_rss_kb=2033784
+PASS tests/godot-preparation-tabs.cjs (96 s)
+::endgroup::
+::group::tests/godot-amicaux-calendrier.cjs
+AMICAUX À L'ÉCRAN : 131 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+ok 1 - Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+  ---
+  duration_ms: 65936.924661
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65944.659043
+CD_CPU_PROFILE suite=tests/godot-amicaux-calendrier.cjs user_s=77.68 system_s=5.66 wall_s=65.98 cpu_pct=126% max_rss_kb=1789892
+PASS tests/godot-amicaux-calendrier.cjs (66 s)
+::endgroup::

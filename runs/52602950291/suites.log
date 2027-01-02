@@ -1,0 +1,303 @@
+::group::tests/elite-stable.cjs
+TAP version 13
+# Subtest: Un point de niveau vaut un point de note, jusqu’au sommet
+ok 1 - Un point de niveau vaut un point de note, jusqu’au sommet
+  ---
+  duration_ms: 9666.899963
+  type: 'test'
+  ...
+# Subtest: Rien ne change pour un joueur loin du plafond
+ok 2 - Rien ne change pour un joueur loin du plafond
+  ---
+  duration_ms: 9462.269853
+  type: 'test'
+  ...
+# Subtest: Les derniers points sont plus longs à partir de 88, pas en dessous
+ok 3 - Les derniers points sont plus longs à partir de 88, pas en dessous
+  ---
+  duration_ms: 0.966776
+  type: 'test'
+  ...
+# Subtest: Plus de pépites dans les centres des grands championnats, aucune de plus ailleurs
+ok 4 - Plus de pépites dans les centres des grands championnats, aucune de plus ailleurs
+  ---
+  duration_ms: 3583.35904
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30245.885053
+CD_CPU_PROFILE suite=tests/elite-stable.cjs user_s=34.24 system_s=0.50 wall_s=31.83 cpu_pct=109% max_rss_kb=660584
+PASS tests/elite-stable.cjs (32 s)
+::endgroup::
+::group::tests/declin-reste-note.cjs
+TAP version 13
+# Subtest: Le déclin de 30 à 33 ans se cumule au lieu d’être effacé par l’arrondi
+ok 1 - Le déclin de 30 à 33 ans se cumule au lieu d’être effacé par l’arrondi
+  ---
+  duration_ms: 9455.487469
+  type: 'test'
+  ...
+# Subtest: Courbe d’âge : les 21-26 ans progressent moins vite et le déclin de 30 à 33 ans se voit
+ok 2 - Courbe d’âge : les 21-26 ans progressent moins vite et le déclin de 30 à 33 ans se voit
+  ---
+  duration_ms: 9329.861748
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18790.661108
+CD_CPU_PROFILE suite=tests/declin-reste-note.cjs user_s=24.81 system_s=0.78 wall_s=19.16 cpu_pct=133% max_rss_kb=1102884
+PASS tests/declin-reste-note.cjs (19 s)
+::endgroup::
+::group::tests/releve-qualites.cjs
+TAP version 13
+# Subtest: carrière neuve : un premier relevé pour chaque joueur, au mois de la création
+ok 1 - carrière neuve : un premier relevé pour chaque joueur, au mois de la création
+  ---
+  duration_ms: 631.393056
+  type: 'test'
+  ...
+# Subtest: fenêtre de 12 mois glissants, mois manqué vide, valeurs exactes au dixième
+ok 2 - fenêtre de 12 mois glissants, mois manqué vide, valeurs exactes au dixième
+  ---
+  duration_ms: 2.629628
+  type: 'test'
+  ...
+# Subtest: un mois de jeu ajoute un relevé ; ancienne sauvegarde : courbe qui commence au chargement
+ok 3 - un mois de jeu ajoute un relevé ; ancienne sauvegarde : courbe qui commence au chargement
+  ---
+  duration_ms: 18976.585862
+  type: 'test'
+  ...
+# Subtest: relevé illisible refusé par la validation
+ok 4 - relevé illisible refusé par la validation
+  ---
+  duration_ms: 666.975101
+  type: 'test'
+  ...
+# Subtest: progression étalée : le gain de niveau arrive dans les qualités semaine après semaine, même total
+ok 5 - progression étalée : le gain de niveau arrive dans les qualités semaine après semaine, même total
+  ---
+  duration_ms: 3.983021
+  type: 'test'
+  ...
+# Subtest: déclin de l’âge étalé : même total qu’à la transition d’avant, sans chute d’un coup
+ok 6 - déclin de l’âge étalé : même total qu’à la transition d’avant, sans chute d’un coup
+  ---
+  duration_ms: 4.820927
+  type: 'test'
+  ...
+# Subtest: une saison jouée garde une carrière valide et des sauvegardes relisibles
+ok 7 - une saison jouée garde une carrière valide et des sauvegardes relisibles
+  ---
+  duration_ms: 30116.763425
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50416.999967
+CD_CPU_PROFILE suite=tests/releve-qualites.cjs user_s=71.56 system_s=2.48 wall_s=60.13 cpu_pct=123% max_rss_kb=2755204
+PASS tests/releve-qualites.cjs (60 s)
+::endgroup::
+::group::tests/entrainement-cible.cjs
+TAP version 13
+# Subtest: chaque séance a son groupe de qualités ; le jeu au pied touche à peine les avants, la récupération rien
+ok 1 - chaque séance a son groupe de qualités ; le jeu au pied touche à peine les avants, la récupération rien
+  ---
+  duration_ms: 1.196631
+  type: 'test'
+  ...
+# Subtest: poids de la semaine : séances du programme, poste et rôle ; le reste presque immobile
+ok 2 - poids de la semaine : séances du programme, poste et rôle ; le reste presque immobile
+  ---
+  duration_ms: 1.723705
+  type: 'test'
+  ...
+# Subtest: rôle de jeu de la fiche : même table que l’écran ; un Plaqueur et un Gratteur ne progressent pas pareil
+ok 3 - rôle de jeu de la fiche : même table que l’écran ; un Plaqueur et un Gratteur ne progressent pas pareil
+  ---
+  duration_ms: 1.584876
+  type: 'test'
+  ...
+# Subtest: relevé chaque semaine : 5 semaines glissantes, référence d’il y a 4 semaines
+ok 4 - relevé chaque semaine : 5 semaines glissantes, référence d’il y a 4 semaines
+  ---
+  duration_ms: 25251.011531
+  type: 'test'
+  ...
+# Subtest: flèches : toute qualité qui a vraiment bougé, hausse ou baisse, sans limite ; niveau = moyenne des 36
+ok 5 - flèches : toute qualité qui a vraiment bougé, hausse ou baisse, sans limite ; niveau = moyenne des 36
+  ---
+  duration_ms: 1.417389
+  type: 'test'
+  ...
+# Subtest: déclin de l’âge : les joueurs âgés ont des flèches en baisse au fil de la saison
+ok 6 - déclin de l’âge : les joueurs âgés ont des flèches en baisse au fil de la saison
+  ---
+  duration_ms: 19.783383
+  type: 'test'
+  ...
+# Subtest: fiche, Effectif et Centre reçoivent les flèches du moteur
+ok 7 - fiche, Effectif et Centre reçoivent les flèches du moteur
+  ---
+  duration_ms: 1997.846102
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27322.385057
+CD_CPU_PROFILE suite=tests/entrainement-cible.cjs user_s=46.30 system_s=1.22 wall_s=37.14 cpu_pct=127% max_rss_kb=1845728
+PASS tests/entrainement-cible.cjs (37 s)
+::endgroup::
+::group::tests/jeunes-centre-progression-etalee.cjs
+TAP version 13
+# Subtest: centre du club : le niveau monte tout de suite, compétences et qualités semaine après semaine
+ok 1 - centre du club : le niveau monte tout de suite, compétences et qualités semaine après semaine
+  ---
+  duration_ms: 3593.961025
+  type: 'test'
+  ...
+# Subtest: centre d'un club géré : le gain de l'accueil est étalé de la même façon
+ok 2 - centre d'un club géré : le gain de l'accueil est étalé de la même façon
+  ---
+  duration_ms: 892.348968
+  type: 'test'
+  ...
+# Subtest: intersaison et ancienne sauvegarde : le reste est versé d'un coup, rien n'est perdu
+ok 3 - intersaison et ancienne sauvegarde : le reste est versé d'un coup, rien n'est perdu
+  ---
+  duration_ms: 1330.752095
+  type: 'test'
+  ...
+# Subtest: semaines réelles du moteur : les qualités d'un jeune ne sautent plus d'un point
+ok 4 - semaines réelles du moteur : les qualités d'un jeune ne sautent plus d'un point
+  ---
+  duration_ms: 8426.32725
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14283.44579
+CD_CPU_PROFILE suite=tests/jeunes-centre-progression-etalee.cjs user_s=31.03 system_s=0.88 wall_s=24.22 cpu_pct=131% max_rss_kb=1323400
+PASS tests/jeunes-centre-progression-etalee.cjs (25 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 10186.588557
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10192.690367
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=13.53 system_s=0.52 wall_s=10.56 cpu_pct=133% max_rss_kb=762948
+PASS tests/pyramide-stable.cjs (10 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 53069.000911
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53082.851585
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=64.71 system_s=4.98 wall_s=53.77 cpu_pct=129% max_rss_kb=3281616
+PASS tests/effets-simules-rejeu-main.cjs (54 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5779.718313
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5726.255822
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 5290.905721
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 9548.719314
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38933.662384
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=48.21 system_s=3.61 wall_s=39.37 cpu_pct=131% max_rss_kb=3704876
+PASS tests/rejeu-journal-accord.cjs (39 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=243.54 system_s=8.81 wall_s=195.78 cpu_pct=128% max_rss_kb=3832876
+PASS tests/reprise-journal-barrage-japon.cjs (196 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 103 marques, 2177 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.89 system_s=0.06 wall_s=0.85 cpu_pct=112% max_rss_kb=160632
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::

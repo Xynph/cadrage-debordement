@@ -1,0 +1,62 @@
+::group::tests/godot-carriere-fiche.cjs
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+not ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 43023.084472
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CARRIERE_FICHE {"checks":2034,"failures":[]}
+    SCRIPT ERROR: Invalid cast: could not convert value to 'Dictionary'.
+              at: diplome (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:142)
+              GDScript backtrace (most recent call first):
+                  [0] diplome (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:142)
+                  [1] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:36)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:21)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CARRIERE_FICHE {"checks":2034,"failures":[]}
+    SCRIPT ERROR: Invalid cast: could not convert value to 'Dictionary'.
+              at: diplome (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:142)
+              GDScript backtrace (most recent call first):
+                  [0] diplome (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:142)
+                  [1] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:36)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.gd:21)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.cjs:22:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43028.855747
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=48.75 system_s=1.88 wall_s=43.05 cpu_pct=117% max_rss_kb=1834984
+::error file=tests/godot-carriere-fiche.cjs::Godot : ECHEC (1), durée 44 s, limite 900s
+::endgroup::
+::group::tests/tmp-mesure-passe-1.cjs
+::error file=tests/tmp-mesure-passe-1.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/tmp-mesure-passe-2.cjs
+::error file=tests/tmp-mesure-passe-2.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/tmp-mesure-passe-3.cjs

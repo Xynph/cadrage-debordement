@@ -1,0 +1,381 @@
+::group::tests/godot-club-history-clicks.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+CLUB HISTORY CLICKS {"checks":202,"destinations":["Étape ClubHistoryStep_2022-23_0 -> Club","Étape ClubHistoryStep_2025-26_1 -> Club","Étape ClubHistoryStep_2026-27_2 -> Club","Ruban ClubHistoryStep_2026-27_2 -> Classements","Trophée ClubHistoryTrophyOpen0 -> Club","Bilan -> Classements","Barres de statistiques -> Classements","Score -> Club","Adversaire -> Fiche club"],"failures":[]}
+Preuves clics histoire : /tmp/tmp.i7UZWUztGN/suite.VclTjB/cd-club-history-HnwQV7
+TAP version 13
+# Subtest: Club › Histoire : frise, bilan, barres, score et adversaire ouvrent leur écran
+ok 1 - Club › Histoire : frise, bilan, barres, score et adversaire ouvrent leur écran
+  ---
+  duration_ms: 137790.087119
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137797.792572
+CD_CPU_PROFILE suite=tests/godot-club-history-clicks.cjs user_s=168.07 system_s=11.36 wall_s=137.84 cpu_pct=130% max_rss_kb=1976792
+PASS tests/godot-club-history-clicks.cjs (138 s)
+::endgroup::
+::group::tests/godot-club-legendes.cjs
+TAP version 13
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB LEGENDES {"captures":0,"checks":1666,"failures":[]}
+CLUB LEGENDES : 1666 contrôles, 0 échec(s)
+Preuves légendes : /tmp/tmp.i7UZWUztGN/suite.n6BLtC/rl27-legui-club-legendes-MQ4xab
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB LEGENDES {"captures":0,"checks":10080,"failures":[]}
+CLUB LEGENDES : 10080 contrôles, 0 échec(s)
+Preuves légendes : /tmp/tmp.i7UZWUztGN/suite.n6BLtC/rl27-legui-club-legendes-x7jlsD
+# Subtest: Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un cadre qui part, trois résolutions
+ok 1 - Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un cadre qui part, trois résolutions
+  ---
+  duration_ms: 268118.650098
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 268124.196424
+CD_CPU_PROFILE suite=tests/godot-club-legendes.cjs user_s=468.83 system_s=23.56 wall_s=268.15 cpu_pct=183% max_rss_kb=2999924
+PASS tests/godot-club-legendes.cjs (268 s)
+::endgroup::
+::group::tests/godot-club-records.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-06" }
+CLUB RECORDS {"captures":0,"checks":1313,"failures":[]}
+CLUB RECORDS : 1313 contrôles, 0 échec(s)
+Preuves records : /tmp/tmp.i7UZWUztGN/suite.aACs2g/rl27-rececran-club-records-8eESmB
+TAP version 13
+# Subtest: Club › Histoire › Records : sous-onglets, trois résolutions, club riche et passé inconnu, noms cliquables
+ok 1 - Club › Histoire › Records : sous-onglets, trois résolutions, club riche et passé inconnu, noms cliquables
+  ---
+  duration_ms: 462378.621358
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 462385.408793
+CD_CPU_PROFILE suite=tests/godot-club-records.cjs user_s=574.27 system_s=31.74 wall_s=462.42 cpu_pct=131% max_rss_kb=2020456
+PASS tests/godot-club-records.cjs (462 s)
+::endgroup::
+::group::tests/godot-conversations-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_ECRAN checks=126 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-conversations-ecran.cjs user_s=8.15 system_s=0.59 wall_s=9.35 cpu_pct=93% max_rss_kb=561952
+PASS tests/godot-conversations-ecran.cjs (10 s)
+::endgroup::
+::group::tests/godot-conversations-groupe-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_GROUPE_ECRAN checks=100 failures=0
+WARNING: 10 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-groupe-ecran.cjs user_s=9.73 system_s=0.60 wall_s=10.73 cpu_pct=96% max_rss_kb=579264
+PASS tests/godot-conversations-groupe-ecran.cjs (10 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=9.86 system_s=0.61 wall_s=11.01 cpu_pct=95% max_rss_kb=602812
+PASS tests/godot-conversations-staff-ecran.cjs (11 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 11549.774469
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11557.616806
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=9.79 system_s=0.59 wall_s=11.59 cpu_pct=89% max_rss_kb=576248
+PASS tests/godot-apres-match.cjs (12 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 327 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 224451.780065
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224459.535169
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=274.54 system_s=16.10 wall_s=224.49 cpu_pct=129% max_rss_kb=2024552
+PASS tests/godot-apres-match-bilan.cjs (225 s)
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 291 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 228299.570271
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228307.122886
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=279.90 system_s=16.46 wall_s=228.34 cpu_pct=129% max_rss_kb=1933936
+PASS tests/godot-apres-match-jeu.cjs (228 s)
+::endgroup::
+::group::tests/godot-match-apres-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_APRES_ESSAI {"apres_essai":{"arbitre_bras_s":1.41,"arbitre_m":3.02,"bougent":29,"defenseurs_rentrent":15,"partenaires_4m":4,"pointe_defense_m_s":2.11},"pénalité à 40 m":{"ballon_ligne_m":4.11,"camera":[-0.4,4.0,-12.6],"recul_m":14.9,"vol_s":1.2},"transformation centrée":{"ballon_ligne_m":4.54,"camera":[12.5,4.0,17.0],"recul_m":19.9,"vol_s":1.16},"transformation près de la touche":{"ballon_ligne_m":3.82,"camera":[18.1,4.0,-43.5],"recul_m":13.15,"vol_s":1.2},"transformation vers x = 0":{"ballon_ligne_m":4.12,"camera":[-11.4,4.0,-8.8],"recul_m":19.15,"vol_s":1.1}}
+MATCH_APRES_ESSAI_CHECKS 125 failures=0
+
+TAP version 13
+# Subtest: Après l’essai : scène vivante, arbitre, transformation dans l’axe
+ok 1 - Après l’essai : scène vivante, arbitre, transformation dans l’axe
+  ---
+  duration_ms: 4727.732191
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4735.084396
+CD_CPU_PROFILE suite=tests/godot-match-apres-essai.cjs user_s=4.52 system_s=0.17 wall_s=4.77 cpu_pct=98% max_rss_kb=322916
+PASS tests/godot-match-apres-essai.cjs (5 s)
+::endgroup::

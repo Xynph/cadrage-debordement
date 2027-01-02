@@ -1,0 +1,3 @@
+== suites (1) (code 1)
+AssertionError [ERR_ASSERTION]: relégué : objectif de haut de tableau, 5
+::error file=tests/world-division-changee.cjs::Godot : ECHEC (1), durée 57 s, limite 900s

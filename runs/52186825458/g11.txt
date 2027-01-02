@@ -1,0 +1,2 @@
+graine 99 club 0 saison 2 : 15 min, confiance 73, renvois 1
+graine 99 club 0 saison 3 : 32 min, confiance 22, renvois 1

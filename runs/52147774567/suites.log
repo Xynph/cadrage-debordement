@@ -1,0 +1,92 @@
+CD_PREPARATION groupe=direct wall_s=114
+Carrières partagées du lot : 114 s
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 119/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/195
+Score pendant l'essai : 524 images avant, 213 après ; transformation 16/6 ; entracte 196
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=61.90 system_s=4.41 wall_s=74.59 cpu_pct=88% max_rss_kb=1762876
+PASS tests/godot-match-score-essai.cjs (74 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 123/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 523/200
+Score pendant l'essai : 523 images avant, 214 après ; transformation 16/6 ; entracte 193
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=59.10 system_s=4.22 wall_s=73.30 cpu_pct=86% max_rss_kb=1763036
+PASS tests/godot-match-score-essai.cjs (74 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 105/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/181
+Score pendant l'essai : 524 images avant, 217 après ; transformation 16/6 ; entracte 195
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=64.39 system_s=4.31 wall_s=77.08 cpu_pct=89% max_rss_kb=1768544
+PASS tests/godot-match-score-essai.cjs (77 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 135/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 523/212
+Score pendant l'essai : 523 images avant, 214 après ; transformation 16/6 ; entracte 193
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=59.99 system_s=4.35 wall_s=74.38 cpu_pct=86% max_rss_kb=1888364
+PASS tests/godot-match-score-essai.cjs (74 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 123/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/199
+Score pendant l'essai : 524 images avant, 217 après ; transformation 16/6 ; entracte 194
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=61.95 system_s=4.45 wall_s=74.39 cpu_pct=89% max_rss_kb=1769848
+PASS tests/godot-match-score-essai.cjs (74 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 89/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 523/166
+Score pendant l'essai : 523 images avant, 213 après ; transformation 16/6 ; entracte 209
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=66.09 system_s=4.52 wall_s=74.96 cpu_pct=94% max_rss_kb=1880344
+PASS tests/godot-match-score-essai.cjs (75 s)
+::endgroup::

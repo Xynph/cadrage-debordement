@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+MATCH_FILME pas_fixe=30 attente=figee
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:326)
+MATCH_FILME import
+MATCH_FILME coup d'envoi
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME direct ouvert
+MATCH_FILME minute=0 score=[0.0, 0.0]
+MATCH_FILME minute=1 score=[0.0, 0.0]
+MATCH_FILME minute=2 score=[0.0, 0.0]
+MATCH_FILME_DECOR {"images":602,"mesures":[{"appels":341,"appels_ombre":0,"cas":"complet","image_ms":187.2,"p95_ms":198.0,"qualite":"economy","triangles":418634,"triangles_ombre":0,"vue":"large"},{"appels":341,"appels_ombre":0,"cas":"sans vitre","image_ms":188.4,"p95_ms":203.3,"qualite":"economy","triangles":418634,"triangles_ombre":0,"vue":"large"},{"appels":803,"appels_ombre":0,"cas":"complet","image_ms":356.8,"p95_ms":370.7,"qualite":"detail","triangles":451287,"triangles_ombre":181200,"vue":"large"},{"appels":803,"appels_ombre":0,"cas":"sans vitre","image_ms":362.8,"p95_ms":381.6,"qualite":"detail","triangles":451287,"triangles_ombre":181200,"vue":"large"},{"appels":559,"appels_ombre":0,"cas":"complet","image_ms":205.6,"p95_ms":224.8,"qualite":"economy","triangles":410421,"triangles_ombre":0,"vue":"mi-temps"},{"appels":558,"appels_ombre":0,"cas":"sans vitre","image_ms":207.4,"p95_ms":233.4,"qualite":"economy","triangles":410381,"triangles_ombre":0,"vue":"mi-temps"},{"appels":1067,"appels_ombre":0,"cas":"complet","image_ms":380.4,"p95_ms":395.7,"qualite":"detail","triangles":430264,"triangles_ombre":103672,"vue":"mi-temps"},{"appels":1066,"appels_ombre":0,"cas":"sans vitre","image_ms":375.9,"p95_ms":388.7,"qualite":"detail","triangles":430224,"triangles_ombre":103672,"vue":"mi-temps"},{"appels":443,"appels_ombre":0,"cas":"complet","image_ms":188.4,"p95_ms":205.2,"qualite":"economy","triangles":421211,"triangles_ombre":0,"vue":"sortie"},{"appels":442,"appels_ombre":0,"cas":"sans vitre","image_ms":187.6,"p95_ms":207.6,"qualite":"economy","triangles":421171,"triangles_ombre":0,"vue":"sortie"},{"appels":879,"appels_ombre":0,"cas":"complet","image_ms":361.8,"p95_ms":376.6,"qualite":"detail","triangles":455539,"triangles_ombre":135805,"vue":"sortie"},{"appels":878,"appels_ombre":0,"cas":"sans vitre","image_ms":355.8,"p95_ms":374.6,"qualite":"detail","triangles":455499,"triangles_ombre":135805,"vue":"sortie"}],"proches_m":{"abri":11.1999988555908,"ballon_drapeau":24.199728012085,"drapeau":6.18465852737427,"poteau":6.64830732345581},"secondes_3d":20.0,"traversees":[]}
+MATCH_FILME_PELOUSE {"images_3d":608,"pelouse_vide":0}
+MATCH_FILME_FIN {"audio":"Dummy","duree_reelle_s":472.8,"images":1,"images_par_seconde_reelles":1.3,"minute":2,"moments":[],"noires":0,"pilote":"opengl3","score":[0.0,0.0],"secondes":20.1,"termine":false}

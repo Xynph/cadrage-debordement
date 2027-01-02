@@ -1,0 +1,3 @@
+Suite godot-pack-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-youth-scout-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-youth-development-review EXCLUE, non exécutée (ancien mode de carrière)

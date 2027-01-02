@@ -1,0 +1,21 @@
+INFO glisser lnr:1117 vers PretsClub_97
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 125 controles, 0 echec
+ERROR: Parameter "synth" is null.
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 143240.832574
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143245.73165

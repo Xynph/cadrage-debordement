@@ -1,0 +1,150 @@
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.IrD65e4N0Z/suite.eSYkUR/rl27-nego-donnant-captures-SuDzwt
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 62489.37592
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62495.611833
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=66.10 system_s=4.63 wall_s=63.15 cpu_pct=112% max_rss_kb=2350796
+PASS tests/godot-nego-donnant.cjs (63 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 83.451 ms
+RECRUTEMENT_BASE 103 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 53326.341667
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53332.115436
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=54.59 system_s=3.68 wall_s=53.36 cpu_pct=109% max_rss_kb=1766456
+PASS tests/godot-recrutement-base.cjs (53 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 61186.782658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61192.054788
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=64.09 system_s=5.49 wall_s=61.74 cpu_pct=112% max_rss_kb=2669896
+PASS tests/godot-joker-medical.cjs (62 s)
+::endgroup::
+::group::tests/godot-salaires-saison.cjs
+Budget salaires de la saison (Godot) : 113 contrôles
+NegoDonnantSalaires (achat-accepte à 1280) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-accepte à 1920) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-refuse à 1280) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1280) : Hors budget
+NegoDonnantSalaires (achat-refuse à 1920) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1920) : Hors budget
+Demande à 1280 : DEMANDER + 4 500 € AU CONSEIL
+Demande à 1920 : DEMANDER + 4 500 € AU CONSEIL
+BaseSalairesLibres (recrutement à 1280) : Salaires libres
+BaseSalairesSuivants (recrutement à 1280) : Libres 2027-2028
+BaseSalairesLibres (recrutement à 1920) : Salaires libres
+BaseSalairesSuivants (recrutement à 1920) : Libres 2027-2028
+FinanceWagesBudgetDetail (finances-salaires à 1280) : Conseil 199 000 € · 2027-2028 : reste 10 800 € /sem.
+FinanceWagesBudgetValue (finances-salaires à 1280) : Reste 0 € /sem.
+FinanceWagesBudgetDetail (finances-salaires à 1920) : Conseil 199 000 € · 2027-2028 : reste 10 800 € /sem.
+FinanceWagesBudgetValue (finances-salaires à 1920) : Reste 0 € /sem.
+TAP version 13
+# Subtest: Budget salaires de la saison suivante : négociation, Finances et Recrutement
+ok 1 - Budget salaires de la saison suivante : négociation, Finances et Recrutement
+  ---
+  duration_ms: 71554.94919
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71560.76135
+CD_CPU_PROFILE suite=tests/godot-salaires-saison.cjs user_s=76.82 system_s=5.92 wall_s=72.14 cpu_pct=114% max_rss_kb=2669912
+PASS tests/godot-salaires-saison.cjs (72 s)
+::endgroup::
+::group::tests/godot-fenetre-promu.cjs
+Fenêtre du promu (Godot) : 47 contrôles
+BaseMarcheClubs (2-recrutement à 1280) : Marché entre clubs | Jusqu’au 1er août | 
+BaseMarcheClubs (2-recrutement à 1920) : Marché entre clubs | Jusqu’au 1er août | 
+InterclubWindow (3-marche à 1280) : Achats ouverts jusqu’au 1er août | 
+InterclubWindow (3-marche à 1920) : Achats ouverts jusqu’au 1er août | 
+TAP version 13
+# Subtest: Fenêtre d’achat du promu : courrier, Recrutement, marché, offre, responsabilités
+ok 1 - Fenêtre d’achat du promu : courrier, Recrutement, marché, offre, responsabilités
+  ---
+  duration_ms: 95039.655421
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95045.47322
+CD_CPU_PROFILE suite=tests/godot-fenetre-promu.cjs user_s=103.77 system_s=6.92 wall_s=95.59 cpu_pct=115% max_rss_kb=2902104
+PASS tests/godot-fenetre-promu.cjs (96 s)
+::endgroup::
+::group::tests/godot-prets-entrants.cjs
+INFO payables 174 sur 214
+INFO 214 candidats, 15 lignes visibles
+PRETS ENTRANTS 309 controles, 0 echec
+TAP version 13
+# Subtest: Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+ok 1 - Recrutement › Prêts : demander, NON puis OUI, l’emprunté dans l’Effectif (carrière Monde)
+  ---
+  duration_ms: 145365.333618
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145372.05648
+CD_CPU_PROFILE suite=tests/godot-prets-entrants.cjs user_s=132.27 system_s=11.01 wall_s=145.86 cpu_pct=98% max_rss_kb=2850432
+PASS tests/godot-prets-entrants.cjs (146 s)
+::endgroup::

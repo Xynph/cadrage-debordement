@@ -1,0 +1,30 @@
+MEDENC-OK : passerelles-inactif (1280, 720) : page
+MEDENC-OK : passerelles-inactif (1440, 900) : page
+MEDENC-OK : passerelles-inactif (1920, 1080) : page
+MEDENC-OK : passerelles-juillet (1280, 720) : page
+MEDENC-OK : passerelles-juillet (1440, 900) : page
+MEDENC-OK : passerelles-juillet (1920, 1080) : page
+MEDENC-OK : passerelles-rempli (1280, 720) : page
+MEDENC-OK : passerelles-rempli (1440, 900) : page
+MEDENC-OK : passerelles-rempli (1920, 1080) : page
+MEDENC-OK : histoire-devenus-neuve (1280, 720) : page
+MEDENC-OK : histoire-devenus-neuve (1440, 900) : page
+MEDENC-OK : histoire-devenus-neuve (1920, 1080) : page
+MEDENC-OK : histoire-records-neuve (1280, 720) : page
+MEDENC-OK : histoire-records-neuve (1440, 900) : page
+MEDENC-OK : histoire-records-neuve (1920, 1080) : page
+MEDENC-OK : histoire-records-rempli (1280, 720) : page
+MEDENC-OK : histoire-records-rempli (1440, 900) : page
+MEDENC-OK : histoire-records-rempli (1920, 1080) : page
+MEDENC-OK : staff-equipe (1280, 720) : page
+MEDENC-OK : staff-equipe (1440, 900) : page
+MEDENC-OK : staff-equipe (1920, 1080) : page
+MEDENC-OK : staff-candidats (1280, 720) : page
+MEDENC-OK : staff-candidats (1440, 900) : page
+MEDENC-OK : staff-candidats (1920, 1080) : page
+MEDENC-OK : staff-attributs (1280, 720) : page
+MEDENC-OK : staff-attributs (1440, 900) : page
+MEDENC-OK : staff-attributs (1920, 1080) : page
+MEDENC : 27 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

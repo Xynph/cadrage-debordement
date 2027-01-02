@@ -1,0 +1,147 @@
+::group::tests/diplomes-manager.cjs
+TAP version 13
+# Subtest: accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+ok 1 - accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+  ---
+  duration_ms: 81.593745
+  type: 'test'
+  ...
+# Subtest: refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+ok 2 - refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+  ---
+  duration_ms: 299.648249
+  type: 'test'
+  ...
+# Subtest: blocages dits : arrivée récente, diplôme maximum, demande invalide
+ok 3 - blocages dits : arrivée récente, diplôme maximum, demande invalide
+  ---
+  duration_ms: 220.844986
+  type: 'test'
+  ...
+# Subtest: cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+ok 4 - cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+  ---
+  duration_ms: 987.17524
+  type: 'test'
+  ...
+# Subtest: partir tout en haut se paie, y monter non
+ok 5 - partir tout en haut se paie, y monter non
+  ---
+  duration_ms: 153.798994
+  type: 'test'
+  ...
+# Subtest: sans la règle : rien
+ok 6 - sans la règle : rien
+  ---
+  duration_ms: 74.542437
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1944.933314
+CD_CPU_PROFILE suite=tests/diplomes-manager.cjs user_s=16.04 system_s=0.90 wall_s=12.67 cpu_pct=133% max_rss_kb=1483600
+PASS tests/diplomes-manager.cjs (12 s)
+::endgroup::
+::group::tests/passe-manager.cjs
+TAP version 13
+# Subtest: sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+ok 1 - sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+  ---
+  duration_ms: 206.274291
+  type: 'test'
+  ...
+# Subtest: causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+ok 2 - causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+  ---
+  duration_ms: 1043.373794
+  type: 'test'
+  ...
+# Subtest: international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+ok 3 - international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+  ---
+  duration_ms: 302.631626
+  type: 'test'
+  ...
+# Subtest: rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+ok 4 - rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+  ---
+  duration_ms: 226.454347
+  type: 'test'
+  ...
+# Subtest: pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+ok 5 - pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+  ---
+  duration_ms: 97.952534
+  type: 'test'
+  ...
+# Subtest: première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+ok 6 - première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+  ---
+  duration_ms: 1965.724603
+  type: 'test'
+  ...
+# Subtest: entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+ok 7 - entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+  ---
+  duration_ms: 407.953872
+  type: 'test'
+  ...
+# Subtest: préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+ok 8 - préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+  ---
+  duration_ms: 253.998811
+  type: 'test'
+  ...
+# Subtest: poste : le premier rapport sur un joueur du poste suffit
+ok 9 - poste : le premier rapport sur un joueur du poste suffit
+  ---
+  duration_ms: 376.179493
+  type: 'test'
+  ...
+# Subtest: presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+ok 10 - presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+  ---
+  duration_ms: 514.518744
+  type: 'test'
+  ...
+# Subtest: matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+ok 11 - matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+  ---
+  duration_ms: 77.152263
+  type: 'test'
+  ...
+# Subtest: veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+ok 12 - veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+  ---
+  duration_ms: 144.387929
+  type: 'test'
+  ...
+# Subtest: genre et nationalité ne changent aucun effet
+ok 13 - genre et nationalité ne changent aucun effet
+  ---
+  duration_ms: 415.336897
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6156.373251
+CD_CPU_PROFILE suite=tests/passe-manager.cjs user_s=21.80 system_s=1.52 wall_s=16.61 cpu_pct=140% max_rss_kb=2616844
+PASS tests/passe-manager.cjs (17 s)
+::endgroup::
+::group::tests/passe-manager-mots.cjs
+ok passe-manager-mots : 134 textes
+CD_CPU_PROFILE suite=tests/passe-manager-mots.cjs user_s=0.01 system_s=0.00 wall_s=0.02 cpu_pct=100% max_rss_kb=47500
+PASS tests/passe-manager-mots.cjs (0 s)
+::endgroup::

@@ -1,0 +1,4 @@
+tests/match-commentaire.cjs
+tests/godot-match-entracte-da.cjs
+tests/ci-shard-replay.cjs
+tests/godot-match-annonces-synchro.cjs

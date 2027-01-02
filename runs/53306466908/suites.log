@@ -1,0 +1,97 @@
+::group::tests/godot-grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue
+not ok 1 - Grands moments : titre, montée, finale, finale perdue
+  ---
+  duration_ms: 31558.635155
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ).
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:202)
+             [4] fermer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:104)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:202)
+             [4] fermer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:104)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:212)
+             [4] fermer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:104)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] revoir_moment (res://ui/contextual/director.gd:140)
+             [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:229)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    
+    + actual - expected
+    
+    + [
+    +   'titre 1280 à 8/8 : ["haut : Valence Romans Drôme XV"]',
+    +   'titre 1280 souvenir : ["haut : Valence Romans Drôme XV"]',
+    +   'titre 1280 long à 8/8 : ["haut : Valence Romans Drôme XV", "haut : Saint-Germain-en-Laye Rugby Club"]',
+    +   'titre 1280 long souvenir : ["haut : Valence Romans Drôme XV", "haut : Saint-Germain-en-Laye Rugby Club"]',
+    +   'titre 1440 à 8/8 : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1440 souvenir : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1440 long à 8/8 : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1440 long souvenir : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'titre 1280 à 8/8 : ["haut : Valence Romans Drôme XV"]'
+    1: 'titre 1280 souvenir : ["haut : Valence Romans Drôme XV"]'
+    2: 'titre 1280 long à 8/8 : ["haut : Valence Romans Drôme XV", "haut : Saint-Germain-en-Laye Rugby Club"]'
+    3: 'titre 1280 long souvenir : ["haut : Valence Romans Drôme XV", "haut : Saint-Germain-en-Laye Rugby Club"]'
+    4: 'titre 1440 à 8/8 : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    5: 'titre 1440 souvenir : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    6: 'titre 1440 long à 8/8 : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    7: 'titre 1440 long souvenir : ["haut : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31563.184154
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-grands-moments.cjs user_s=35.31 system_s=2.47 wall_s=31.60 cpu_pct=119% max_rss_kb=1744644
+::error file=tests/godot-grands-moments.cjs::Godot : ECHEC (1), durée 32 s, limite 900s
+::endgroup::

@@ -1,0 +1,8 @@
+tests/godot-gabi-variete.cjs
+tests/mesure-gabi-temp.cjs
+tests/mesure-captures-temp.cjs
+tests/match-commentaire.cjs
+tests/godot-gabi-adjoint.cjs
+tests/godot-ce-soir.cjs
+tests/godot-apres-match.cjs
+tests/match-direct.cjs

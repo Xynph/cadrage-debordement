@@ -1,0 +1,500 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [effectif-condition] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « RÔLE · TEMPS DE JEU ↕ » ⟦points de suspension | ContractSort_playtime⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « RÔLE · TEMPS DE JEU ↕ » (137 pour 128) ⟦champ ou menu coupé | ContractSort_playtime⟧
+PLANCHER-TOUS-DEFAUT [effectif-developpement] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [effectif-prets] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [effectif-fin-contrat] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [effectif-tous] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-fins] : points de suspension « RÔLE · TEMPS DE JEU ↕ » ⟦points de suspension | ContractSort_playtime⟧
+PLANCHER-TOUS-DEFAUT [recrutement-base-fins] : champ ou menu coupé « RÔLE · TEMPS DE JEU ↕ » (137 pour 128) ⟦champ ou menu coupé | ContractSort_playtime⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-ensemble] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-condition] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [noms-longs-effectif-developpement] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-equilibre] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-DEFAUT [plus-effectif-colonnes] : sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"effectif-contrats":{"champ ou menu coupé | ContractSort_playtime":9,"nombre points de suspension | ContractSort_playtime":1,"points de suspension | ContractSort_playtime":9},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-fins":{"champ ou menu coupé | ContractSort_playtime":9,"nombre points de suspension | ContractSort_playtime":1,"points de suspension | ContractSort_playtime":9},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 15 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 13 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [effectif-condition] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « RÔLE · TEMPS DE JEU ↕ » ⟦points de suspension | ContractSort_playtime⟧", "champ ou menu coupé « RÔLE · TEMPS DE JEU ↕ » (137 pour 128) ⟦champ ou menu coupé | ContractSort_playtime⟧"]
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [effectif-fin-contrat] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [effectif-tous] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [recrutement-base-fins] : aucun défaut de mise en page nouveau (2) ["points de suspension « RÔLE · TEMPS DE JEU ↕ » ⟦points de suspension | ContractSort_playtime⟧", "champ ou menu coupé « RÔLE · TEMPS DE JEU ↕ » (137 pour 128) ⟦champ ou menu coupé | ContractSort_playtime⟧"]
+FAIL: [noms-longs-effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [noms-longs-effectif-condition] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [noms-longs-effectif-developpement] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 158123.103467
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    e (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [effectif-fin-contrat] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [effectif-tous] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [recrutement-base-fins] : aucun défaut de mise en page nouveau (2) ["points de suspension « RÔLE · TEMPS DE JEU ↕ » ⟦points de suspension | ContractSort_playtime⟧", "champ ou menu coupé « RÔLE · TEMPS DE JEU ↕ » (137 pour 128) ⟦champ ou menu coupé | ContractSort_playtime⟧"]
+    FAIL: [noms-longs-effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [noms-longs-effectif-condition] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [noms-longs-effectif-developpement] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [plus-effectif-equilibre] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    FAIL: [plus-effectif-colonnes] : aucun défaut de mise en page nouveau (1) ["sur un filet « ▥ Colonnes » ⟦sur un filet | ImmersiveFooter/ColorRect[0] | RosterColumnsOpen⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158130.523502
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=148.84 system_s=3.58 wall_s=158.17 cpu_pct=96% max_rss_kb=1254976
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 158 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 162586.980577
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162594.5967
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=154.81 system_s=3.64 wall_s=162.63 cpu_pct=97% max_rss_kb=1284612
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (162 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"effectif-condition":{"champ ou menu coupé | RosterSearch":6},"effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":6},"effectif-prets":{"champ ou menu coupé | RosterSearch":6},"effectif-tous":{"champ ou menu coupé | RosterSearch":6},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":6},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":6},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 163557.18484
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163565.089142
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=156.36 system_s=3.82 wall_s=163.60 cpu_pct=97% max_rss_kb=1351492
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (164 s)
+::endgroup::
+::group::tests/godot-menu-pause.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+menu pause godot : 326 contrôles, 0 échecs
+TAP version 13
+# Subtest: Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+ok 1 - Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+  ---
+  duration_ms: 42932.948839
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42940.448333
+CD_CPU_PROFILE suite=tests/godot-menu-pause.cjs user_s=42.61 system_s=2.75 wall_s=42.97 cpu_pct=105% max_rss_kb=1578000
+PASS tests/godot-menu-pause.cjs (43 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 33210.317667
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33217.940515
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=38.07 system_s=2.74 wall_s=33.25 cpu_pct=122% max_rss_kb=1558504
+PASS tests/godot-barre-temps.cjs (33 s)
+::endgroup::
+::group::tests/godot-contrats-coup-oeil.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONTRATS_COUP_OEIL 65 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-contrats-coup-oeil.cjs user_s=7.30 system_s=0.55 wall_s=7.94 cpu_pct=99% max_rss_kb=524524
+PASS tests/godot-contrats-coup-oeil.cjs (8 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 43570.966751
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43578.68444
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=46.56 system_s=2.49 wall_s=43.61 cpu_pct=112% max_rss_kb=1212108
+PASS tests/godot-effectif-da.cjs (44 s)
+::endgroup::
+::group::tests/godot-effectif-retour-fiche.cjs
+AVANT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:947","lnr:947","lnr:11926","lnr:11926","lnr:11182","lnr:11182","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:876","lnr:876","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":0,"search":"a","sort":"Niveau"}
+APRES-BOUTON {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:947","lnr:947","lnr:11926","lnr:11926","lnr:11182","lnr:11182","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:876","lnr:876","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":0,"search":"a","sort":"Niveau"}
+APRES-PRECEDENT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:947","lnr:947","lnr:11926","lnr:11926","lnr:11182","lnr:11182","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:876","lnr:876","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":0,"search":"a","sort":"Niveau"}
+NOUVEAU-CLUB {"champ":"","descending":false,"family":"Tous","ids":["lnr:2674","lnr:2674","lnr:2349","lnr:2349","lnr:2100","lnr:2100","lnr:1248","lnr:1248","lnr:13650","lnr:13650","lnr:2565","lnr:2565","lnr:2669","lnr:2669","lnr:1885","lnr:1885","lnr:11813","lnr:11813","lnr:2484","lnr:2484","lnr:13442","lnr:13442","lnr:2658","lnr:2658","lnr:13711","lnr:13711","lnr:2102","lnr:2102","lnr:14043","lnr:14043","lnr:1105","lnr:1105","lnr:1378","lnr:1378","lnr:2391","lnr:2391","lnr:13651","lnr:13651","lnr:2569","lnr:2569","lnr:690","lnr:690","lnr:416","lnr:416","lnr:13737","lnr:13737","lnr:1209","lnr:1209","lnr:663","lnr:663","lnr:25053","lnr:25053","lnr:2633","lnr:2633","lnr:462","lnr:462","lnr:11682","lnr:11682","lnr:25054","lnr:25054","lnr:11730","lnr:11730","lnr:2607","lnr:2607","lnr:1812","lnr:1812","lnr:12599","lnr:12599","lnr:1460","lnr:1460","lnr:11937","lnr:11937","lnr:13649","lnr:13649","lnr:1807","lnr:1807","lnr:25055","lnr:25055","lnr:2609","lnr:2609","lnr:651","lnr:651","lnr:12404","lnr:12404","lnr:2753","lnr:2753","lnr:299","lnr:299","lnr:11741","lnr:11741","lnr:12628","lnr:12628","lnr:280","lnr:280","lnr:2612","lnr:2612","lnr:12618","lnr:12618","lnr:2657","lnr:2657","lnr:11728","lnr:11728","lnr:12620","lnr:12620","lnr:13731","lnr:13731","lnr:707","lnr:707","lnr:2628","lnr:2628","lnr:13653","lnr:13653"],"position":"Tous","roster_filter":"Tous","roster_sort":"Poste","scroll":0,"search":"","sort":"Poste"}
+EFFECTIF RETOUR FICHE checks=41 failures=1
+FAIL: défilement posé (0)
+TAP version 13
+# Subtest: Effectif : filtre, tri, recherche et défilement retrouvés au retour d’une fiche
+not ok 1 - Effectif : filtre, tri, recherche et défilement retrouvés au retour d’une fiche
+  ---
+  duration_ms: 55601.181996
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-effectif-retour-fiche.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    AVANT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:947","lnr:947","lnr:11926","lnr:11926","lnr:11182","lnr:11182","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:876","lnr:876","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":0,"search":"a","sort":"Niveau"}
+    APRES-BOUTON {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:947","lnr:947","lnr:11926","lnr:11926","lnr:11182","lnr:11182","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:876","lnr:876","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":0,"search":"a","sort":"Niveau"}
+    APRES-PRECEDENT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:947","lnr:947","lnr:11926","lnr:11926","lnr:11182","lnr:11182","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:876","lnr:876","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":0,"search":"a","sort":"Niveau"}
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    NOUVEAU-CLUB {"champ":"","descending":false,"family":"Tous","ids":["lnr:2674","lnr:2674","lnr:2349","lnr:2349","lnr:2100","lnr:2100","lnr:1248","lnr:1248","lnr:13650","lnr:13650","lnr:2565","lnr:2565","lnr:2669","lnr:2669","lnr:1885","lnr:1885","lnr:11813","lnr:11813","lnr:2484","lnr:2484","lnr:13442","lnr:13442","lnr:2658","lnr:2658","lnr:13711","lnr:13711","lnr:2102","lnr:2102","lnr:14043","lnr:14043","lnr:1105","lnr:1105","lnr:1378","lnr:1378","lnr:2391","lnr:2391","lnr:13651","lnr:13651","lnr:2569","lnr:2569","lnr:690","lnr:690","lnr:416","lnr:416","lnr:13737","lnr:13737","lnr:1209","lnr:1209","lnr:663","lnr:663","lnr:25053","lnr:25053","lnr:2633","lnr:2633","lnr:462","lnr:462","lnr:11682","lnr:11682","lnr:25054","lnr:25054","lnr:11730","lnr:11730","lnr:2607","lnr:2607","lnr:1812","lnr:1812","lnr:12599","lnr:12599","lnr:1460","lnr:1460","lnr:11937","lnr:11937","lnr:13649","lnr:13649","lnr:1807","lnr:1807","lnr:25055","lnr:25055","lnr:2609","lnr:2609","lnr:651","lnr:651","lnr:12404","lnr:12404","lnr:2753","lnr:2753","lnr:299","lnr:299","lnr:11741","lnr:11741","lnr:12628","lnr:12628","lnr:280","lnr:280","lnr:2612","lnr:2612","lnr:12618","lnr:12618","lnr:2657","lnr:2657","lnr:11728","lnr:11728","lnr:12620","lnr:12620","lnr:13731","lnr:13731","lnr:707","lnr:707","lnr:2628","lnr:2628","lnr:13653","lnr:13653"],"position":"Tous","roster_filter":"Tous","roster_sort":"Poste","scroll":0,"search":"","sort":"Poste"}
+    EFFECTIF RETOUR FICHE checks=41 failures=1
+    FAIL: défilement posé (0)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-effectif-retour-fiche.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55609.413914
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-effectif-retour-fiche.cjs user_s=64.28 system_s=4.29 wall_s=55.64 cpu_pct=123% max_rss_kb=1778148
+::error file=tests/godot-effectif-retour-fiche.cjs::Godot : ECHEC (1), durée 56 s, limite 900s
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 98 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 234627.033787
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234636.657205
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=251.93 system_s=23.68 wall_s=235.31 cpu_pct=117% max_rss_kb=2910820
+PASS tests/godot-panneaux-effectif.cjs (235 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 78 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 38988.560107
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38996.244629
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=43.75 system_s=2.81 wall_s=39.03 cpu_pct=119% max_rss_kb=1582624
+PASS tests/godot-raccourcis-clavier.cjs (39 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 661 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 373 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 235907.782267
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 235926.426711
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=273.38 system_s=21.43 wall_s=236.67 cpu_pct=124% max_rss_kb=2819400
+PASS tests/godot-selection-direct.cjs (237 s)
+::endgroup::
+::group::tests/godot-survols-club-courbe-rebours.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SURVOLS checks=72 failures=0
+
+Preuves survols : /tmp/tmp.ll2TnSPF7I/suite.beIoTD/cd-survols-uXguZq
+CD_CPU_PROFILE suite=tests/godot-survols-club-courbe-rebours.cjs user_s=326.35 system_s=28.14 wall_s=300.34 cpu_pct=118% max_rss_kb=3123384
+PASS tests/godot-survols-club-courbe-rebours.cjs (300 s)
+::endgroup::
+::group::tests/godot-recrutement-xv.cjs
+RECRUTEMENT_XV 77 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Meilleur XV
+ok 1 - Recrutement : Meilleur XV
+  ---
+  duration_ms: 32649.92588
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32657.512641
+CD_CPU_PROFILE suite=tests/godot-recrutement-xv.cjs user_s=37.19 system_s=2.40 wall_s=32.69 cpu_pct=121% max_rss_kb=1263248
+PASS tests/godot-recrutement-xv.cjs (33 s)
+::endgroup::
+::group::tests/godot-recrutement-plan.cjs
+MESURE ouverture du Recrutement 584.578 ms
+RECRUTEMENT_PLAN 71 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : onglets et Plan d’effectif
+ok 1 - Recrutement : onglets et Plan d’effectif
+  ---
+  duration_ms: 35923.729862
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35931.461177
+CD_CPU_PROFILE suite=tests/godot-recrutement-plan.cjs user_s=39.41 system_s=2.40 wall_s=35.96 cpu_pct=116% max_rss_kb=1264132
+PASS tests/godot-recrutement-plan.cjs (36 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 179 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 81578.450813
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81585.568811
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=82.86 system_s=5.01 wall_s=82.19 cpu_pct=106% max_rss_kb=1854956
+PASS tests/godot-planificateur.cjs (82 s)
+::endgroup::
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 442.4, contrat 451.2 ; bases 166.0 / 166.0 ; bas lettres 170.9 / coupe 170.9 px
+DEFAUTS_1280 Attributs 1296 noms, 0 coupés ; SON RÔLE 0/36 hors pastille ; 0/162 lignes de rôle trop courtes
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+DEFAUTS_1280 Lecteur : « Autoroute de nuit » 108 / 110 px, police 13
+DEFAUTS_1280 Staff : 18 lignes, 0 coupés
+Défauts 1280 (Godot) : 36 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 199853.129958
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199862.666018
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=215.91 system_s=20.73 wall_s=200.46 cpu_pct=118% max_rss_kb=2824392
+PASS tests/godot-defauts-1280.cjs (200 s)
+::endgroup::

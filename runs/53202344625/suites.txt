@@ -1,0 +1,7 @@
+tests/godot-match-temps-forts.cjs
+tests/godot-interface-layout.cjs
+tests/godot-selection-direct.cjs
+tests/godot-amicaux-direct.cjs
+tests/godot-finisseurs.cjs
+tests/godot-suivi-touche.cjs
+tests/godot-apres-match.cjs

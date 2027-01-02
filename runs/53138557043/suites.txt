@@ -1,0 +1,4 @@
+tests/godot-reactivite-tous-ecrans.cjs
+tests/godot-reception-tout-lu.cjs
+tests/godot-courriers-reponses-apres-match.cjs
+tests/godot-carnet-ecran.cjs

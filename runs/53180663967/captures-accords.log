@@ -1,0 +1,323 @@
+ACCORDS prêt {"mode":"neuf","libre":"a4","reponse":"a1","contrat":"a2","achat":"a3","etats":[["a_traiter",2,"en_lice"],["a_traiter",3,"en_lice"],["a_traiter",4,null]]}
+ACCORDS-OK : accord-achat-a-signer (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-a-signer (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-a-signer (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_accord_signer
+ACCORDS-OK : accord-achat-conclu (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-conclu (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-conclu (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : accord-libre-a-signer (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-libre-a-signer (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-libre-a-signer (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_accord_signer
+ACCORDS-OK : accord-libre-conclu (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-libre-conclu (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-libre-conclu (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_contrat_abandonner
+ACCORDS-OK : affaire-perdue-contrat (1280, 720) : Transfert_contrat_perdu
+ACCORDS-OK : affaire-perdue-contrat (1440, 900) : Transfert_contrat_perdu
+ACCORDS-OK : affaire-perdue-contrat (1920, 1080) : Transfert_contrat_perdu
+ACCORDS-OK : bouton Transfert_reponse_abandonner
+ACCORDS-OK : affaire-perdue-reponse (1280, 720) : Transfert_reponse_perdu
+ACCORDS-OK : affaire-perdue-reponse (1440, 900) : Transfert_reponse_perdu
+ACCORDS-OK : affaire-perdue-reponse (1920, 1080) : Transfert_reponse_perdu
+ACCORDS-OK : bouton Transfert_reponse_chercher
+ACCORDS-OK : Chercher un autre joueur ouvre le Recrutement
+ACCORDS-OK : affaire-perdue-chercher (1280, 720) : CarnetMarket
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Ouvert · 31 déc. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « À SURVEILLER 1 » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 0 suivie » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 9 pistes » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « relève contractuelle insuffisante » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « À SURVEILLER 2 » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 0 suivie » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 8 pistes » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 fin » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « À SURVEILLER 3 » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 0 suivie » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 9 pistes » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 2 fins » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Base des joueurs » 11.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Plan d’effectif » 11.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Meilleur XV » 11.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Recherches » 11.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Besoins du club » 10.4
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Recherche » 10.4
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Joueurs suivis 0 » 10.4
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Rapports 0 » 10.4
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Relève 89 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Entre clubs » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Marché joueurs 89 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « SOURCE » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Mission » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Offres reçues » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Affaires » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Fins 8 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ≤ 22 ans » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 23–28 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ≥ 29 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ≤ 100 k€ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ≤ 400 k€ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ≤ 1 M€ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Disponibles » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Bloqués » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observées » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Non observées » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Réinitialiser » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Comparer » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Ciblée » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Garder » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Tous postes 89 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1-3 Piliers · Talon 27 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 2e ligne 8 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 3e ligne 9 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Charnière 18 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centres 9 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Ailiers · Arrière 18 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ★ » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « JOUEUR » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « POSTE ▲ » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ÂGE » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « NIV. » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « POT. » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « NOTRE JEU » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « TOUCHE » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « MÊLÉE » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « GRATT. » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « PLAQ. » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « PRIME » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « SALAIRE /SEM. » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « OBSERVATION » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ACTION » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Ihaia Tapsell » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 19 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ▼ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 23 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 44 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 57 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Hiroki Hirose » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 18 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ▲ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 32 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 39 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 49 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 62 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Ruairí Lavelle » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 21 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « = » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 30 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 39 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 52 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Innes Fyfe » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ▲ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 48 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 61 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Kazuki Okubo » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 24 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ▲▲ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 26 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 21 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 58 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 71 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Adrien Navarro » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 23 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ▼ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 48 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 61 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Franco Montenegro » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 26 » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ▲ » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 20 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 50 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 63 » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 1 000 € /sem. » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « — » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « ☆ » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Observer · 5 000 € » 8.5
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Giovanni Marchi » 9.8
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « Centre » 9.1
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) petit « 25 » 9.1
+ACCORDS prêt {"mode":"joue","signe":"a1"}
+ACCORDS-OK : accord-recrue-conclu (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-recrue-conclu (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-recrue-conclu (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1280, 720) : Transfert_bilan_panneau
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1440, 900) : Transfert_bilan_panneau
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1920, 1080) : Transfert_bilan_panneau
+ACCORDS-OK : entretien-saison-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@5942 « FORBES » [P: (104.0, 717.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@5943 « Ailier » [P: (104.0, 741.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@5951 « NORTH » [P: (104.0, 789.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@5952 « Numéro 8 » [P: (104.0, 813.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@5961 « SUTCLIFFE » [P: (104.0, 861.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@5962 « Ailier » [P: (104.0, 885.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (483.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (678.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (873.0, 719.0), S: (168.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1068.0, 719.0), S: (168.0, 87.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1240.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@7892 « Ailier » [P: (104.0, 885.0), S: (218.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1400.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-OK : entretien-saison-medical (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@12680 « FORBES » [P: (104.0, 717.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@12681 « Ailier » [P: (104.0, 741.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@12689 « NORTH » [P: (104.0, 789.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@12690 « Numéro 8 » [P: (104.0, 813.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@12699 « SUTCLIFFE » [P: (104.0, 861.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@12700 « Ailier » [P: (104.0, 885.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (483.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (678.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (873.0, 719.0), S: (168.0, 177.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1068.0, 719.0), S: (168.0, 87.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1240.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical (1440, 900)] @Label@14630 « Ailier » [P: (104.0, 885.0), S: (218.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1400.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-2 (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@18829 « FORBES » [P: (104.0, 717.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@18830 « Ailier » [P: (104.0, 741.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@18838 « NORTH » [P: (104.0, 789.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@18839 « Numéro 8 » [P: (104.0, 813.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@18848 « SUTCLIFFE » [P: (104.0, 861.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@18849 « Ailier » [P: (104.0, 885.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (483.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (678.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (873.0, 719.0), S: (168.0, 177.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1068.0, 719.0), S: (168.0, 87.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1240.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-2 (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-2 (1440, 900)] @Label@20779 « Ailier » [P: (104.0, 885.0), S: (218.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1400.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-2 (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-OK : entretien-saison-medical-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@25452 « FORBES » [P: (104.0, 717.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@25453 « Ailier » [P: (104.0, 741.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@25461 « NORTH » [P: (104.0, 789.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@25462 « Numéro 8 » [P: (104.0, 813.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@25471 « SUTCLIFFE » [P: (104.0, 861.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@25472 « Ailier » [P: (104.0, 885.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (483.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (678.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (873.0, 719.0), S: (168.0, 177.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1068.0, 719.0), S: (168.0, 87.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1240.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-fin (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-fin (1440, 900)] @Label@27402 « Ailier » [P: (104.0, 885.0), S: (218.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1400.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-fin (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-adjoint (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@31359 « FORBES » [P: (104.0, 717.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@31360 « Ailier » [P: (104.0, 741.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@31368 « NORTH » [P: (104.0, 789.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@31369 « Numéro 8 » [P: (104.0, 813.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@31378 « SUTCLIFFE » [P: (104.0, 861.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@31379 « Ailier » [P: (104.0, 885.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (483.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (678.0, 719.0), S: (168.0, 117.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (873.0, 719.0), S: (168.0, 177.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1068.0, 719.0), S: (168.0, 87.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1240.0, 20.0)]
+ACCORDS-OK : entretien-saison-adjoint (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] @Label@33309 « Ailier » [P: (104.0, 885.0), S: (218.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (20.0, 929.0), S: (1400.0, 20.0)]
+ACCORDS-OK : entretien-saison-adjoint (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-ALERTE : entretien-saison-joueur (1280, 720) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur (1440, 900) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-ALERTE : entretien-saison-joueur-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur-fin (1440, 900) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur-fin (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-groupe (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@43282 « FORBES » [P: (104.0, 717.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@43283 « Ailier » [P: (104.0, 741.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@43291 « NORTH » [P: (104.0, 789.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@43292 « Numéro 8 » [P: (104.0, 813.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@43301 « SUTCLIFFE » [P: (104.0, 861.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@43302 « Ailier » [P: (104.0, 885.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationBulleLui2Texte « Facile à dire. Certains n'ont pas vu le terrain depuis un moment. » [P: (563.0, 693.0), S: (496.0, 67.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationPhraseNature « 1 · RASSURER » [P: (511.0, 812.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationPhraseTexte « Chacun aura sa chance, je te le dis. » [P: (483.0, 839.0), S: (233.0, 57.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (771.0, 812.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationPhraseTexte « Le terrain se gagne à l'entraînement. » [P: (743.0, 839.0), S: (233.0, 57.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationPhraseNature « 3 · ÉCOUTER » [P: (1031.0, 812.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationPhraseTexte « On en parle tous les deux après. » [P: (1003.0, 839.0), S: (233.0, 57.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] ConversationTouches « 1 à 3 Réponses » [P: (20.0, 929.0), S: (1240.0, 20.0)]
+ACCORDS-OK : entretien-groupe (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-groupe (1440, 900)] @Label@45240 « Ailier » [P: (104.0, 885.0), S: (218.0, 20.0)]
+ACCORDS-HORS [entretien-groupe (1440, 900)] ConversationTouches « 1 à 3 Réponses » [P: (20.0, 929.0), S: (1400.0, 20.0)]
+ACCORDS-OK : entretien-groupe (1920, 1080) : ConversationEcranPanneau
+ACCORDS : 30 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

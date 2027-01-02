@@ -1,0 +1,13 @@
+== suites (6) (code 1)
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+    FAIL: Commande utilisable · CreationNext
+    FAIL: Carrière chargée, étape 2 : Échap revient à l'étape 1, sans menu de pause
+    FAIL: Commande utilisable · CreationNext
+    FAIL: Commande utilisable · CreationStart
+    FAIL: Commande utilisable · CreationStart
+    FAIL: Confirmation de remplacement ouverte une seule fois · clic bref (0)
+    FAIL: Commande utilisable · CreationClub3
+    FAIL: Commande utilisable · CreationClub3
+    FAIL: Commande utilisable · CreationClub3
+  name: 'AssertionError'
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 78 s, limite 900s

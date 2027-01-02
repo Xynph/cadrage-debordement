@@ -1,0 +1,10 @@
+tests/godot-recrutement-recherches.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/godot-recrutement-ancien.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-reactivite-tous-ecrans.cjs
+tests/godot-entre-clubs-accord.cjs

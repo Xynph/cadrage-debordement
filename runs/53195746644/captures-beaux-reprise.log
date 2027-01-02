@@ -1,0 +1,23 @@
+== division
+BR-IDENTITES division : 17 justes, 0 photos du fichier, 16 jeunes, 1 internationaux
+BR-ETAT reprise 2026-07-20 options 4 bilan false
+BR-ETAT saison 2026-08-17 options 0 bilan false
+BR : 18 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+== elite
+BR-IDENTITES elite : 25 justes, 0 photos du fichier, 16 jeunes, 9 internationaux
+BR : 12 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+== identites
+BR-IDENTITES fichier complet : 25 justes, 9 photos du fichier, 16 jeunes, 9 internationaux
+BR : 3 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):

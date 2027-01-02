@@ -1,0 +1,86 @@
+CD_PREPARATION groupe=direct wall_s=87
+Carrières partagées du lot : 87 s
+::group::tests/godot-match-2d-seul.cjs
+MATCH_2D minute 51, score [28.0, 7.0]
+MATCH_2D fin : 74 contrôles, 0 échec(s)
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-match-2d-seul.cjs user_s=360.38 system_s=10.81 wall_s=123.07 cpu_pct=301% max_rss_kb=1876136
+PASS tests/godot-match-2d-seul.cjs (123 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=33
+MATCH_SYNCHRO 802 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=61
+MATCH_SYNCHRO 2193 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=26
+MATCH_SYNCHRO 803 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=257.70 system_s=19.35 wall_s=118.57 cpu_pct=233% max_rss_kb=1902924
+PASS tests/godot-match-annonces-synchro.cjs (119 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=246.0 colonnes=[15.0, 13.0, 104.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 149.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 149.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=369.0 colonnes=[23.0, 20.0, 140.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 199.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 198.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=494.0 colonnes=[30.0, 26.0, 185.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 432 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=120.71 system_s=9.13 wall_s=113.74 cpu_pct=114% max_rss_kb=3016400
+PASS tests/godot-match-arrets-ecran.cjs (113 s)
+::endgroup::
+::group::tests/godot-match-grands-moments.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GRANDS_MOMENTS_CHECKS 97 failures=0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Arrêt-décision repris : Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu. (5′)
+sonde grands moments : minute 8.0 état 1 essai false sorties []
+sonde grands moments : minute 8.0 état 1 essai false sorties []
+Essai en 3D : LOX · Essai de Padraig O'BRIEN. · bandeau { "visible": true, "titre": "ESSAI", "nom": "Padraig O\'BRIEN", "equipe": "La Rochelle Océan XV · 8e minute", "points": "+5\n5 – 0", "fond": (0.4431, 0.1961, 0.1843, 1.0) }
+sonde grands moments : minute 12.0 état 0 essai true sorties []
+sonde grands moments : minute 16.0 état 1 essai true sorties []
+sonde grands moments : minute 20.0 état 1 essai true sorties []
+sonde grands moments : minute 20.0 état 1 essai true sorties []
+sonde grands moments : minute 27.0 état 1 essai true sorties []
+sonde grands moments : minute 27.0 état 1 essai true sorties []
+sonde grands moments : minute 30.0 état 1 essai true sorties []
+sonde grands moments : minute 33.0 état 1 essai true sorties []
+sonde grands moments : minute 33.0 état 1 essai true sorties []
+sonde grands moments : minute 41.0 état 1 essai true sorties []
+sonde grands moments : minute 41.0 état 0 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 54.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 59.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 66.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 71.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 71.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 75.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 76.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 76.0 état 1 essai true sorties ["mi-temps", "mi-temps_causerie"]
+sonde grands moments : minute 79.0 état 0 essai true sorties ["mi-temps", "mi-temps_causerie"]
+Grands moments : essai { "visible": true, "titre": "ESSAI", "nom": "Padraig O\'BRIEN", "equipe": "La Rochelle Océan XV · 8e minute", "points": "+5\n5 – 0", "fond": (0.4431, 0.1961, 0.1843, 1.0) } pause 0.63 s, ralenti 0.35 ; sorties ["mi-temps 42 images (marche 19)", "fin 52 images (marche 30)"]
+Liaisons jouées : ["penalite_main (coupe) 3.5 s"]
+Temps forts (grands_moments) : 73 contrôles ; 0 échec(s)
+
+Grands moments (Monde) : contrôles 73 · sorties mi-temps 1.9 s · fin 1.9 s
+CD_CPU_PROFILE suite=tests/godot-match-grands-moments.cjs user_s=205.70 system_s=9.62 wall_s=276.33 cpu_pct=77% max_rss_kb=1851608
+PASS tests/godot-match-grands-moments.cjs (277 s)
+::endgroup::

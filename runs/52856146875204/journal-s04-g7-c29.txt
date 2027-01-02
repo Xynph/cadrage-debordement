@@ -1,0 +1,10 @@
+g7 c29 s4 sem. 5, 274 s
+g7 c29 s4 sem. 10, 507 s
+g7 c29 s4 sem. 15, 759 s
+g7 c29 s4 sem. 20, 1007 s
+g7 c29 s4 sem. 25, 1259 s
+g7 c29 s4 sem. 30, 1538 s
+g7 c29 s4 sem. 35, 1785 s
+g7 c29 s4 sem. 40, 2039 s
+g7 c29 s4 sem. 45, 2243 s
+graine 7 club 29 saison 4 : 39 min, confiance 54, renvois 0

@@ -1,0 +1,237 @@
+CD_PREPARATION groupe=direct-2026 wall_s=81
+CD_PREPARATION groupe=direct wall_s=85
+Carrières partagées du lot : 85 s
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 4299 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 96996.255577
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97000.609843
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=109.58 system_s=9.68 wall_s=97.02 cpu_pct=122% max_rss_kb=1832012
+PASS tests/godot-amicaux-direct.cjs (97 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+not ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 11617.998928
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-entracte-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    DERNIER_FAIT Dernier fait 1280x720 0 texte (677.0, 16.0) 1 lignes, police 12, terrain [P: (270.0, 203.0), S: (388.0, 310.0)]
+    DERNIER_FAIT Dernier fait 1280x720 1 texte (677.0, 32.0) 2 lignes, police 12, terrain [P: (270.0, 203.0), S: (388.0, 310.0)]
+    DERNIER_FAIT Dernier fait 1280x720 2 texte (677.0, 16.0) 1 lignes, police 12, terrain [P: (270.0, 203.0), S: (388.0, 310.0)]
+    DERNIER_FAIT Dernier fait 1920x1080 0 texte (988.0, 23.0) 1 lignes, police 17, terrain [P: (420.0, 305.0), S: (672.0, 479.0)]
+    DERNIER_FAIT Dernier fait 1920x1080 1 texte (988.0, 36.0) 2 lignes, police 13, terrain [P: (420.0, 305.0), S: (672.0, 479.0)]
+    DERNIER_FAIT Dernier fait 1920x1080 2 texte (988.0, 23.0) 1 lignes, police 17, terrain [P: (420.0, 305.0), S: (672.0, 479.0)]
+    DERNIER_FAIT Dernier fait 2560x1440 0 texte (1326.0, 31.0) 1 lignes, police 23, terrain [P: (559.0, 406.0), S: (898.0, 643.0)]
+    DERNIER_FAIT Dernier fait 2560x1440 1 texte (1326.0, 46.0) 2 lignes, police 17, terrain [P: (559.0, 406.0), S: (898.0, 643.0)]
+    DERNIER_FAIT Dernier fait 2560x1440 2 texte (1326.0, 31.0) 1 lignes, police 23, terrain [P: (559.0, 406.0), S: (898.0, 643.0)]
+    MATCH_ENTRACTE_DA_CHECKS 342 failures=3
+    FAIL: Dernier fait 1280x720 : fait 1 lisible en entier (1 lignes sur 2, (677.0, 32.0))
+    FAIL: Dernier fait 1920x1080 : fait 1 lisible en entier (1 lignes sur 2, (988.0, 36.0))
+    FAIL: Dernier fait 2560x1440 : fait 1 lisible en entier (1 lignes sur 2, (1326.0, 46.0))
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-entracte-da.cjs:18:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11622.767051
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=7.40 system_s=0.50 wall_s=11.64 cpu_pct=67% max_rss_kb=668412
+::error file=tests/godot-match-entracte-da.cjs::Godot : ECHEC (1), durée 12 s, limite 900s
+::endgroup::
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 161 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=334.34 system_s=10.53 wall_s=114.86 cpu_pct=300% max_rss_kb=1759496
+PASS tests/godot-planche-direct-2d.cjs (115 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=31
+MATCH_SYNCHRO 1050 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=56
+MATCH_SYNCHRO 2777 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=23
+MATCH_SYNCHRO 1051 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=230.23 system_s=21.91 wall_s=110.00 cpu_pct=229% max_rss_kb=1883584
+PASS tests/godot-match-annonces-synchro.cjs (110 s)
+::endgroup::
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_DIRECT_DA 240 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 47 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=68.58 system_s=6.94 wall_s=57.80 cpu_pct=130% max_rss_kb=1879632
+PASS tests/godot-match-direct-da.cjs (57 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ARRET_2D pause de la régie en route : min 5.0 état 0 attente true cmd pause file  pause false arrêt  attendu carton-10 marque carton-10 envoyée false gel2d false retard true montré 8 erreur «  »
+ARRET_2D panneau ouvert : CARTON JAUNE · 5′ ; min 5.0 état 0 attente false cmd pause file  pause true arrêt carton-10 attendu  marque  envoyée false gel2d false retard true montré 11 erreur «  »
+ARRET_2D match relancé après carton-10, minute 5.0
+ARRET_2D minute 7.0 : 1 pause(s) de la régie tenue(s), 1 reprise(s), 0 arrêt(s) direct(s), gestes ["sync", "discret"]
+MATCH_ARRETS_ECRAN_2D 16 controles, 0 echec(s)
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=132.60 system_s=13.33 wall_s=130.23 cpu_pct=112% max_rss_kb=3074844
+PASS tests/godot-match-arrets-ecran.cjs (131 s)
+::endgroup::
+::group::tests/godot-match-pause-barre.cjs
+MATCH_PAUSE_BARRE minute=5 largeurs={ 2560: 1601.0, 1920: 1200.0, 1280: 799.0 }
+MATCH_PAUSE_BARRE checks=140 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=282.24 system_s=10.09 wall_s=95.13 cpu_pct=307% max_rss_kb=1832640
+PASS tests/godot-match-pause-barre.cjs (95 s)
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 296 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 129899.191228
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129903.614719
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=157.37 system_s=12.20 wall_s=129.92 cpu_pct=130% max_rss_kb=1968920
+PASS tests/godot-apres-match-jeu.cjs (130 s)
+::endgroup::
+::group::tests/godot-match-fil-apres-temps-fort.cjs
+Vrai match : 9′ (penalty, goal) · 14′ (goal) · 18′ (touch, lineout, setpiece-win, hand-fault, scrum, penalty, touch, lineout, setpiece-win, try, transformation) · 22′ (carry, carry, try, transformation)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FIL_SEQUENCE {"attendu":24,"borne_suite":25.0,"borne_tf":25.0,"fil":24,"fin":24,"joue_i":24,"lignes":[11,12,13,14,16,17,19,21,23,24],"prochain":-1,"tf":"9′"}
+MATCH_FIL_SEQUENCE {"attendu":39,"borne_suite":40.0,"borne_tf":40.0,"fil":39,"fin":39,"joue_i":39,"lignes":[25,26,27,29,32,33,34,35,37,39],"prochain":-1,"tf":"14′"}
+MATCH_FIL_SEQUENCE {"attendu":53,"borne_suite":54.0,"borne_tf":54.0,"fil":53,"fin":53,"joue_i":53,"lignes":[41,42,43,44,46,47,49,50,52,53],"prochain":-1,"tf":"18′"}
+MATCH_FIL_SEQUENCE {"attendu":63,"borne_suite":65.0,"borne_tf":65.0,"fil":63,"fin":64,"joue_i":63,"lignes":[52,53,54,55,56,58,59,61,62,63],"prochain":-1,"tf":"22′"}
+MATCH_FIL_TEMPS_FORT_SEQUENCES 4
+MATCH_FIL_TEMPS_FORT 6 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-fil-apres-temps-fort.cjs user_s=91.55 system_s=7.08 wall_s=125.31 cpu_pct=78% max_rss_kb=3048312
+PASS tests/godot-match-fil-apres-temps-fort.cjs (125 s)
+::endgroup::
+::group::tests/godot-match-2d-seul.cjs
+MATCH_2D minute 50, score [28.0, 7.0]
+MATCH_2D fin : 76 contrôles, 0 échec(s)
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-match-2d-seul.cjs user_s=300.56 system_s=12.38 wall_s=102.77 cpu_pct=304% max_rss_kb=1869344
+PASS tests/godot-match-2d-seul.cjs (103 s)
+::endgroup::
+::group::tests/godot-banque-images.cjs
+Banque d’images (Godot) : {"controles":681,"failures":[]}
+TAP version 13
+# Subtest: Banque d’images : choix et écrans branchés
+ok 1 - Banque d’images : choix et écrans branchés
+  ---
+  duration_ms: 9126.123809
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9130.421728
+CD_CPU_PROFILE suite=tests/godot-banque-images.cjs user_s=8.22 system_s=0.88 wall_s=9.15 cpu_pct=99% max_rss_kb=1741160
+PASS tests/godot-banque-images.cjs (9 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 36 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=41.97 system_s=3.86 wall_s=46.57 cpu_pct=98% max_rss_kb=1728192
+PASS tests/godot-gabi-vestiaire.cjs (47 s)
+::endgroup::
+::group::tests/godot-vue-direct.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VUE_DIRECT 228 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-vue-direct.cjs user_s=44.96 system_s=4.21 wall_s=54.83 cpu_pct=89% max_rss_kb=1894016
+PASS tests/godot-vue-direct.cjs (54 s)
+::endgroup::

@@ -1,0 +1,4 @@
+départ saison 1 en 27 s
+saison 1 : 1588 s + bascule 34 s, clubs bddbf2cf3f629aa2 / 4e9cf6cfaa020a73, hasard 2029634137
+saison 2 : 1888 s + bascule 37 s, clubs 3dbdadc8a91385e6 / b9620ca0d337478b, hasard 883257378
+{"finish_round":{"n":92,"ms":1662003},"begin_match":{"n":60,"ms":660198},"delegate":{"n":60,"ms":263107},"club_meeting_continue":{"n":194,"ms":250458},"press_conference":{"n":94,"ms":246367},"match_talk_continue":{"n":60,"ms":174061},"medical_protocol":{"n":39,"ms":132946},"club_meeting_ack":{"n":61,"ms":81430},"next_season":{"n":2,"ms":57428},"auto_lineup":{"n":5,"ms":14733}}

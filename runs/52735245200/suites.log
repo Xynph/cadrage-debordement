@@ -1,0 +1,337 @@
+::group::tests/recit-apres-match.cjs
+TAP version 13
+# Subtest: Victoires : chaque scénario a son cas
+ok 1 - Victoires : chaque scénario a son cas
+  ---
+  duration_ms: 2.366726
+  type: 'test'
+  ...
+# Subtest: Défaites et nuls
+ok 2 - Défaites et nuls
+  ---
+  duration_ms: 0.475465
+  type: 'test'
+  ...
+# Subtest: Priorités, départage, prolongation, aller-retour et fil incomplet
+ok 3 - Priorités, départage, prolongation, aller-retour et fil incomplet
+  ---
+  duration_ms: 0.312746
+  type: 'test'
+  ...
+# Subtest: Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+ok 4 - Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+  ---
+  duration_ms: 1.902704
+  type: 'test'
+  ...
+# Subtest: Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+ok 5 - Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+  ---
+  duration_ms: 1.343576
+  type: 'test'
+  ...
+# Subtest: Souvenir : le plus rare d’abord, rien quand il n’y a rien
+ok 6 - Souvenir : le plus rare d’abord, rien quand il n’y a rien
+  ---
+  duration_ms: 2.192883
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17.17063
+CD_CPU_PROFILE suite=tests/recit-apres-match.cjs user_s=0.04 system_s=0.00 wall_s=0.04 cpu_pct=102% max_rss_kb=49596
+PASS tests/recit-apres-match.cjs (0 s)
+::endgroup::
+::group::tests/recit-apres-match-monde.cjs
+1 5-32 large | Submergés : 27 points d’écart | - 
+2 35-36 bonusArrache | Accrochés malgré tout : un point après la sirène | - 
+3 24-30 bonusPerdu | Il restait un point à sauver. Perdu à la 78e | - 
+TAP version 13
+# Subtest: Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+ok 1 - Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+  ---
+  duration_ms: 67772.144991
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67777.952766
+CD_CPU_PROFILE suite=tests/recit-apres-match-monde.cjs user_s=84.52 system_s=2.43 wall_s=68.29 cpu_pct=127% max_rss_kb=2010072
+PASS tests/recit-apres-match-monde.cjs (69 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 10962.571293
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10968.96728
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=9.52 system_s=0.31 wall_s=11.00 cpu_pct=89% max_rss_kb=583276
+PASS tests/godot-apres-match.cjs (11 s)
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 286 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 180665.787644
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180672.164117
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=226.47 system_s=13.78 wall_s=180.70 cpu_pct=132% max_rss_kb=1974956
+PASS tests/godot-apres-match-jeu.cjs (180 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 327 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 183208.011647
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183214.477268
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=226.35 system_s=13.90 wall_s=183.24 cpu_pct=131% max_rss_kb=2037300
+PASS tests/godot-apres-match-bilan.cjs (184 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 8550.033082
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8557.027769
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=8.11 system_s=0.35 wall_s=8.58 cpu_pct=98% max_rss_kb=596432
+PASS tests/godot-match-pourquoi.cjs (8 s)
+::endgroup::
+::group::tests/match-notes.cjs
+Pourquoi : victoire [["rapport","Deux équipes de même niveau au coup d’envoi : on a fait la différence."],["tactique","Défense solide : 12 plaquages manqués seulement, contre 23 pour eux."],["discipline","Discipline propre : 6 pénalités concédées contre 10 en face."]]
+TAP version 13
+# Subtest: Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+ok 1 - Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+  ---
+  duration_ms: 4.256146
+  type: 'test'
+  ...
+# Subtest: Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+ok 2 - Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+  ---
+  duration_ms: 3.580896
+  type: 'test'
+  ...
+# Subtest: Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+ok 3 - Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+  ---
+  duration_ms: 1.578433
+  type: 'test'
+  ...
+# Subtest: Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+ok 4 - Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+  ---
+  duration_ms: 2.726257
+  type: 'test'
+  ...
+# Subtest: Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+ok 5 - Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+  ---
+  duration_ms: 1.213149
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+ok 6 - Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+  ---
+  duration_ms: 2.78025
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+ok 7 - Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+  ---
+  duration_ms: 1.80019
+  type: 'test'
+  ...
+# Subtest: Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+ok 8 - Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+  ---
+  duration_ms: 10.169407
+  type: 'test'
+  ...
+# Subtest: Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+ok 9 - Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+  ---
+  duration_ms: 124.194093
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+ok 10 - Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+  ---
+  duration_ms: 178145.015507
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  ---
+  duration_ms: 1.579155
+  type: 'test'
+  ...
+# Subtest: Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+ok 12 - Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+  ---
+  duration_ms: 1.328182
+  type: 'test'
+  ...
+# Subtest: Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+ok 13 - Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+  ---
+  duration_ms: 6391.066252
+  type: 'test'
+  ...
+# Subtest: Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+ok 14 - Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+  ---
+  duration_ms: 43357.374855
+  type: 'test'
+  ...
+# Subtest: Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+ok 15 - Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+  ---
+  duration_ms: 107122.212614
+  type: 'test'
+  ...
+# Subtest: Équipe-type : déterministe (même graine, même équipe)
+ok 16 - Équipe-type : déterministe (même graine, même équipe)
+  ---
+  duration_ms: 99342.189517
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 434527.467893
+CD_CPU_PROFILE suite=tests/match-notes.cjs user_s=504.81 system_s=25.17 wall_s=435.06 cpu_pct=121% max_rss_kb=3552408
+PASS tests/match-notes.cjs (435 s)
+::endgroup::
+::group::tests/bonus-fin-de-match.cjs
+# offensif, 100 fins de match : {"base":{"victoire":0.69,"nul":0.11,"defaite":0.2,"bonusOffensif":0.29,"bonusDefensif":0.16,"points":3.43,"essaisMarques":0.94,"essaisEncaisses":0.85,"ballonsPerdus":1.79,"actions":21.61},"viser":{"victoire":0.71,"nul":0.14,"defaite":0.15,"bonusOffensif":0.42,"bonusDefensif":0.11,"points":3.65,"essaisMarques":1.3,"essaisEncaisses":0.84,"ballonsPerdus":2.11,"actions":21.4},"securiser":{"victoire":0.67,"nul":0.07,"defaite":0.26,"bonusOffensif":0.29,"bonusDefensif":0.24,"points":3.35,"essaisMarques":0.72,"essaisEncaisses":0.67,"ballonsPerdus":1.44,"actions":22.08}}
+TAP version 13
+# Subtest: barème du bonus lu dans les classements, situations et choix de l’IA
+ok 1 - barème du bonus lu dans les classements, situations et choix de l’IA
+  ---
+  duration_ms: 50149.972153
+  type: 'test'
+  ...
+# Subtest: consignes de fin de match : gain et risque mesurés
+ok 2 - consignes de fin de match : gain et risque mesurés
+  ---
+  duration_ms: 93930.022428
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144088.432877
+CD_CPU_PROFILE suite=tests/bonus-fin-de-match.cjs user_s=183.68 system_s=8.29 wall_s=144.67 cpu_pct=132% max_rss_kb=3180812
+PASS tests/bonus-fin-de-match.cjs (145 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=299.27 system_s=10.74 wall_s=241.88 cpu_pct=128% max_rss_kb=3762372
+PASS tests/reprise-journal-barrage-japon.cjs (242 s)
+::endgroup::
+::group::tests/model-lecture-pure.cjs
+TAP version 13
+# Subtest: graine 4242 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 1 - graine 4242 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 162038.472719
+  type: 'test'
+  ...
+# Subtest: graine 77 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 2 - graine 77 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 167914.47487
+  type: 'test'
+  ...
+# Subtest: graine 2026 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 3 - graine 2026 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 171266.675741
+  type: 'test'
+  ...
+# Subtest: le programme de la semaine calculé d’après la carrière est celui de l’écran Entraînement
+ok 4 - le programme de la semaine calculé d’après la carrière est celui de l’écran Entraînement
+  ---
+  duration_ms: 192307.777355
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 693539.860045
+CD_CPU_PROFILE suite=tests/model-lecture-pure.cjs user_s=805.05 system_s=23.46 wall_s=694.15 cpu_pct=119% max_rss_kb=4254528
+PASS tests/model-lecture-pure.cjs (694 s)
+::endgroup::

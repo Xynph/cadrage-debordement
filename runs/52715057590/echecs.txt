@@ -1,0 +1,7 @@
+Suite inconnue : godot-continuer-arrivee
+== suites (2) (code 1)
+not ok 2 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+  name: 'AssertionError'
+not ok 3 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+  name: 'AssertionError'
+::error file=tests/godot-presse-joueurs.cjs::Godot : ECHEC (1), durée 73 s, limite 900s

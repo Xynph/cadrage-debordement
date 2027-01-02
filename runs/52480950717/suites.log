@@ -1,0 +1,142 @@
+::group::tests/godot-effective-training-receipt.cjs
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: delegate: Rendez-vous du club : la conférence de presse t’attend en Réception, avant de poursuivre.
+
+false !== true
+
+    at Object.go (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/qa/effective-training-receipt.cjs:11:89)
+    at round (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/qa/effective-training-receipt.cjs:29:24)
+    at collect (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/qa/effective-training-receipt.cjs:44:9)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-effective-training-receipt.cjs:8:126)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-effective-training-receipt.cjs user_s=61.81 system_s=4.29 wall_s=54.89 cpu_pct=120% max_rss_kb=3138408
+::error file=tests/godot-effective-training-receipt.cjs::Godot : ECHEC (1), durée 55 s, limite 900s
+::endgroup::
+::group::tests/godot-match-action-review.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Commande import
+FAIL: Direct contextuel ouvert
+FAIL: Journal présent
+SCRIPT ERROR: Invalid call. Nonexistent function 'duplicate' in base 'Nil'.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-action-review.gd:74)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-action-review.gd:74)
+              [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-action-review.gd:14)
+
+Preuves relecture : /tmp/tmp.omJ5tOa7C4/suite.6hltZb/cd-action-review-hSGh2T
+/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-action-review.cjs:13
+if(result.error)throw result.error;assert.equal(result.status,0,output);assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);
+                ^
+
+Error: spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT
+    at Object.spawnSync (node:internal/child_process:1120:20)
+    at spawnSync (node:child_process:902:24)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-action-review.cjs:11:14)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  errno: -110,
+  code: 'ETIMEDOUT',
+  syscall: 'spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64',
+  path: '/home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64',
+  spawnargs: [
+    '--headless',
+    '--max-fps',
+    '120',
+    '--path',
+    '/home/runner/work/cadrage-debordement/cadrage-debordement/native/godot',
+    '--script',
+    '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-action-review.gd'
+  ]
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-action-review.cjs user_s=14.15 system_s=1.01 wall_s=180.30 cpu_pct=8% max_rss_kb=651996
+::error file=tests/godot-match-action-review.cjs::Godot : ECHEC (1), durée 180 s, limite 900s
+::endgroup::
+::group::tests/godot-pack-ui.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Import de pack : Fichier refusé : taille archive invalide.
+{"checks":51,"failures":["Réponse native attendue : new_career / Seul le mode Monde est disponible pour une nouvelle carrière.","Réponse native attendue : export / Aucune carrière à exporter."],"passed":false}
+FAIL: Réponse native attendue : new_career / Seul le mode Monde est disponible pour une nouvelle carrière.
+FAIL: Réponse native attendue : export / Aucune carrière à exporter.
+SCRIPT ERROR: Invalid access to property or key 'exportText' on a base object of type 'Dictionary'.
+          at: pack_edge_cases (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pack-ui.gd:254)
+          GDScript backtrace (most recent call first):
+              [0] pack_edge_cases (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pack-ui.gd:254)
+              [1] wait_response (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pack-ui.gd:33)
+TAP version 13
+# Subtest: Godot : packs personnalisés à la création et en carrière
+not ok 1 - Godot : packs personnalisés à la création et en carrière
+  ---
+  duration_ms: 16280.56895
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pack-ui.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: 'Réception packs native échouée ; profil de preuve : /tmp/tmp.omJ5tOa7C4/suite.MHMRAQ/cd-pack-ui-WbHZCy'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pack-ui.cjs:26:77)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16285.86637
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-pack-ui.cjs user_s=15.85 system_s=1.71 wall_s=16.32 cpu_pct=107% max_rss_kb=694028
+::error file=tests/godot-pack-ui.cjs::Godot : ECHEC (1), durée 17 s, limite 900s
+::endgroup::
+::group::tests/world-native-ui.cjs
+TAP version 13
+# Subtest: Godot natif : création mondiale, packs par édition, calendrier, poules et retour France 30
+ok 1 - Godot natif : création mondiale, packs par édition, calendrier, poules et retour France 30 # SKIP SDK, projet et dossier de preuve isolés requis
+  ---
+  duration_ms: 0.54228
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 6.11838
+CD_CPU_PROFILE suite=tests/world-native-ui.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=109% max_rss_kb=61704
+PASS tests/world-native-ui.cjs (0 s)
+::endgroup::

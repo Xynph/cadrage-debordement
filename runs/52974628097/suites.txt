@@ -1,0 +1,2 @@
+tests/jeunes-avant-renforts.cjs
+tests/godot-jeunes-feuille.cjs

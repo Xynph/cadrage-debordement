@@ -1,0 +1,103 @@
+::group::tests/passe-manager.cjs
+TAP version 13
+# Subtest: sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+ok 1 - sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+  ---
+  duration_ms: 427.13476
+  type: 'test'
+  ...
+# Subtest: causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+ok 2 - causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+  ---
+  duration_ms: 1780.408363
+  type: 'test'
+  ...
+# Subtest: international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+ok 3 - international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+  ---
+  duration_ms: 483.994975
+  type: 'test'
+  ...
+# Subtest: rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+ok 4 - rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+  ---
+  duration_ms: 395.106374
+  type: 'test'
+  ...
+# Subtest: pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+ok 5 - pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+  ---
+  duration_ms: 125.390464
+  type: 'test'
+  ...
+# Subtest: première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+ok 6 - première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+  ---
+  duration_ms: 3117.712257
+  type: 'test'
+  ...
+# Subtest: entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+ok 7 - entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+  ---
+  duration_ms: 657.570094
+  type: 'test'
+  ...
+# Subtest: préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+ok 8 - préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+  ---
+  duration_ms: 411.778579
+  type: 'test'
+  ...
+# Subtest: poste : le premier rapport sur un joueur du poste suffit
+ok 9 - poste : le premier rapport sur un joueur du poste suffit
+  ---
+  duration_ms: 544.955274
+  type: 'test'
+  ...
+# Subtest: presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+ok 10 - presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+  ---
+  duration_ms: 666.025284
+  type: 'test'
+  ...
+# Subtest: matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+ok 11 - matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+  ---
+  duration_ms: 144.69251
+  type: 'test'
+  ...
+# Subtest: veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+ok 12 - veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+  ---
+  duration_ms: 391.554707
+  type: 'test'
+  ...
+# Subtest: genre et nationalité ne changent aucun effet
+ok 13 - genre et nationalité ne changent aucun effet
+  ---
+  duration_ms: 697.2933
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10075.040608
+CD_CPU_PROFILE suite=tests/passe-manager.cjs user_s=36.26 system_s=2.62 wall_s=28.29 cpu_pct=137% max_rss_kb=2671472
+PASS tests/passe-manager.cjs (29 s)
+::endgroup::
+::group::tests/identite-manager.cjs
+identite-manager : ok
+CD_CPU_PROFILE suite=tests/identite-manager.cjs user_s=167.08 system_s=7.19 wall_s=128.98 cpu_pct=135% max_rss_kb=4339468
+PASS tests/identite-manager.cjs (129 s)
+::endgroup::
+::group::tests/accord-manager.cjs
+textes accordés relevés en jeu : 1
+accord-manager : ok
+CD_CPU_PROFILE suite=tests/accord-manager.cjs user_s=253.61 system_s=8.01 wall_s=99.76 cpu_pct=262% max_rss_kb=2067284
+PASS tests/accord-manager.cjs (99 s)
+::endgroup::

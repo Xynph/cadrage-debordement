@@ -1,0 +1,10 @@
+tests/godot-match-temps-forts.cjs
+tests/godot-planche-direct-2d.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-arrets-ecran.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-amicaux-direct.cjs
+tests/match-commentaire.cjs
+tests/match-direct.cjs
+tests/match-lois-completes.cjs
+tests/ci-shard-replay.cjs

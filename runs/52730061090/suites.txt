@@ -1,0 +1,9 @@
+tests/courrier-classe.cjs
+tests/godot-recap-saison.cjs
+tests/godot-succes-page.cjs
+tests/godot-carriere-fiche.cjs
+tests/godot-club-da.cjs
+tests/reputation-manager.cjs
+tests/club-mail-tour-lundi-plein.cjs
+tests/ci-modules-tests.cjs
+tests/season-recap.cjs

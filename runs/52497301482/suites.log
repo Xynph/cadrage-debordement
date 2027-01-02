@@ -1,0 +1,240 @@
+::group::tests/boutons-fermes.cjs
+TAP version 13
+# Subtest: Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+ok 1 - Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+  ---
+  duration_ms: 1.528543
+  type: 'test'
+  ...
+# Subtest: Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+ok 2 - Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+  ---
+  duration_ms: 153.251914
+  type: 'test'
+  ...
+# Subtest: Les clés passées au composant existent dans le vocabulaire commun
+ok 3 - Les clés passées au composant existent dans le vocabulaire commun
+  ---
+  duration_ms: 73.546352
+  type: 'test'
+  ...
+# Subtest: Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+ok 4 - Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+  ---
+  duration_ms: 0.406021
+  type: 'test'
+  ...
+# Subtest: Aucune raison écrite ne disparaît (nombre par fichier)
+ok 5 - Aucune raison écrite ne disparaît (nombre par fichier)
+  ---
+  duration_ms: 67.438395
+  type: 'test'
+  ...
+# Subtest: Une pilule fermable porte sa raison
+ok 6 - Une pilule fermable porte sa raison
+  ---
+  duration_ms: 59.712169
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 366.238756
+CD_CPU_PROFILE suite=tests/boutons-fermes.cjs user_s=0.38 system_s=0.06 wall_s=0.41 cpu_pct=109% max_rss_kb=75044
+PASS tests/boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2956300.0 caisse=2300000.0
+PREVISION après signature : saison fin=3371800.0 caisse=2420000.0
+Captures : /tmp/tmp.PQvUSrJpSb/suite.KnxJyX/rl27-bureau-financier-captures-81NUVq
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 50030.147324
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50035.446431
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=50.36 system_s=3.77 wall_s=50.79 cpu_pct=106% max_rss_kb=2100364
+PASS tests/godot-strategie-finances.cjs (51 s)
+::endgroup::
+::group::tests/godot-projet-sportif.cjs
+Projet sportif (Godot) : {"controles":459,"failures":[]}
+Captures : /tmp/tmp.PQvUSrJpSb/suite.8QNcId/rl27-projet-captures-OZCjzo
+TAP version 13
+# Subtest: Projet sportif : feuille de route sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Projet sportif : feuille de route sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 50116.922339
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50122.160656
+CD_CPU_PROFILE suite=tests/godot-projet-sportif.cjs user_s=51.91 system_s=4.08 wall_s=50.64 cpu_pct=110% max_rss_kb=2103840
+PASS tests/godot-projet-sportif.cjs (51 s)
+::endgroup::
+::group::tests/godot-billetterie.cjs
+Billetterie (Godot) : {"apres":15,"avant":14,"confie":{"abonnement":127,"affiche":20,"base":15},"controles":25,"failures":[]}
+Captures : /tmp/tmp.PQvUSrJpSb/suite.5xjGCi/rl27-billetterie-captures-JL4Uu5
+TAP version 13
+# Subtest: Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+ok 1 - Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+  ---
+  duration_ms: 39319.479441
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39324.622717
+CD_CPU_PROFILE suite=tests/godot-billetterie.cjs user_s=43.01 system_s=3.79 wall_s=39.84 cpu_pct=117% max_rss_kb=2102708
+PASS tests/godot-billetterie.cjs (39 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 397 vérifications
+
+Preuves Finances : /tmp/tmp.PQvUSrJpSb/suite.Tw5aKZ/cd-finances-ecran-QxHsQu
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=153.71 system_s=10.81 wall_s=176.70 cpu_pct=93% max_rss_kb=3033176
+PASS tests/godot-finances-ecran.cjs (177 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.PQvUSrJpSb/suite.TH8r3N/rl27-budget-captures-oI7j7M
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 42895.285169
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42900.490185
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=47.03 system_s=4.13 wall_s=43.42 cpu_pct=117% max_rss_kb=2173196
+PASS tests/godot-budget-transferts.cjs (44 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.PQvUSrJpSb/suite.j1XbQZ/rl27-nego-donnant-captures-mJwUkN
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 59022.720638
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59028.095215
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=61.96 system_s=4.62 wall_s=59.57 cpu_pct=111% max_rss_kb=2358684
+PASS tests/godot-nego-donnant.cjs (59 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16156 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.PQvUSrJpSb/suite.A9V75g/cd-libelles-fin-Hcq24V
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=196.67 system_s=18.25 wall_s=203.04 cpu_pct=105% max_rss_kb=3250196
+PASS tests/godot-libelles-financiers.cjs (203 s)
+::endgroup::
+::group::tests/godot-contract-negotiation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 11988 godot-contract-negotiation new_career
+SDK_COMMAND 29749 godot-contract-negotiation agent_ton
+SDK_COMMAND 44964 godot-contract-negotiation snapshot
+PISTES_NON_MULTIPLES 8 sur 22 sondées
+NÉGOCIATIONS CONTRACTUELLES1440 : 126 contrôles ; 0 échecs
+
+Preuves négociations : /tmp/tmp.PQvUSrJpSb/suite.IoN2qB/oval-negotiation-sE0VeT
+TAP version 13
+# Subtest: Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+ok 1 - Négociations1440 : vraie contre-offre, retrait, annulation et signature confirmée
+  ---
+  duration_ms: 137213.412244
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137219.390475
+CD_CPU_PROFILE suite=tests/godot-contract-negotiation.cjs user_s=135.44 system_s=9.95 wall_s=137.24 cpu_pct=105% max_rss_kb=1965488
+PASS tests/godot-contract-negotiation.cjs (138 s)
+::endgroup::
+::group::tests/godot-contrats-coup-oeil.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONTRATS_COUP_OEIL 65 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-contrats-coup-oeil.cjs user_s=6.12 system_s=0.53 wall_s=6.81 cpu_pct=97% max_rss_kb=527108
+PASS tests/godot-contrats-coup-oeil.cjs (6 s)
+::endgroup::
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 206 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 54533.086647
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54540.338754
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=61.05 system_s=4.67 wall_s=55.02 cpu_pct=119% max_rss_kb=1717612
+PASS tests/godot-salaires-affichage.cjs (55 s)
+::endgroup::

@@ -1,0 +1,47 @@
+MATCH_FILME_CARRIERE {"club":"Alder Fen XV","rencontre":"Meadowbridge Rovers – Alder Fen XV","date":"2026-09-19","export":"/tmp/photos-decor-carriere.json","secondes":117}
+Décor de référence : native/godot/match_stadium_evening.gd native/godot/match_view.gd native/godot/match_vue_joueurs.gd native/godot/match_vue_stade.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+MATCH_FILME pas_fixe=30 attente=figee
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:326)
+MATCH_FILME import
+MATCH_FILME coup d'envoi
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME direct ouvert
+MATCH_FILME minute=0 score=[0.0, 0.0]
+MATCH_FILME minute=1 score=[0.0, 0.0]
+MATCH_FILME minute=2 score=[0.0, 0.0]
+MATCH_FILME minute=3 score=[0.0, 7.0]
+MATCH_FILME moment=essai minute=3 image=2
+MATCH_FILME minute=4 score=[0.0, 7.0]
+MATCH_FILME minute=5 score=[0.0, 7.0]
+MATCH_FILME minute=6 score=[0.0, 7.0]
+MATCH_FILME minute=7 score=[0.0, 7.0]
+MATCH_FILME minute=8 score=[0.0, 14.0]
+MATCH_FILME moment=essai minute=8 image=4
+MATCH_FILME minute=9 score=[0.0, 14.0]
+MATCH_FILME minute=10 score=[0.0, 14.0]
+MATCH_FILME minute=11 score=[0.0, 14.0]
+MATCH_FILME minute=12 score=[0.0, 14.0]
+MATCH_FILME minute=13 score=[0.0, 14.0]
+MATCH_FILME choix_incident=K. WAKEFIELD · Deuxième ligne · 92 %
+MATCH_FILME minute=14 score=[7.0, 14.0]
+MATCH_FILME moment=essai minute=14 image=6
+MATCH_FILME minute=15 score=[7.0, 14.0]
+MATCH_FILME minute=16 score=[7.0, 14.0]
+MATCH_FILME minute=17 score=[7.0, 14.0]
+MATCH_FILME minute=18 score=[7.0, 14.0]
+MATCH_FILME minute=19 score=[10.0, 14.0]
+Terminated
+ARRET : phase interrompue après 40 min

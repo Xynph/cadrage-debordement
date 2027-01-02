@@ -1,0 +1,10 @@
+Suite godot-club-life-strategy EXCLUE, non exécutée (ancien mode de carrière)
+== suites (8) (code 1)
+FAIL: Le fil : dossier à gauche, conversation à droite, pleine hauteur : (0.0, 0.0) (1600.0, 953.0)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL: Le fil : dossier à gauche, conversation à droite, pleine hauteur : (0.0, 0.0) (1600.0, 953.0)
+::error file=tests/godot-conversations-ecran.cjs::Godot : ECHEC (1), durée 9 s, limite 900s
+not ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  name: 'AssertionError'
+::error file=tests/godot-strategie-finances.cjs::Godot : ECHEC (1), durée 55 s, limite 900s

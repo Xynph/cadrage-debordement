@@ -1,0 +1,293 @@
+::group::tests/godot-match-ralenti-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_RALENTI_ESSAI {"contre_un_poteau":{"cote":-1.0,"gene":0.95,"hauteur":2.8,"retrait":8.0},"course_devant_les_poteaux":{"cote":1.0,"gene":0.32,"retrait":-6.0},"course_le_long_d_un_poteau":{"cote":1.0,"gene":1.33,"retrait":12.0},"essai_entre_les_poteaux":{"cote":-1.0,"gene":3.3,"retrait":16.0},"gros_plan_1.5":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"gros_plan_3.0":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"pied_de_poteau":{"cote":-1.0,"gene":0.3,"retrait":4.0},"ralenti":{"ballon_dans_le_plan":"117/117","camera_m":2.8,"duree_s":3.93,"source_s":1.95}}
+MATCH_RALENTI_ESSAI_CHECKS 116 failures=2
+FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+
+TAP version 13
+# Subtest: Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+not ok 1 - Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+  ---
+  duration_ms: 15995.78709
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MATCH_RALENTI_ESSAI {"contre_un_poteau":{"cote":-1.0,"gene":0.95,"hauteur":2.8,"retrait":8.0},"course_devant_les_poteaux":{"cote":1.0,"gene":0.32,"retrait":-6.0},"course_le_long_d_un_poteau":{"cote":1.0,"gene":1.33,"retrait":12.0},"essai_entre_les_poteaux":{"cote":-1.0,"gene":3.3,"retrait":16.0},"gros_plan_1.5":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"gros_plan_3.0":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"pied_de_poteau":{"cote":-1.0,"gene":0.3,"retrait":4.0},"ralenti":{"ballon_dans_le_plan":"117/117","camera_m":2.8,"duree_s":3.93,"source_s":1.95}}
+    MATCH_RALENTI_ESSAI_CHECKS 116 failures=2
+    FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+    FAIL: Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+    Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+    Les deux joueurs serrés sont écartés avant le ralenti (0.000 m)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.cjs:19:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16002.702216
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-ralenti-essai.cjs user_s=15.51 system_s=0.44 wall_s=16.03 cpu_pct=99% max_rss_kb=787308
+::error file=tests/godot-match-ralenti-essai.cjs::Godot : ECHEC (1), durée 16 s, limite 900s
+::endgroup::
+::group::tests/godot-match-gestes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GESTES_DIRECT {"attente_s":2.87,"ballon_haut_m":3.14,"lanceur":"lnr:2445","levee_m":1.05,"sauteur":"lnr:2498"}
+MATCH_GESTES_FORM {"cut":true,"planned_peak_m_s":1.50000125169754,"seconds_after_cut":1.0,"staged":30}
+MATCH_GESTES_PACE {"by_phase":{"approche":7.09,"essai_maul":7.5,"maul":7.73,"reprise":1.5,"touche":7.5},"cuts":[[1.37,"lineout"],[19.97,"kickoff"]],"fast_steps_off_screen":0,"per_player":{"lnr:1009":3.93,"lnr:11716":4.97,"lnr:12335":2.58,"lnr:13598":6.08,"lnr:1678":6.5,"lnr:1707":6.11,"lnr:1806":4.73,"lnr:1845":6.5,"lnr:1863":6.18,"lnr:1866":7.5,"lnr:1893":4.66,"lnr:1895":7.5,"lnr:1917":6.5,"lnr:1927":7.5,"lnr:2405":4.9,"lnr:2425":5.79,"lnr:2436":7.5,"lnr:2443":7.5,"lnr:2445":7.73,"lnr:2449":6.27,"lnr:2453":4.92,"lnr:2462":5.78,"lnr:2498":2.51,"lnr:25047":1.64,"lnr:440":7.5},"visible_peak_m_s":7.73}
+MATCH_GESTES_PRISE {"bras_dans_cuisses_m":0.016}
+MATCH_GESTES_MAUL_PIRE buste 2453>1707 [0.045, 10, 0.13, "essai_maul", "pack0 (-0.75, -0.32) j0.72", "opp_pack1 (1.3, -0.3) j0.70"]
+MATCH_GESTES_MAUL_PIRE bras croisés 1009>3598 [0.056, 1, 7.03, "essai_maul", "pack0 (0.0, 0.6) j0.70", "opp_pack1 (1.3, 0.9) j0.70"]
+MATCH_GESTES_MAUL_MAINS [0.463384360075, 244, 9558] calcul_ms_par_image=12.21 touche=4.38
+MATCH_GESTES_MAUL_BUSTES {"bras_couples_images":0,"bras_croises_m":0.056,"bras_pire_m":0.027,"couples_images":0,"pire_m":0.0}
+MATCH_GESTES_MAUL {"aplati_s":7.17,"attente_s":{"kickoff":1.0,"lineout":0.966666666666667,"setpiece-win":8.79999999999998,"touch":0.666666666666667,"try":8.73333333333331},"avance_m":2.66,"chemin_m":{"essai_maul":14.0576002545422,"maul":12.1882289876812},"moyenne_m_s":{"essai_maul":2.00822860779174,"maul":1.99999990594683},"pointe_m_s":{"essai_maul":2.5105856359005,"maul":2.50007450580597}}
+MATCH_GESTES_CAMERA {"aim_step_m":0.0134320431388915,"size_log_step":0.0,"tv_min_size":{"essai_maul":15.0,"maul":15.0,"touche":15.0},"yaw_step_rad":0.0}
+MATCH_GESTES_ACTION_TOUCHE_SIZE 10.5214567184448
+MATCH_GESTES_CHECKS 161 failures=0
+
+TAP version 13
+# Subtest: Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+ok 1 - Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+  ---
+  duration_ms: 21378.878424
+  type: 'test'
+  ...
+# Subtest: Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+  ---
+  duration_ms: 23988.198036
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45374.313633
+CD_CPU_PROFILE suite=tests/godot-match-gestes.cjs user_s=52.64 system_s=1.46 wall_s=45.90 cpu_pct=117% max_rss_kb=1372472
+PASS tests/godot-match-gestes.cjs (46 s)
+::endgroup::
+::group::tests/godot-match-formations.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FORMATIONS_METRICS {"demi_tunnel_m":1.83,"exit_ball_nearest_m":0.3,"exit_half_bust_overlap_m":0.0,"exit_n8_body_overlap_m":0.01,"exit_n8_bust_overlap_m":0.0,"front_heads_lateral_gap_m":0.31,"front_rows_gap_m":2.4,"intro_ball_demi_m":0.6,"intro_ball_height_m":0.3,"intro_hips_m":0.51,"intro_knees_m":0.23,"scrum_arm_in_body_m":0.019,"scrum_arms_crossed_m":0.02,"scrum_bust_overlap_m":0.0,"scrum_half_bust_overlap_m":0.0,"scrum_half_pressed_overlap_m":0.0,"scrum_head_gap_m":0.315,"scrum_head_height_m":0.96,"scrum_lowest_foot_m":0.03,"scrum_pack_head_max_m":1.2,"scrum_place_error_m":0.0,"tv_scrum_axis_deg":25.0,"tv_scrum_bottom_deg":37.0,"tv_scrum_pack_width":0.49,"tv_scrum_pack_width_max":0.53,"tv_scrum_size_m":7.5}
+MATCH_FORMATIONS_OK
+
+Proof: /tmp/tmp.FkZHY0Uvuc/suite.oO3dZE/cd-match-formations-MZsScp
+TAP version 13
+# Subtest: Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+ok 1 - Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+  ---
+  duration_ms: 65542.920166
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65549.699954
+CD_CPU_PROFILE suite=tests/godot-match-formations.cjs user_s=65.38 system_s=0.16 wall_s=65.58 cpu_pct=99% max_rss_kb=318792
+PASS tests/godot-match-formations.cjs (65 s)
+::endgroup::
+::group::tests/godot-match-contacts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CONTACTS_CHECKS {"failures":[],"metrics":{"ball_height_m":0.12,"contact_distance_m":1.45,"contact_s":2.72,"crossed_leg_left_m":-0.025,"crossed_leg_push_m":0.165,"fallen_head_local":[0.0,0.04,1.57],"pires":{},"ruck_farthest_m":1.6,"ruck_leg_in_grounded_max_m":0.0,"ruck_side_0":3,"ruck_side_1":3,"support_peak_mps":7.5,"tackle":{"a_plat":0.566666666666666,"buste":0.166189163923264,"mains":0.270957082509995,"pieds":0.286678224802017},"tackle_ruck_arm_in_body_max_m":0.019,"tackle_ruck_torso_head_max_m":0.027,"try_clapping":4}}
+
+Proof: /tmp/tmp.FkZHY0Uvuc/suite.04DqiQ/cd-match-contacts-SAhgya
+TAP version 13
+# Subtest: Native match: tackle at the end of the carry, ruck gathering and try applause
+ok 1 - Native match: tackle at the end of the carry, ruck gathering and try applause
+  ---
+  duration_ms: 3332.686285
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3339.336702
+CD_CPU_PROFILE suite=tests/godot-match-contacts.cjs user_s=3.21 system_s=0.08 wall_s=3.37 cpu_pct=97% max_rss_kb=206892
+PASS tests/godot-match-contacts.cjs (4 s)
+::endgroup::
+::group::tests/godot-match-bras-lies.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS maul couples=32299 bras_bras=0.043/1 bras_corps=0.102/3 bustes_tetes=0.0/0 jambes=0.159/149
+BANC_CONTACTS touche couples=3414 bras_bras=0.0/0 bras_corps=0.018/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=382 bras_bras=0.076/6 bras_corps=0.039/0 bustes_tetes=0.0/0 jambes=0.128/4
+BANC_CONTACTS_MAINS {"maul":[0.633,3325,0.26,27844]}
+BANC_CONTACTS_FIN images=629 calcul_ms_par_image=13.0 duree_s=15.244
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS melee couples=13172 bras_bras=0.042/1 bras_corps=0.197/1 bustes_tetes=0.0/0 jambes=0.133/12
+BANC_CONTACTS plaquage couples=88 bras_bras=0.089/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=1054 bras_bras=0.111/12 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.122/2
+BANC_CONTACTS_MAINS {"melee":[0.533,332,0.116,5406]}
+BANC_CONTACTS_FIN images=310 calcul_ms_par_image=10.69 duree_s=6.986
+
+TAP version 13
+# Subtest: Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+ok 1 - Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 15517.20849
+  type: 'test'
+  ...
+# Subtest: Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+ok 2 - Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 7240.724058
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22765.275736
+CD_CPU_PROFILE suite=tests/godot-match-bras-lies.cjs user_s=22.35 system_s=0.29 wall_s=22.79 cpu_pct=99% max_rss_kb=310812
+PASS tests/godot-match-bras-lies.cjs (22 s)
+::endgroup::
+::group::tests/godot-match-gestes-scenes.cjs
+{"club":0,"frames":[{"scene":{"key":"[21,\"TCX conserve sa mêlée et avance · Sortie équilibrée.\",\"setpiece-win\",{\"x\":60,\"y\":35}]","kind":"setpiece-win","stage":"Ballon conservé","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":57,"y":30,"featured":false},{"id":"lnr:2445","side":0,"slot":1,"x":55.5,"y":32,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":54,"y":34,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":57,"y":33,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":55.5,"y":35,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":60,"y":35,"featured":true},{"id":"lnr:2462","side":0,"slot":6,"x":57,"y":36,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":55.5,"y":38,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":52,"y":23,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":50.5,"y":27.2,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":49,"y":31.4,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":47.5,"y":35.6,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":46,"y":39.8,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":44.5,"y":44,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":43,"y":48.2,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":69,"y":10,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":70,"y":16.5,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":71,"y":23,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":69,"y":29.5,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":70,"y":36,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":71,"y":42.5,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":69,"y":49,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":70,"y":55.5,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":71,"y":5,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":69,"y":15,"featured":false},{"id":"lnr:440","side":1,"slot":10,"x":70,"y":25,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":71,"y":35,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":69,"y":45,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":70,"y":55,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":81,"y":65,"featured":false}],"ball":{"x":60,"y":35},"origin":{"x":55,"y":35},"possession":0},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"TCX conserve sa mêlée et avance · Sortie équilibrée.","type":"play","scene":{"kind":"setpiece-win","team":0,"move":"equilibre"}}]},{"scene":{"key":"[21,\"Scellement du ballon par PBX dans le ruck : pénalité pour TCX.\",\"penalty\",{\"x\":60,\"y\":35}]","kind":"penalty","stage":"Pénalité","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":57,"y":30,"featured":false},{"id":"lnr:2445","side":0,"slot":1,"x":55.5,"y":32,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":54,"y":34,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":57,"y":33,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":55.5,"y":35,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":54,"y":37,"featured":false},{"id":"lnr:2462","side":0,"slot":6,"x":57,"y":36,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":55.5,"y":38,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":52,"y":23,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":50.5,"y":27.2,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":49,"y":31.4,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":47.5,"y":35.6,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":46,"y":39.8,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":44.5,"y":44,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":43,"y":48.2,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":70,"y":10,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":71.2,"y":16.5,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":72.4,"y":23,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":70,"y":29.5,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":71.2,"y":36,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":72.4,"y":42.5,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":70,"y":49,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":71.2,"y":55.5,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":72.4,"y":5,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":70,"y":15,"featured":false},{"id":"lnr:440","side":1,"slot":10,"x":71.2,"y":25,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":72.4,"y":35,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":70,"y":45,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":71.2,"y":55,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":81,"y":65,"featured":false}],"ball":{"x":60,"y":35},"origin":{"x":60,"y":35},"possession":0},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"Scellement du ballon par PBX dans le ruck : pénalité pour TCX.","type":"penalty","scene":{"kind":"penalty","team":0,"move":null}}]},{"scene":{"key":"[21,\"TCX trouve la pénaltouche et conserve le lancer.\",\"touch\",{\"x\":76,\"y\":0}]","kind":"touch","stage":"Sortie en touche","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":74.25,"y":2,"featured":false},{"id":"lnr:2445","side":0,"slot":1,"x":73.75,"y":2,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":72.75,"y":3,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":74.25,"y":3.25,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":73.5,"y":5,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":72.75,"y":6.75,"featured":false},{"id":"lnr:2462","side":0,"slot":6,"x":74.25,"y":7,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":73.5,"y":8.75,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":68,"y":23,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":66.5,"y":27.2,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":65,"y":31.4,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":63.5,"y":35.6,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":62,"y":39.8,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":60.5,"y":44,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":59,"y":48.2,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":80.75,"y":7.75,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":82,"y":9.75,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":81.75,"y":15,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":80.75,"y":19,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":81.25,"y":23,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":81.75,"y":27,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":80.75,"y":31,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":81.25,"y":35,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":87,"y":5,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":85,"y":15,"featured":false},{"id":"lnr:440","side":1,"slot":10,"x":86,"y":25,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":87,"y":35,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":85,"y":45,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":86,"y":55,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":97,"y":65,"featured":false}],"ball":{"x":76,"y":0},"origin":{"x":60,"y":35},"possession":0},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"TCX trouve la pénaltouche et conserve le lancer.","type":"play","scene":{"kind":"touch","team":0,"move":null}}]},{"scene":{"key":"[21,\"TCX prépare la touche, lancer à suivre.\",\"lineout\",{\"x\":76,\"y\":4}]","kind":"lineout","stage":"Touche","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":75.5,"y":5.5,"featured":false},{"id":"lnr:2445","side":0,"slot":1,"x":76,"y":0,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":75.5,"y":7,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":75.5,"y":8.5,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":75.5,"y":10,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":75.5,"y":11.5,"featured":false},{"id":"lnr:2462","side":0,"slot":6,"x":75.5,"y":13,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":75.5,"y":14.5,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":73.5,"y":10,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":60.2,"y":16.3,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":57.4,"y":25.6,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":54.6,"y":34.900000000000006,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":51.8,"y":44.2,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":49,"y":53.5,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":46.2,"y":62.800000000000004,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":76.5,"y":5.5,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":78,"y":3,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":76.5,"y":7,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":76.5,"y":8.5,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":76.5,"y":10,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":76.5,"y":11.5,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":76.5,"y":13,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":76.5,"y":14.5,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":78.5,"y":10,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":91.8,"y":16.3,"featured":false},{"id":"lnr:440","side":1,"slot":10,"x":94.6,"y":25.6,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":97.4,"y":34.900000000000006,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":100,"y":44.2,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":100,"y":53.5,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":100,"y":62.800000000000004,"featured":false}],"ball":{"x":76,"y":0},"origin":{"x":76,"y":4},"possession":0},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"TCX prépare la touche, lancer à suivre.","type":"setup","scene":{"kind":"lineout","team":0,"move":null}}]},{"scene":{"key":"[21,\"TCX conserve sa touche · Ballon porté.\",\"setpiece-win\",{\"x\":82,\"y\":15}]","kind":"setpiece-win","stage":"Ballon conservé","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":82,"y":15,"featured":true},{"id":"lnr:2445","side":0,"slot":1,"x":78.7,"y":12.5,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":77.4,"y":12.5,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":80,"y":15,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":78.7,"y":15,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":77.4,"y":15,"featured":false},{"id":"lnr:2462","side":0,"slot":6,"x":80,"y":17.5,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":78.7,"y":17.5,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":74,"y":23,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":72.5,"y":27.2,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":71,"y":31.4,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":69.5,"y":35.6,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":68,"y":39.8,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":66.5,"y":44,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":65,"y":48.2,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":91,"y":10,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":92,"y":16.5,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":93,"y":23,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":91,"y":29.5,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":92,"y":36,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":93,"y":42.5,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":91,"y":49,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":92,"y":55.5,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":93,"y":5,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":91,"y":15,"featured":false},{"id":"lnr:440","side":1,"slot":10,"x":92,"y":25,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":93,"y":35,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":91,"y":45,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":92,"y":55,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":98.5,"y":65,"featured":false}],"ball":{"x":82,"y":15},"origin":{"x":76,"y":4},"possession":0},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"TCX conserve sa touche · Ballon porté.","type":"play","scene":{"kind":"setpiece-win","team":0,"move":"maul","porte":true}}]},{"scene":{"key":"[21,\"TCX · Essai de Simon LECLERC sur ballon porté, transformé. 7 – 0.\",\"try\",{\"x\":100,\"y\":10}]","kind":"try","stage":"Essai","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":100,"y":10,"featured":true},{"id":"lnr:2445","side":0,"slot":1,"x":95.5,"y":7,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":94,"y":9,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":97,"y":8,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":95.5,"y":10,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":94,"y":12,"featured":false},{"id":"lnr:2462","side":0,"slot":6,"x":97,"y":11,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":95.5,"y":13,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":92,"y":23,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":90.5,"y":27.2,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":89,"y":31.4,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":87.5,"y":35.6,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":86,"y":39.8,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":84.5,"y":44,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":83,"y":48.2,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":98.5,"y":13.4,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":97.1,"y":18,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":95.7,"y":22.6,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":98.5,"y":15.7,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":97.1,"y":20.3,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":95.7,"y":11.100000000000001,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":98.5,"y":24.9,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":97.1,"y":8.8,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":97.5,"y":27.2,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":95.9,"y":6.5,"featured":false},{"id":"lnr:440","side":1,"slot":10,"x":94.3,"y":2,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":97.5,"y":4.200000000000001,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":95.9,"y":29.5,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":94.3,"y":34.099999999999994,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":97.5,"y":31.799999999999997,"featured":false}],"ball":{"x":100,"y":10},"origin":{"x":82,"y":35},"possession":0},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"TCX · Essai de Simon LECLERC sur ballon porté, transformé. 7 – 0.","type":"try","scene":{"kind":"try","team":0,"move":null}}]},{"scene":{"key":"[21,\"Mathis AVRIL (PBX) effectue le renvoi au centre après les points encaissés.\",\"kickoff\",{\"x\":50,\"y\":35}]","kind":"kickoff","stage":"Renvoi au centre","period":1,"players":[{"id":"lnr:2443","side":0,"slot":0,"x":36,"y":18,"featured":false},{"id":"lnr:2445","side":0,"slot":1,"x":37,"y":24,"featured":false},{"id":"lnr:1009","side":0,"slot":2,"x":36,"y":30,"featured":false},{"id":"lnr:2405","side":0,"slot":3,"x":38.5,"y":40,"featured":false},{"id":"lnr:2498","side":0,"slot":4,"x":38.5,"y":52,"featured":false},{"id":"lnr:2453","side":0,"slot":5,"x":35,"y":46,"featured":false},{"id":"lnr:2462","side":0,"slot":6,"x":34,"y":58,"featured":false},{"id":"lnr:2425","side":0,"slot":7,"x":33,"y":35,"featured":false},{"id":"lnr:2449","side":0,"slot":8,"x":31,"y":38,"featured":false},{"id":"lnr:2436","side":0,"slot":9,"x":26,"y":30,"featured":false},{"id":"lnr:12335","side":0,"slot":10,"x":20,"y":8,"featured":false},{"id":"lnr:25047","side":0,"slot":11,"x":23,"y":22,"featured":false},{"id":"lnr:2460","side":0,"slot":12,"x":19,"y":48,"featured":false},{"id":"lnr:2437","side":0,"slot":13,"x":17,"y":62,"featured":false},{"id":"lnr:2450","side":0,"slot":14,"x":12,"y":35,"featured":false},{"id":"lnr:1707","side":1,"slot":0,"x":57,"y":44,"featured":false},{"id":"lnr:1917","side":1,"slot":1,"x":57,"y":50,"featured":false},{"id":"lnr:13598","side":1,"slot":2,"x":57,"y":56,"featured":false},{"id":"lnr:1845","side":1,"slot":3,"x":52,"y":45,"featured":false},{"id":"lnr:1806","side":1,"slot":4,"x":52,"y":50,"featured":false},{"id":"lnr:1863","side":1,"slot":5,"x":51.5,"y":40,"featured":false},{"id":"lnr:1893","side":1,"slot":6,"x":52,"y":55,"featured":false},{"id":"lnr:1678","side":1,"slot":7,"x":52,"y":60,"featured":false},{"id":"lnr:1895","side":1,"slot":8,"x":56,"y":24,"featured":false},{"id":"lnr:1866","side":1,"slot":9,"x":52.5,"y":32,"featured":true},{"id":"lnr:440","side":1,"slot":10,"x":51.5,"y":5,"featured":false},{"id":"lnr:1927","side":1,"slot":11,"x":51.5,"y":21,"featured":false},{"id":"lnr:11716","side":1,"slot":12,"x":51.5,"y":13,"featured":false},{"id":"lnr:1944","side":1,"slot":13,"x":51.5,"y":66,"featured":false},{"id":"lnr:1853","side":1,"slot":14,"x":72,"y":35,"featured":false}],"ball":{"x":50,"y":35},"origin":{"x":50,"y":35},"possession":1},"teams":[{"color":"#d43e47"},{"color":"#359a66"}],"events":[{"min":21,"text":"Mathis AVRIL (PBX) effectue le renvoi au centre après les points encaissés.","type":"restart","scene":{"kind":"kickoff","team":1,"move":"normal"}}]}]}CD_CPU_PROFILE suite=tests/godot-match-gestes-scenes.cjs user_s=27.91 system_s=1.10 wall_s=21.49 cpu_pct=134% max_rss_kb=1416684
+PASS tests/godot-match-gestes-scenes.cjs (22 s)
+::endgroup::
+::group::tests/godot-match-gestes-adaptes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GESTES_ADAPTES_CHECKS 24 failures=0
+
+TAP version 13
+# Subtest: Gestes adaptés : enchaînés sur les faits du moteur, repli procédural sans bibliothèque
+ok 1 - Gestes adaptés : enchaînés sur les faits du moteur, repli procédural sans bibliothèque
+  ---
+  duration_ms: 18956.351832
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18962.861176
+CD_CPU_PROFILE suite=tests/godot-match-gestes-adaptes.cjs user_s=18.79 system_s=0.15 wall_s=18.99 cpu_pct=99% max_rss_kb=336004
+PASS tests/godot-match-gestes-adaptes.cjs (19 s)
+::endgroup::
+::group::tests/godot-match-apres-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_APRES_ESSAI {"apres_essai":{"arbitre_bras_s":1.41,"arbitre_m":3.02,"bougent":29,"defenseurs_rentrent":15,"partenaires_4m":4,"pointe_defense_m_s":2.11},"pénalité à 40 m":{"ballon_ligne_m":4.11,"camera":[-0.4,4.0,-12.6],"recul_m":14.9,"vol_s":1.2},"transformation centrée":{"ballon_ligne_m":4.54,"camera":[12.5,4.0,17.0],"recul_m":19.9,"vol_s":1.16},"transformation près de la touche":{"ballon_ligne_m":3.82,"camera":[18.1,4.0,-43.5],"recul_m":13.15,"vol_s":1.2},"transformation vers x = 0":{"ballon_ligne_m":4.12,"camera":[-11.4,4.0,-8.8],"recul_m":19.15,"vol_s":1.1}}
+MATCH_APRES_ESSAI_CHECKS 125 failures=0
+
+TAP version 13
+# Subtest: Après l’essai : scène vivante, arbitre, transformation dans l’axe
+ok 1 - Après l’essai : scène vivante, arbitre, transformation dans l’axe
+  ---
+  duration_ms: 4449.644461
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4456.374309
+CD_CPU_PROFILE suite=tests/godot-match-apres-essai.cjs user_s=4.27 system_s=0.14 wall_s=4.49 cpu_pct=98% max_rss_kb=323680
+PASS tests/godot-match-apres-essai.cjs (4 s)
+::endgroup::
+::group::tests/godot-match-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ESSAI {"echappee":{"ball_peak":13.6150860786438,"ball_peak_outside_pass":9.51557546854019,"dir":-1.0,"drive":10.0,"forward_pass":-99.0,"giver":"","giver_peak":0.0,"grounded":"(-52.0, 0.14, 0.0)","hands":0.171682894229889,"held_before_pass":0.0,"pass_at":0.0,"phase":"essai","pitch":1.41999995708466,"scorer_peak":8.17595958709717,"seconds":11.6333333333333},"passe":{"ball_peak":13.7220740318298,"ball_peak_outside_pass":9.95110273361206,"dir":1.0,"drive":2.94911532815946,"forward_pass":-0.876064300537109,"giver":"0-9","giver_peak":7.50006347894669,"grounded":"(52.0, 0.14, 5.0)","hands":0.171682611107826,"held_before_pass":0.0,"pass_at":2.98204243183136,"phase":"essai","pitch":1.41999995708466,"scorer_peak":7.99853593111038,"seconds":7.53333333333332},"seul":{"ball_peak":13.2488617300987,"ball_peak_outside_pass":10.0496354699135,"dir":1.0,"drive":2.366011817432,"forward_pass":-99.0,"giver":"","giver_peak":0.0,"grounded":"(52.0, 0.14, -5.0)","hands":0.173536628484726,"held_before_pass":0.0,"pass_at":0.0,"phase":"essai","pitch":1.41999995708466,"scorer_peak":7.99930572509766,"seconds":3.96666666666666}}
+MATCH_ESSAI_CHECKS 20 failures=0
+
+TAP version 13
+# Subtest: Essai : dernière passe en retrait, aplati dans l’en-but, ballon porté formé d’après le fait du moteur
+ok 1 - Essai : dernière passe en retrait, aplati dans l’en-but, ballon porté formé d’après le fait du moteur
+  ---
+  duration_ms: 12166.966451
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12173.53261
+CD_CPU_PROFILE suite=tests/godot-match-essai.cjs user_s=12.05 system_s=0.14 wall_s=12.20 cpu_pct=99% max_rss_kb=336248
+PASS tests/godot-match-essai.cjs (12 s)
+::endgroup::
+::group::tests/godot-match-choregraphie.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CHOREGRAPHIE {"Monde club 102, graine 11, contexte, 65′":{"allure_max":7.2,"arbitre":0.5,"ballon_max":17.4,"duree":14.8,"ecart_max":0.72,"images":445,"mains_max":0.183,"porteurs":1},"Monde club 102, graine 11, pénalité main, 51′":{"allure_max":6.0,"arbitre":0.56,"ballon_max":26.2,"duree":16.6,"ecart_max":0.6,"images":499,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 21, pénalité main, 63′":{"allure_max":7.4,"arbitre":0.41,"ballon_max":20.7,"duree":14.2,"ecart_max":0.74,"images":427,"mains_max":0.188,"porteurs":3},"Monde club 102, graine 3, pénalité main, 34′":{"allure_max":7.6,"arbitre":0.34,"ballon_max":10.2,"duree":12.0,"ecart_max":0.55,"images":361,"mains_max":0.194,"porteurs":1},"Monde club 102, graine 3, pénalité main, 80′":{"allure_max":5.6,"arbitre":0.4,"ballon_max":20.2,"duree":12.0,"ecart_max":0.55,"images":361,"mains_max":0.184,"porteurs":2},"Monde club 102, graine 7, pénalité main, 10′":{"allure_max":8.0,"arbitre":0.47,"ballon_max":24.4,"duree":20.6,"ecart_max":0.71,"images":618,"mains_max":0.199,"porteurs":3},"Monde club 102, graine 7, pénalité main, 1′":{"allure_max":9.0,"arbitre":0.42,"ballon_max":22.8,"duree":18.8,"ecart_max":0.67,"images":564,"mains_max":0.2,"porteurs":4},"Monde club 102, graine 7, pénalité main, 2′":{"allure_max":7.5,"arbitre":0.41,"ballon_max":25.7,"duree":21.8,"ecart_max":0.67,"images":654,"mains_max":0.158,"porteurs":4},"Monde club 102, graine 7, pénalité main, 30′":{"allure_max":7.4,"arbitre":0.42,"ballon_max":21.0,"duree":14.0,"ecart_max":0.73,"images":421,"mains_max":0.19,"porteurs":3},"Monde club 102, graine 7, pénalité main, 32′":{"allure_max":6.1,"arbitre":0.3,"ballon_max":21.7,"duree":17.2,"ecart_max":0.6,"images":516,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 7, pénalité main, 43′":{"allure_max":7.2,"arbitre":0.34,"ballon_max":11.1,"duree":12.2,"ecart_max":0.71,"images":367,"mains_max":0.195,"porteurs":2},"Monde club 102, graine 7, pénalité main, 44′":{"allure_max":5.9,"arbitre":0.31,"ballon_max":13.9,"duree":12.0,"ecart_max":0.59,"images":361,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 7, pénalité main, 63′":{"allure_max":5.8,"arbitre":0.49,"ballon_max":18.6,"duree":13.4,"ecart_max":0.58,"images":403,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 7, pénalité main, 69′":{"allure_max":6.6,"arbitre":0.36,"ballon_max":20.5,"duree":12.0,"ecart_max":0.63,"images":361,"mains_max":0.19,"porteurs":2},"Monde club 102, graine 7, pénalité main, 8′":{"allure_max":8.2,"arbitre":0.47,"ballon_max":25.4,"duree":20.2,"ecart_max":0.76,"images":606,"mains_max":0.184,"porteurs":5},"graine 11, club 0, 40′":{"allure_max":8.7,"arbitre":0.6,"ballon_max":17.4,"duree":15.8,"ecart_max":0.81,"images":475,"mains_max":0.188,"porteurs":2},"graine 11, club 0, 42′":{"allure_max":8.9,"arbitre":0.56,"ballon_max":26.2,"duree":33.6,"ecart_max":0.84,"images":1008,"mains_max":0.184,"porteurs":7},"graine 11, club 0, 78′":{"allure_max":8.4,"arbitre":0.63,"ballon_max":24.4,"duree":24.0,"ecart_max":0.82,"images":720,"mains_max":0.185,"porteurs":4},"graine 11, dynamique, 71′ (touche : ballon porté)":{"allure_max":5.4,"arbitre":0.51,"ballon_max":26.1,"duree":16.2,"ecart_max":0.52,"images":487,"mains_max":0.173,"porteurs":4},"graine 11, integral, 22′":{"allure_max":6.1,"arbitre":0.3,"ballon_max":17.7,"duree":13.4,"ecart_max":0.61,"images":403,"mains_max":0.151,"porteurs":1},"graine 11, integral, 50′":{"allure_max":5.1,"arbitre":0.41,"ballon_max":26.1,"duree":16.8,"ecart_max":0.5,"images":505,"mains_max":0.151,"porteurs":3},"graine 3, club 0, 53′":{"allure_max":8.7,"arbitre":0.64,"ballon_max":23.3,"duree":29.6,"ecart_max":0.85,"images":888,"mains_max":0.183,"porteurs":4},"graine 3, integral, 27′":{"allure_max":6.1,"arbitre":0.3,"ballon_max":25.9,"duree":17.2,"ecart_max":0.61,"images":516,"mains_max":0.151,"porteurs":1},"graine 3, integral, 73′":{"allure_max":5.2,"arbitre":0.35,"ballon_max":21.4,"duree":15.8,"ecart_max":0.51,"images":475,"mains_max":0.151,"porteurs":1},"graine 42, club 0, 27′":{"allure_max":9.2,"arbitre":0.41,"ballon_max":23.9,"duree":25.0,"ecart_max":0.84,"images":750,"mains_max":0.188,"porteurs":5},"graine 7, club 0, 58′ (intégral)":{"allure_max":10.2,"arbitre":0.53,"ballon_max":24.8,"duree":20.2,"ecart_max":0.79,"images":606,"mains_max":0.183,"porteurs":4},"graine 7, club 0, 67′":{"allure_max":8.3,"arbitre":0.72,"ballon_max":25.9,"duree":22.4,"ecart_max":0.83,"images":672,"mains_max":0.197,"porteurs":6},"graine 7, club 0, 70′":{"allure_max":8.2,"arbitre":0.48,"ballon_max":17.1,"duree":15.4,"ecart_max":0.82,"images":463,"mains_max":0.183,"porteurs":2},"graine 99, club 0, 6′":{"allure_max":8.3,"arbitre":0.55,"ballon_max":18.7,"duree":20.0,"ecart_max":0.82,"images":600,"mains_max":0.191,"porteurs":2}}
+MATCH_CHOREGRAPHIE_CHECKS 489856 failures=0
+
+TAP version 13
+# Subtest: Vue 3D : suit les pistes du chorégraphe (joueurs, ballon, porteur) pour chaque type, repli sans pistes
+ok 1 - Vue 3D : suit les pistes du chorégraphe (joueurs, ballon, porteur) pour chaque type, repli sans pistes
+  ---
+  duration_ms: 102198.396809
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102204.432563
+CD_CPU_PROFILE suite=tests/godot-match-choregraphie.cjs user_s=107.49 system_s=0.60 wall_s=102.24 cpu_pct=105% max_rss_kb=359088
+PASS tests/godot-match-choregraphie.cjs (102 s)
+::endgroup::

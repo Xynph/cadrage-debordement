@@ -1,0 +1,45 @@
+::group::tests/match-consignes-direct.cjs
+192 matchs par consigne, même graine, consigne posée à la 50e (club 102, après la 50e) :
+piedJeu=moins      suite changée  64 %  coups de pied -1.05  actions 0.26  touches gagnées 67 %  pénalités 0.06  tirs -0.04  portés -0.01  marge -0.42
+piedJeu=plus       suite changée  49 %  coups de pied 0.67  actions 0.32  touches gagnées 68 %  pénalités -0.08  tirs -0.01  portés -0.01  marge -0.79
+rythme=lent        suite changée  66 %  coups de pied 0.09  actions 0.03  touches gagnées 69 %  pénalités -0.17  tirs 0.01  portés 0.01  marge -0.38
+rythme=rapide      suite changée  69 %  coups de pied 0.08  actions 0.05  touches gagnées 64 %  pénalités 0.15  tirs -0.07  portés -0.02  marge -0.49
+relance=degager    suite changée  37 %  coups de pied 0.46  actions 0.21  touches gagnées 70 %  pénalités -0.18  tirs -0.03  portés 0.01  marge 0.09
+relance=relancer   suite changée  51 %  coups de pied -0.47  actions 0.27  touches gagnées 66 %  pénalités -0.05  tirs -0.05  portés 0.01  marge 0.26
+finDeMatch=montre  suite changée 100 %  coups de pied -0.17  actions -1.88  touches gagnées 67 %  pénalités -0.38  tirs 0.01  portés -0.02  marge 0.77
+finDeMatch=tout    suite changée 100 %  coups de pied -0.01  actions 0.89  touches gagnées 66 %  pénalités 0.31  tirs -0.05  portés -0.01  marge -0.77
+rucks=prudente     suite changée  96 %  coups de pied -0.05  actions 0.22  touches gagnées 66 %  pénalités -0.66  tirs -0.01  portés -0.01  marge -1.47
+rucks=agressive    suite changée  99 %  coups de pied -0.02  actions 0.49  touches gagnées 65 %  pénalités 0.64  tirs -0.13  portés -0.02  marge 0.63
+discipline=stricte suite changée  99 %  coups de pied -0.02  actions 0.34  touches gagnées 67 %  pénalités -1.14  tirs 0.03  portés 0.00  marge 0.20
+discipline=limite  suite changée  99 %  coups de pied 0.06  actions 0.17  touches gagnées 67 %  pénalités 0.59  tirs -0.09  portés -0.01  marge -0.13
+touche=sure        suite changée  31 %  coups de pied 0.06  actions 0.03  touches gagnées 74 %  pénalités 0.06  tirs -0.02  portés 0.02  marge 0.18
+touche=risquee     suite changée  62 %  coups de pied 0.10  actions -0.20  touches gagnées 63 %  pénalités -0.08  tirs -0.01  portés -0.03  marge -0.20
+maul=jamais        suite changée  31 %  coups de pied 0.01  actions 0.08  touches gagnées 69 %  pénalités -0.20  tirs 0.05  portés -0.05  marge 0.00
+maul=souvent       suite changée  38 %  coups de pied 0.08  actions -0.06  touches gagnées 69 %  pénalités -0.06  tirs -0.06  portés 0.10  marge 0.46
+melee=vite         suite changée  35 %  coups de pied 0.11  actions 0.49  touches gagnées 68 %  pénalités -0.40  tirs -0.04  portés -0.01  marge 0.67
+melee=pousser      suite changée  49 %  coups de pied -0.14  actions -0.54  touches gagnées 67 %  pénalités 0.54  tirs -0.03  portés 0.01  marge -1.26
+coupsEnvoi=longs   suite changée  96 %  coups de pied -0.05  actions 0.43  touches gagnées 67 %  pénalités -0.23  tirs -0.04  portés 0.03  marge 1.31
+coupsEnvoi=courts  suite changée  96 %  coups de pied 0.14  actions 0.30  touches gagnées 67 %  pénalités -0.45  tirs -0.08  portés -0.03  marge -1.48
+cible=aile         suite changée  74 %  coups de pied -0.02  actions -0.19  touches gagnées 66 %  pénalités -0.01  tirs -0.07  portés 0.01  marge 0.64
+cible=ouvreur      suite changée  58 %  coups de pied 0.07  actions 0.23  touches gagnées 67 %  pénalités 0.13  tirs 0.00  portés 0.01  marge 0.73
+plan=occupation    suite changée 100 %  coups de pied 1.66  actions 0.55  touches gagnées 64 %  pénalités 0.01  tirs -0.03  portés 0.01  marge -1.52
+base : 1.87 coups de pied, 31.0 actions, touches 66 %
+TAP version 13
+# Subtest: Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  ---
+  duration_ms: 742242.711905
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 742251.077491
+CD_CPU_PROFILE suite=tests/match-consignes-direct.cjs user_s=777.29 system_s=17.57 wall_s=742.71 cpu_pct=107% max_rss_kb=3024080
+PASS tests/match-consignes-direct.cjs (742 s)
+::endgroup::

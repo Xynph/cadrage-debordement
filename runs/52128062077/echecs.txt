@@ -1,0 +1,6 @@
+== suites (3) (code 1)
+FAIL: Tackle and ruck: no arm inside another body (0.037 m)
+not ok 1 - Native match: tackle at the end of the carry, ruck gathering and try applause
+    FAIL: Tackle and ruck: no arm inside another body (0.037 m)
+  name: 'AssertionError'
+::error file=tests/godot-match-contacts.cjs::Godot : ECHEC (1), durée 3 s, limite 900s

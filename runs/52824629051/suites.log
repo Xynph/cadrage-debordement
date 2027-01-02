@@ -1,0 +1,251 @@
+::group::tests/eclosions-ete.cjs
+TAP version 13
+# Subtest: une petite dose : les mieux notés des âges pauvres, jamais 90, niveau du jour inchangé
+ok 1 - une petite dose : les mieux notés des âges pauvres, jamais 90, niveau du jour inchangé
+  ---
+  duration_ms: 11296.988041
+  type: 'test'
+  ...
+# Subtest: chaque été : l’ouverture de saison du jeu fait éclore, une seule fois
+ok 2 - chaque été : l’ouverture de saison du jeu fait éclore, une seule fois
+  ---
+  duration_ms: 1655.59558
+  type: 'test'
+  ...
+# Subtest: la règle suit la carrière : gardée à la reprise, jamais donnée à une carrière d’avant ; même monde à la création
+ok 3 - la règle suit la carrière : gardée à la reprise, jamais donnée à une carrière d’avant ; même monde à la création
+  ---
+  duration_ms: 33552.023292
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46518.917867
+CD_CPU_PROFILE suite=tests/eclosions-ete.cjs user_s=60.06 system_s=3.44 wall_s=46.98 cpu_pct=135% max_rss_kb=3442572
+PASS tests/eclosions-ete.cjs (47 s)
+::endgroup::
+::group::tests/elite-stable.cjs
+TAP version 13
+# Subtest: Un point de niveau vaut un point de note, jusqu’au sommet
+ok 1 - Un point de niveau vaut un point de note, jusqu’au sommet
+  ---
+  duration_ms: 9602.69216
+  type: 'test'
+  ...
+# Subtest: Rien ne change pour un joueur loin du plafond
+ok 2 - Rien ne change pour un joueur loin du plafond
+  ---
+  duration_ms: 9450.801843
+  type: 'test'
+  ...
+# Subtest: Les derniers points sont plus longs à partir de 88, pas en dessous
+ok 3 - Les derniers points sont plus longs à partir de 88, pas en dessous
+  ---
+  duration_ms: 0.919183
+  type: 'test'
+  ...
+# Subtest: Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+ok 4 - Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+  ---
+  duration_ms: 28.932214
+  type: 'test'
+  ...
+# Subtest: Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans toucher à leur niveau
+ok 5 - Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans toucher à leur niveau
+  ---
+  duration_ms: 12.639878
+  type: 'test'
+  ...
+# Subtest: Une création rejouée sans la marque garde le monde de départ d’avant
+ok 6 - Une création rejouée sans la marque garde le monde de départ d’avant
+  ---
+  duration_ms: 7915.305395
+  type: 'test'
+  ...
+# Subtest: Un joueur libre aussi au marché : ses deux copies d’une carrière rechargée éclosent ensemble
+ok 7 - Un joueur libre aussi au marché : ses deux copies d’une carrière rechargée éclosent ensemble
+  ---
+  duration_ms: 8.446516
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34257.385717
+CD_CPU_PROFILE suite=tests/elite-stable.cjs user_s=40.30 system_s=0.75 wall_s=35.47 cpu_pct=115% max_rss_kb=1062900
+PASS tests/elite-stable.cjs (36 s)
+::endgroup::
+::group::tests/potential-evolution.cjs
+TAP version 13
+# Subtest: sustained good work and performances can raise a young ceiling without guaranteeing it or raising current ability
+ok 1 - sustained good work and performances can raise a young ceiling without guaranteeing it or raising current ability
+  ---
+  duration_ms: 14.296902
+  type: 'test'
+  ...
+# Subtest: personality changes development opportunities for otherwise identical seasons
+ok 2 - personality changes development opportunities for otherwise identical seasons
+  ---
+  duration_ms: 14.354449
+  type: 'test'
+  ...
+# Subtest: lack of opportunities or injury alone does not lower the ceiling; prolonged poor work can
+ok 3 - lack of opportunities or injury alone does not lower the ceiling; prolonged poor work can
+  ---
+  duration_ms: 9.23887
+  type: 'test'
+  ...
+# Subtest: actual participation matters; no data or single performance cannot create a breakthrough
+ok 4 - actual participation matters; no data or single performance cannot create a breakthrough
+  ---
+  duration_ms: 0.159484
+  type: 'test'
+  ...
+# Subtest: state is strict, bounded and projected only as qualitative information
+ok 5 - state is strict, bounded and projected only as qualitative information
+  ---
+  duration_ms: 0.677537
+  type: 'test'
+  ...
+# Subtest: sporting contributions are the same in presented and AI matches, including save and resume
+ok 6 - sporting contributions are the same in presented and AI matches, including save and resume
+  ---
+  duration_ms: 0.361482
+  type: 'test'
+  ...
+# Subtest: extra-time participants remain in exposure and mismatched team contributions are rejected
+ok 7 - extra-time participants remain in exposure and mismatched team contributions are rejected
+  ---
+  duration_ms: 0.207219
+  type: 'test'
+  ...
+# Subtest: academy centre slots use the actual selected players rather than senior club IDs
+ok 8 - academy centre slots use the actual selected players rather than senior club IDs
+  ---
+  duration_ms: 0.224327
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46.163641
+CD_CPU_PROFILE suite=tests/potential-evolution.cjs user_s=0.12 system_s=0.01 wall_s=0.07 cpu_pct=188% max_rss_kb=66996
+PASS tests/potential-evolution.cjs (0 s)
+::endgroup::
+::group::tests/potential-evolution-worker.cjs
+TAP version 13
+# Subtest: real training and completed match persist development evidence without revealing ceilings
+ok 1 - real training and completed match persist development evidence without revealing ceilings
+  ---
+  duration_ms: 82272.01009
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82277.751913
+CD_CPU_PROFILE suite=tests/potential-evolution-worker.cjs user_s=98.87 system_s=7.37 wall_s=82.68 cpu_pct=128% max_rss_kb=3051560
+PASS tests/potential-evolution-worker.cjs (82 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 10160.451916
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10165.000828
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=13.47 system_s=0.45 wall_s=10.52 cpu_pct=132% max_rss_kb=762900
+PASS tests/pyramide-stable.cjs (11 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=238.38 system_s=8.55 wall_s=192.10 cpu_pct=128% max_rss_kb=3276372
+PASS tests/reprise-journal-barrage-japon.cjs (192 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 50950.235591
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50963.618159
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=62.62 system_s=4.63 wall_s=51.60 cpu_pct=130% max_rss_kb=3202492
+PASS tests/effets-simules-rejeu-main.cjs (52 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 65/64/64/64/65/64/66/69 -> 40/40/41/42/43/39/41/43 min
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6155 pour 6097
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:133:12
+    at Array.forEach (<anonymous>)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:131:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=13.66 system_s=0.62 wall_s=13.70 cpu_pct=104% max_rss_kb=153772
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 13 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 117 marques, 2471 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.14 system_s=0.08 wall_s=1.09 cpu_pct=112% max_rss_kb=165584
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::

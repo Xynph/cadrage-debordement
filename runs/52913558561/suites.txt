@@ -1,0 +1,9 @@
+tests/godot-delegue-composition.cjs
+tests/godot-gabi-variete.cjs
+tests/godot-gabi-avis-varie.cjs
+tests/godot-gabi-adjoint.cjs
+tests/godot-gabi-pointe.cjs
+tests/deepen-analytics-real-ui.cjs
+tests/godot-guide.cjs
+tests/godot-portraits-prechauffage.cjs
+tests/sonde-n31-montre.cjs

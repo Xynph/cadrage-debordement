@@ -1,0 +1,16 @@
+::group::tests/_sonde-defi.cjs
+SONDE {"id":0,"nom":"Toulouse Capitole XV","goal":"Jouer le titre","marge":-154,"cash":7500000,"fin":9067400,"trust":60,"fins":23}
+SONDE {"id":2,"nom":"La Rochelle Océan XV","goal":"Top 4","marge":-117,"cash":5800000,"fin":7667900,"trust":60,"fins":21}
+SONDE {"id":3,"nom":"Toulon Rade Rugby","goal":"Top 4","marge":-143,"cash":5600000,"fin":6555100,"trust":60,"fins":19}
+SONDE {"id":4,"nom":"Pau Béarn XV","goal":"Top 6","marge":-117,"cash":4600000,"fin":6577700,"trust":60,"fins":19}
+SONDE {"id":6,"nom":"Clermont-Ferrand Volcans XV","goal":"Top 6","marge":-132,"cash":4800000,"fin":6267000,"trust":60,"fins":22}
+SONDE {"id":7,"nom":"Lyon Confluences XV","goal":"Top 6","marge":-167,"cash":4500000,"fin":6295800,"trust":60,"fins":10}
+SONDE {"id":8,"nom":"Montpellier Garrigues XV","goal":"Top 6","marge":-124,"cash":4900000,"fin":6876400,"trust":60,"fins":26}
+SONDE {"id":10,"nom":"Nanterre Ciel XV","goal":"Top 6","marge":-137,"cash":5700000,"fin":6974700,"trust":60,"fins":18}
+SONDE {"id":14,"nom":"Béziers Orb XV","goal":"Top 6","marge":-9,"cash":2800000,"fin":4068200,"trust":60,"fins":17}
+SONDE {"id":17,"nom":"Colomiers Aussonnelle XV","goal":"Top 6","marge":-23,"cash":2600000,"fin":2967500,"trust":60,"fins":15}
+SONDE {"id":20,"nom":"Oyonnax Haut-Bugey XV","goal":"Top 6","marge":-42,"cash":3000000,"fin":3351400,"trust":60,"fins":17}
+SONDE {"id":21,"nom":"Aix Provence XV","goal":"Top 4","marge":-63,"cash":3500000,"fin":3806300,"trust":60,"fins":18}
+CD_CPU_PROFILE suite=tests/_sonde-defi.cjs user_s=141.22 system_s=5.08 wall_s=110.43 cpu_pct=132% max_rss_kb=3539492
+PASS tests/_sonde-defi.cjs (111 s)
+::endgroup::

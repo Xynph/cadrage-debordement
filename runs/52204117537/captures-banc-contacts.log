@@ -1,0 +1,21 @@
+model name	: AMD EPYC 7763 64-Core Processor
+DUEL avant 1 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=10.32 duree_s=26.713 0
+DUEL avant 1 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=8.94 duree_s=11.715 0
+DUEL hier 1 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=14.18 duree_s=31.663 0
+DUEL hier 1 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=11.81 duree_s=13.574 0
+DUEL apres 1 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=12.96 duree_s=30.05 0
+DUEL apres 1 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=10.45 duree_s=12.642 0
+DUEL avant 2 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=10.33 duree_s=26.72 0
+DUEL avant 2 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=8.95 duree_s=11.745 0
+DUEL hier 2 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=14.2 duree_s=31.676 0
+DUEL hier 2 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=11.88 duree_s=13.873 0
+DUEL apres 2 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=12.95 duree_s=30.034 0
+DUEL apres 2 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=10.45 duree_s=12.644 0
+DUEL avant 3 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=10.31 duree_s=26.63 0
+DUEL avant 3 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=8.84 duree_s=11.688 0
+DUEL hier 3 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=14.17 duree_s=31.658 0
+DUEL hier 3 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=11.87 duree_s=13.543 0
+DUEL apres 3 maul BANC_CONTACTS_FIN images=1257 calcul_ms_par_image=13.0 duree_s=30.189 0
+DUEL apres 3 melee BANC_CONTACTS_FIN images=620 calcul_ms_par_image=10.48 duree_s=12.695 0
+IDENTIQUE maul
+IDENTIQUE melee

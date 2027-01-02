@@ -1,0 +1,1 @@
+{"etat":"/home/runner/work/_temp/etats/g7-c0-s9.br","date":"2034-09-30","jours":61,"medianeMs":3200,"maxMs":9428,"exportOctets":24681791}

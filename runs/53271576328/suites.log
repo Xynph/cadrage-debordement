@@ -1,0 +1,110 @@
+::group::tests/godot-pastille-cap.cjs
+PASTILLE CAP : 0 échec(s)
+GRAINE 1
+PASTILLE CAP : 0 échec(s)
+GRAINE 2
+PASTILLE CAP : 0 échec(s)
+GRAINE 3
+PASTILLE CAP : 0 échec(s)
+GRAINE 4
+PASTILLE CAP : 0 échec(s)
+GRAINE 5
+PASTILLE CAP : 0 échec(s)
+GRAINE 6
+PASTILLE CAP : 0 échec(s)
+GRAINE 7
+PASTILLE CAP : 0 échec(s)
+GRAINE 8
+PASTILLE CAP : 0 échec(s)
+GRAINE 9
+PASTILLE CAP : 0 échec(s)
+GRAINE 10
+PASTILLE CAP : 0 échec(s)
+GRAINE 11
+PASTILLE CAP : 0 échec(s)
+GRAINE 12
+TAP version 13
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 1
+ok 1 - Pastille de cap et « Ce qui a bougé » graine 1
+  ---
+  duration_ms: 37992.262725
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 2
+ok 2 - Pastille de cap et « Ce qui a bougé » graine 2
+  ---
+  duration_ms: 37053.771983
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 3
+ok 3 - Pastille de cap et « Ce qui a bougé » graine 3
+  ---
+  duration_ms: 36493.978723
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 4
+ok 4 - Pastille de cap et « Ce qui a bougé » graine 4
+  ---
+  duration_ms: 36871.999242
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 5
+ok 5 - Pastille de cap et « Ce qui a bougé » graine 5
+  ---
+  duration_ms: 36679.717727
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 6
+ok 6 - Pastille de cap et « Ce qui a bougé » graine 6
+  ---
+  duration_ms: 36026.44861
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 7
+ok 7 - Pastille de cap et « Ce qui a bougé » graine 7
+  ---
+  duration_ms: 36498.86951
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 8
+ok 8 - Pastille de cap et « Ce qui a bougé » graine 8
+  ---
+  duration_ms: 37619.426263
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 9
+ok 9 - Pastille de cap et « Ce qui a bougé » graine 9
+  ---
+  duration_ms: 37615.792983
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 10
+ok 10 - Pastille de cap et « Ce qui a bougé » graine 10
+  ---
+  duration_ms: 37802.072496
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 11
+ok 11 - Pastille de cap et « Ce qui a bougé » graine 11
+  ---
+  duration_ms: 37896.746609
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 12
+ok 12 - Pastille de cap et « Ce qui a bougé » graine 12
+  ---
+  duration_ms: 37895.093242
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 446454.737928
+CD_CPU_PROFILE suite=tests/godot-pastille-cap.cjs user_s=449.07 system_s=18.50 wall_s=446.48 cpu_pct=104% max_rss_kb=1424812
+PASS tests/godot-pastille-cap.cjs (447 s)
+::endgroup::

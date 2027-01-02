@@ -1,0 +1,34 @@
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+ERROR: Parameter "synth" is null.
+HEURE 001 lancement-prologue route=Accueil date= clics=0 att=0 mots=4 bloc={} err=
+HEURE-INTRO carte prologue à 18892 ms, moteur prêt=true
+HEURE 002 lancement-stade route=Accueil date= clics=0 att=0 mots=13 bloc={} err=
+HEURE-INTRO carte stade à 25074 ms, moteur prêt=true
+HEURE 003 lancement-titre route=Accueil date= clics=0 att=0 mots=8 bloc={} err=
+HEURE-INTRO carte titre à 41412 ms, moteur prêt=true
+HEURE 004 accueil-gabi route=Accueil date= clics=1 att=638 mots=37 bloc={} err=
+HEURE-CLIC accueil gabi [AccueilGabiCommencer] Commencer
+HEURE 005 gabi-bulle route=Accueil date= clics=2 att=408 mots=46 bloc={} err=
+HEURE-CLIC bulle de Gabi [GuideNext] Terminer
+HEURE 006 jeu route=Accueil date= clics=3 att=337 mots=46 bloc={} err=
+HEURE-CLIC suivant [EntryCareerSlots] Mes carrières
+HEURE 007 menu-principal route=Accueil date= clics=4 att=530 mots=62 bloc={} err=
+HEURE-CLIC nouvelle carrière [CareerSlotsNew] Nouvelle carrière
+ERROR: Condition "!is_inside_tree()" is true.
+HEURE 008 creation-identite route=Création date= clics=5 att=3613 mots=102 bloc={} err=
+HEURE-CLIC champ [CreationFirstName] Prénom
+HEURE-CLIC champ [CreationLastName] Nom
+HEURE 009 creation-identite-remplie route=Création date= clics=7 att=1026 mots=99 bloc={} err=
+HEURE 010 creation-identite route=Création date= clics=7 att=171 mots=99 bloc={} err=
+HEURE-CLIC suivant identite [CreationIdentityNext] VISAGE  →
+HEURE 011 creation-visage route=Création date= clics=8 att=573 mots=51 bloc={} err=
+HEURE-CLIC choix visage [CreationFaceImport] MA PHOTO
+HEURE 012 creation-visage-choisi route=Création date= clics=9 att=374 mots=15 bloc={} err=
+HEURE 013 creation-visage route=Création date= clics=9 att=249 mots=15 bloc={} err=
+HEURE-BLOQUE création page visage
+HEURE 014 options-carriere route=Création date= clics=9 att=0 mots=15 bloc={} err=
+HEURE 015 jeu route=Création date= clics=9 att=0 mots=15 bloc={} err=
+HEURE-BLOQUE arrêt stuck=0 route=Création
+HEURE 016 bloque route=Création date= clics=9 att=0 mots=15 bloc={} err=
+HEURE 017 fin route=Création date= clics=9 att=0 mots=15 bloc={} err=
+HEURE-FIN profil=pauvre images=17 clics=9 attente_totale_ms=7919 duree_ms=85884 jours=0 match=false depart= fin=

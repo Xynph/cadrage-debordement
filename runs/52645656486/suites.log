@@ -1,0 +1,324 @@
+::group::tests/jugement-saison.cjs
+TAP version 13
+# Subtest: seuils de la sévérité équilibrée
+ok 1 - seuils de la sévérité équilibrée
+  ---
+  duration_ms: 1.379686
+  type: 'test'
+  ...
+# Subtest: saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 2 - saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 93.482598
+  type: 'test'
+  ...
+# Subtest: saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 3 - saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 88.650508
+  type: 'test'
+  ...
+# Subtest: saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 4 - saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 92.05977
+  type: 'test'
+  ...
+# Subtest: saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 5 - saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 88.838236
+  type: 'test'
+  ...
+# Subtest: saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 6 - saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 96.277222
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 7 - saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 93.381229
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 8 - saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 107.407055
+  type: 'test'
+  ...
+# Subtest: saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 9 - saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 92.50736
+  type: 'test'
+  ...
+# Subtest: saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 10 - saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 121.675227
+  type: 'test'
+  ...
+# Subtest: trois places de retard, confiance de 40, objectif tenu : il reste
+ok 11 - trois places de retard, confiance de 40, objectif tenu : il reste
+  ---
+  duration_ms: 510.474753
+  type: 'test'
+  ...
+# Subtest: champion sans la première place de la saison régulière : objectif tenu, il reste
+ok 12 - champion sans la première place de la saison régulière : objectif tenu, il reste
+  ---
+  duration_ms: 90.522646
+  type: 'test'
+  ...
+# Subtest: arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+ok 13 - arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+  ---
+  duration_ms: 359.562118
+  type: 'test'
+  ...
+# Subtest: club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+ok 14 - club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+  ---
+  duration_ms: 181.913794
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : rien après la dernière journée, même très loin
+ok 15 - carrière créée sans la règle : rien après la dernière journée, même très loin
+  ---
+  duration_ms: 96.793524
+  type: 'test'
+  ...
+# Subtest: dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie
+ok 16 - dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie
+  ---
+  duration_ms: 1646.234248
+  type: 'test'
+  ...
+# Subtest: la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+ok 17 - la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+  ---
+  duration_ms: 103.397608
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4020.349183
+CD_CPU_PROFILE suite=tests/jugement-saison.cjs user_s=20.38 system_s=1.38 wall_s=16.69 cpu_pct=130% max_rss_kb=1689532
+PASS tests/jugement-saison.cjs (16 s)
+::endgroup::
+::group::tests/jugement-saison-suite.cjs
+TAP version 13
+# Subtest: trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+ok 1 - trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+  ---
+  duration_ms: 67655.732993
+  type: 'test'
+  ...
+# Subtest: saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+ok 2 - saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+  ---
+  duration_ms: 36225.669363
+  type: 'test'
+  ...
+# Subtest: poste trouvé pendant l’été : saison suivante jouable au nouveau club
+ok 3 - poste trouvé pendant l’été : saison suivante jouable au nouveau club
+  ---
+  duration_ms: 127046.315357
+  type: 'test'
+  ...
+# Subtest: été sans club : un club écrit à la reprise, poste accepté, saison jouable
+ok 4 - été sans club : un club écrit à la reprise, poste accepté, saison jouable
+  ---
+  duration_ms: 114619.557983
+  type: 'test'
+  ...
+# Subtest: carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal
+ok 5 - carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal
+  ---
+  duration_ms: 68255.57749
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 475781.082214
+CD_CPU_PROFILE suite=tests/jugement-saison-suite.cjs user_s=498.70 system_s=40.50 wall_s=476.41 cpu_pct=113% max_rss_kb=3753680
+PASS tests/jugement-saison-suite.cjs (477 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 105 marques, 2219 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.00 system_s=0.10 wall_s=1.00 cpu_pct=110% max_rss_kb=160868
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 11496.724436
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 10892.523276
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 51183.820737
+  type: 'test'
+  ...
+# Subtest: conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+ok 4 - conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+  ---
+  duration_ms: 1505.850201
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 5 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 7891.300616
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 6 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 6777.670887
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 7 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 15372.547437
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 8 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 15153.614279
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 9 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 9358.270582
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 10 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 7411.240978
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 11 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 276.360854
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 12 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 5556.232453
+  type: 'test'
+  ...
+# Subtest: conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+ok 13 - conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+  ---
+  duration_ms: 7151.273549
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 14 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 79697.44812
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231312.382821
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=283.13 system_s=15.12 wall_s=243.26 cpu_pct=122% max_rss_kb=4300192
+PASS tests/courrier-changement-club.cjs (243 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 61832.409373
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61850.449452
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=71.44 system_s=6.04 wall_s=62.68 cpu_pct=123% max_rss_kb=3318532
+PASS tests/effets-simules-rejeu-main.cjs (63 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 66259.258033
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66266.151402
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=78.08 system_s=4.39 wall_s=67.12 cpu_pct=122% max_rss_kb=2959712
+PASS tests/reprise-base-dettes-monde.cjs (67 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 50038.110846
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50043.958879
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=58.46 system_s=3.19 wall_s=50.07 cpu_pct=123% max_rss_kb=1860704
+PASS tests/godot-regle-courrier.cjs (50 s)
+::endgroup::

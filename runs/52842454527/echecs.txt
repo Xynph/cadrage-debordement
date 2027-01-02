@@ -1,0 +1,4 @@
+== suites (2) (code 1)
+not ok 3 - Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+  name: 'AssertionError'
+::error file=tests/nego-contrepartie.cjs::Godot : ECHEC (1), durée 43 s, limite 900s

@@ -1,0 +1,8 @@
+tests/godot-apres-match.cjs
+tests/godot-apres-match-bilan.cjs
+tests/godot-apres-match-jeu.cjs
+tests/godot-coque-commune.cjs
+tests/godot-selection-direct.cjs
+tests/godot-multiplex-b.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs

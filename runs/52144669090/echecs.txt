@@ -1,0 +1,8 @@
+== suites (22) (code 1)
+not ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+::error file=tests/godot-match-pourquoi.cjs::Godot : ECHEC (1), durée 151 s, limite 900s
+not ok 2 - Rencontre : adversaire, lieu et score viennent de l’origine, même sans résultat archivé
+  name: 'AssertionError'
+not ok 6 - Anciennes sauvegardes : sans origine enregistrée, le journal et le dernier résultat servent encore
+  name: 'AssertionError'
+::error file=tests/blessures-origine.cjs::Godot : ECHEC (1), durée 0 s, limite 900s

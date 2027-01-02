@@ -1,0 +1,5 @@
+tests/elite-stable.cjs
+tests/pyramide-stable.cjs
+tests/native-academy-potential.cjs
+tests/vedettes-petits-clubs.cjs
+tests/journal-marques.cjs

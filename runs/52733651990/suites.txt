@@ -1,0 +1,10 @@
+tests/godot-joker-medical.cjs
+tests/godot-nego-donnant.cjs
+tests/godot-apres-match.cjs
+tests/godot-apres-match-bilan.cjs
+tests/godot-analyste-video.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-qui-mene-barre.cjs
+tests/godot-presse-da.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-prets-entrants.cjs

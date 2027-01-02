@@ -1,0 +1,1 @@
+CD_COMPET_OUTPUT=/home/runner/work/_temp/resultats/captures/competitions

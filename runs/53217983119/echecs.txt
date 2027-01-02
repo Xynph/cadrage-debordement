@@ -1,0 +1,16 @@
+== étude arrivée dans un club (code 1)
+SCRIPT ERROR: Parse Error: There is already a variable named "k" declared in this scope.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'dessiner' in base 'GDScript'.

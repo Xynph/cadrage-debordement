@@ -1,0 +1,10 @@
+g4242 c29 s7 sem. 5, 185 s
+g4242 c29 s7 sem. 10, 366 s
+g4242 c29 s7 sem. 15, 548 s
+g4242 c29 s7 sem. 20, 761 s
+g4242 c29 s7 sem. 25, 962 s
+g4242 c29 s7 sem. 30, 1178 s
+g4242 c29 s7 sem. 35, 1391 s
+g4242 c29 s7 sem. 40, 1583 s
+g4242 c29 s7 sem. 45, 1760 s
+graine 4242 club 29 saison 7 : 31 min, confiance 24, renvois 2

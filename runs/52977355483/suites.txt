@@ -1,0 +1,10 @@
+tests/attributs-manager.cjs
+tests/attributs-staff.cjs
+tests/passe-manager.cjs
+tests/diplomes-manager.cjs
+tests/plan-adverse.cjs
+tests/native-player-knowledge.cjs
+tests/staff-negociation.cjs
+tests/godot-creation-identite.cjs
+tests/godot-carriere-fiche.cjs
+tests/courrier-classe.cjs

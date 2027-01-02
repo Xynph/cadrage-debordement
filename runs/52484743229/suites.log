@@ -1,0 +1,417 @@
+CD_PREPARATION groupe=direct wall_s=85
+Carrières partagées du lot : 85 s
+::group::tests/match-courses.cjs
+TAP version 13
+# Subtest: Courses découpées : issue, tirages et statistiques inchangés ; journal = ancien journal + temps de jeu avant l’essai
+ok 1 - Courses découpées : issue, tirages et statistiques inchangés ; journal = ancien journal + temps de jeu avant l’essai
+  ---
+  duration_ms: 6029.095397
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6040.542542
+CD_CPU_PROFILE suite=tests/match-courses.cjs user_s=8.30 system_s=0.44 wall_s=6.07 cpu_pct=144% max_rss_kb=186572
+PASS tests/match-courses.cjs (6 s)
+::endgroup::
+::group::tests/match-recit-coherent.cjs
+TAP version 13
+# Subtest: « Avantage sur en-avant » : l’en-avant est raconté juste avant, par l’autre équipe
+ok 1 - « Avantage sur en-avant » : l’en-avant est raconté juste avant, par l’autre équipe
+  ---
+  duration_ms: 12999.71127
+  type: 'test'
+  ...
+# Subtest: Faute pendant l’avantage : retour à la première faute, jamais de pénalité annoncée au mauvais camp
+ok 2 - Faute pendant l’avantage : retour à la première faute, jamais de pénalité annoncée au mauvais camp
+  ---
+  duration_ms: 3.05537
+  type: 'test'
+  ...
+# Subtest: Buteur : jamais un avant, le demi de mêlée seulement à défaut
+ok 3 - Buteur : jamais un avant, le demi de mêlée seulement à défaut
+  ---
+  duration_ms: 9082.994255
+  type: 'test'
+  ...
+# Subtest: Course arrêtée qui rend le ballon : on lit qui est arrêté
+ok 4 - Course arrêtée qui rend le ballon : on lit qui est arrêté
+  ---
+  duration_ms: 1.209819
+  type: 'test'
+  ...
+# Subtest: Renvoi repris par l’équipe qui l’a botté : « renvoi court », pas une réception ordinaire
+ok 5 - Renvoi repris par l’équipe qui l’a botté : « renvoi court », pas une réception ordinaire
+  ---
+  duration_ms: 1.852271
+  type: 'test'
+  ...
+# Subtest: Courses : distance du terrain, séquence au-delà d’un contact, phrases variées
+ok 6 - Courses : distance du terrain, séquence au-delà d’un contact, phrases variées
+  ---
+  duration_ms: 16.45978
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22111.786234
+CD_CPU_PROFILE suite=tests/match-recit-coherent.cjs user_s=28.57 system_s=1.10 wall_s=22.54 cpu_pct=131% max_rss_kb=1656264
+PASS tests/match-recit-coherent.cjs (23 s)
+::endgroup::
+::group::tests/match-fautes-main-avantage.cjs
+  300 matchs, par match : jaunes 1.49, enAvants 14.60, melees 11.74, coupsFrancs 3.04, avantages 14.92, avantagesObtenus 4.44, passesAvant 2.65, renvoisLigne 1.17, renvois22 1.88
+TAP version 13
+# Subtest: Deux récupérations de suite : la seconde raconte la relance aussitôt perdue
+ok 1 - Deux récupérations de suite : la seconde raconte la relance aussitôt perdue
+  ---
+  duration_ms: 114864.314361
+  type: 'test'
+  ...
+# Subtest: Avantage sur en-avant ou passe en avant : la faute de l’autre équipe est racontée juste avant
+ok 2 - Avantage sur en-avant ou passe en avant : la faute de l’autre équipe est racontée juste avant
+  ---
+  duration_ms: 7.369771
+  type: 'test'
+  ...
+# Subtest: Avantage non obtenu (loi 7) : retour à la mêlée ou à la pénalité, jouée par l’équipe annoncée
+ok 3 - Avantage non obtenu (loi 7) : retour à la mêlée ou à la pénalité, jouée par l’équipe annoncée
+  ---
+  duration_ms: 11.04617
+  type: 'test'
+  ...
+# Subtest: Renvoi repris par l’équipe qui botte : « Renvoi court », jamais une réception ordinaire
+ok 4 - Renvoi repris par l’équipe qui botte : « Renvoi court », jamais une réception ordinaire
+  ---
+  duration_ms: 3.568539
+  type: 'test'
+  ...
+# Subtest: Fréquences par match dans les fourchettes de l’élite
+ok 5 - Fréquences par match dans les fourchettes de l’élite
+  ---
+  duration_ms: 22.025953
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114915.250272
+CD_CPU_PROFILE suite=tests/match-fautes-main-avantage.cjs user_s=148.56 system_s=4.15 wall_s=115.44 cpu_pct=132% max_rss_kb=3927460
+PASS tests/match-fautes-main-avantage.cjs (115 s)
+::endgroup::
+::group::tests/match-temps-forts-pied.cjs
+TAP version 13
+# Subtest: Chandelles reprises et rasants récupérés montrés en temps forts courts
+ok 1 - Chandelles reprises et rasants récupérés montrés en temps forts courts
+  ---
+  duration_ms: 24666.013134
+  type: 'test'
+  ...
+# Subtest: Légendes du jeu au pied cohérentes avec la suite du jeu
+ok 2 - Légendes du jeu au pied cohérentes avec la suite du jeu
+  ---
+  duration_ms: 5.138854
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24704.428159
+CD_CPU_PROFILE suite=tests/match-temps-forts-pied.cjs user_s=32.27 system_s=1.09 wall_s=25.14 cpu_pct=132% max_rss_kb=1689128
+PASS tests/match-temps-forts-pied.cjs (25 s)
+::endgroup::
+::group::tests/match-actions.cjs
+{"passed":true,"checks":["try before kickoff and reception","shared pitch and commentary action","both-direction lineout marks","named carrier highlight","current action survives highlights filter","historical roster before card","paused management reconciles to head","player click and legal replacement","automatic pauses at sequence boundary","clock held during playback","scene export/reload and hostile data"]}
+CD_CPU_PROFILE suite=tests/match-actions.cjs user_s=0.38 system_s=0.04 wall_s=0.32 cpu_pct=130% max_rss_kb=104984
+PASS tests/match-actions.cjs (0 s)
+::endgroup::
+::group::tests/match-direct.cjs
+TAP version 13
+# Subtest: Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+ok 1 - Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+  ---
+  duration_ms: 37828.648108
+  type: 'test'
+  ...
+# Subtest: Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+ok 2 - Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+  ---
+  duration_ms: 88825.032816
+  type: 'test'
+  ...
+# Subtest: Le pas « minute » et la sélection ne changent ni le match ni le tirage
+ok 3 - Le pas « minute » et la sélection ne changent ni le match ni le tirage
+  ---
+  duration_ms: 61566.483667
+  type: 'test'
+  ...
+# Subtest: Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+ok 4 - Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+  ---
+  duration_ms: 89163.300716
+  type: 'test'
+  ...
+# Subtest: Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+ok 5 - Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+  ---
+  duration_ms: 86676.244707
+  type: 'test'
+  ...
+# Subtest: Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+ok 6 - Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+  ---
+  duration_ms: 0.69048
+  type: 'test'
+  ...
+# Subtest: Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+ok 7 - Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+  ---
+  duration_ms: 0.260726
+  type: 'test'
+  ...
+# Subtest: Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+ok 8 - Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+  ---
+  duration_ms: 84664.558519
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 448738.312434
+CD_CPU_PROFILE suite=tests/match-direct.cjs user_s=528.67 system_s=44.39 wall_s=449.18 cpu_pct=127% max_rss_kb=3469652
+PASS tests/match-direct.cjs (450 s)
+::endgroup::
+::group::tests/match-highlights.cjs
+TAP version 13
+# Subtest: Un essai après pénaltouche commence à la touche formée, pas à la sortie du ballon
+ok 1 - Un essai après pénaltouche commence à la touche formée, pas à la sortie du ballon
+  ---
+  duration_ms: 2.140814
+  type: 'test'
+  ...
+# Subtest: Une pénalité tentée garde le coup de sifflet et le carton, jamais les bandeaux
+ok 2 - Une pénalité tentée garde le coup de sifflet et le carton, jamais les bandeaux
+  ---
+  duration_ms: 1.161021
+  type: 'test'
+  ...
+# Subtest: La tension suit l’écart, l’horloge et les bonus de classement
+ok 3 - La tension suit l’écart, l’horloge et les bonus de classement
+  ---
+  duration_ms: 0.138054
+  type: 'test'
+  ...
+# Subtest: Niveau inconnu ou journal absent : erreur explicite
+ok 4 - Niveau inconnu ou journal absent : erreur explicite
+  ---
+  duration_ms: 0.351493
+  type: 'test'
+  ...
+# Subtest: Sur un vrai match simulé, chaque niveau rend des temps forts ordonnés et disjoints
+ok 5 - Sur un vrai match simulé, chaque niveau rend des temps forts ordonnés et disjoints
+  ---
+  duration_ms: 14.984437
+  type: 'test'
+  ...
+# Subtest: Tout essai et toute pénalité réussie figurent dans les niveaux résumé, clés et étendus
+ok 6 - Tout essai et toute pénalité réussie figurent dans les niveaux résumé, clés et étendus
+  ---
+  duration_ms: 12.478181
+  type: 'test'
+  ...
+# Subtest: Le calcul est pur : journal gelé accepté, résultat répétable, ni hasard ni dépendance
+ok 7 - Le calcul est pur : journal gelé accepté, résultat répétable, ni hasard ni dépendance
+  ---
+  duration_ms: 37.512746
+  type: 'test'
+  ...
+# Subtest: En direct, la décision d’une rafale n’utilise que le passé et ne change plus ensuite
+ok 8 - En direct, la décision d’une rafale n’utilise que le passé et ne change plus ensuite
+  ---
+  duration_ms: 112.397507
+  type: 'test'
+  ...
+# Subtest: En direct, un remplacement ou une consigne donnés pendant la pause ne changent pas le temps fort courant
+ok 9 - En direct, un remplacement ou une consigne donnés pendant la pause ne changent pas le temps fort courant
+  ---
+  duration_ms: 227.200336
+  type: 'test'
+  ...
+# Subtest: En direct, les temps forts sont triés, disjoints, et l’amorce ne revient jamais sur un plan déjà montré
+ok 10 - En direct, les temps forts sont triés, disjoints, et l’amorce ne revient jamais sur un plan déjà montré
+  ---
+  duration_ms: 22.677173
+  type: 'test'
+  ...
+# Subtest: En direct, tout essai est montré avec sa transformation, à tous les niveaux sauf le commentaire seul
+ok 11 - En direct, tout essai est montré avec sa transformation, à tous les niveaux sauf le commentaire seul
+  ---
+  duration_ms: 8.523411
+  type: 'test'
+  ...
+# Subtest: En direct, l’amorce d’un essai revient sur la minute précédente et les remises en jeu arrivent par une coupe
+ok 12 - En direct, l’amorce d’un essai revient sur la minute précédente et les remises en jeu arrivent par une coupe
+  ---
+  duration_ms: 0.556168
+  type: 'test'
+  ...
+# Subtest: Niveau dynamique : une vraie part de grosses actions sans point, tous les essais, tout le match
+ok 13 - Niveau dynamique : une vraie part de grosses actions sans point, tous les essais, tout le match
+  ---
+  duration_ms: 10477.07378
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10932.652303
+CD_CPU_PROFILE suite=tests/match-highlights.cjs user_s=14.78 system_s=0.90 wall_s=12.46 cpu_pct=125% max_rss_kb=237156
+PASS tests/match-highlights.cjs (12 s)
+::endgroup::
+::group::tests/match-bandeau-possession.cjs
+match-bandeau-possession : 3212 faits sur 60 matchs, 8 dégagements captés, bandeau = image
+CD_CPU_PROFILE suite=tests/match-bandeau-possession.cjs user_s=30.86 system_s=1.09 wall_s=24.57 cpu_pct=130% max_rss_kb=1628652
+PASS tests/match-bandeau-possession.cjs (25 s)
+::endgroup::
+::group::tests/match-structured-facts.cjs
+TAP version 13
+# Subtest: Même graine, même match : journal, score et tirage suivant inchangés hors nouveaux champs
+ok 1 - Même graine, même match : journal, score et tirage suivant inchangés hors nouveaux champs
+  ---
+  duration_ms: 11.500917
+  type: 'test'
+  ...
+# Subtest: Chaque fait structuré dit la même chose que le texte du journal
+ok 2 - Chaque fait structuré dit la même chose que le texte du journal
+  ---
+  duration_ms: 1.432774
+  type: 'test'
+  ...
+# Subtest: La sauvegarde accepte les nouveaux faits et refuse une valeur inconnue
+ok 3 - La sauvegarde accepte les nouveaux faits et refuse une valeur inconnue
+  ---
+  duration_ms: 143.639473
+  type: 'test'
+  ...
+# Subtest: Plaqueur nommé : un adversaire sur le terrain, pour chaque temps de jeu, sans tirage
+ok 4 - Plaqueur nommé : un adversaire sur le terrain, pour chaque temps de jeu, sans tirage
+  ---
+  duration_ms: 0.865025
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.26505
+CD_CPU_PROFILE suite=tests/match-structured-facts.cjs user_s=7.32 system_s=0.38 wall_s=5.33 cpu_pct=144% max_rss_kb=197464
+PASS tests/match-structured-facts.cjs (5 s)
+::endgroup::
+::group::tests/match-arrets.cjs
+coups de pied : base 7.41 · consignes « au pied » 8.1 | rôles stratège 7.69 · attaquant 6.62
+ballons arrachés : base 6.49 · gratteurs 7.19 | pénalités : base 7.65 · gratteurs 8.16 | énergie des avants : base 72.84 · gratteurs 71.97
+écart de score : base 30.99 · pied 30.94 · gratteurs 31.09 · stratège 30.76 · attaquant 30.72
+Match en direct : file du prochain arrêt, vrais numéros, rôles et consignes individuelles, moral du banc PASS
+CD_CPU_PROFILE suite=tests/match-arrets.cjs user_s=407.94 system_s=6.76 wall_s=388.99 cpu_pct=106% max_rss_kb=2860028
+PASS tests/match-arrets.cjs (389 s)
+::endgroup::
+::group::tests/match-essai-visible.cjs
+TAP version 13
+# Subtest: Les matchs de contrôle marquent des essais, dont au moins un sur ballon porté
+ok 1 - Les matchs de contrôle marquent des essais, dont au moins un sur ballon porté
+  ---
+  duration_ms: 2.609035
+  type: 'test'
+  ...
+# Subtest: À chaque niveau montré, chaque essai du score est joué dans un temps fort, suivi de sa transformation
+ok 2 - À chaque niveau montré, chaque essai du score est joué dans un temps fort, suivi de sa transformation
+  ---
+  duration_ms: 35.008634
+  type: 'test'
+  ...
+# Subtest: Le plan d’essai montre le marqueur du moteur, ballon sur la ligne d’en-but adverse
+ok 3 - Le plan d’essai montre le marqueur du moteur, ballon sur la ligne d’en-but adverse
+  ---
+  duration_ms: 0.518963
+  type: 'test'
+  ...
+# Subtest: Un essai « sur ballon porté » suit une touche gagnée où le ballon porté est formé, dans le même temps fort
+ok 4 - Un essai « sur ballon porté » suit une touche gagnée où le ballon porté est formé, dans le même temps fort
+  ---
+  duration_ms: 10.299265
+  type: 'test'
+  ...
+# Subtest: Le fait « porte » ne change aucun tirage : le témoin qui l’ignore donne le même match
+ok 5 - Le fait « porte » ne change aucun tirage : le témoin qui l’ignore donne le même match
+  ---
+  duration_ms: 23800.749991
+  type: 'test'
+  ...
+# Subtest: Sauvegarde : le fait « porte » est accepté sur une conquête, refusé ailleurs
+ok 6 - Sauvegarde : le fait « porte » est accepté sur une conquête, refusé ailleurs
+  ---
+  duration_ms: 18759.715653
+  type: 'test'
+  ...
+# Subtest: Un essai probable empêché près de la ligne produit un essai de pénalité dans le direct
+ok 7 - Un essai probable empêché près de la ligne produit un essai de pénalité dans le direct
+  ---
+  duration_ms: 17609.674552
+  type: 'test'
+  ...
+# Subtest: Moteur natif, minute par minute : chaque essai du score a été projeté dans un temps fort
+ok 8 - Moteur natif, minute par minute : chaque essai du score a été projeté dans un temps fort
+  ---
+  duration_ms: 291287.269516
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 351516.546123
+CD_CPU_PROFILE suite=tests/match-essai-visible.cjs user_s=532.72 system_s=55.00 wall_s=472.91 cpu_pct=124% max_rss_kb=3786916
+PASS tests/match-essai-visible.cjs (473 s)
+::endgroup::
+::group::tests/match-consignes-direct.cjs
+ARRET : phase interrompue après 40 min

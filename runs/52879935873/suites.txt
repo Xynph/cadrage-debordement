@@ -1,0 +1,2 @@
+tests/godot-ce-soir.cjs
+tests/match-direct.cjs

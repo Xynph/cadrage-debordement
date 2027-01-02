@@ -1,0 +1,1179 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=67
+Carrières partagées du lot : 67 s
+::group::tests/godot-manager-planning-flow.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ATELIER COMPLET : 24 contrôles ; 0 échec(s)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+
+Profil de recette : /tmp/tmp.qo26cb7uOZ/suite.Aymb91/oval-planner-godot-W0TuTJ
+TAP version 13
+# Subtest: atelier raccordé : vrais menus, vrai pont et vrai worker
+ok 1 - atelier raccordé : vrais menus, vrai pont et vrai worker
+  ---
+  duration_ms: 29170.371737
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29174.766901
+CD_CPU_PROFILE suite=tests/godot-manager-planning-flow.cjs user_s=30.55 system_s=3.08 wall_s=29.19 cpu_pct=115% max_rss_kb=1967388
+PASS tests/godot-manager-planning-flow.cjs (29 s)
+::endgroup::
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 203 contrôles, 0 échec(s)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:96)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] cible (res://ui/immersive08/components.gd:101)
+         [1] _cible_id (res://ui/immersive08/components.gd:147)
+         [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 39604.297329
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39610.011413
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=43.57 system_s=3.64 wall_s=39.98 cpu_pct=118% max_rss_kb=1722572
+PASS tests/godot-salaires-affichage.cjs (40 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 179 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 51098.228337
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51102.276772
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=48.17 system_s=3.51 wall_s=51.51 cpu_pct=100% max_rss_kb=1866064
+PASS tests/godot-planificateur.cjs (52 s)
+::endgroup::
+::group::tests/godot-planificateur-juillet.cjs
+PLANIFICATEUR JUILLET : 1415 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+ok 1 - Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+  ---
+  duration_ms: 45528.576278
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45532.865955
+CD_CPU_PROFILE suite=tests/godot-planificateur-juillet.cjs user_s=49.39 system_s=4.19 wall_s=45.98 cpu_pct=116% max_rss_kb=2378364
+PASS tests/godot-planificateur-juillet.cjs (46 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.qo26cb7uOZ/suite.i9ms7w/cd-preparation-ecran-jhsdTw
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=85.11 system_s=4.51 wall_s=115.26 cpu_pct=77% max_rss_kb=1785768
+PASS tests/godot-preparation-ecran.cjs (115 s)
+::endgroup::

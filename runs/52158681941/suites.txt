@@ -1,0 +1,14 @@
+tests/godot-prets.cjs
+tests/godot-match-pourquoi.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-reprise.cjs
+tests/godot-conseil-adjoint.cjs
+tests/godot-vente-joueurs.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/vraies-decisions.cjs
+tests/blessures-origine.cjs
+tests/journal-marques.cjs
+tests/club-mail-jalons.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-delegue-composition.cjs

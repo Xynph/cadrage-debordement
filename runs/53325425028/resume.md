@@ -1,0 +1,18 @@
+## Tests en ligne : main @ 1adbd8c
+
+- OK : avant s1-milieu 1 (212 s)
+- OK : apres s1-milieu 1 (194 s)
+- OK : avant s1-milieu 2 (214 s)
+- OK : apres s1-milieu 2 (194 s)
+- OK : avant s1-fin 1 (161 s)
+- OK : apres s1-fin 1 (151 s)
+- OK : avant s1-fin 2 (162 s)
+- OK : apres s1-fin 2 (150 s)
+- OK : avant s3-milieu 1 (269 s)
+- OK : apres s3-milieu 1 (249 s)
+- OK : avant s3-milieu 2 (268 s)
+- OK : apres s3-milieu 2 (249 s)
+- OK : avant s3-fin 1 (185 s)
+- OK : apres s3-fin 1 (175 s)
+- OK : avant s3-fin 2 (183 s)
+- OK : apres s3-fin 2 (174 s)

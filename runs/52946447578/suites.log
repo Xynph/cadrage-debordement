@@ -1,0 +1,209 @@
+::group::tests/godot-preparer-suite.cjs
+MESURE trois retouches : 78.9 ms
+PREPARER LA SUITE 212 controles, 0 echec
+TAP version 13
+# Subtest: Préparer la suite : trois rencontres, reprise dans la feuille, objectif, essai des contrats
+ok 1 - Préparer la suite : trois rencontres, reprise dans la feuille, objectif, essai des contrats
+  ---
+  duration_ms: 73374.723936
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73382.288013
+CD_CPU_PROFILE suite=tests/godot-preparer-suite.cjs user_s=76.67 system_s=3.82 wall_s=73.41 cpu_pct=109% max_rss_kb=1735556
+PASS tests/godot-preparer-suite.cjs (74 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 140018.605771
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140024.511551
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=129.51 system_s=2.77 wall_s=140.05 cpu_pct=94% max_rss_kb=1421276
+PASS tests/godot-plancher-tous-ecrans-720.cjs (140 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 144780.699661
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144787.417635
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=136.16 system_s=2.95 wall_s=144.82 cpu_pct=96% max_rss_kb=1422056
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (145 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 146857.867346
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146864.839198
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=138.48 system_s=3.00 wall_s=146.90 cpu_pct=96% max_rss_kb=1419132
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (146 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=225.75 system_s=14.88 wall_s=194.26 cpu_pct=123% max_rss_kb=3024888
+PASS tests/godot-delegue-composition.cjs (195 s)
+::endgroup::
+::group::tests/godot-navigation-carriere-robuste.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NAVIGATION CARRIÈRE · 0 échec(s)
+Preuves navigation carrière · /tmp/tmp.BGp06J8bIN/suite.gX23xF/rl27-navigation-carriere-ITlt7Z
+CD_CPU_PROFILE suite=tests/godot-navigation-carriere-robuste.cjs user_s=86.66 system_s=4.87 wall_s=73.14 cpu_pct=125% max_rss_kb=2544508
+PASS tests/godot-navigation-carriere-robuste.cjs (73 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 39605.124783
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39612.135881
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=44.98 system_s=2.34 wall_s=39.64 cpu_pct=119% max_rss_kb=1423352
+PASS tests/godot-raccourcis-clavier.cjs (40 s)
+::endgroup::
+::group::tests/godot-reactivite-interface.cjs
+REACTIVITE mesures {"affichage_optimiste_ms":{"mediane":35.054,"valeurs":[35.054,39.134,46.993,32.895,32.206,33.373]},"decision_hors_moteur_ms":{"max":5.203,"mediane":3.524,"valeurs":[5.203,3.524,2.545,2.246,3.712,2.286]},"decision_rendu_ms":{"mediane":34.826,"valeurs":[33.672,39.762,33.008,38.049,34.826,33.694]},"fiche_club_retour_ms":60.544,"sauvegarde_rendu_ms":{"apres":[16.868,15.081,20.33,15.209,13.762,14.157,14.263,24.955,15.936,14.664],"apres_mediane":15.209,"avant":[128.981,271.077,225.178,141.179,91.56,92.527,98.557,134.133,85.783,50.468],"avant_mediane":128.981},"suivi_club_rendus":{"apres":0,"avant":6}}
+TAP version 13
+# Subtest: Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+ok 1 - Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+  ---
+  duration_ms: 83693.265576
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83700.205524
+CD_CPU_PROFILE suite=tests/godot-reactivite-interface.cjs user_s=100.95 system_s=6.64 wall_s=83.73 cpu_pct=128% max_rss_kb=1839904
+PASS tests/godot-reactivite-interface.cjs (83 s)
+::endgroup::
+::group::tests/godot-planificateur-recherche.cjs
+PLAN_RECHERCHE 31 contrôles, 0 échec
+TAP version 13
+# Subtest: Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+ok 1 - Recruter ouvre une recherche ciblée préremplie depuis le Planificateur
+  ---
+  duration_ms: 49645.694944
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49651.669323
+CD_CPU_PROFILE suite=tests/godot-planificateur-recherche.cjs user_s=55.35 system_s=3.60 wall_s=50.17 cpu_pct=117% max_rss_kb=1623632
+PASS tests/godot-planificateur-recherche.cjs (50 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 57236.643181
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57243.572594
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=60.26 system_s=2.48 wall_s=57.27 cpu_pct=109% max_rss_kb=1560828
+PASS tests/godot-plancher-12px.cjs (58 s)
+::endgroup::

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS melee couples=39657 bras_bras=0.059/5 bras_corps=0.197/2 bustes_tetes=0.0/0 jambes=0.133/27
+BANC_CONTACTS plaquage couples=374 bras_bras=0.0/0 bras_corps=0.0/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=4086 bras_bras=0.106/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.12/4
+BANC_CONTACTS_MAINS {"melee":[0.481,937,0.232,16218]}
+BANC_CONTACTS_FIN images=930 calcul_ms_par_image=25.28 duree_s=42.087

@@ -1,0 +1,10 @@
+tests/avis-staff-feuille.cjs
+tests/jugement-staff-lot2.cjs
+tests/affaires-transferts.cjs
+tests/staff-services.cjs
+tests/staff-services-cout-vue.cjs
+tests/staff-renouvellement.cjs
+tests/tests-physiques.cjs
+tests/plan-adverse.cjs
+tests/qualites-fourchette.cjs
+tests/reprise-journal-barrage-japon.cjs

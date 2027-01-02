@@ -1,0 +1,10 @@
+g7 c0 s5 sem. 5, 222 s
+g7 c0 s5 sem. 10, 435 s
+g7 c0 s5 sem. 15, 679 s
+g7 c0 s5 sem. 20, 931 s
+g7 c0 s5 sem. 25, 1210 s
+g7 c0 s5 sem. 30, 1532 s
+g7 c0 s5 sem. 35, 1859 s
+g7 c0 s5 sem. 40, 2158 s
+g7 c0 s5 sem. 45, 2410 s
+graine 7 club 0 saison 5 : 43 min, confiance 70, renvois 0

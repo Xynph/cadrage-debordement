@@ -1,0 +1,68 @@
+VRAI ete 2026-07-22 arrivee_legende, 2026-07-21 arrivee_saison, 2026-07-20 arrivee_centre, 2026-07-19 arrivee_sante, 2026-07-18 arrivee_contrats, 2026-07-17 arrivee_visite, 2026-07-16 arrivee_predecesseur, 2026-07-15 arrivee_promesse, 2026-07-14 arrivee_accueil, 2026-07-14 arrivee_vestiaire, 2026-07-13 arrivee_effectif, 2026-07-13 arrivee_club
+VRAI saison 2026-09-06 arrivee_legende, 2026-09-05 arrivee_saison, 2026-09-05 arrivee_centre, 2026-09-02 arrivee_sante, 2026-09-01 arrivee_contrats, 2026-08-31 arrivee_visite, 2026-08-30 arrivee_predecesseur, 2026-08-30 arrivee_promesse, 2026-08-29 arrivee_accueil, 2026-08-29 arrivee_vestiaire, 2026-08-27 arrivee_effectif, 2026-08-27 arrivee_club
+VRAI réponses [["ecoute","promesse",true],["jeunes","promesse",true],["domicile","promesse",true],["rien","neutre",true]] adjoint rien
+VRAI bilan 2026-09-29 true
+VRAI charge ete-tout true  12
+VRAI capture legende 1080 []
+VRAI capture legende 720 []
+VRAI capture saison 1080 []
+VRAI capture saison 720 []
+VRAI capture centre 1080 []
+VRAI capture centre 720 []
+VRAI capture sante 1080 []
+VRAI capture sante 720 []
+VRAI capture contrats 1080 []
+VRAI capture contrats 720 []
+VRAI capture visite 1080 []
+VRAI capture visite 720 []
+VRAI capture predecesseur 1080 []
+VRAI capture predecesseur 720 []
+VRAI capture accueil 1080 []
+VRAI capture accueil 720 []
+VRAI capture vestiaire 1080 []
+VRAI capture vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Personne ne se plaint", "hors fiche : À voir avant juin", "hors carte : À voir avant juin"]
+FAIL textes vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Personne ne se plaint", "hors fiche : À voir avant juin", "hors carte : À voir avant juin"]
+VRAI capture effectif 1080 []
+VRAI capture effectif 720 []
+VRAI capture club 1080 []
+VRAI capture club 720 []
+VRAI charge saison-tout true  12
+VRAI capture saison-legende 1080 []
+VRAI capture saison-legende 720 []
+VRAI capture saison-saison 1080 []
+VRAI capture saison-saison 720 []
+VRAI capture saison-centre 1080 []
+VRAI capture saison-centre 720 []
+VRAI capture saison-sante 1080 []
+VRAI capture saison-sante 720 []
+VRAI capture saison-contrats 1080 []
+VRAI capture saison-contrats 720 []
+VRAI capture saison-visite 1080 []
+VRAI capture saison-visite 720 []
+VRAI capture saison-predecesseur 1080 []
+VRAI capture saison-predecesseur 720 []
+VRAI capture saison-accueil 1080 []
+VRAI capture saison-accueil 720 []
+VRAI capture saison-vestiaire 1080 []
+VRAI capture saison-vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Personne ne se plaint", "hors fiche : Rien ne presse", "hors carte : Rien ne presse"]
+FAIL textes saison-vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Personne ne se plaint", "hors fiche : Rien ne presse", "hors carte : Rien ne presse"]
+VRAI capture saison-effectif 1080 []
+VRAI capture saison-effectif 720 []
+VRAI capture saison-club 1080 []
+VRAI capture saison-club 720 []
+VRAI charge ete-promesse true  5
+VRAI capture promesse 1080 []
+VRAI capture promesse 720 []
+VRAI clic rien -> repondu rien 
+VRAI capture promesse-donnee 1080 []
+VRAI charge saison-promesse true  6
+VRAI capture saison-promesse 1080 []
+VRAI capture saison-promesse 720 []
+VRAI clic domicile -> repondu domicile 
+VRAI capture saison-promesse-donnee 1080 []
+VRAI charge saison-bilan true  9
+VRAI capture bilan 1080 []
+VRAI capture bilan 720 []
+VRAI FIN
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

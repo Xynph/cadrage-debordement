@@ -1,0 +1,69 @@
+::group::tests/selections-effets-simules.cjs
+# sélections jusqu’au 2027-07-03 : 242 camps, 3336 joueurs de club alignés, 1736 renforts du vivier, 145 blessés ; {"blessures100":4.34652278177458,"condition80":28.433444387450347}
+::error file=tests/selections-effets-simules.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 51687.37469
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51701.11693
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=64.09 system_s=4.91 wall_s=52.34 cpu_pct=131% max_rss_kb=3279244
+PASS tests/effets-simules-rejeu-main.cjs (52 s)
+::endgroup::
+::group::tests/tests-physiques.cjs
+TAP version 13
+# Subtest: Conseil du médecin : multiple de 5, jamais la vraie limite, plus juste avec un meilleur médecin
+ok 1 - Conseil du médecin : multiple de 5, jamais la vraie limite, plus juste avec un meilleur médecin
+  ---
+  duration_ms: 3.57213
+  type: 'test'
+  ...
+# Subtest: Vraie limite : blessure longue et retour récent la font baisser, hasard borné
+ok 2 - Vraie limite : blessure longue et retour récent la font baisser, hasard borné
+  ---
+  duration_ms: 1.5577
+  type: 'test'
+  ...
+# Subtest: Risque en match : × 1 + 0,1 par minute au-delà de la vraie limite, pour la rencontre testée seulement
+ok 3 - Risque en match : × 1 + 0,1 par minute au-delà de la vraie limite, pour la rencontre testée seulement
+  ---
+  duration_ms: 0.77794
+  type: 'test'
+  ...
+# Subtest: Branchements : après le match et pendant (incident), courrier du médecin
+ok 4 - Branchements : après le match et pendant (incident), courrier du médecin
+  ---
+  duration_ms: 1.974214
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière
+ok 5 - Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière
+  ---
+  duration_ms: 53178.564422
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53193.520855
+CD_CPU_PROFILE suite=tests/tests-physiques.cjs user_s=63.27 system_s=3.88 wall_s=53.31 cpu_pct=125% max_rss_kb=2818068
+PASS tests/tests-physiques.cjs (53 s)
+::endgroup::

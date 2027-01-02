@@ -1,0 +1,10 @@
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/godot-gabi-bandeau.cjs
+tests/godot-club-da.cjs
+tests/godot-vestiaire-liens.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-coque-commune.cjs
+tests/godot-raccourcis-onglets.cjs
+tests/godot-meme-semaine.cjs

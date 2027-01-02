@@ -1,0 +1,238 @@
+::group::tests/godot-pastille-cap.cjs
+PASTILLE CAP : 0 échec(s)
+TAP version 13
+# Subtest: Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+ok 1 - Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+  ---
+  duration_ms: 29423.538745
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29428.438603
+CD_CPU_PROFILE suite=tests/godot-pastille-cap.cjs user_s=27.36 system_s=1.87 wall_s=29.45 cpu_pct=99% max_rss_kb=1466888
+PASS tests/godot-pastille-cap.cjs (29 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 39954.113119
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39958.460056
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=37.71 system_s=2.15 wall_s=39.98 cpu_pct=99% max_rss_kb=1618312
+PASS tests/godot-coque-commune.cjs (40 s)
+::endgroup::
+::group::tests/godot-squad-column-sort.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EFFECTIF TRI : 71 contrôles ; 0 échecs
+Preuves tri effectif : /tmp/tmp.xAVGLcBFr3/suite.Q6gF33/oval-squad-sort-peuG3I
+TAP version 13
+# Subtest: Effectif : chaque colonne triable, liste complète et scroll interne sans mutation
+ok 1 - Effectif : chaque colonne triable, liste complète et scroll interne sans mutation
+  ---
+  duration_ms: 27013.600429
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27017.857622
+CD_CPU_PROFILE suite=tests/godot-squad-column-sort.cjs user_s=26.23 system_s=1.99 wall_s=27.04 cpu_pct=104% max_rss_kb=1648772
+PASS tests/godot-squad-column-sort.cjs (27 s)
+::endgroup::
+::group::tests/godot-colonnes-vue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COLONNES 110 vérifications, 0 échec(s)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:632)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:421)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: popup_centered (scene/main/window.cpp:2138)
+   GDScript backtrace (most recent call first):
+       [0] show_centered (res://ui/immersive08/dialogs.gd:73)
+       [1] show_scaled (res://ui/immersive08/dialogs.gd:29)
+       [2] failed (res://main_moteur.gd:632)
+       [3] _failed (res://main.gd:260)
+       [4] _transport_error (res://engine_bridge.gd:421)
+TAP version 13
+# Subtest: Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+ok 1 - Vue de colonnes : déplacer, ajouter, retirer, garder après fermeture
+  ---
+  duration_ms: 39183.72301
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39188.133602
+CD_CPU_PROFILE suite=tests/godot-colonnes-vue.cjs user_s=36.14 system_s=2.90 wall_s=39.21 cpu_pct=99% max_rss_kb=1429164
+PASS tests/godot-colonnes-vue.cjs (39 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 27093.5765
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27097.882767
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=27.41 system_s=1.93 wall_s=27.12 cpu_pct=108% max_rss_kb=1422784
+PASS tests/godot-effectif-da.cjs (28 s)
+::endgroup::
+::group::tests/godot-effectif-tri-niveau.cjs
+EFFECTIF TRI NIVEAU : 112 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+ok 1 - Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+  ---
+  duration_ms: 85458.548592
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85462.965736
+CD_CPU_PROFILE suite=tests/godot-effectif-tri-niveau.cjs user_s=96.45 system_s=7.32 wall_s=85.48 cpu_pct=121% max_rss_kb=1957708
+PASS tests/godot-effectif-tri-niveau.cjs (85 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 98 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 142226.697215
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142232.227834
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=141.08 system_s=16.74 wall_s=142.61 cpu_pct=110% max_rss_kb=2890604
+PASS tests/godot-panneaux-effectif.cjs (143 s)
+::endgroup::
+::group::tests/godot-sante-lisible.cjs
+SANTE LISIBLE : 839 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Santé lisible : colonne INFO (carrière Monde)
+ok 1 - Santé lisible : colonne INFO (carrière Monde)
+  ---
+  duration_ms: 62954.684804
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62959.107672
+CD_CPU_PROFILE suite=tests/godot-sante-lisible.cjs user_s=55.18 system_s=3.69 wall_s=62.98 cpu_pct=93% max_rss_kb=1737412
+PASS tests/godot-sante-lisible.cjs (63 s)
+::endgroup::
+::group::tests/godot-suspendu-pastille.cjs
+TAP version 13
+# Subtest: Monde : un titulaire suspendu porte sa pastille dans l’Effectif, la fiche et la Composition
+ok 1 - Monde : un titulaire suspendu porte sa pastille dans l’Effectif, la fiche et la Composition
+  ---
+  duration_ms: 19080.841639
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19085.212141
+CD_CPU_PROFILE suite=tests/godot-suspendu-pastille.cjs user_s=21.13 system_s=1.78 wall_s=19.10 cpu_pct=119% max_rss_kb=1423196
+PASS tests/godot-suspendu-pastille.cjs (19 s)
+::endgroup::
+::group::tests/godot-equilibre-postes.cjs
+EQUILIBRE_POSTES 140 controles, 0 echec(s)
+TAP version 13
+# Subtest: Équilibre par poste : fenêtre des visages (carrière Monde)
+ok 1 - Équilibre par poste : fenêtre des visages (carrière Monde)
+  ---
+  duration_ms: 25136.858453
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25141.165845
+CD_CPU_PROFILE suite=tests/godot-equilibre-postes.cjs user_s=24.69 system_s=1.83 wall_s=25.16 cpu_pct=105% max_rss_kb=1422704
+PASS tests/godot-equilibre-postes.cjs (25 s)
+::endgroup::

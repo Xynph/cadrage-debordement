@@ -1,0 +1,6 @@
+tests/godot-creation-identite.cjs
+tests/godot-projet-sportif.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-club-da.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-plancher-tous-ecrans-720.cjs

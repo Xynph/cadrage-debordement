@@ -1,0 +1,63 @@
+== division
+BR-ALERTE identite absente world:champ:4ee4ac3e72919fd5f554
+BR-IDENTITES division : 16 justes, 0 photos du fichier, 16 jeunes, 1 internationaux
+BR-COUPE [stage (1280, 720)] Travail physique en altitude : volume et intensité
+BR-COUPE [stage (1280, 720)] RepriseStageEffet_physique_1 « Risque de blessure en baisse en début de saison » 295.0 > 248.0
+BR-COUPE [stage (1280, 720)] Vie de groupe, défis collectifs et récupération
+BR-COUPE [stage (1280, 720)] Plan de jeu, lancements, défense : beaucoup d’opposition
+BR-COUPE [stage (1280, 720)] RepriseStageEffet_technique_1 « Risque de blessure en hausse en début de saison » 299.0 > 248.0
+BR-COUPE [stage (1280, 720)] Programme habituel du staff, un peu de tout
+BR-COUPE [stage-retenu (1280, 720)] Travail physique en altitude : volume et intensité
+BR-COUPE [stage-retenu (1280, 720)] RepriseStageEffet_physique_1 « Risque de blessure en baisse en début de saison » 295.0 > 248.0
+BR-COUPE [stage-retenu (1280, 720)] Vie de groupe, défis collectifs et récupération
+BR-COUPE [stage-retenu (1280, 720)] Plan de jeu, lancements, défense : beaucoup d’opposition
+BR-COUPE [stage-retenu (1280, 720)] RepriseStageEffet_technique_1 « Risque de blessure en hausse en début de saison » 299.0 > 248.0
+BR-COUPE [stage-retenu (1280, 720)] Programme habituel du staff, un peu de tout
+BR-ETAT reprise 2026-07-20 options 4 bilan false
+BR-ETAT saison 2026-08-17 options 0 bilan false
+BR : 18 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+== elite
+BR-COUPE [date-elite (1280, 720)] @Label@1952 « Demi d’ouverture · 18 » 99.0 > 86.0
+BR-ALERTE identite absente lnr:1745
+BR-ALERTE identite absente lnr:712
+BR-ALERTE identite absente lnr:12302
+BR-ALERTE identite absente lnr:3233
+BR-ALERTE identite absente lnr:184
+BR-ALERTE identite absente lnr:24988
+BR-ALERTE identite absente lnr:12593
+BR-ALERTE identite absente lnr:13371
+BR-ALERTE identite absente lnr:24989
+BR-IDENTITES elite : 16 justes, 0 photos du fichier, 16 jeunes, 9 internationaux
+BR-COUPE [stage-elite (1280, 720)] Travail physique en altitude : volume et intensité
+BR-COUPE [stage-elite (1280, 720)] RepriseStageEffet_physique_1 « Risque de blessure en baisse en début de saison » 295.0 > 248.0
+BR-COUPE [stage-elite (1280, 720)] Vie de groupe, défis collectifs et récupération
+BR-COUPE [stage-elite (1280, 720)] Plan de jeu, lancements, défense : beaucoup d’opposition
+BR-COUPE [stage-elite (1280, 720)] RepriseStageEffet_technique_1 « Risque de blessure en hausse en début de saison » 299.0 > 248.0
+BR-COUPE [stage-elite (1280, 720)] Programme habituel du staff, un peu de tout
+BR-COUPE [date-tardive (1280, 720)] @Label@6465 « Demi d’ouverture · 18 » 99.0 > 86.0
+BR : 12 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+== identites
+BR-COUPE [date-photos (1280, 720)] @Label@1991 « Demi d’ouverture · 18 » 99.0 > 86.0
+BR-ALERTE identite absente lnr:1745
+BR-ALERTE identite absente lnr:712
+BR-ALERTE identite absente lnr:12302
+BR-ALERTE identite absente lnr:3233
+BR-ALERTE identite absente lnr:184
+BR-ALERTE identite absente lnr:24988
+BR-ALERTE identite absente lnr:12593
+BR-ALERTE identite absente lnr:13371
+BR-ALERTE identite absente lnr:24989
+BR-IDENTITES fichier complet : 16 justes, 0 photos du fichier, 16 jeunes, 9 internationaux
+BR : 3 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):

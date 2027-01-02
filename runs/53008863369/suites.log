@@ -1,0 +1,22 @@
+::group::tests/godot-jeunes-feuille.cjs
+MIEUX : renfort trouvé sans rien changer aux libres
+[[22,"Demi d’ouverture",77,"Bruno Faure"]]
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 127872.461658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127880.699734
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=142.72 system_s=11.49 wall_s=128.52 cpu_pct=119% max_rss_kb=2785252
+PASS tests/godot-jeunes-feuille.cjs (129 s)
+::endgroup::

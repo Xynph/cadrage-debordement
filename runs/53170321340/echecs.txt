@@ -1,0 +1,2 @@
+Suite godot-staff-decisions EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-analysis-club-links EXCLUE, non exécutée (ancien mode de carrière)

@@ -1,0 +1,16 @@
+tests/courrier-voix.cjs
+tests/arrivee-club.cjs
+tests/arrivee-club-changement.cjs
+tests/courrier-routine-variete.cjs
+tests/club-mail.cjs
+tests/journal-marques.cjs
+tests/godot-courrier-club.cjs
+tests/godot-courrier-arrivee.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-arrivee-groupe.cjs
+tests/godot-courrier-arbitre.cjs
+tests/godot-courrier-defis.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-courrier-replie.cjs
+tests/godot-regle-courrier.cjs

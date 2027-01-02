@@ -1,0 +1,32 @@
+== captures création (choix du club, options de carrière ; 1080p) (code 1)
+# ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+# FAIL: Continuer s’arrête sur la décision des amicaux
+# FAIL: Arrêt le jour de la reprise
+# FAIL: La reprise s’ouvre d’elle-même sur la décision
+# FAIL: Option rodage à domicile disponible
+# FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+# FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+# FAIL: Reprise déjà ouverte : aucune avance, même écran
+# FAIL: Programme retenu par le moteur
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+== captures fiche du manager et diplôme (720p, 1080p, 1440p) (code 1)
+not ok 1 - Carrière : la fiche du manager
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · trop-tot · (1280, 720)
+    FAIL: Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (488 > 366) · trop-tot · (1280, 720)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · a-demander · (1280, 720)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · refuse · (1280, 720)
+    FAIL: Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (598 > 366) · refuse · (1280, 720)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · trop-tot · (2560, 1440)
+    FAIL: Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (824 > 732) · trop-tot · (2560, 1440)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · a-demander · (2560, 1440)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · refuse · (2560, 1440)
+    FAIL: Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (1010 > 732) · refuse · (2560, 1440)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · trop-tot · (1920, 1080)
+    FAIL: Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (638 > 549) · trop-tot · (1920, 1080)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · a-demander · (1920, 1080)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · refuse · (1920, 1080)

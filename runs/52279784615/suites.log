@@ -1,0 +1,100 @@
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1341 controles, 13 echecs
+FAIL: Le guide avance : pas 4, le XV (stage)
+FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)
+FAIL: Le guide avance : pas 5, le recrutement (stage)
+FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)
+FAIL: Les 5 pas faits : guide terminé (profil)
+FAIL: Gabi du guide absent (5 pas faits)
+FAIL: Gabi du guide absent (carrière rechargée, terminé)
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_GUIDAGE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_GUIDAGE 1341 controles, 13 echecs\n' +
+  'FAIL: Le guide avance : pas 4, le XV (stage)\n' +
+  'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+  'FAIL: Le guide avance : pas 5, le recrutement (stage)\n' +
+  'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+  'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+  'FAIL: Gabi du guide absent (5 pas faits)\n' +
+  'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_GUIDAGE 1341 controles, 13 echecs\n' +
+    'FAIL: Le guide avance : pas 4, le XV (stage)\n' +
+    'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+    'FAIL: Le guide avance : pas 5, le recrutement (stage)\n' +
+    'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+    'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+    'FAIL: Gabi du guide absent (5 pas faits)\n' +
+    'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n',
+  expected: /GABI_GUIDAGE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=167.01 system_s=6.50 wall_s=87.01 cpu_pct=199% max_rss_kb=1983112
+::error file=tests/godot-gabi-guidage.cjs::Godot : ECHEC (1), durée 87 s, limite 900s
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 16 contrôles, 0 échecs, 3 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 35665.038101
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35670.226334
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=37.14 system_s=2.40 wall_s=35.69 cpu_pct=110% max_rss_kb=1753004
+PASS tests/godot-accueil-carrieres-sans-club.cjs (36 s)
+::endgroup::

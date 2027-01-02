@@ -1,0 +1,177 @@
+::group::tests/zz-am-j1.cjs
+DIAG J1 [{"club":"Alder Fen XV","pass":53.8,"speed":53.1,"power":56.8,"tackle":56.5,"mental":59.2,"scrum":39.7,"lineout":42.4,"kick":38.5,"disc":62,"stam":61.6,"age":26,"note":61.7,"xv":[64,62,56,74,55,63,61,63,66,56,65,63,57,60,61],"banc":[59,53,63,56,60,57,57,60],"edgeA":-0.071,"edge":-0.047,"prep":{"f":"aucune","p":1},"piege":0,"etats":23},{"club":"Meadowbridge Rovers","pass":54.4,"speed":54.4,"power":57,"tackle":57.5,"mental":60,"scrum":38.2,"lineout":41.1,"kick":40.7,"disc":62.9,"stam":62.2,"age":24,"note":60.7,"xv":[59,58,60,62,58,61,60,60,74,59,62,60,59,59,60],"banc":[56,54,55,56,59,61,58,58],"edgeA":0.058,"edge":0.058,"prep":{"f":"defence","p":0.98},"piege":0,"etats":23}]
+POURQUOI J1 cmd-passif 0 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"2 joueurs sous 5,5 de note : Monty ABBOTT (4,6), Kurt WAKEFIELD (5,3). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":3.2},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Point d’appui : on a occupé leur moitié 61 % du temps : la pression territoriale a payé.","action":"Ajuster la tactique","route":"Composition","poids":-2.7}]},"marques":[{"horloge":"10′","minute":10,"kind":"goal","nature":"penalite","equipe":1,"joueur":"world:champ:ed0f8a58e8b8f64f5fe3","nom":"Monty ABBOTT","buteur":null,
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J1 cmd-passif 1 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"positif","texte":"Discipline propre : 5 pénalités concédées contre 10 en face, et 2 cartons pour eux.","action":"Travailler la discipline","route":"Composition","poids":-13},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 20 plaquages manqués seulement, contre 26 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-2.7}]},"marques":[{"horloge":"8′","minute":8,"kind":"try","nature":"essai-transforme","equipe":1,"joueur":"world:champ:1716f7319d2a66daaf26","nom":"Darren DOWNES","buteur":{"joueur":"world:champ:ed0f8a58e8b8f64f
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J1 cmd-passif 2 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"negatif","texte":"On a concédé 17 pénalités et 3 cartons (1 pour eux) : trop de ballons et de points offerts.","action":"Travailler la discipline","route":"Composition","poids":29.7},{"rang":3,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"9 joueurs sous 5,5 de note : Joel BOOTH (3,7), Donal GANNON (4,6), Alasdair MCCULLOCH (4,6). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":14.4}]},"marques":[{"horloge":"2′","minute":2,"kind":"goal","nature":"penalite","equipe":0,"joueur":"world:champ:d8076ec185d8b4c67aea","n
+CHOIX err Cannot read properties of null (reading 'state')
+MESURE J1 cmd-passif         n=40 écart -12.2 ±3.0 V 25 % déroutes 11 pts 23.6-35.8 essais 3.4-5.2 pén 9.8-9.4 chg 8.2-7.3 | départ niveau 60.8,61.1 cond 97,100 moral 75,75 dom false Meadowbridge Rovers Sec | fin cond 74-73 (127 s)
+POURQUOI J1 prepa-defense 0 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"positif","texte":"Discipline propre : 4 pénalités concédées contre 15 en face, et 1 carton pour eux.","action":"Travailler la discipline","route":"Composition","poids":-16.7},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 16 plaquages manqués seulement, contre 24 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-3.6}]},"marques":[{"horloge":"10′","minute":10,"kind":"goal","nature":"penalite","equipe":1,"joueur":"world:champ:ed0f8a58e8b8f64f5fe3","nom":"Monty ABBOTT","buteur":null,"score":[0,3],"texte":"Monty ABBOTT (AF
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J1 prepa-defense 1 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"positif","texte":"Discipline propre : 5 pénalités concédées contre 10 en face, et 2 cartons pour eux.","action":"Travailler la discipline","route":"Composition","poids":-13},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 20 plaquages manqués seulement, contre 26 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-2.7}]},"marques":[{"horloge":"8′","minute":8,"kind":"try","nature":"essai-transforme","equipe":1,"joueur":"world:champ:1716f7319d2a66daaf26","nom":"Darren DOWNES","buteur":{"joueur":"world:champ:ed0f8a58e8b8f64f
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J1 prepa-defense 2 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"negatif","texte":"On a concédé 11 pénalités et 1 carton (5 pour eux) : trop de ballons et de points offerts.","action":"Travailler la discipline","route":"Composition","poids":10.7},{"rang":3,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"6 joueurs sous 5,5 de note : Joel BOOTH (3,7), Darren DOWNES (4,8), Darcy SUTCLIFFE (4,9). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":9.6}]},"marques":[{"horloge":"2′","minute":2,"kind":"goal","nature":"penalite","equipe":0,"joueur":"world:champ:d8076ec185d8b4c67aea","nom":
+CHOIX err Cannot read properties of null (reading 'state')
+MESURE J1 prepa-defense      n=40 écart -8.1 ±2.7 V 33 % déroutes 6 pts 25.2-33.3 essais 3.5-4.8 pén 9.3-9.6 chg 8.2-7.3 | départ niveau 60.8,61.1 cond 97,100 moral 75,75 dom false Meadowbridge Rovers Sec | fin cond 74-73 (124 s)
+POURQUOI J1 prepa-conquete 0 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"positif","texte":"Discipline propre : 4 pénalités concédées contre 18 en face, et 2 cartons pour eux.","action":"Travailler la discipline","route":"Composition","poids":-23.8},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 15 plaquages manqués seulement, contre 32 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-7.6}]},"marques":[{"horloge":"10′","minute":10,"kind":"goal","nature":"penalite","equipe":1,"joueur":"world:champ:ed0f8a58e8b8f64f5fe3","nom":"Monty ABBOTT","buteur":null,"score":[0,3],"texte":"Monty ABBOTT (A
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J1 prepa-conquete 1 "pourquoi":{"issue":"nul","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"negatif","texte":"On a concédé 13 pénalités et 2 cartons (9 pour eux) : trop de ballons et de points offerts.","action":"Travailler la discipline","route":"Composition","poids":8.3},{"rang":3,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"4 joueurs sous 5,5 de note : Alasdair MCCULLOCH (4,4), David BLAKELEY (4,8), Sebastian ATHERTON (4,9). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":6.4}]},"marques":[{"horloge":"8′","minute":8,"kind":"try","nature":"essai-transforme","equipe":1,"joueur":"world:champ:1716f7319d2a66daaf26","nom":"Darren DOWNES
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J1 prepa-conquete 2 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"discipline","levierLabel":"Discipline","sens":"negatif","texte":"On a concédé 17 pénalités et 3 cartons (1 pour eux) : trop de ballons et de points offerts.","action":"Travailler la discipline","route":"Composition","poids":29.7},{"rang":3,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"9 joueurs sous 5,5 de note : Joel BOOTH (3,7), Donal GANNON (4,6), Alasdair MCCULLOCH (4,6). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":14.4}]},"marques":[{"horloge":"2′","minute":2,"kind":"goal","nature":"penalite","equipe":0,"joueur":"world:champ:d8076ec185d8b4c67aea","n
+CHOIX err Cannot read properties of null (reading 'state')
+MESURE J1 prepa-conquete     n=40 écart -6.7 ±3.1 V 35 % déroutes 7 pts 27.0-33.6 essais 3.9-4.7 pén 9.6-9.5 chg 8.4-7.4 | départ niveau 60.8,61.1 cond 97,100 moral 75,75 dom false Meadowbridge Rovers Sec | fin cond 74-73 (125 s)
+CD_CPU_PROFILE suite=tests/zz-am-j1.cjs user_s=492.03 system_s=18.08 wall_s=451.64 cpu_pct=112% max_rss_kb=2815588
+PASS tests/zz-am-j1.cjs (452 s)
+::endgroup::
+::group::tests/zz-am-j3.cjs
+DIAG J3 [{"club":"Alder Fen XV","pass":55.1,"speed":54.3,"power":57.7,"tackle":57.4,"mental":60.6,"scrum":40.2,"lineout":42.9,"kick":39.7,"disc":63.4,"stam":62.8,"age":25,"note":62.7,"xv":[64,62,56,74,55,60,61,63,66,57,65,63,73,60,61],"banc":[59,53,55,56,60,57,56,60],"edgeA":-0.04,"edge":-0.018,"prep":{"f":"aucune","p":1},"piege":0,"etats":23},{"club":"Hawthorn College XV","pass":51.6,"speed":50.9,"power":53.5,"tackle":54.8,"mental":56.5,"scrum":38,"lineout":41.3,"kick":36.4,"disc":59.3,"stam":59.7,"age":24,"note":60.5,"xv":[57,59,64,67,59,67,63,61,41,61,64,66,53,64,61],"banc":[55,54,51,61,53,54,49,61],"edgeA":-0.005,"edge":-0.004,"prep":{"f":"defence","p":0.91},"piege":0,"etats":23}]
+POURQUOI J3 cmd-passif 0 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"9 joueurs sous 5,5 de note : Joel BOOTH (4,5), Alasdair MCCULLOCH (4,7), Kurt WAKEFIELD (4,8). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":14.4},{"rang":3,"levier":"condition","levierLabel":"Condition","sens":"positif","texte":"Point d’appui : notre XV a fini plus frais (78 % d’énergie contre 68 %) : on a tenu la distance.","action":"Voir la condition","route":"Effectif","poids":-3}]},"marques":[{"horloge":"10′","minute":10,"kind":"goal","nature":"penalite","equipe":1,"joueur":"world:champ:7f37929a4d436686fbf8","nom":"
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J3 cmd-passif 1 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"preparation","levierLabel":"Préparation","sens":"negatif","texte":"Mêlée : 3 gagnées sur 8 introductions. Notre conquête nous a privés de ballons.","action":"Préparer la semaine","route":"Préparation","poids":5.5},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"negatif","texte":"30 plaquages manqués contre 23 : notre défense a laissé trop d’espaces.","action":"Ajuster la tactique","route":"Composition","poids":3.2}]},"marques":[{"horloge":"2′","minute":2,"kind":"try","nature":"essai","equipe":1,"joueur":"world:champ:4ee4ac3e72919fd5f554","nom":"Shaun BOWKER","buteur":null,"score":[0,5],"texte":"AFN · Essai de Shaun BOWKE
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J3 cmd-passif 2 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 23 plaquages manqués seulement, contre 32 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-4},{"rang":3,"levier":"preparation","levierLabel":"Préparation","sens":"negatif","texte":"À surveiller : mêlée : 5 gagnées sur 8 introductions. Notre conquête nous a privés de ballons.","action":"Préparer la semaine","route":"Préparation","poids":3.3}]},"marques":[{"horloge":"21′","minute":21,"kind":"try","nature":"essai-transforme","equipe":1,"joueur":"world:champ:384fde29bdeb14295e0d","nom":"Kyle DANGERFIELD","buteur":{"joueur":"world:champ:7f379
+CHOIX err Cannot read properties of null (reading 'state')
+MESURE J3 cmd-passif         n=40 écart 2.9 ±2.5 V 45 % déroutes 3 pts 30.4-27.6 essais 4.4-4.2 pén 9.6-9.8 chg 9.1-8.4 | départ niveau 61.5,58.8 cond 97,90 moral 75,69 dom false Hawthorn College XV Vent | fin cond 75-69 (130 s)
+POURQUOI J3 prepa-defense 0 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"9 joueurs sous 5,5 de note : Joel BOOTH (4,5), Alasdair MCCULLOCH (4,7), Kurt WAKEFIELD (4,8). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":14.4},{"rang":3,"levier":"condition","levierLabel":"Condition","sens":"positif","texte":"Point d’appui : notre XV a fini plus frais (78 % d’énergie contre 68 %) : on a tenu la distance.","action":"Voir la condition","route":"Effectif","poids":-3}]},"marques":[{"horloge":"10′","minute":10,"kind":"goal","nature":"penalite","equipe":1,"joueur":"world:champ:7f37929a4d436686fbf8","nom":"
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J3 prepa-defense 1 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"preparation","levierLabel":"Préparation","sens":"negatif","texte":"Mêlée : 3 gagnées sur 8 introductions. Notre conquête nous a privés de ballons.","action":"Préparer la semaine","route":"Préparation","poids":5.5},{"rang":3,"levier":"tactique","levierLabel":"Tactique","sens":"negatif","texte":"30 plaquages manqués contre 23 : notre défense a laissé trop d’espaces.","action":"Ajuster la tactique","route":"Composition","poids":3.2}]},"marques":[{"horloge":"2′","minute":2,"kind":"try","nature":"essai","equipe":1,"joueur":"world:champ:4ee4ac3e72919fd5f554","nom":"Shaun BOWKER","buteur":null,"score":[0,5],"texte":"AFN · Essai de Shaun BOWKE
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J3 prepa-defense 2 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 23 plaquages manqués seulement, contre 32 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-4},{"rang":3,"levier":"preparation","levierLabel":"Préparation","sens":"negatif","texte":"À surveiller : mêlée : 5 gagnées sur 8 introductions. Notre conquête nous a privés de ballons.","action":"Préparer la semaine","route":"Préparation","poids":3.3}]},"marques":[{"horloge":"21′","minute":21,"kind":"try","nature":"essai-transforme","equipe":1,"joueur":"world:champ:384fde29bdeb14295e0d","nom":"Kyle DANGERFIELD","buteur":{"joueur":"world:champ:7f379
+CHOIX err Cannot read properties of null (reading 'state')
+MESURE J3 prepa-defense      n=40 écart 5.8 ±2.2 V 60 % déroutes 2 pts 31.7-25.9 essais 4.6-4.0 pén 9.6-9.8 chg 9.1-8.5 | départ niveau 61.5,58.8 cond 97,90 moral 75,69 dom false Hawthorn College XV Vent | fin cond 75-69 (126 s)
+POURQUOI J3 prepa-conquete 0 "pourquoi":{"issue":"defaite","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : ils ont fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"composition","levierLabel":"Composition","sens":"negatif","texte":"9 joueurs sous 5,5 de note : Joel BOOTH (4,5), Alasdair MCCULLOCH (4,7), Kurt WAKEFIELD (4,8). À reconsidérer pour la feuille.","action":"Revoir la composition","route":"Composition","poids":14.4},{"rang":3,"levier":"condition","levierLabel":"Condition","sens":"positif","texte":"Point d’appui : notre XV a fini plus frais (78 % d’énergie contre 68 %) : on a tenu la distance.","action":"Voir la condition","route":"Effectif","poids":-3}]},"marques":[{"horloge":"10′","minute":10,"kind":"goal","nature":"penalite","equipe":1,"joueur":"world:champ:7f37929a4d436686fbf8","nom":"
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J3 prepa-conquete 1 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 16 plaquages manqués seulement, contre 32 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-7.2},{"rang":3,"levier":"preparation","levierLabel":"Préparation","sens":"positif","texte":"Mêlée : 3 sur 4 pour nous, 2 sur 7 pour eux. La conquête a fait la différence.","action":"Préparer la semaine","route":"Préparation","poids":-4.4}]},"marques":[{"horloge":"2′","minute":2,"kind":"try","nature":"essai","equipe":1,"joueur":"world:champ:4ee4ac3e72919fd5f554","nom":"Shaun BOWKER","buteur":null,"score":[0,5],"texte":"AFN · Essai de Shaun BOWKER, t
+CHOIX err Cannot read properties of null (reading 'state')
+POURQUOI J3 prepa-conquete 2 "pourquoi":{"issue":"victoire","raisons":[{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi : on a fait la différence.","action":"","route":"","poids":0},{"rang":2,"levier":"tactique","levierLabel":"Tactique","sens":"positif","texte":"Défense solide : 13 plaquages manqués seulement, contre 33 pour eux.","action":"Ajuster la tactique","route":"Composition","poids":-9},{"rang":3,"levier":"preparation","levierLabel":"Préparation","sens":"positif","texte":"Touche : 7/7 ballons conservés sur nos lancers joués (4/9 en face).","action":"Préparer la semaine","route":"Préparation","poids":-5.5}]},"marques":[{"horloge":"21′","minute":21,"kind":"try","nature":"essai-transforme","equipe":1,"joueur":"world:champ:384fde29bdeb14295e0d","nom":"Kyle DANGERFIELD","buteur":{"joueur":"world:champ:7f37929a4d436686fbf8","nom":"Ed
+CHOIX err Cannot read properties of null (reading 'state')
+MESURE J3 prepa-conquete     n=40 écart 5.0 ±2.8 V 48 % déroutes 2 pts 30.7-25.7 essais 4.4-3.8 pén 9.8-10.7 chg 9.1-8.6 | départ niveau 61.5,58.8 cond 97,90 moral 75,69 dom false Hawthorn College XV Vent | fin cond 74-69 (130 s)
+CD_CPU_PROFILE suite=tests/zz-am-j3.cjs user_s=554.94 system_s=20.74 wall_s=506.00 cpu_pct=113% max_rss_kb=2860132
+PASS tests/zz-am-j3.cjs (506 s)
+::endgroup::
+::group::tests/prepa-depart.cjs
+PASS préparation collective de départ : défense sous la marque prepaDepart, aucune sans elle
+CD_CPU_PROFILE suite=tests/prepa-depart.cjs user_s=23.12 system_s=0.70 wall_s=17.47 cpu_pct=136% max_rss_kb=1079712
+PASS tests/prepa-depart.cjs (17 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 6584.677879
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6590.145962
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=6.25 system_s=0.26 wall_s=6.61 cpu_pct=98% max_rss_kb=587744
+PASS tests/godot-match-pourquoi.cjs (7 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 32 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=47.63 system_s=2.99 wall_s=47.69 cpu_pct=106% max_rss_kb=1710192
+PASS tests/godot-gabi-vestiaire.cjs (47 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1567 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=246.53 system_s=19.71 wall_s=220.75 cpu_pct=120% max_rss_kb=2968508
+PASS tests/godot-vestiaire-semaine.cjs (221 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 87 marques, 1841 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.67 system_s=0.07 wall_s=0.65 cpu_pct=114% max_rss_kb=161724
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/match-pourquoi.cjs
+TAP version 13
+# Subtest: Défaite : discipline, conquête et condition classées, une action par levier
+ok 1 - Défaite : discipline, conquête et condition classées, une action par levier
+  ---
+  duration_ms: 1.540285
+  type: 'test'
+  ...
+# Subtest: Victoire : ce qui a porté d’abord, un levier une seule fois
+ok 2 - Victoire : ce qui a porté d’abord, un levier une seule fois
+  ---
+  duration_ms: 0.266536
+  type: 'test'
+  ...
+# Subtest: Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+ok 3 - Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+  ---
+  duration_ms: 0.209889
+  type: 'test'
+  ...
+# Subtest: Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+ok 4 - Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+  ---
+  duration_ms: 0.974331
+  type: 'test'
+  ...
+# Subtest: Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+ok 5 - Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+  ---
+  duration_ms: 0.52112
+  type: 'test'
+  ...
+# Subtest: Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+ok 6 - Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+  ---
+  duration_ms: 0.181128
+  type: 'test'
+  ...
+# Subtest: Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+ok 7 - Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+  ---
+  duration_ms: 0.234726
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.760926
+CD_CPU_PROFILE suite=tests/match-pourquoi.cjs user_s=0.03 system_s=0.00 wall_s=0.03 cpu_pct=102% max_rss_kb=51196
+PASS tests/match-pourquoi.cjs (0 s)
+::endgroup::
+::group::tests/native-match-talks.cjs
+Native match talks VM: contextual phases, six choices, audience authority, once-only effects, saved decisions, halftime, post validation, delegation and hostile state PASS.
+Native match talks worker: live lifecycle, batch boundaries, save/restart, strict import, disk rollback, delegation and legacy live compatibility PASS.
+CD_CPU_PROFILE suite=tests/native-match-talks.cjs user_s=316.81 system_s=31.10 wall_s=283.75 cpu_pct=122% max_rss_kb=3841724
+PASS tests/native-match-talks.cjs (284 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 9095.242003
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9100.670992
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=7.65 system_s=0.27 wall_s=9.12 cpu_pct=86% max_rss_kb=577616
+PASS tests/godot-apres-match.cjs (9 s)
+::endgroup::

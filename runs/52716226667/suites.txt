@@ -1,0 +1,6 @@
+tests/godot-presse-joueurs.cjs
+tests/godot-presse-da.cjs
+tests/godot-dans-le-monde.cjs
+tests/presse-derby-monde.cjs
+tests/godot-derby-etiquette.cjs
+tests/godot-continuer.cjs

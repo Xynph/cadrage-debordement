@@ -1,0 +1,369 @@
+CD_PREPARATION groupe=direct wall_s=89
+Carrières partagées du lot : 89 s
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 122 controles, 0 echec
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 74056.451662
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74061.548078
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=82.96 system_s=5.40 wall_s=74.45 cpu_pct=118% max_rss_kb=2766816
+PASS tests/godot-prets.cjs (75 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 6775.578206
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6781.062311
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=6.41 system_s=0.28 wall_s=6.80 cpu_pct=98% max_rss_kb=587524
+PASS tests/godot-match-pourquoi.cjs (6 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 78 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 29523.281716
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29528.727171
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=32.70 system_s=1.65 wall_s=29.55 cpu_pct=116% max_rss_kb=1597984
+PASS tests/godot-raccourcis-clavier.cjs (30 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 497 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.3F0KQMLzvP/suite.0SbLN3/oval-reprise-ui-KYDzPd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 53449.283322
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 48661.985023
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102116.515655
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=90.90 system_s=5.56 wall_s=102.14 cpu_pct=94% max_rss_kb=1826652
+PASS tests/godot-reprise.cjs (102 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 3′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 47 atteinte en 35 s, 353 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=287.57 system_s=9.96 wall_s=106.56 cpu_pct=279% max_rss_kb=1901536
+PASS tests/godot-conseil-adjoint.cjs (107 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.3F0KQMLzvP/suite.y6VlfV/rl27-vente-captures-sY8hxP
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 49982.761633
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49990.471351
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=54.81 system_s=3.46 wall_s=50.40 cpu_pct=115% max_rss_kb=2617804
+PASS tests/godot-vente-joueurs.cjs (50 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 131976.447424
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131980.993426
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=119.54 system_s=2.16 wall_s=132.00 cpu_pct=92% max_rss_kb=1235940
+PASS tests/godot-plancher-tous-ecrans-720.cjs (132 s)
+::endgroup::
+::group::tests/vraies-decisions.cjs
+TAP version 13
+# Subtest: arrivée : amicaux et stage restent à décider le 13 juillet
+ok 1 - arrivée : amicaux et stage restent à décider le 13 juillet
+  ---
+  duration_ms: 13437.539316
+  type: 'test'
+  ...
+# Subtest: la feuille se compose pendant que la conférence de presse attend
+ok 2 - la feuille se compose pendant que la conférence de presse attend
+  ---
+  duration_ms: 6190.533596
+  type: 'test'
+  ...
+# Subtest: matin du match : la séance est faite avant la feuille, une seule fois
+ok 3 - matin du match : la séance est faite avant la feuille, une seule fois
+  ---
+  duration_ms: 37391.347911
+  type: 'test'
+  ...
+# Subtest: vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+ok 4 - vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+  ---
+  duration_ms: 1.343332
+  type: 'test'
+  ...
+# Subtest: rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+ok 5 - rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+  ---
+  duration_ms: 1035.204764
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58800.970153
+CD_CPU_PROFILE suite=tests/vraies-decisions.cjs user_s=69.09 system_s=3.58 wall_s=60.10 cpu_pct=120% max_rss_kb=2473504
+PASS tests/vraies-decisions.cjs (60 s)
+::endgroup::
+::group::tests/blessures-origine.cjs
+TAP version 13
+# Subtest: Le bulletin lit l’origine enregistrée sur la blessure, pas le journal
+ok 1 - Le bulletin lit l’origine enregistrée sur la blessure, pas le journal
+  ---
+  duration_ms: 1.67118
+  type: 'test'
+  ...
+# Subtest: Rencontre : adversaire, lieu et score viennent de l’origine, même sans résultat archivé
+ok 2 - Rencontre : adversaire, lieu et score viennent de l’origine, même sans résultat archivé
+  ---
+  duration_ms: 0.308584
+  type: 'test'
+  ...
+# Subtest: Rencontre de coupe d’Europe : l’origine prime sur le dernier résultat archivé
+ok 3 - Rencontre de coupe d’Europe : l’origine prime sur le dernier résultat archivé
+  ---
+  duration_ms: 0.202401
+  type: 'test'
+  ...
+# Subtest: Terrain neutre : ni « à domicile » ni « sur le terrain de »
+ok 4 - Terrain neutre : ni « à domicile » ni « sur le terrain de »
+  ---
+  duration_ms: 0.095584
+  type: 'test'
+  ...
+# Subtest: Club hors base : le nom gardé à la blessure remplace « l’adversaire »
+ok 5 - Club hors base : le nom gardé à la blessure remplace « l’adversaire »
+  ---
+  duration_ms: 0.207332
+  type: 'test'
+  ...
+# Subtest: Anciennes sauvegardes : sans origine enregistrée, le journal et le dernier résultat servent encore
+ok 6 - Anciennes sauvegardes : sans origine enregistrée, le journal et le dernier résultat servent encore
+  ---
+  duration_ms: 0.144313
+  type: 'test'
+  ...
+# Subtest: Rechute : origine posée à la rechute ; guérison : origine effacée
+ok 7 - Rechute : origine posée à la rechute ; guérison : origine effacée
+  ---
+  duration_ms: 0.154216
+  type: 'test'
+  ...
+# Subtest: Crochets : entraînement et rencontre enregistrés sur la blessure qui survient (seulement les nouvelles, seulement le club géré)
+ok 8 - Crochets : entraînement et rencontre enregistrés sur la blessure qui survient (seulement les nouvelles, seulement le club géré)
+  ---
+  duration_ms: 0.519911
+  type: 'test'
+  ...
+# Subtest: Validation : origine invalide refusée
+ok 9 - Validation : origine invalide refusée
+  ---
+  duration_ms: 0.591192
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.57993
+CD_CPU_PROFILE suite=tests/blessures-origine.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=107% max_rss_kb=62476
+PASS tests/blessures-origine.cjs (0 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 80 marques, 1694 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.62 system_s=0.08 wall_s=0.57 cpu_pct=121% max_rss_kb=181072
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/club-mail-jalons.cjs
+TAP version 13
+# Subtest: Données : type jalon_carriere complet
+ok 1 - Données : type jalon_carriere complet
+  ---
+  duration_ms: 1.067484
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+ok 2 - Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+  ---
+  duration_ms: 29487.304899
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29493.706809
+CD_CPU_PROFILE suite=tests/club-mail-jalons.cjs user_s=37.03 system_s=1.70 wall_s=29.86 cpu_pct=129% max_rss_kb=2692404
+PASS tests/club-mail-jalons.cjs (30 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 53230.909748
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53244.481627
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=65.91 system_s=4.93 wall_s=53.89 cpu_pct=131% max_rss_kb=3277704
+PASS tests/effets-simules-rejeu-main.cjs (54 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 42468.190803
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42473.700652
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=50.97 system_s=1.93 wall_s=42.49 cpu_pct=124% max_rss_kb=1800488
+PASS tests/godot-regle-courrier.cjs (42 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=169.42 system_s=11.33 wall_s=147.44 cpu_pct=122% max_rss_kb=3002760
+PASS tests/godot-delegue-composition.cjs (148 s)
+::endgroup::

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 108993.560609
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108998.888569

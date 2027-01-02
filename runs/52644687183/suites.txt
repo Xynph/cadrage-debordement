@@ -1,0 +1,13 @@
+tests/world-finance-flow-audit.cjs
+tests/masse-clubs-geres.cjs
+tests/journal-marques.cjs
+tests/world-division-changee.cjs
+tests/plafond-clubs-ia.cjs
+tests/fins-de-contrat-1er-juillet.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/marche-ia-renouvellement-sans-pret.cjs
+tests/renfort-premiere-ligne-japon.cjs
+tests/japan-quota-runtime.cjs
+tests/japan-quota-frontrow.cjs
+tests/japan-youth-categories.cjs
+tests/world-objectif-effectif.cjs

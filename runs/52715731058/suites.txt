@@ -1,0 +1,9 @@
+tests/godot-creation-tenue.cjs
+tests/godot-reprise.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/godot-presse-rapide.cjs
+tests/godot-creation-identite.cjs
+tests/godot-presse-arrivee.cjs
+tests/godot-accueil-gabi.cjs
+tests/godot-creation-da.cjs
+tests/vitesse-estimee-creation.cjs

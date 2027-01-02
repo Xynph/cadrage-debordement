@@ -1,0 +1,16 @@
+saison 1 matchs 0 tours 0
+/home/runner/work/cadrage-debordement/cadrage-debordement/mes/preparer.cjs:32
+  for (let n = 0; saison < 3 && n < 120; n++) { const r = jeu.brut('next_season', { confirmed: true }); if (r.ok) { model = jeu.regler(r.model); break; } if (run('S.phase') !== 'ended') throw Error(r.error); const j = jeu.brut('advance_day', { fromDate: model.meta.calendarToday }); if (!j.ok) throw Error(r.error + ' / ' + j.error); model = presse(jeu.regler(j.model)); }
+                                                                                                                                                                                                                                                                                                      ^
+
+Error: Termine les journées de l’intersaison avant de changer de saison. / Simulation rapide arrêtée : advance_day a échoué après avoir modifié la carrière (aucune copie d’annulation) — erreur d’origine : La date de carrière a changé..
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/mes/preparer.cjs:32:301)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.5

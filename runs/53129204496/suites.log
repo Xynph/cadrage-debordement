@@ -1,0 +1,173 @@
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 89 contrôles, 1 échec
+FAIL: Nouvelle recherche : aucun aplat doré dans la page ["BesoinLancer_0"]
+TAP version 13
+# Subtest: Recrutement : Recherches
+not ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 60117.239778
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:13:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECRUTEMENT_RECHERCHES 89 contrôles, 1 échec
+    FAIL: Nouvelle recherche : aucun aplat doré dans la page ["BesoinLancer_0"]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECRUTEMENT_RECHERCHES 89 contrôles, 1 échec
+    FAIL: Nouvelle recherche : aucun aplat doré dans la page ["BesoinLancer_0"]
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:33:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60122.282471
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=67.84 system_s=5.45 wall_s=60.15 cpu_pct=121% max_rss_kb=1851728
+::error file=tests/godot-recrutement-recherches.cjs::Godot : ECHEC (1), durée 60 s, limite 900s
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 358 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 186732.048437
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186736.637712
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=201.06 system_s=13.60 wall_s=187.25 cpu_pct=114% max_rss_kb=2718544
+PASS tests/godot-transferts-ecrans.cjs (187 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 90976.204987
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90981.156774
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=101.42 system_s=6.24 wall_s=91.00 cpu_pct=118% max_rss_kb=2046036
+PASS tests/godot-recrutement-da.cjs (91 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-ecran.cjs
+RECHERCHE connus=3 lignes=2
+RECHERCHE ECRAN 138 controles, 0 echec(s)
+TAP version 13
+# Subtest: Recherche ciblée en fenêtre dessinée (carrière Monde)
+ok 1 - Recherche ciblée en fenêtre dessinée (carrière Monde)
+  ---
+  duration_ms: 39411.732567
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39416.117095
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-ecran.cjs user_s=42.03 system_s=3.80 wall_s=39.80 cpu_pct=115% max_rss_kb=1737856
+PASS tests/godot-recherche-ciblee-ecran.cjs (40 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 155404.907124
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155409.946267
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=191.97 system_s=17.80 wall_s=155.43 cpu_pct=134% max_rss_kb=2279860
+PASS tests/godot-recherche-ciblee-envoi.cjs (155 s)
+::endgroup::
+::group::tests/godot-transferts-rival.cjs
+Rival dans l’affaire (Godot) : 83 contrôles, issue de la surenchère : ecarte
+TAP version 13
+# Subtest: Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+ok 1 - Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+  ---
+  duration_ms: 54367.887954
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54372.666061
+CD_CPU_PROFILE suite=tests/godot-transferts-rival.cjs user_s=62.56 system_s=4.52 wall_s=54.82 cpu_pct=122% max_rss_kb=2745620
+PASS tests/godot-transferts-rival.cjs (55 s)
+::endgroup::
+::group::tests/godot-dernier-jour-transferts.cjs
+Dernier jour (Godot) : {"controles":98,"failures":[]}
+Captures : /tmp/tmp.OXDTr5fEj5/suite.RgR1BB/rl27-dernier-jour-captures-DGn2S8
+TAP version 13
+# Subtest: Dernier jour des transferts : courrier, page « Dernière minute », accepter, refuser, filtres, clôture
+ok 1 - Dernier jour des transferts : courrier, page « Dernière minute », accepter, refuser, filtres, clôture
+  ---
+  duration_ms: 57741.695208
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57748.458186
+CD_CPU_PROFILE suite=tests/godot-dernier-jour-transferts.cjs user_s=83.23 system_s=6.82 wall_s=58.24 cpu_pct=154% max_rss_kb=2698736
+PASS tests/godot-dernier-jour-transferts.cjs (58 s)
+::endgroup::

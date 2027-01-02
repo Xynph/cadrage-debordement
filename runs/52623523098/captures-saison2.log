@@ -1,0 +1,118 @@
+fin 2027-08-16 saison 1 ended
+juillet 2027-08-16 saison 2 league
+saison2 2027-10-04 saison 2 league
+== fin 720
+S2 : 2027-08-16 saison 1.0 phase ended
+S2 après passage : 2027-08-16 saison 2.0
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « ÂGE ↕ » (39 pour 34) ⟦champ ou menu coupé | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : icône FinanceWatch/@TextureRect@13937 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-cash] : points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧
+PLANCHER-TOUS-DEFAUT [formation] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+S2 : parcours terminé ; 148 contrôles ; 8 signalement(s)
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧"]
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧", "champ ou menu coupé « ÂGE ↕ » (39 pour 34) ⟦champ ou menu coupé | ContractSort_age⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["icône FinanceWatch/@TextureRect@13937 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-cash] : aucun défaut de mise en page nouveau (1) ["points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+== fin 1080
+S2 : 2027-08-16 saison 1.0 phase ended
+S2 après passage : 2027-08-16 saison 2.0
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « ÂGE ↕ » (39 pour 36) ⟦champ ou menu coupé | ContractSort_age⟧
+S2 : parcours terminé ; 149 contrôles ; 1 signalement(s)
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧", "champ ou menu coupé « ÂGE ↕ » (39 pour 36) ⟦champ ou menu coupé | ContractSort_age⟧"]
+== juillet 720
+S2 : 2027-08-16 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « ÂGE ↕ » (39 pour 34) ⟦champ ou menu coupé | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : icône FinanceWatch/@TextureRect@11564 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-cash] : points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧
+PLANCHER-TOUS-DEFAUT [formation] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+S2 : parcours terminé ; 141 contrôles ; 8 signalement(s)
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧"]
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧", "champ ou menu coupé « ÂGE ↕ » (39 pour 34) ⟦champ ou menu coupé | ContractSort_age⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["icône FinanceWatch/@TextureRect@11564 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-cash] : aucun défaut de mise en page nouveau (1) ["points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+== juillet 1080
+S2 : 2027-08-16 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « ÂGE ↕ » (39 pour 36) ⟦champ ou menu coupé | ContractSort_age⟧
+S2 : parcours terminé ; 142 contrôles ; 1 signalement(s)
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧", "champ ou menu coupé « ÂGE ↕ » (39 pour 36) ⟦champ ou menu coupé | ContractSort_age⟧"]
+== saison2 720
+S2 : 2027-10-04 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « 1 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[4]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « ! » ⟦sur un filet | OfficeXvAbsent#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[157] | OfficeXvTerrain/ColorRect[8]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage1/@TextureRect@1140 sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage12/@TextureRect@1228 sur la pastille OfficeXvAbsent12 ⟦icône sur une pastille | OfficeXvAbsent# | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur la pastille OfficeXvAbsent12 ⟦icône sur une pastille | OfficeXvAbsent# | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage1/@TextureRect@1140 sur « 1 » ⟦icône sur un texte | OfficeXvPastille#/Label[0] | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur « 1 » ⟦icône sur un texte | OfficeXvPastille#/Label[0] | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage12/@TextureRect@1228 sur « ! » ⟦icône sur un texte | OfficeXvAbsent#/Label[0] | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur « ! » ⟦icône sur un texte | OfficeXvAbsent#/Label[0] | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « ÂGE ↕ » (39 pour 34) ⟦champ ou menu coupé | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [club-overview] : points de suspension « Défi · Ramener l’infirmerie à 3 bl » ⟦points de suspension | ClubObjectiveRow#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [club-overview] : sur une jauge « Avant le 25 oct. · 5 blessés · 3 a » ⟦sur une jauge | ClubObjectiveRow#/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : icône FinanceWatch/@TextureRect@11821 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-cash] : points de suspension « Infrastructures → » ⟦points de suspension | FinanceJournalTotals/Label[43]⟧
+PLANCHER-TOUS-DEFAUT [classements] : « FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : « FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : CalendarDossier_champ_2027_league_3_2 et CalendarPrepare_champ_2027_league_3_2 (écart 2.9) ⟦collés | CalendarDossier_champ_#_league_#_# | CalendarPrepare_champ_#_league_#_#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[20] | CalendarSeason/Label[21]⟧
+PLANCHER-TOUS-DEFAUT [formation] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-2] : champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-3] : champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧
+S2 : parcours terminé ; 141 contrôles ; 13 signalement(s)
+FAIL: [bureau] : aucun défaut de mise en page nouveau (11) ["sur un filet « 1 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[4]⟧", "sur un filet « ! » ⟦sur un filet | OfficeXvAbsent#/Label[0] | OfficeXvTerrain/ColorRect[7]⟧", "sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[157] | OfficeXvTerrain/ColorRect[8]⟧", "icône OfficeXvVisage1/@TextureRect@1140 sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | OfficeXvVisage#/TextureRect[0]⟧", "icône PortraitVoile sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | PortraitVoile⟧"]
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧", "champ ou menu coupé « ÂGE ↕ » (39 pour 34) ⟦champ ou menu coupé | ContractSort_age⟧"]
+FAIL: [club-overview] : aucun défaut de mise en page nouveau (2) ["points de suspension « Défi · Ramener l’infirmerie à 3 bl » ⟦points de suspension | ClubObjectiveRow#/Label[0]⟧", "sur une jauge « Avant le 25 oct. · 5 blessés · 3 a » ⟦sur une jauge | ClubObjectiveRow#/Label[1]⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["icône FinanceWatch/@TextureRect@11821 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-cash] : aucun défaut de mise en page nouveau (1) ["points de suspension « Infrastructures → » ⟦points de suspension | FinanceJournalTotals/Label[43]⟧"]
+FAIL: [classements] : aucun défaut de mise en page nouveau (3) ["« FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧", "collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]
+FAIL: [calendrier-liste] : aucun défaut de mise en page nouveau (4) ["« FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧", "collés : CalendarDossier_champ_2027_league_3_2 et CalendarPrepare_champ_2027_league_3_2 (écart 2.9) ⟦collés | CalendarDossier_champ_#_league_#_# | CalendarPrepare_champ_#_league_#_#⟧", "collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[20] | CalendarSeason/Label[21]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [plus-courrier-2] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧"]
+FAIL: [plus-courrier-3] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧"]
+== saison2 1080
+S2 : 2027-10-04 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[186] | OfficeXvTerrain/ColorRect[8]⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [effectif-contrats] : champ ou menu coupé « ÂGE ↕ » (39 pour 36) ⟦champ ou menu coupé | ContractSort_age⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : « Accession anglaise » collé à la pastille CalendarPrepare_champ_2027_league_3_2 ⟦texte collé à une pastille | CalendarPrepare_champ_#_league_#_# | CompetitionTagName⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+S2 : parcours terminé ; 142 contrôles ; 4 signalement(s)
+FAIL: [bureau] : aucun défaut de mise en page nouveau (1) ["sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[186] | OfficeXvTerrain/ColorRect[8]⟧"]
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (2) ["points de suspension « ÂGE ↕ » ⟦points de suspension | ContractSort_age⟧", "champ ou menu coupé « ÂGE ↕ » (39 pour 36) ⟦champ ou menu coupé | ContractSort_age⟧"]
+FAIL: [classements] : aucun défaut de mise en page nouveau (2) ["collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]
+FAIL: [calendrier-liste] : aucun défaut de mise en page nouveau (3) ["« Accession anglaise » collé à la pastille CalendarPrepare_champ_2027_league_3_2 ⟦texte collé à une pastille | CalendarPrepare_champ_#_league_#_# | CompetitionTagName⟧", "collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]

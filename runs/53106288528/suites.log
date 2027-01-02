@@ -1,0 +1,393 @@
+::group::tests/godot-portraits-prechauffage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":161.1,"effectif":61,"en_cache":61,"etape_max_ms":25.1,"images_reprise":26}
+PRECHAUFFAGE PORTRAITS : 18 contrôles ; 0 échec(s)
+
+CD_CPU_PROFILE suite=tests/godot-portraits-prechauffage.cjs user_s=24.27 system_s=1.96 wall_s=22.02 cpu_pct=119% max_rss_kb=1431488
+PASS tests/godot-portraits-prechauffage.cjs (22 s)
+::endgroup::
+::group::tests/observer-region-estimation.cjs
+TAP version 13
+# Subtest: Observer la région : estimation du staff, passages suivants utiles, refus sans débit
+ok 1 - Observer la région : estimation du staff, passages suivants utiles, refus sans débit
+  ---
+  duration_ms: 22693.338341
+  type: 'test'
+  ...
+# Subtest: Observer la région : lignes marquées rejouées à l’identique, lignes sans marque vRegion rejouées comme l’ancien moteur
+ok 2 - Observer la région : lignes marquées rejouées à l’identique, lignes sans marque vRegion rejouées comme l’ancien moteur
+  ---
+  duration_ms: 44080.11401
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66779.104521
+CD_CPU_PROFILE suite=tests/observer-region-estimation.cjs user_s=76.56 system_s=6.17 wall_s=67.32 cpu_pct=122% max_rss_kb=3241828
+PASS tests/observer-region-estimation.cjs (68 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 48222.60253
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48238.240373
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=56.57 system_s=5.26 wall_s=48.96 cpu_pct=126% max_rss_kb=3320088
+PASS tests/effets-simules-rejeu-main.cjs (49 s)
+::endgroup::
+::group::tests/amicaux-staff.cjs
+TAP version 13
+# Subtest: Amicaux confiés au staff : figés, disputés, fatigue et blessures, été soigné, journal repris
+ok 1 - Amicaux confiés au staff : figés, disputés, fatigue et blessures, été soigné, journal repris
+  ---
+  duration_ms: 91717.149791
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91737.646875
+CD_CPU_PROFILE suite=tests/amicaux-staff.cjs user_s=102.63 system_s=10.54 wall_s=92.30 cpu_pct=122% max_rss_kb=3127208
+PASS tests/amicaux-staff.cjs (92 s)
+::endgroup::
+::group::tests/amicaux-choix.cjs
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et journal
+ok 1 - Choisir ses adversaires amicaux : propositions, choix, Gabi, effets et journal
+  ---
+  duration_ms: 100047.944873
+  type: 'test'
+  ...
+# Subtest: Sans choix : mêmes adversaires, aucune trace, journal repris
+ok 2 - Sans choix : mêmes adversaires, aucune trace, journal repris
+  ---
+  duration_ms: 35089.751583
+  type: 'test'
+  ...
+# Subtest: Quatre amicaux, puis la saison suivante : choix faits à l’intersaison et retrouvés
+ok 3 - Quatre amicaux, puis la saison suivante : choix faits à l’intersaison et retrouvés
+  ---
+  duration_ms: 32700.582729
+  type: 'test'
+  ...
+# Subtest: Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir
+ok 4 - Toulouse (identifiant 0) : aucune date perdue, et on peut le choisir
+  ---
+  duration_ms: 21013.92215
+  type: 'test'
+  ...
+# Subtest: Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux
+ok 5 - Journal de la base (Bath, relevé) : rejoué à l’identique, quatre amicaux
+  ---
+  duration_ms: 10360.122118
+  type: 'test'
+  ...
+# Subtest: Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois
+ok 6 - Après un amical joué : toute proposition affichée se choisit, jamais le même club deux fois
+  ---
+  duration_ms: 33317.723461
+  type: 'test'
+  ...
+# Subtest: Changer la date de reprise garde les choix
+ok 7 - Changer la date de reprise garde les choix
+  ---
+  duration_ms: 14743.252439
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247315.615701
+CD_CPU_PROFILE suite=tests/amicaux-choix.cjs user_s=287.01 system_s=25.12 wall_s=247.88 cpu_pct=125% max_rss_kb=4116412
+PASS tests/amicaux-choix.cjs (248 s)
+::endgroup::
+::group::tests/amicaux-staff-rejeu-main.cjs
+TAP version 13
+# Subtest: Journal de main avec des amicaux : rejoué à l’identique, sans match ni effet
+ok 1 - Journal de main avec des amicaux : rejoué à l’identique, sans match ni effet
+  ---
+  duration_ms: 18908.780787
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18918.328317
+CD_CPU_PROFILE suite=tests/amicaux-staff-rejeu-main.cjs user_s=21.99 system_s=2.82 wall_s=19.49 cpu_pct=127% max_rss_kb=2716260
+PASS tests/amicaux-staff-rejeu-main.cjs (19 s)
+::endgroup::
+::group::tests/renfort-joker-qualifie.cjs
+TAP version 13
+# Subtest: Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+ok 1 - Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+  ---
+  duration_ms: 35210.034606
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35216.763137
+CD_CPU_PROFILE suite=tests/renfort-joker-qualifie.cjs user_s=41.04 system_s=2.97 wall_s=35.66 cpu_pct=123% max_rss_kb=2794624
+PASS tests/renfort-joker-qualifie.cjs (36 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 126 marques, 2660 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.10 system_s=0.09 wall_s=1.08 cpu_pct=110% max_rss_kb=165384
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/presse-arrivee.cjs
+TAP version 13
+# Subtest: premier jour : la conférence d’arrivée attend, puis « Continuer » repart
+ok 1 - premier jour : la conférence d’arrivée attend, puis « Continuer » repart
+  ---
+  duration_ms: 15700.969934
+  type: 'test'
+  ...
+# Subtest: sans la marque : aucune conférence le premier jour
+ok 2 - sans la marque : aucune conférence le premier jour
+  ---
+  duration_ms: 10337.400589
+  type: 'test'
+  ...
+# Subtest: sélectionneur sans club : aucune conférence du club
+ok 3 - sélectionneur sans club : aucune conférence du club
+  ---
+  duration_ms: 8294.754914
+  type: 'test'
+  ...
+# Subtest: rouverte : la marque du journal rend la même conférence
+ok 4 - rouverte : la marque du journal rend la même conférence
+  ---
+  duration_ms: 13492.410597
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47831.428849
+CD_CPU_PROFILE suite=tests/presse-arrivee.cjs user_s=57.89 system_s=4.15 wall_s=48.33 cpu_pct=128% max_rss_kb=3288960
+PASS tests/presse-arrivee.cjs (48 s)
+::endgroup::
+::group::tests/godot-presse-arrivee.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== creation | 2026-07-13 route=Réception bouton=MESSAGES bloquants=9 nonlus=9 actions=["rendez_vous", "rendez_vous", "entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 todo lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+    9f873991367024b9e9ee9c5f171c5ec8cc38ac7503c6be49d81389d072bd7926-1 info lu=false jour=2026-07-13 
+    7d2e95062e7da67e5c70d46f5bc85ce48e1be9c3a67fca2fd80cd29241dd8ad8-1 info lu=false jour=2026-07-13 
+    f05b1c0cf94a91d5f56ba0b5ad23a5831b0e526f45732b57475c5d6fb6ae1c13-1 info lu=false jour=2026-07-13 
+    8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1 info lu=false jour=2026-07-13 
+    348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1 info lu=false jour=2026-07-13 
+== apres rendez-vous | 2026-07-13 route=Bureau bouton=MESSAGES bloquants=9 nonlus=9 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+    9f873991367024b9e9ee9c5f171c5ec8cc38ac7503c6be49d81389d072bd7926-1 info lu=false jour=2026-07-13 
+    7d2e95062e7da67e5c70d46f5bc85ce48e1be9c3a67fca2fd80cd29241dd8ad8-1 info lu=false jour=2026-07-13 
+    f05b1c0cf94a91d5f56ba0b5ad23a5831b0e526f45732b57475c5d6fb6ae1c13-1 info lu=false jour=2026-07-13 
+    8cbf2fd5c34d414465a63df1232f221064f4bc774078cb63053fdeaaa006b6ca-1 info lu=false jour=2026-07-13 
+    348ac4291798d6db091e0f38a3c782ae32eba48830b46a8f3d9002b56ecb1f02-1 info lu=false jour=2026-07-13 
+== appui 1 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=5 nonlus=5 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+    9f873991367024b9e9ee9c5f171c5ec8cc38ac7503c6be49d81389d072bd7926-1 info lu=false jour=2026-07-13 
+== appui 2 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=4 nonlus=4 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+    973d94b3ecbd95e52dc2222248eb43409468d9acec677df2dfdf4938e8ddb2e2-1 info lu=false jour=2026-07-13 
+== appui 3 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=3 nonlus=3 actions=["entretien", "entretien"] stop=<null>
+    press-v1:1:0:0 info lu=false jour=2026-07-13 Présentation à la presse
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+== appui 4 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=2 nonlus=2 actions=["entretien", "entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=false jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+== appui 5 | 2026-07-13 route=Réception bouton=MESSAGES bloquants=1 nonlus=1 actions=["entretien", "entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=true jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=false jour=2026-07-13 Entretien · Nolan BELKACEM
+== appui 6 | 2026-07-13 route=Réception bouton=ACTION À FAIRE bloquants=0 nonlus=0 actions=["entretien", "entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=true jour=2026-07-13 Entretien · Michel Prigent
+    invitation:scene:1:1:0:1 todo lu=true jour=2026-07-13 Entretien · Nolan BELKACEM
+== decline 1 | 2026-07-13 route=Réception bouton=ACTION À FAIRE bloquants=0 nonlus=0 actions=["entretien"] stop=<null>
+    invitation:scene:1:1:0:2 todo lu=true jour=2026-07-13 Entretien · Michel Prigent
+== decline 2 | 2026-07-13 route=Réception bouton=CONTINUER bloquants=0 nonlus=0 actions=[] stop=<null>
+== reprise 1 | 2026-07-27 route=Préparation bouton=LA REPRISE  → bloquants=0 nonlus=0 actions=[] stop={ "kind": "decision", "label": "Décision attendue", "detail": "Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.", "heure": "09:15" }
+    fenetre motif=Décision attendue / Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui. comptes=["0", "0", "0"] recus=0
+PRESSE_ARRIVEE {"checks":18,"failures":[]}
+
+TAP version 13
+# Subtest: Premier jour : rien ne se saute tant qu’une réponse est attendue
+ok 1 - Premier jour : rien ne se saute tant qu’une réponse est attendue
+  ---
+  duration_ms: 30730.685866
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30735.322709
+CD_CPU_PROFILE suite=tests/godot-presse-arrivee.cjs user_s=32.46 system_s=2.68 wall_s=30.75 cpu_pct=114% max_rss_kb=1634336
+PASS tests/godot-presse-arrivee.cjs (31 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.068727
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 7400.917055
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 7204.429428
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 24574.713836
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49014.74206
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=61.12 system_s=5.48 wall_s=49.42 cpu_pct=134% max_rss_kb=2456028
+PASS tests/sauvegarde-journal-monde.cjs (50 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 77545.188077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98483.505947
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=134.86 system_s=8.08 wall_s=98.93 cpu_pct=144% max_rss_kb=2360864
+PASS tests/sauvegarde-journal-plantage-monde.cjs (99 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 21063.446224
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 31642.065682
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52716.240736
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=63.44 system_s=3.95 wall_s=53.48 cpu_pct=126% max_rss_kb=3381020
+PASS tests/rejeu-ancien-journal-juillet.cjs (53 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 49939.903245
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49945.466357
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=60.31 system_s=3.71 wall_s=50.65 cpu_pct=126% max_rss_kb=2856404
+PASS tests/reprise-base-dettes-monde.cjs (51 s)
+::endgroup::

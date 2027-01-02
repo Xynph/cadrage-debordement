@@ -1,0 +1,10 @@
+tests/godot-fiche-club.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-club-da.cjs
+tests/godot-prets.cjs
+tests/godot-prets-entrants.cjs
+tests/godot-coque-commune.cjs
+tests/godot-fenetres-natives.cjs
+tests/depart-serein.cjs
+tests/textes-jeu-base.cjs
+tests/godot-rapport-club.cjs

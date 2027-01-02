@@ -1,0 +1,10 @@
+g7 c0 s10 sem. 5, 229 s
+g7 c0 s10 sem. 10, 481 s
+g7 c0 s10 sem. 15, 725 s
+g7 c0 s10 sem. 20, 1014 s
+g7 c0 s10 sem. 25, 1289 s
+g7 c0 s10 sem. 30, 1584 s
+g7 c0 s10 sem. 35, 1905 s
+g7 c0 s10 sem. 40, 2169 s
+g7 c0 s10 sem. 45, 2429 s
+graine 7 club 0 saison 10 : 43 min, confiance 98, renvois 0

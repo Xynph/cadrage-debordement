@@ -1,0 +1,15 @@
+tests/budget-rechargement-2026.cjs
+tests/world-nouvelle-saison-rapide.cjs
+tests/nouvelle-saison-parallele.cjs
+tests/rejeu-journal-accord.cjs
+tests/reprise-rejeu-date.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs
+tests/devis-renfort-signe-monde.cjs
+tests/salaires-joker-recalage-plafond.cjs
+tests/recherche-ciblee.cjs
+tests/projection-marche-memo.cjs
+tests/marche-demande-passe.cjs
+tests/salaire-annonce-recrue.cjs
+tests/precontrat-place-saison-suivante.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs

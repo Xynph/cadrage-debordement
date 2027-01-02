@@ -1,0 +1,178 @@
+CD_PREPARATION groupe=direct wall_s=85
+Carrières partagées du lot : 85 s
+::group::tests/godot-match-stadium-evening.cjs
+TAP version 13
+# Subtest: Native match stadium: evening preset is reversible with thirty actors
+ok 1 - Native match stadium: evening preset is reversible with thirty actors
+  ---
+  duration_ms: 9173.643157
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9178.430829
+CD_CPU_PROFILE suite=tests/godot-match-stadium-evening.cjs user_s=9.03 system_s=0.15 wall_s=9.20 cpu_pct=99% max_rss_kb=316300
+PASS tests/godot-match-stadium-evening.cjs (9 s)
+::endgroup::
+::group::tests/godot-match-rendu.cjs
+TAP version 13
+# Subtest: Pelouse moderne : bloc de couleur copie conforme du shader d’origine
+ok 1 - Pelouse moderne : bloc de couleur copie conforme du shader d’origine
+  ---
+  duration_ms: 0.698387
+  type: 'test'
+  ...
+# Subtest: Le projet reste en gl_compatibility par défaut
+ok 2 - Le projet reste en gl_compatibility par défaut
+  ---
+  duration_ms: 0.147974
+  type: 'test'
+  ...
+# Subtest: Rendu moderne du match : inactif sous gl_compatibility, réglages par niveau sous Forward+ simulé
+ok 3 - Rendu moderne du match : inactif sous gl_compatibility, réglages par niveau sous Forward+ simulé
+  ---
+  duration_ms: 1550.375789
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1556.320582
+CD_CPU_PROFILE suite=tests/godot-match-rendu.cjs user_s=1.39 system_s=0.13 wall_s=1.58 cpu_pct=96% max_rss_kb=306524
+PASS tests/godot-match-rendu.cjs (1 s)
+::endgroup::
+::group::tests/godot-match-foule.cjs
+TAP version 13
+# Subtest: Foule du stade : 22 m, essai, public debout, clameur et trace
+ok 1 - Foule du stade : 22 m, essai, public debout, clameur et trace
+  ---
+  duration_ms: 1921.317594
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1926.239739
+CD_CPU_PROFILE suite=tests/godot-match-foule.cjs user_s=1.70 system_s=0.12 wall_s=1.95 cpu_pct=93% max_rss_kb=315936
+PASS tests/godot-match-foule.cjs (2 s)
+::endgroup::
+::group::tests/godot-match-camera-retouches.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CAMERA_RETOUCHES_POTEAUX 0 6
+MATCH_CAMERA_RETOUCHES {"coins_contact":{"-49_-32_0":{"regard_x":0.24,"terrain":0.98,"vise":[-46.5,10.8]},"-49_-32_1":{"regard_x":0.24,"terrain":0.85,"vise":[-48.8,-21.3]},"-49_32_0":{"regard_x":0.22,"terrain":0.99,"vise":[-46.4,29.4]},"-49_32_1":{"regard_x":0.22,"terrain":1.0,"vise":[-46.4,29.4]},"49_-32_0":{"regard_x":-0.24,"terrain":0.99,"vise":[9.6,-5.8]},"49_-32_1":{"regard_x":-0.24,"terrain":0.85,"vise":[48.8,-21.3]},"49_32_0":{"regard_x":-0.15,"terrain":1.0,"vise":[-29.8,-4.0]},"49_32_1":{"regard_x":-0.22,"terrain":1.0,"vise":[46.4,29.4]}},"contact_poteaux":{"degages":6,"masques_sans_contournement":0},"contact_tv":{"action":[10.0,12.2,10.0],"tv":[15.0,18.1,17.0]},"contournement_temoin":-0.2,"essais_tv":{"-44_-34_0":[16.0,28.0],"-44_-34_1":[16.0,28.0],"-44_34_0":[26.0,39.1],"-44_34_1":[26.0,39.1],"44_-34_0":[22.1,34.1],"44_-34_1":[16.0,28.0],"44_34_0":[26.0,39.1],"44_34_1":[26.0,39.1]},"inclinaison_max":{"action":30.0029103619077,"tv":25.9973360841635},"inclinaison_touche_action":38.0,"inclinaison_touche_tv":26.0,"plafond_gestes":{"axe":38.0,"plongee":56.0},"suivi_tv":{"ecarte":19.0,"plus_grand_pas":0.04,"serre":15.0},"touche_poteau_temoin":{"apres":0.0,"avant":0.178,"pivot":-0.05},"touches_poteaux":{"action_5_0":{"axe":30.0,"montant":0.0,"taille":11.0},"action_5_70":{"axe":30.0,"montant":0.0,"taille":11.0},"action_95_0":{"axe":30.0,"montant":0.0,"taille":11.0},"action_95_70":{"axe":30.0,"montant":0.0,"taille":11.0},"tv_5_0":{"axe":12.0,"montant":0.041,"taille":13.0},"tv_5_70":{"axe":12.0,"montant":0.041,"taille":13.0},"tv_95_0":{"axe":12.0,"montant":0.041,"taille":13.0},"tv_95_70":{"axe":12.0,"montant":0.041,"taille":13.0}}}
+MATCH_CAMERA_RETOUCHES_CHECKS 152 failures=0
+
+TAP version 13
+# Subtest: Caméra du match : vue de 3/4 près de la touche, coin sans tribune, poteaux contournés, cadrage qui suit les joueurs
+ok 1 - Caméra du match : vue de 3/4 près de la touche, coin sans tribune, poteaux contournés, cadrage qui suit les joueurs
+  ---
+  duration_ms: 19586.407339
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19591.254425
+CD_CPU_PROFILE suite=tests/godot-match-camera-retouches.cjs user_s=19.45 system_s=0.16 wall_s=19.61 cpu_pct=100% max_rss_kb=336340
+PASS tests/godot-match-camera-retouches.cjs (20 s)
+::endgroup::
+::group::tests/godot-match-robustesse.cjs
+Robustesse des écrans du match · PASS
+CD_CPU_PROFILE suite=tests/godot-match-robustesse.cjs user_s=67.40 system_s=4.48 wall_s=52.88 cpu_pct=135% max_rss_kb=1834340
+PASS tests/godot-match-robustesse.cjs (53 s)
+::endgroup::
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 117 images, hauteur visible de 13.2 à 18.2 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1511 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1023 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["penalite (coupe) 4.4 s"]
+Temps forts (choregraphie) : 24 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.2 s", "penalite (coupe) 4.5 s", "melee (coupe) 4.3 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 4397 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=12
+TERRAIN2D {"ballons":43,"deplacement":6998.26989153907,"faits":13,"minutes":9}
+Temps forts (terrain2d) : 3946 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":1.499}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.Y2khruKxFl/suite.mN8ykx/cd-match-temps-forts-BUogtD · contrôles : repli 16 · actif 1511 (2 temps forts) · gestes 18 · reprise 9 · chorégraphe 24 · défaut 96 · journée en direct 4397 · terrain 2D 3946 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=590.75 system_s=46.08 wall_s=282.62 cpu_pct=225% max_rss_kb=1932080
+PASS tests/godot-match-temps-forts.cjs (283 s)
+::endgroup::
+::group::tests/godot-preferences.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Préférences : 263 contrôles ; 0 échec(s)
+
+Preuves préférences : /tmp/tmp.Y2khruKxFl/suite.nHGelL/cd-preferences-aqgO7H
+Lectures concurrentes : {"samples":252905,"missing":0,"invalid":0,"readErrors":0}
+CD_CPU_PROFILE suite=tests/godot-preferences.cjs user_s=98.46 system_s=9.63 wall_s=87.18 cpu_pct=123% max_rss_kb=1984576
+PASS tests/godot-preferences.cjs (87 s)
+::endgroup::
+::group::tests/godot-match-2d-seul.cjs
+MATCH_2D minute 51, score [28.0, 7.0]
+MATCH_2D fin : 74 contrôles, 0 échec(s)
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-match-2d-seul.cjs user_s=333.81 system_s=13.63 wall_s=115.91 cpu_pct=299% max_rss_kb=1918280
+PASS tests/godot-match-2d-seul.cjs (116 s)
+::endgroup::

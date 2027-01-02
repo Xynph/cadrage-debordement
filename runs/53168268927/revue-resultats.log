@@ -1,0 +1,10 @@
+REVUE prise apres-match-defaite route=Match
+REVUE match 0 defaite
+REVUE prise apres-validation-0-defaite route=Ce soir
+REVUE match 1 defaite
+REVUE prise apres-validation-1-defaite route=Ce soir
+REVUE prise apres-match-victoire route=Match
+REVUE match 2 victoire
+REVUE : 4 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

@@ -1,0 +1,10 @@
+tests/godot-creation-identite.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/godot-premiere-heure.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-premiers-pas.cjs
+tests/godot-gabi-guidage.cjs
+tests/godot-gabi-pointe.cjs
+tests/godot-courrier-club.cjs
+tests/godot-rendez-vous-arrivee.cjs
+tests/godot-presse-arrivee.cjs

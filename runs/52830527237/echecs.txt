@@ -1,0 +1,4 @@
+== suites (10) (code 1)
+not ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  name: 'AssertionError'
+::error file=tests/godot-nego-donnant.cjs::Godot : ECHEC (1), durée 73 s, limite 900s

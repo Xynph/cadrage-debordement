@@ -1,0 +1,3 @@
+== suites (1) (code 1)
+TypeError: Cannot read properties of undefined (reading 'run')
+::error file=tests/mesure-variete-temp.cjs::Godot : ECHEC (1), durée 2 s, limite 900s

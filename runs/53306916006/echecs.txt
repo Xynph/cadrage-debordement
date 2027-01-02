@@ -1,0 +1,6 @@
+== suites (8) (code 137)
+not ok 1 - Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+  name: 'AssertionError'
+::error file=tests/arrivee-club-boite-pleine.cjs::Godot : ECHEC (1), durée 180 s, limite 900s
+::error file=tests/arrivee-club-saison-entiere.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::error file=tests/arrivee-club-saison-entiere-2.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

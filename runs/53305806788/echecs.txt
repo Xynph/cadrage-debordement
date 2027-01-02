@@ -1,0 +1,7 @@
+== film de la signature (code 1)
+not ok 1 - La signature d’un joueur : contrat, stylo, photo officielle
+    FAIL: « Contrat signé » est déjà derrière
+    FAIL: la photo sait où aller
+    FAIL: formation ouverte : Confirme la dépense ou la mutation de formation.
+    FAIL: un jeune a signé : Active les parcours de formation.
+  name: 'AssertionError'

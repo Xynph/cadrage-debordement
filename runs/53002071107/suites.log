@@ -1,0 +1,103 @@
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 47026.261856
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 15749.602067
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 13784.136363
+  type: 'test'
+  ...
+# Subtest: Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+not ok 4 - Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+  ---
+  duration_ms: 10398.245962
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jeunes-avant-renforts.cjs:109:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    pas de renfort hors poste
+    + actual - expected
+    
+    + [
+    +   {
+    +     age: 21,
+    +     appearanceBankVersion: 2,
+    +     id: 'small-1-0-0',
+    +     joker: true,
+    +     name: 'Manasa Vosailagi',
+    +     niveau: 73,
+    +     portraitIndex: 30,
+    +     poste: 'Pilier gauche',
+    +     remplaceId: 'youth-29-1-60025',
+    +     remplaceNom: 'Bruno Faure',
+    +     rosterProfile: null,
+    +     salary: 1030,
+    +     slot: 22
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      id: 'small-1-0-0'
+      slot: 22
+      salary: 1030
+      joker: true
+      name: 'Manasa Vosailagi'
+      poste: 'Pilier gauche'
+      niveau: 73
+      remplaceId: 'youth-29-1-60025'
+      remplaceNom: 'Bruno Faure'
+      age: 21
+      portraitIndex: 30
+      rosterProfile: ~
+      appearanceBankVersion: 2
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jeunes-avant-renforts.cjs:115:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 5 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 18273.484864
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 6 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 28292.070138
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133533.944156
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=161.69 system_s=9.90 wall_s=134.02 cpu_pct=128% max_rss_kb=3816356
+::error file=tests/jeunes-avant-renforts.cjs::Godot : ECHEC (1), durée 134 s, limite 900s
+::endgroup::

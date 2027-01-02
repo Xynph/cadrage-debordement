@@ -1,0 +1,5 @@
+tests/godot-transitions-effectif.cjs
+tests/godot-effectif-1366.cjs
+tests/godot-panneaux-effectif.cjs
+tests/godot-fenetre-douce.cjs
+tests/godot-coherence-recette.cjs

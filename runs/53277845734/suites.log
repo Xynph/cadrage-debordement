@@ -1,0 +1,187 @@
+::group::tests/visages-jeunes.cjs
+TAP version 13
+# Subtest: L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+ok 1 - L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+  ---
+  duration_ms: 1.123464
+  type: 'test'
+  ...
+# Subtest: Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+ok 2 - Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+  ---
+  duration_ms: 9.543462
+  type: 'test'
+  ...
+# Subtest: Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+ok 3 - Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+  ---
+  duration_ms: 0.896677
+  type: 'test'
+  ...
+# Subtest: Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+ok 4 - Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+  ---
+  duration_ms: 4.316223
+  type: 'test'
+  ...
+# Subtest: Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+ok 5 - Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+  ---
+  duration_ms: 0.286066
+  type: 'test'
+  ...
+# Subtest: Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+not ok 6 - Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+  ---
+  duration_ms: 16106.658528
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/visages-jeunes.cjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    création : même carrière hors visages
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/visages-jeunes.cjs:93:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+ok 7 - Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+  ---
+  duration_ms: 47848.46421
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63978.432103
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/visages-jeunes.cjs user_s=79.27 system_s=4.56 wall_s=64.53 cpu_pct=129% max_rss_kb=3414948
+::error file=tests/visages-jeunes.cjs::Godot : ECHEC (1), durée 64 s, limite 900s
+::endgroup::
+::group::tests/visages-clubs.cjs
+TAP version 13
+# Subtest: Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+ok 1 - Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+  ---
+  duration_ms: 7639.260823
+  type: 'test'
+  ...
+# Subtest: Déterministe : même graine, mêmes visages
+ok 2 - Déterministe : même graine, mêmes visages
+  ---
+  duration_ms: 14493.600949
+  type: 'test'
+  ...
+# Subtest: Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+ok 3 - Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+  ---
+  duration_ms: 7044.139721
+  type: 'test'
+  ...
+# Subtest: Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+ok 4 - Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+  ---
+  duration_ms: 7390.020407
+  type: 'test'
+  ...
+# Subtest: Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+ok 5 - Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+  ---
+  duration_ms: 8203.848028
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44779.868452
+CD_CPU_PROFILE suite=tests/visages-clubs.cjs user_s=57.73 system_s=1.86 wall_s=45.31 cpu_pct=131% max_rss_kb=2471748
+PASS tests/visages-clubs.cjs (45 s)
+::endgroup::
+::group::tests/visages-partout.cjs
+un joueur, un visage : 5962 joueurs comparés, sans et avec pack
+CD_CPU_PROFILE suite=tests/visages-partout.cjs user_s=25.27 system_s=1.70 wall_s=21.41 cpu_pct=126% max_rss_kb=1933248
+PASS tests/visages-partout.cjs (22 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 131 marques, 2765 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.26 system_s=0.09 wall_s=1.25 cpu_pct=108% max_rss_kb=163844
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/youth-portraits-origin.cjs
+TAP version 13
+# Subtest: La table de teintes embarquée suit le catalogue de la banque v2
+ok 1 - La table de teintes embarquée suit le catalogue de la banque v2
+  ---
+  duration_ms: 800.905292
+  type: 'test'
+  ...
+# Subtest: Teintes par origine : pays du Pacifique et d’Afrique australe orientés, Europe majoritairement claire, variété gardée
+ok 2 - Teintes par origine : pays du Pacifique et d’Afrique australe orientés, Europe majoritairement claire, variété gardée
+  ---
+  duration_ms: 777.423087
+  type: 'test'
+  ...
+# Subtest: Un jeune formé en France : la teinte suit son origine tirée par youthHeritage
+ok 3 - Un jeune formé en France : la teinte suit son origine tirée par youthHeritage
+  ---
+  duration_ms: 9261.914702
+  type: 'test'
+  ...
+# Subtest: Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)
+ok 4 - Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)
+  ---
+  duration_ms: 8825.255193
+  type: 'test'
+  ...
+# Subtest: Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)
+ok 5 - Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)
+  ---
+  duration_ms: 1805.855928
+  type: 'test'
+  ...
+# Subtest: Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé
+ok 6 - Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé
+  ---
+  duration_ms: 69.077636
+  type: 'test'
+  ...
+# Subtest: Un identifiant renommé après la création garde son portrait : l’appearanceId salé reste la racine stable
+ok 7 - Un identifiant renommé après la création garde son portrait : l’appearanceId salé reste la racine stable
+  ---
+  duration_ms: 81.766852
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21631.84062
+CD_CPU_PROFILE suite=tests/youth-portraits-origin.cjs user_s=26.61 system_s=1.63 wall_s=22.13 cpu_pct=127% max_rss_kb=2369512
+PASS tests/youth-portraits-origin.cjs (22 s)
+::endgroup::

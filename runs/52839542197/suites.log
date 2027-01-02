@@ -1,0 +1,106 @@
+::group::tests/nego-contrepartie.cjs
+grand club 20 sans 0.098 → 0.000 · avec 0.211 → 0.211
+petit club 22 sans 0.112 → 0.000 · avec 0.235 → 0.235
+TAP version 13
+# Subtest: Grand club : sans contrepartie presque rien, avec contrepartie comme avant
+ok 1 - Grand club : sans contrepartie presque rien, avec contrepartie comme avant
+  ---
+  duration_ms: 18371.130465
+  type: 'test'
+  ...
+# Subtest: Répliques : assez de tournures, sans doublon
+ok 2 - Répliques : assez de tournures, sans doublon
+  ---
+  duration_ms: 0.239594
+  type: 'test'
+  ...
+# Subtest: Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+ok 3 - Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+  ---
+  duration_ms: 47137.233279
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65515.247285
+CD_CPU_PROFILE suite=tests/nego-contrepartie.cjs user_s=75.56 system_s=4.12 wall_s=66.51 cpu_pct=119% max_rss_kb=3036052
+PASS tests/nego-contrepartie.cjs (66 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 4738 contrôles
+Captures : /tmp/tmp.dHvaMKXLHN/suite.t3wlef/rl27-nego-donnant-captures-2OLTCV
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 72326.568161
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72332.145196
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=71.82 system_s=4.96 wall_s=72.90 cpu_pct=105% max_rss_kb=2365316
+PASS tests/godot-nego-donnant.cjs (73 s)
+::endgroup::
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.296045
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 35397.647057
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 26408.072555
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 35812.896075
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 22205.248251
+  type: 'test'
+  ...
+# Subtest: Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+ok 6 - Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+  ---
+  duration_ms: 27723.634131
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147559.608187
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=162.20 system_s=10.29 wall_s=148.10 cpu_pct=116% max_rss_kb=3365020
+PASS tests/nego-donnant.cjs (148 s)
+::endgroup::

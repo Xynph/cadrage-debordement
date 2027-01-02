@@ -1,0 +1,14 @@
+== captures fiches club et prêts (code 1)
+ERROR: Parameter "synth" is null.
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/@AcceptDialog@851, parent window: /root, current exclusive child window: /root/CadrageDebordement/ClubSheetComparison
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/ClubSheetComparison, parent window: /root, current exclusive child window: /root/CadrageDebordement/@AcceptDialog@851
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/@AcceptDialog@1408, parent window: /root, current exclusive child window: /root/CadrageDebordement/ClubCalendarDialog
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/ClubCalendarDialog, parent window: /root, current exclusive child window: /root/CadrageDebordement/@AcceptDialog@1408
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/@AcceptDialog@1692, parent window: /root, current exclusive child window: /root/CadrageDebordement/ClubKitDialog
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/ClubKitDialog, parent window: /root, current exclusive child window: /root/CadrageDebordement/@AcceptDialog@1692
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.

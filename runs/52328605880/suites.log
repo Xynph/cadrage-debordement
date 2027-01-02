@@ -1,0 +1,476 @@
+::group::tests/match-conquete.cjs
+/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-conquete.cjs:25
+ // Une pénalité obtenue compte « gagnée » depuis le 28/12/2026 (événement marqué `obtenue`) : elle reste une pénalité ici.
+                                                                                   ^^^^^^^
+
+SyntaxError: Unexpected identifier 'obtenue'
+    at wrapSafe (node:internal/modules/cjs/loader:1713:18)
+    at Module._compile (node:internal/modules/cjs/loader:1755:20)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-conquete.cjs user_s=0.01 system_s=0.00 wall_s=0.02 cpu_pct=90% max_rss_kb=43940
+::error file=tests/match-conquete.cjs::Godot : ECHEC (1), durée 0 s, limite 900s
+::endgroup::
+::group::tests/match-consignes-direct.cjs
+192 matchs par consigne, même graine, consigne posée à la 50e (club 102, après la 50e) :
+piedJeu=moins      suite changée  63 %  coups de pied -1.02  actions -0.06  touches gagnées 70 %  pénalités 0.16  tirs -0.01  portés -0.03  marge -1.07
+piedJeu=plus       suite changée  48 %  coups de pied 0.47  actions 0.22  touches gagnées 69 %  pénalités 0.15  tirs -0.01  portés 0.01  marge -1.80
+rythme=lent        suite changée  70 %  coups de pied -0.08  actions 0.38  touches gagnées 70 %  pénalités 0.26  tirs 0.02  portés 0.01  marge -1.90
+rythme=rapide      suite changée  72 %  coups de pied -0.11  actions 0.00  touches gagnées 71 %  pénalités 0.33  tirs -0.04  portés -0.01  marge -1.31
+relance=degager    suite changée  34 %  coups de pied 0.23  actions -0.06  touches gagnées 69 %  pénalités 0.10  tirs -0.03  portés 0.01  marge -0.92
+relance=relancer   suite changée  49 %  coups de pied -0.34  actions 0.03  touches gagnées 69 %  pénalités 0.11  tirs -0.02  portés -0.01  marge -0.90
+finDeMatch=montre  suite changée 100 %  coups de pied -0.12  actions -1.36  touches gagnées 69 %  pénalités -0.31  tirs -0.01  portés -0.02  marge 0.59
+finDeMatch=tout    suite changée  99 %  coups de pied -0.06  actions 1.11  touches gagnées 69 %  pénalités 0.17  tirs -0.02  portés -0.01  marge -0.96
+rucks=prudente     suite changée  93 %  coups de pied 0.10  actions 0.28  touches gagnées 70 %  pénalités -0.39  tirs -0.06  portés 0.03  marge -1.31
+rucks=agressive    suite changée  97 %  coups de pied 0.05  actions 0.08  touches gagnées 71 %  pénalités 0.88  tirs 0.04  portés 0.02  marge 0.84
+discipline=stricte suite changée  96 %  coups de pied 0.05  actions 0.64  touches gagnées 70 %  pénalités -0.66  tirs -0.01  portés 0.00  marge -0.96
+discipline=limite  suite changée  96 %  coups de pied 0.03  actions -0.04  touches gagnées 69 %  pénalités 1.16  tirs -0.02  portés 0.02  marge -1.13
+touche=sure        suite changée  32 %  coups de pied 0.05  actions 0.29  touches gagnées 77 %  pénalités -0.07  tirs 0.01  portés 0.04  marge -0.42
+touche=risquee     suite changée  64 %  coups de pied 0.05  actions 0.03  touches gagnées 65 %  pénalités -0.11  tirs -0.03  portés 0.01  marge 0.66
+maul=jamais        suite changée  30 %  coups de pied 0.01  actions 0.15  touches gagnées 71 %  pénalités 0.06  tirs 0.06  portés -0.04  marge -0.34
+maul=souvent       suite changée  42 %  coups de pied -0.12  actions 0.04  touches gagnées 69 %  pénalités 0.11  tirs -0.13  portés 0.13  marge -0.10
+melee=vite         suite changée  34 %  coups de pied 0.06  actions 0.32  touches gagnées 72 %  pénalités -0.04  tirs -0.05  portés -0.01  marge -0.09
+melee=pousser      suite changée  45 %  coups de pied -0.11  actions -0.48  touches gagnées 72 %  pénalités 0.43  tirs -0.01  portés 0.03  marge -0.96
+coupsEnvoi=longs   suite changée  92 %  coups de pied 0.04  actions 0.10  touches gagnées 72 %  pénalités 0.07  tirs 0.02  portés 0.03  marge 0.36
+coupsEnvoi=courts  suite changée  94 %  coups de pied 0.10  actions -0.08  touches gagnées 73 %  pénalités 0.21  tirs -0.09  portés -0.04  marge -1.96
+cible=aile         suite changée  92 %  coups de pied -0.03  actions 0.22  touches gagnées 70 %  pénalités 0.06  tirs -0.09  portés 0.02  marge 0.15
+cible=ouvreur      suite changée  58 %  coups de pied 0.05  actions -0.03  touches gagnées 70 %  pénalités 0.26  tirs -0.04  portés 0.02  marge -0.72
+plan=occupation    suite changée 100 %  coups de pied 1.78  actions 0.74  touches gagnées 71 %  pénalités 0.35  tirs -0.02  portés 0.06  marge -2.01
+base : 1.95 coups de pied, 30.8 actions, touches 70 %
+TAP version 13
+# Subtest: Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  ---
+  duration_ms: 765768.906765
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-consignes-direct.cjs:79:1'
+  failureType: 'testCodeFailure'
+  error: 'Occuper : plus de coups de pied 0.47'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-consignes-direct.cjs:102:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 765778.256115
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-consignes-direct.cjs user_s=804.61 system_s=14.72 wall_s=766.68 cpu_pct=106% max_rss_kb=2954124
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 767 s, limite 900s
+::endgroup::
+::group::tests/match-stats-realistes.cjs
+TAP version 13
+# Subtest: Déterministe : même rencontre et même journal, même feuille ; aucun tirage du moteur
+ok 1 - Déterministe : même rencontre et même journal, même feuille ; aucun tirage du moteur
+  ---
+  duration_ms: 23.910962
+  type: 'test'
+  ...
+# Subtest: Préfixe : la feuille bornée (entracte) ne fait que croître et rejoint la feuille finale
+ok 2 - Préfixe : la feuille bornée (entracte) ne fait que croître et rejoint la feuille finale
+  ---
+  duration_ms: 160.759616
+  type: 'test'
+  ...
+# Subtest: Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+not ok 3 - Cohérence : équipe = somme des joueurs, faits du journal et chiffres du moteur repris tels quels
+  ---
+  duration_ms: 3.946118
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-stats-realistes.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    touches gagnées = moteur
+    
+    6 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-stats-realistes.cjs:61:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Fourchettes réalistes par poste et par équipe (40 matchs)
+ok 4 - Fourchettes réalistes par poste et par équipe (40 matchs)
+  ---
+  duration_ms: 91.26048
+  type: 'test'
+  ...
+# Subtest: Entrées dégradées : journal vide, sans attributs, ancienne sauvegarde sans `tackler`
+ok 5 - Entrées dégradées : journal vide, sans attributs, ancienne sauvegarde sans `tackler`
+  ---
+  duration_ms: 4.689214
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 316.853696
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-stats-realistes.cjs user_s=17.46 system_s=0.60 wall_s=13.46 cpu_pct=134% max_rss_kb=1081276
+::error file=tests/match-stats-realistes.cjs::Godot : ECHEC (1), durée 13 s, limite 900s
+::endgroup::
+::group::tests/performance-analysis.cjs
+Analyses : fenêtre, orientation, couverture, pondération, départage, saison et immuabilité PASS.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Analyses Godot : 24 contrôles, 0 échecs.
+
+Analyses : cinq rencontres vrai worker, scores/stats, reprise JSON et état/RNG/disque inchangés PASS.
+CD_CPU_PROFILE suite=tests/performance-analysis.cjs user_s=131.55 system_s=7.34 wall_s=112.64 cpu_pct=123% max_rss_kb=2919196
+PASS tests/performance-analysis.cjs (113 s)
+::endgroup::
+::group::tests/preparation.cjs
+{"passed":true,"checks":["rapport sans mutation ni aléatoire","cinq résultats réels et conquête observée","projection sans blessés","conseils selon qualités et fraîcheur","adoption avec zones préservées","comparaison par poste et feuille à 23","verrouillage en match","suivi des plans effectifs dans les deux sens","changement de plan en cours de match","bilan initial conservé","export/import direct et rapport","données hostiles","moteur et tirages inchangés","anciens matchs préservés"]}
+CD_CPU_PROFILE suite=tests/preparation.cjs user_s=2.51 system_s=0.09 wall_s=1.63 cpu_pct=160% max_rss_kb=168660
+PASS tests/preparation.cjs (1 s)
+::endgroup::
+::group::tests/rencontre.cjs
+TAP version 13
+# Subtest: Première journée : rien de joué, aucun chiffre inventé
+ok 1 - Première journée : rien de joué, aucun chiffre inventé
+  ---
+  duration_ms: 1.434047
+  type: 'test'
+  ...
+# Subtest: Match à venir : joueurs à suivre des deux clubs, niveau et potentiel sous la connaissance du manager
+ok 2 - Match à venir : joueurs à suivre des deux clubs, niveau et potentiel sous la connaissance du manager
+  ---
+  duration_ms: 277.50828
+  type: 'test'
+  ...
+# Subtest: Entre deux autres clubs, rencontre jouée : score et statistiques de l’historique, vues par le club qui recevait
+ok 3 - Entre deux autres clubs, rencontre jouée : score et statistiques de l’historique, vues par le club qui recevait
+  ---
+  duration_ms: 258.257232
+  type: 'test'
+  ...
+# Subtest: Lecture seule : ni la carrière ni la graine ne bougent, rencontre inconnue sans erreur
+ok 4 - Lecture seule : ni la carrière ni la graine ne bougent, rencontre inconnue sans erreur
+  ---
+  duration_ms: 1298.726312
+  type: 'test'
+  ...
+# Subtest: Après l’intersaison : le face-à-face garde les duels des saisons passées
+ok 5 - Après l’intersaison : le face-à-face garde les duels des saisons passées
+  ---
+  duration_ms: 4.480667
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110677.79745
+CD_CPU_PROFILE suite=tests/rencontre.cjs user_s=130.95 system_s=7.69 wall_s=111.93 cpu_pct=123% max_rss_kb=2990324
+PASS tests/rencontre.cjs (112 s)
+::endgroup::
+::group::tests/rugby.cjs
+{"passed":true,"simulationSample":250,"averageCombinedScore":57.696,"strongSideWinRate":0.932,"seasons":2,"checks":["23-player eligibility","front-row specialists","substitution limits","tactical re-entry","yellow card expiry","live save restoration","v1 migration incl halftime","training injury cover","same engine AI and live","league and playoffs"]}
+CD_CPU_PROFILE suite=tests/rugby.cjs user_s=52.66 system_s=2.31 wall_s=48.26 cpu_pct=113% max_rss_kb=264880
+PASS tests/rugby.cjs (49 s)
+::endgroup::
+::group::tests/stats-competition.cjs
+TAP version 13
+# Subtest: Statistiques de compétition : calcul pur (synthèse)
+ok 1 - Statistiques de compétition : calcul pur (synthèse)
+  ---
+  duration_ms: 2.715783
+  type: 'test'
+  ...
+# Subtest: Statistiques de compétition : vrai jeu, lecture seule, sommes et classement officiel
+ok 2 - Statistiques de compétition : vrai jeu, lecture seule, sommes et classement officiel
+  ---
+  duration_ms: 89515.005257
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89524.443741
+CD_CPU_PROFILE suite=tests/stats-competition.cjs user_s=105.45 system_s=6.45 wall_s=89.91 cpu_pct=124% max_rss_kb=2973540
+PASS tests/stats-competition.cjs (89 s)
+::endgroup::
+::group::tests/suivi-touche.cjs
+Suivi de la touche : compteurs, deux orientations et atelier daté après reprise.
+CD_CPU_PROFILE suite=tests/suivi-touche.cjs user_s=0.03 system_s=0.00 wall_s=0.04 cpu_pct=112% max_rss_kb=59864
+PASS tests/suivi-touche.cjs (1 s)
+::endgroup::
+::group::tests/fiche-club-monde.cjs
+fiche club : 3 feuilles pour le club 11, compteurs 29311 o (0.11 % de l'état, 24.7 Mio)
+TAP version 13
+# Subtest: XV le plus fréquent : feuilles connues, déterministe, format compact validé
+ok 1 - XV le plus fréquent : feuilles connues, déterministe, format compact validé
+  ---
+  duration_ms: 6.69733
+  type: 'test'
+  ...
+# Subtest: Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+ok 2 - Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+  ---
+  duration_ms: 0.555094
+  type: 'test'
+  ...
+# Subtest: Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+ok 3 - Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+  ---
+  duration_ms: 1.038191
+  type: 'test'
+  ...
+# Subtest: Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+ok 4 - Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+  ---
+  duration_ms: 92856.589853
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92872.176589
+CD_CPU_PROFILE suite=tests/fiche-club-monde.cjs user_s=112.10 system_s=6.49 wall_s=92.98 cpu_pct=127% max_rss_kb=2897128
+PASS tests/fiche-club-monde.cjs (93 s)
+::endgroup::
+::group::tests/opposition.cjs
+{"passed":true,"neutralIdenticalTeams":{"sample":2000,"firstSideWinRate":0.5655,"averageTotal":53.333},"unequalTeams":{"sample":800,"strongSideWinRate":0.87375,"draws":14,"upsetsHomeAway":[66,21],"averageTotal":57.4525},"checks":["eligible rotation","no attribute mutation","no difficulty modifier in physics","weather-aware tactics","score-aware penalty decisions","paced legal substitutions","user lineup preserved","saved match level locked","legacy match compatibility"]}
+CD_CPU_PROFILE suite=tests/opposition.cjs user_s=96.15 system_s=0.32 wall_s=91.90 cpu_pct=104% max_rss_kb=193396
+PASS tests/opposition.cjs (91 s)
+::endgroup::
+::group::tests/homme-du-match-postes.cjs
+moyennes des notes par maillot : 1:6.66 2:6.69 3:6.57 4:6.50 5:6.44 6:6.60 7:6.42 8:6.47 9:6.60 10:6.49 11:6.66 12:6.72 13:6.64 14:6.67 15:6.64
+homme du match par maillot (182 matchs) : 1:1.1% 2:4.9% 3:3.8% 4:4.4% 5:2.7% 6:11.0% 7:6.6% 8:7.1% 9:12.1% 10:11.0% 11:6.6% 12:6.0% 13:10.4% 14:4.9% 15:7.1%
+TAP version 13
+# Subtest: Homme du match par poste (Monde) : répartition plausible, meilleure note, notes cohérentes ; remplacements en délégué
+ok 1 - Homme du match par poste (Monde) : répartition plausible, meilleure note, notes cohérentes ; remplacements en délégué
+  ---
+  duration_ms: 102676.776283
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102684.471488
+CD_CPU_PROFILE suite=tests/homme-du-match-postes.cjs user_s=122.50 system_s=6.76 wall_s=103.08 cpu_pct=125% max_rss_kb=2929980
+PASS tests/homme-du-match-postes.cjs (104 s)
+::endgroup::
+::group::tests/match-niveau-poste.cjs
+référence {"finition":-0.014912745098039228,"percee":-0.0027463894712322387,"melee":58.43869565217391,"meleeMoy":59.79,"touche":65.17032,"toucheMoy":65.76,"but":0.6364129468376576}
+écarts appariés ({"talonneur":400,"ailier":1500,"buteur":1000}) : {"talonneur":{"marge":-1.8,"victoires":-4.1,"essais":-0.09,"penMelee":0.1,"melee":-1.1,"touche":-3.3,"buts":0},"ailier":{"marge":-1.57,"victoires":-3,"essais":-0.15,"penMelee":-0.02,"melee":0.7,"touche":0.5,"buts":0.1},"buteur":{"marge":0.13,"victoires":0.6,"essais":0.04,"penMelee":-0.05,"melee":0.1,"touche":0,"buts":-2.8}}
+TAP version 13
+# Subtest: Phases du poste : une équipe ordinaire sans effet, un titulaire faible pèse dans sa phase
+ok 1 - Phases du poste : une équipe ordinaire sans effet, un titulaire faible pèse dans sa phase
+  ---
+  duration_ms: 155.226446
+  type: 'test'
+  ...
+# Subtest: Matchs joués : effet visible au poste, borné, le hasard garde sa place
+ok 2 - Matchs joués : effet visible au poste, borné, le hasard garde sa place
+  ---
+  duration_ms: 559796.615734
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 559960.916295
+CD_CPU_PROFILE suite=tests/match-niveau-poste.cjs user_s=611.43 system_s=3.44 wall_s=582.45 cpu_pct=105% max_rss_kb=2678520
+PASS tests/match-niveau-poste.cjs (582 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 48972.816152
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48986.431529
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=60.52 system_s=4.77 wall_s=49.65 cpu_pct=131% max_rss_kb=3284872
+PASS tests/effets-simules-rejeu-main.cjs (50 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 53565.712589
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53571.520372
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=67.45 system_s=3.43 wall_s=54.25 cpu_pct=130% max_rss_kb=2949556
+PASS tests/reprise-base-dettes-monde.cjs (54 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 41944.477145
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41950.053075
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=52.09 system_s=2.60 wall_s=42.62 cpu_pct=128% max_rss_kb=2781984
+PASS tests/banc-ancienne-carriere-calendrier.cjs (43 s)
+::endgroup::
+::group::tests/playbook.cjs
+{"passed":true,"checks":["zone boundaries both directions","inheritance and paused editing","persistence","frozen scene plans","actual zone-dependent kicking","scrum possession/gain tradeoffs","lineout possession/gain tradeoffs","short/long restart distance and retention both directions","older fixture preserved"]}
+CD_CPU_PROFILE suite=tests/playbook.cjs user_s=5.04 system_s=0.11 wall_s=3.91 cpu_pct=131% max_rss_kb=158876
+PASS tests/playbook.cjs (4 s)
+::endgroup::
+::group::tests/point-de-crise.cjs
+série {
+  n: 3,
+  plaq: 27,
+  pen: 13.666666666666666,
+  penEux: 6,
+  touche: 53,
+  toucheEux: 91,
+  melee: 63,
+  meleeEux: 83,
+  bilan: '2026-09-21',
+  date: '2026-09-19'
+} [{"id":"touche","label":"Touches gagnées","affiche":"53 %","eux":"91 %","ratio":0.53,"repere":0.91,"etat":"rouge"},{"id":"penalites","label":"Pénalités concédées","affiche":"13,7","eux":"6","ratio":0.976,"repere":0.429,"etat":"rouge"},{"id":"melee","label":"Mêlées gagnées","affiche":"63 %","eux":"83 %","ratio":0.63,"repere":0.83,"etat":"rouge"},{"id":"plaquages","label":"Plaquages manqués","affiche":"27","eux":null,"ratio":0.667,"repere":null,"etat":"orange"}] Les jambes et la tête vont bien. C’est la conquête qui lâche, mêlée et touche. [["entrainement","Conquête · fatigue +4","libre",""],["plan","Glissée prudente · moins de pénalités","libre",""],["vestiaire","Moral 76 · effet léger","libre",""]]
+TAP version 13
+# Subtest: Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+ok 1 - Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+  ---
+  duration_ms: 1.453071
+  type: 'test'
+  ...
+# Subtest: Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+ok 2 - Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+  ---
+  duration_ms: 19116.092472
+  type: 'test'
+  ...
+# Subtest: Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+ok 3 - Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+  ---
+  duration_ms: 17511.106102
+  type: 'test'
+  ...
+# Subtest: Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+ok 4 - Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+  ---
+  duration_ms: 17624.145667
+  type: 'test'
+  ...
+# Subtest: Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+ok 5 - Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+  ---
+  duration_ms: 133393.872678
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+ok 6 - Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 17841.632237
+  type: 'test'
+  ...
+# Subtest: Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+ok 7 - Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+  ---
+  duration_ms: 16634.440557
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222133.515402
+CD_CPU_PROFILE suite=tests/point-de-crise.cjs user_s=262.83 system_s=17.57 wall_s=222.57 cpu_pct=125% max_rss_kb=3452068
+PASS tests/point-de-crise.cjs (222 s)
+::endgroup::
+::group::tests/premium-editorial-matchday.cjs
+Matchday : préférences, séquences, arrêts et mesures réelles OK
+Matchday natif : 8 simulations appariées, adjoint, exports, secondes, pauses et file persistante OK
+Matchday : dernière séquence multi-événements et cinq vitesses linéaires OK
+CD_CPU_PROFILE suite=tests/premium-editorial-matchday.cjs user_s=3.72 system_s=0.11 wall_s=2.30 cpu_pct=166% max_rss_kb=196280
+PASS tests/premium-editorial-matchday.cjs (2 s)
+::endgroup::

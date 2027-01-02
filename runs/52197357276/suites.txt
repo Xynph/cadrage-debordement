@@ -1,0 +1,4 @@
+tests/godot-match-2d-seul.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-arrets-ecran.cjs
+tests/godot-match-grands-moments.cjs

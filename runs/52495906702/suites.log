@@ -1,0 +1,99 @@
+::group::tests/godot-transitions-effectif.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MESURE {"images":14,"mouvement":"jauge","ms":233.333333333333}
+MESURE {"images":14,"mouvement":"jauge","ms":233.333333333333}
+MESURE {"images":14,"mouvement":"jauge","ms":233.333333333333}
+MESURE {"images":10,"mouvement":"menu","ms":166.666666666667}
+MESURE {"images":10,"mouvement":"menu","ms":166.666666666667}
+MESURE {"images":10,"mouvement":"menu","ms":166.666666666667}
+TRANSITIONS 30 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-transitions-effectif.cjs user_s=156.31 system_s=16.01 wall_s=143.93 cpu_pct=119% max_rss_kb=2857892
+PASS tests/godot-transitions-effectif.cjs (144 s)
+::endgroup::
+::group::tests/godot-effectif-1366.cjs
+Effectif filtres (Godot) : 138 contrôles
+TAP version 13
+# Subtest: Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+ok 1 - Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 41879.325709
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41887.037093
+CD_CPU_PROFILE suite=tests/godot-effectif-1366.cjs user_s=44.15 system_s=3.56 wall_s=42.40 cpu_pct=112% max_rss_kb=2133524
+PASS tests/godot-effectif-1366.cjs (43 s)
+::endgroup::
+::group::tests/godot-panneaux-effectif.cjs
+PANNEAUX EFFECTIF : 98 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Panneaux de l’Effectif (carrière Monde avec tensions)
+ok 1 - Panneaux de l’Effectif (carrière Monde avec tensions)
+  ---
+  duration_ms: 200437.101118
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200444.194499
+CD_CPU_PROFILE suite=tests/godot-panneaux-effectif.cjs user_s=202.23 system_s=20.47 wall_s=200.95 cpu_pct=110% max_rss_kb=2871140
+PASS tests/godot-panneaux-effectif.cjs (201 s)
+::endgroup::
+::group::tests/godot-fenetre-douce.cjs
+TAP version 13
+# Subtest: Fenêtres douces : 140 ms à l’entrée, 70 ms à la sortie, interruptibles, 0 ms en mouvement réduit
+ok 1 - Fenêtres douces : 140 ms à l’entrée, 70 ms à la sortie, interruptibles, 0 ms en mouvement réduit
+  ---
+  duration_ms: 1553.430352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1559.42347
+CD_CPU_PROFILE suite=tests/godot-fenetre-douce.cjs user_s=0.13 system_s=0.04 wall_s=1.59 cpu_pct=11% max_rss_kb=104512
+PASS tests/godot-fenetre-douce.cjs (1 s)
+::endgroup::
+::group::tests/godot-coherence-recette.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE RECETTE : 46 contrôles, 0 échec
+TAP version 13
+# Subtest: Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+ok 1 - Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+  ---
+  duration_ms: 163395.98216
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163405.91077
+CD_CPU_PROFILE suite=tests/godot-coherence-recette.cjs user_s=175.73 system_s=12.91 wall_s=163.96 cpu_pct=115% max_rss_kb=2936680
+PASS tests/godot-coherence-recette.cjs (164 s)
+::endgroup::

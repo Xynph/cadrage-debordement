@@ -1,0 +1,5 @@
+== suites (3) (code 1)
+TypeError: Cannot read properties of undefined (reading 'slice')
+TypeError: Cannot read properties of undefined (reading 'slice')
+TypeError: Cannot read properties of undefined (reading 'slice')
+::error file=tests/tmp-mesure-attributs-3.cjs::Godot : ECHEC (1), durée 16 s, limite 900s

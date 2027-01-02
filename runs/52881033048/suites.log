@@ -1,0 +1,421 @@
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 34 controles, 1 echec
+FAIL: Après la scène, Gabi explique le courrier
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_VESTIAIRE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_VESTIAIRE 34 controles, 1 echec\n' +
+  'FAIL: Après la scène, Gabi explique le courrier\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-vestiaire.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_VESTIAIRE 34 controles, 1 echec\n' +
+    'FAIL: Après la scène, Gabi explique le courrier\n',
+  expected: /GABI_VESTIAIRE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=42.91 system_s=3.84 wall_s=50.14 cpu_pct=93% max_rss_kb=1716640
+::error file=tests/godot-gabi-vestiaire.cjs::Godot : ECHEC (1), durée 50 s, limite 900s
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 56 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=41.51 system_s=3.22 wall_s=41.95 cpu_pct=106% max_rss_kb=1888772
+PASS tests/godot-premiere-heure.cjs (42 s)
+::endgroup::
+::group::tests/godot-gabi-pointe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_POINTE message={ "genre": "contexte", "titre": "GABI · CONTRATS", "texte": "Benjamin PICARD (94) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, comme 21 autres contrats. Prolonge avant qu’ils n’écoutent ailleurs.", "categorie": "mise_en_garde", "ton": "neutre", "route": "Bureau", "visit": "bureau", "event": "", &"action": { "type": "ecran", "route": "Effectif", "libelle": "Ouvrir l’effectif", "detail": "Ouvrir l’écran concerné" }, &"info": "contrat:1:lnr:2450,lnr:12335" }
+GABI_POINTE 2560x1440 premiers pas=true
+GABI_POINTE 2560x1440 zone=<null> premiers pas apres=false
+GABI_CLIC (1999.0, 32.0) sur ["@HBoxContainer@2596", "@VBoxContainer@2611", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CONSEIL 2560x1440 titre=GABI · MON CONSEIL texte=Commence par prolonger ceux qui portent le maillot, pas ceux qui portent les beaux discours.
+GABI_CONTRASTE 2560x1440 bulle du conseil « Commence par prolonger c » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 2560x1440 bulle du conseil « Suivre le conseil » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 2560x1440 bulle du conseil « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 bulle du conseil « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 bulle du conseil « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 bulle du conseil « × » 0b1517 sur e0dbcc = 13.38
+GABI_POINTE 2560x1440 bulle du conseil base=(1999.0, 73.9856) bout=(1999.0, 51.9856) tete=(1999.0, 21.33333) angle=0
+GABI_CLIC (1999.0, 32.0) sur ["@HBoxContainer@2596", "@VBoxContainer@2611", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CLIC (384.0, 288.0) sur ["CareerContent", "CareerWorkspace", "@VBoxContainer@2640", "ImmersiveOffice"]
+GABI_CLIC (1999.0, 32.0) sur ["@HBoxContainer@2596", "@VBoxContainer@2611", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CONTRASTE 2560x1440 bulle ouverte « Commence par prolonger c » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 2560x1440 bulle ouverte « Suivre le conseil » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 2560x1440 bulle ouverte « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 bulle ouverte « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 bulle ouverte « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 bulle ouverte « × » 0b1517 sur e0dbcc = 13.38
+GABI_POINTE 2560x1440 bulle=[P: (1162.322, 71.99426), S: (1076.0, 90.0)] buste=[P: (1959.0, 5.333333), S: (80.0, 53.33333)]
+GABI_POINTE 2560x1440 bulle ouverte base=(1999.0, 73.99426) bout=(1999.0, 51.99426) tete=(1999.0, 21.33333) angle=0
+GABI_COUVRE 2560x1440 []
+GABI_EFFACE 2560x1440 habituel [0, 0]
+GABI_PLATE 2560x1440 [P: (1162.322, 71.99426), S: (1076.0, 90.0)]
+GABI_LONG 2560x1440 croix bulle=[P: (1561.0, 75.99475), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_CONTRASTE 2560x1440 message long « GABI · CONTRATS » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 2560x1440 message long « × » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 message long « Benjamin PICARD (94) et  » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 2560x1440 message long « Ouvrir l’effectif » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 2560x1440 message long « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 message long « Ton avis, Gabi ? » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 message long « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 2560x1440 message long « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_LONG 2560x1440 echap bulle=[P: (1561.0, 75.99475), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_LONG 2560x1440 clic bulle=[P: (1561.0, 75.99475), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_CLIC (384.0, 288.0) sur ["CareerContent", "CareerWorkspace", "@VBoxContainer@2640", "ImmersiveOffice"]
+GABI_LONG 2560x1440 aide bulle=[P: (1561.0, 75.99719), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_LONG 2560x1440 visite bulle=[P: (1561.0, 75.99622), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_LONG 2560x1440 ecran bulle=[P: (1561.0, 75.99585), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_ECRAN 2560x1440 route=Effectif bulle=false/false
+GABI_LONG 2560x1440 recharge bulle=[P: (1561.0, 75.99255), S: (660.0, 382.0)] effaces=[5, 5] couvre=[]
+GABI_CLIC_FERME 2560x1440 cible=(2524.844, 222.6994) effaces=5
+GABI_CLIC (2524.844, 222.6994) sur ["CareerWorkspace", "@VBoxContainer@5498", "ImmersiveOffice", "OfficeFrise"]
+GABI_POINTE 1920x1080 premiers pas=true
+GABI_POINTE 1920x1080 zone=<null> premiers pas apres=false
+GABI_CLIC (1490.597, 23.88539) sur ["@HBoxContainer@8468", "@VBoxContainer@8483", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CONSEIL 1920x1080 titre=GABI · MON CONSEIL texte=Commence par prolonger ceux qui portent le maillot, pas ceux qui portent les beaux discours.
+GABI_CONTRASTE 1920x1080 bulle du conseil « Commence par prolonger c » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1920x1080 bulle du conseil « Suivre le conseil » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 1920x1080 bulle du conseil « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 bulle du conseil « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 bulle du conseil « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 bulle du conseil « × » 0b1517 sur e0dbcc = 13.38
+GABI_POINTE 1920x1080 bulle du conseil base=(1490.597, 57.76599) bout=(1490.597, 35.76599) tete=(1490.597, 15.92359) angle=0
+GABI_CLIC (1490.597, 23.88539) sur ["@HBoxContainer@8468", "@VBoxContainer@8483", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CLIC (288.0, 216.0) sur ["CareerContent", "CareerWorkspace", "@VBoxContainer@8512", "ImmersiveOffice"]
+GABI_CLIC (1490.597, 23.88539) sur ["@HBoxContainer@8468", "@VBoxContainer@8483", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CONTRASTE 1920x1080 bulle ouverte « Commence par prolonger c » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1920x1080 bulle ouverte « Suivre le conseil » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 1920x1080 bulle ouverte « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 bulle ouverte « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 bulle ouverte « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 bulle ouverte « × » 0b1517 sur e0dbcc = 13.38
+GABI_POINTE 1920x1080 bulle=[P: (864.813, 55.76508), S: (807.0, 75.0)] buste=[P: (1460.741, 3.980898), S: (59.71347, 39.80898)]
+GABI_POINTE 1920x1080 bulle ouverte base=(1490.597, 57.76508) bout=(1490.597, 35.76508) tete=(1490.597, 15.92359) angle=0
+GABI_COUVRE 1920x1080 []
+GABI_EFFACE 1920x1080 habituel [0, 0]
+GABI_PLATE 1920x1080 [P: (864.813, 55.76508), S: (807.0, 75.0)]
+GABI_LONG 1920x1080 croix bulle=[P: (1159.0, 59.99329), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_CONTRASTE 1920x1080 message long « GABI · CONTRATS » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1920x1080 message long « × » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 message long « Benjamin PICARD (94) et  » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1920x1080 message long « Ouvrir l’effectif » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 1920x1080 message long « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 message long « Ton avis, Gabi ? » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 message long « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1920x1080 message long « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_LONG 1920x1080 echap bulle=[P: (1159.0, 59.99817), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_LONG 1920x1080 clic bulle=[P: (1159.0, 59.99097), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_CLIC (288.0, 216.0) sur ["CareerContent", "CareerWorkspace", "@VBoxContainer@8512", "ImmersiveOffice"]
+GABI_LONG 1920x1080 aide bulle=[P: (1159.0, 59.99139), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_LONG 1920x1080 visite bulle=[P: (1159.0, 59.99152), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_LONG 1920x1080 ecran bulle=[P: (1159.0, 59.99097), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_ECRAN 1920x1080 route=Effectif bulle=false/false
+GABI_LONG 1920x1080 recharge bulle=[P: (1159.0, 59.99329), S: (576.0, 303.0)] effaces=[7, 7] couvre=[]
+GABI_CLIC_FERME 1920x1080 cible=(1892.412, 166.8409) effaces=7
+GABI_CLIC (1892.412, 166.8409) sur ["CareerWorkspace", "@VBoxContainer@11348", "ImmersiveOffice", "OfficeFrise"]
+GABI_POINTE 1280x720 premiers pas=true
+GABI_POINTE 1280x720 zone=<null> premiers pas apres=false
+GABI_CLIC (959.2457, 15.63324) sur ["@HBoxContainer@14443", "@VBoxContainer@14458", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CONSEIL 1280x720 titre=GABI · MON CONSEIL texte=Commence par prolonger ceux qui portent le maillot, pas ceux qui portent les beaux discours.
+GABI_CONTRASTE 1280x720 bulle du conseil « GABI · MON CONSEIL » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1280x720 bulle du conseil « × » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 bulle du conseil « Commence par prolonger c » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1280x720 bulle du conseil « Suivre le conseil » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 1280x720 bulle du conseil « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 bulle du conseil « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 bulle du conseil « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_POINTE 1280x720 bulle du conseil base=(959.2457, 45.26581) bout=(959.2457, 23.26581) tete=(959.2457, 9.966189) angle=0
+GABI_CLIC (959.2457, 15.63324) sur ["@HBoxContainer@14443", "@VBoxContainer@14458", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CLIC (192.0, 144.0) sur ["CareerContent", "CareerWorkspace", "@VBoxContainer@14486", "ImmersiveOffice"]
+GABI_CLIC (959.2457, 15.63324) sur ["@HBoxContainer@14443", "@VBoxContainer@14458", "ImmersiveTopbar", "GabiBandeau"]
+GABI_CONTRASTE 1280x720 bulle ouverte « GABI · MON CONSEIL » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1280x720 bulle ouverte « × » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 bulle ouverte « Commence par prolonger c » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1280x720 bulle ouverte « Suivre le conseil » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 1280x720 bulle ouverte « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 bulle ouverte « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 bulle ouverte « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_POINTE 1280x720 bulle=[P: (772.0, 43.26465), S: (384.0, 177.0)] buste=[P: (937.9943, 1.465616), S: (42.50286, 28.33524)]
+GABI_POINTE 1280x720 bulle ouverte base=(959.2457, 45.26465) bout=(959.2457, 23.26465) tete=(959.2457, 9.966189) angle=0
+GABI_COUVRE 1280x720 []
+GABI_EFFACE 1280x720 habituel [5, 5]
+GABI_PLATE 1280x720 [P: (772.0, 43.26465), S: (384.0, 177.0)]
+GABI_LONG 1280x720 croix bulle=[P: (772.0, 43.26593), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_CONTRASTE 1280x720 message long « GABI · CONTRATS » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1280x720 message long « × » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 message long « Benjamin PICARD (94) et  » 0b1517 sur f2ecdc = 15.70
+GABI_CONTRASTE 1280x720 message long « Ouvrir l’effectif » f2ecdc sur 0b1517 = 15.70
+GABI_CONTRASTE 1280x720 message long « Je garde mon idée » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 message long « Ton avis, Gabi ? » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 message long « Aide de l'écran » 0b1517 sur e0dbcc = 13.38
+GABI_CONTRASTE 1280x720 message long « Visite guidée » 0b1517 sur e0dbcc = 13.38
+GABI_LONG 1280x720 echap bulle=[P: (772.0, 43.26459), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_LONG 1280x720 clic bulle=[P: (772.0, 43.26593), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_CLIC (192.0, 144.0) sur ["CareerContent", "CareerWorkspace", "@VBoxContainer@14486", "ImmersiveOffice"]
+GABI_LONG 1280x720 aide bulle=[P: (772.0, 43.26477), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_LONG 1280x720 visite bulle=[P: (772.0, 43.26306), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_LONG 1280x720 ecran bulle=[P: (772.0, 43.26379), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_ECRAN 1280x720 route=Effectif bulle=false/false
+GABI_LONG 1280x720 recharge bulle=[P: (772.0, 43.26324), S: (384.0, 265.0)] effaces=[8, 8] couvre=[]
+GABI_CLIC_FERME 1280x720 cible=(1260.352, 110.8294) effaces=8
+GABI_CLIC (1260.352, 110.8294) sur ["CareerWorkspace", "@VBoxContainer@16602", "ImmersiveOffice", "OfficeFrise"]
+GABI_CLIC (1490.597, 23.88539) sur ["@HBoxContainer@25465", "@VBoxContainer@25480", "ImmersiveTopbar", "GabiBandeau"]
+GABI_ENTIERE 2560x1440 Réception bulle=[P: (1892.0, 311.991), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Réception 1
+GABI_ENTIERE 2560x1440 Effectif bulle=[P: (1892.0, 75.99609), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Effectif 28
+GABI_ENTIERE 2560x1440 Vestiaire bulle=[P: (1892.0, 185.9974), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Vestiaire 9
+GABI_ENTIERE 2560x1440 Composition bulle=[P: (1892.0, 143.9858), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Composition 20
+GABI_ENTIERE 2560x1440 Préparation bulle=[P: (1892.0, 534.9943), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Préparation 0
+GABI_ENTIERE 2560x1440 Plan de jeu bulle=[P: (1892.0, 222.9943), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Plan de jeu 0
+GABI_ENTIERE 2560x1440 Recrutement bulle=[P: (1397.0, 75.99646), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Recrutement 8
+GABI_ENTIERE 2560x1440 Club bulle=[P: (1812.0, 75.99524), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Club 2
+GABI_ENTIERE 2560x1440 Staff bulle=[P: (1449.0, 75.99426), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Staff 5
+GABI_ENTIERE 2560x1440 Stratégie bulle=[P: (1892.0, 75.99524), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Stratégie 3
+GABI_ENTIERE 2560x1440 Finances bulle=[P: (1892.0, 75.98828), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Finances 3
+GABI_ENTIERE 2560x1440 Classements bulle=[P: (1892.0, 221.9943), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Classements 0
+GABI_ENTIERE 2560x1440 Calendrier bulle=[P: (1892.0, 221.9952), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Calendrier 0
+GABI_ENTIERE 2560x1440 Formation bulle=[P: (1495.0, 75.98804), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Formation 14
+GABI_ENTIERE 2560x1440 Recherche bulle=[P: (1407.0, 75.99524), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Recherche 9
+GABI_ENTIERE 2560x1440 Réglages bulle=[P: (1892.0, 167.9957), S: (660.0, 391.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Réglages 5
+GABI_ENTIERE 2560x1440 Bureau bulle=[P: (1561.0, 75.98865), S: (660.0, 382.0)] fenetre=(2560.0, 1440.0)
+GABI_ROUTE_COUVRE 2560x1440 Bureau 0
+GABI_ENTIERE 1920x1080 Réception bulle=[P: (1336.0, 234.9952), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Réception 1
+GABI_ENTIERE 1920x1080 Effectif bulle=[P: (1152.0, 59.99579), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Effectif 37
+GABI_ENTIERE 1920x1080 Vestiaire bulle=[P: (1336.0, 161.9974), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Vestiaire 10
+GABI_ENTIERE 1920x1080 Composition bulle=[P: (1336.0, 109.9927), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Composition 22
+GABI_ENTIERE 1920x1080 Préparation bulle=[P: (1336.0, 402.9943), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Préparation 0
+GABI_ENTIERE 1920x1080 Plan de jeu bulle=[P: (1336.0, 168.9943), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Plan de jeu 0
+GABI_ENTIERE 1920x1080 Recrutement bulle=[P: (960.0, 59.99524), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Recrutement 9
+GABI_ENTIERE 1920x1080 Club bulle=[P: (1336.0, 59.99451), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Club 8
+GABI_ENTIERE 1920x1080 Staff bulle=[P: (1060.0, 59.99506), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Staff 6
+GABI_ENTIERE 1920x1080 Stratégie bulle=[P: (1336.0, 59.99524), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Stratégie 3
+GABI_ENTIERE 1920x1080 Finances bulle=[P: (1336.0, 59.99524), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Finances 5
+GABI_ENTIERE 1920x1080 Classements bulle=[P: (1336.0, 167.9952), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Classements 10
+GABI_ENTIERE 1920x1080 Calendrier bulle=[P: (1336.0, 167.9982), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Calendrier 1
+GABI_ENTIERE 1920x1080 Formation bulle=[P: (1029.0, 59.99811), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Formation 16
+GABI_ENTIERE 1920x1080 Recherche bulle=[P: (981.0, 59.99426), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Recherche 9
+GABI_ENTIERE 1920x1080 Réglages bulle=[P: (1336.0, 127.9943), S: (576.0, 312.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Réglages 5
+GABI_ENTIERE 1920x1080 Bureau bulle=[P: (1159.0, 59.99817), S: (576.0, 303.0)] fenetre=(1920.0, 1080.0)
+GABI_ROUTE_COUVRE 1920x1080 Bureau 0
+GABI_ENTIERE 1280x720 Réception bulle=[P: (888.0, 158.9997), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Réception 1
+GABI_ENTIERE 1280x720 Effectif bulle=[P: (888.0, 43.26135), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Effectif 31
+GABI_ENTIERE 1280x720 Vestiaire bulle=[P: (888.0, 112.9963), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Vestiaire 14
+GABI_ENTIERE 1280x720 Composition bulle=[P: (888.0, 76.99963), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Composition 23
+GABI_ENTIERE 1280x720 Préparation bulle=[P: (888.0, 271.9986), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Préparation 0
+GABI_ENTIERE 1280x720 Plan de jeu bulle=[P: (888.0, 115.9997), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Plan de jeu 0
+GABI_ENTIERE 1280x720 Recrutement bulle=[P: (647.0, 43.26172), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Recrutement 12
+GABI_ENTIERE 1280x720 Club bulle=[P: (888.0, 43.2608), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Club 11
+GABI_ENTIERE 1280x720 Staff bulle=[P: (708.0, 43.26196), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Staff 9
+GABI_ENTIERE 1280x720 Stratégie bulle=[P: (888.0, 43.26099), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Stratégie 7
+GABI_ENTIERE 1280x720 Finances bulle=[P: (888.0, 43.26294), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Finances 8
+GABI_ENTIERE 1280x720 Classements bulle=[P: (888.0, 113.9997), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Classements 14
+GABI_ENTIERE 1280x720 Calendrier bulle=[P: (888.0, 43.26404), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Calendrier 18
+GABI_ENTIERE 1280x720 Formation bulle=[P: (707.0, 43.26398), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Formation 20
+GABI_ENTIERE 1280x720 Recherche bulle=[P: (646.0, 43.26172), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Recherche 14
+GABI_ENTIERE 1280x720 Réglages bulle=[P: (888.0, 86.99432), S: (384.0, 274.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Réglages 10
+GABI_ENTIERE 1280x720 Bureau bulle=[P: (772.0, 43.26117), S: (384.0, 265.0)] fenetre=(1280.0, 720.0)
+GABI_ROUTE_COUVRE 1280x720 Bureau 0
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+GABI_CLIC (1830.218, 921.5778) sur ["MatchOpening", "MatchPrematchBoard", "TuileGabi", "GabiMedaillon"]
+GABI_CLIC (1830.218, 921.5778) sur ["MatchOpening", "MatchPrematchBoard", "TuileGabi", "GabiMedaillon"]
+GABI_CLIC (2440.0, 1228.0) sur ["MatchOpening", "MatchPrematchBoard", "TuileGabi", "GabiMedaillon"]
+GABI_ENTIERE 2560x1440 avant-match bulle=[P: (1892.0, 909.6663), S: (660.0, 255.0)] fenetre=(2560.0, 1440.0)
+GABI_CLIC (1830.218, 921.5778) sur ["MatchOpening", "MatchPrematchBoard", "TuileGabi", "GabiMedaillon"]
+GABI_ENTIERE 1920x1080 avant-match bulle=[P: (1336.0, 659.7111), S: (576.0, 208.0)] fenetre=(1920.0, 1080.0)
+GABI_CLIC (1221.347, 616.2101) sur ["MatchOpening", "MatchPrematchBoard", "TuileGabi", "GabiMedaillon"]
+GABI_ENTIERE 1280x720 avant-match bulle=[P: (888.0, 385.9713), S: (384.0, 186.0)] fenetre=(1280.0, 720.0)
+GABI POINTE : 1156 contrôles ; 0 échec(s)
+
+CD_CPU_PROFILE suite=tests/godot-gabi-pointe.cjs user_s=125.85 system_s=9.30 wall_s=136.08 cpu_pct=99% max_rss_kb=1919684
+PASS tests/godot-gabi-pointe.cjs (136 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1344 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=158.67 system_s=9.57 wall_s=83.59 cpu_pct=201% max_rss_kb=1975632
+PASS tests/godot-gabi-guidage.cjs (83 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 56/55/55/56/56/55/61/60 -> 40/40/41/42/44/39/41/43 min
+ci-shard-replay PASS : pic rejoué 10×2 90/89/90/94/91/90/91/94 min -> 23×3 40/40/41/42/44/39/41/43 min (estimation, pas une mesure) ; 1821 suites, 480 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=40.84 system_s=3.24 wall_s=42.85 cpu_pct=102% max_rss_kb=155104
+PASS tests/ci-shard-replay.cjs (43 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.777804
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.805987
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.088143
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.233071
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 141581.730632
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141591.86575
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=157.95 system_s=10.13 wall_s=142.04 cpu_pct=118% max_rss_kb=3045228
+PASS tests/courrier-classe.cjs (142 s)
+::endgroup::

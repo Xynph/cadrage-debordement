@@ -1,0 +1,19 @@
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":38,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"],"raisons":{"1280":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"],"1920":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"],"2560":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"]}}
+Captures : /home/runner/work/_temp/resultats/captures/avis-staff
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 155893.767762
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155898.294799

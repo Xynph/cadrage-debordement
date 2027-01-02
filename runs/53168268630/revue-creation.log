@@ -1,0 +1,15 @@
+REVUE prise creation-1-club route=Création
+REVUE porte CreationPorte_reprendre « REPRENDRE UN CLUB »
+REVUE porte CreationPorte_creer « +  CRÉER MON CLUB »
+REVUE prise creation-porte-mon-club route=Création
+REVUE prise monclub-identite route=Création
+REVUE prise monclub-blason route=Création
+REVUE-ALERTE : bouton absent ou fermé ClubCreeAuHasard
+REVUE prise monclub-blason-hasard route=Création
+REVUE prise monclub-maillots route=Création
+REVUE-ALERTE : bouton absent ou fermé ClubCreeAuHasard
+REVUE prise monclub-maillots-hasard route=Création
+REVUE prise packs-creation route=Packs
+REVUE : 8 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

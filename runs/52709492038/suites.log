@@ -1,0 +1,969 @@
+[... tronqué : 151360 octets, fin conservée ...]
+al class member "CREATION_COUNTRIES".
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_sur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_mot" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x0" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+ÉCHEC equilibre
+Rk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_visuals.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://ui/strategy_finances.gd:638)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/strategy_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: is_builtin_method_vararg (core/variant/variant_call.cpp:1640)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: get_builtin_method_argument_count (core/variant/variant_call.cpp:1566)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://main.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Failed to load script "res://main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+          at: ready (res://main_demarrage.gd:33)
+          GDScript backtrace (most recent call first):
+              [0] ready (res://main_demarrage.gd:33)
+              [1] _ready (res://main.gd:158)
+              [2] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:68)
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+          at: run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+
+
+#### avant scripts/mesure-appuis-courrier.cjs --rythme express --semaines 10 --duree 1500 --detail
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Medium.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Bold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Bold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/Anton-Regular.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/PlayfairDisplay.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/SourceSerif4.ttf" has no resource loaders (unrecognized file extension).
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gauche" variable because the value doesn't have a set type.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "corps" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "after" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MEDIUM".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/office_canvas.gd".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "EXTRA_BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "POLICE" constant because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CHIFFRES".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "last_width" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "text_size" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lt" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lt" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Preload file "res://art/corps/corps-face.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/corps/corps-dos.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lw" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gauche" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CORPS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fin_texte" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur_point" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "debut_lien" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fin_libelle" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/recruitment_tableau.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/club_histoire.gd".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/match_avant_adversaire.gd".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MEDIUM".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/fr.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/gb-eng.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/jp.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CREATION_COUNTRIES".
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_sur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_mot" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x0" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+ÉCHEC express
+Rk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_visuals.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://ui/strategy_finances.gd:638)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/strategy_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: is_builtin_method_vararg (core/variant/variant_call.cpp:1640)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: get_builtin_method_argument_count (core/variant/variant_call.cpp:1566)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://main.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Failed to load script "res://main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+          at: ready (res://main_demarrage.gd:33)
+          GDScript backtrace (most recent call first):
+              [0] ready (res://main_demarrage.gd:33)
+              [1] _ready (res://main.gd:158)
+              [2] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:68)
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+          at: run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+
+
+#### avant scripts/mesure-appuis-courrier.cjs --rythme equilibre --depart veille --semaines 10 --duree 1500 --detail
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Medium.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Bold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Bold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/Anton-Regular.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/PlayfairDisplay.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/SourceSerif4.ttf" has no resource loaders (unrecognized file extension).
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gauche" variable because the value doesn't have a set type.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "corps" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "after" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MEDIUM".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/office_canvas.gd".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "EXTRA_BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "POLICE" constant because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CHIFFRES".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "last_width" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "text_size" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lt" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lt" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Preload file "res://art/corps/corps-face.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/corps/corps-dos.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lw" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gauche" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CORPS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fin_texte" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur_point" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "debut_lien" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fin_libelle" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/recruitment_tableau.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/club_histoire.gd".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/match_avant_adversaire.gd".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MEDIUM".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/fr.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/gb-eng.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/jp.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CREATION_COUNTRIES".
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_sur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_mot" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x0" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+ÉCHEC equilibre
+Rk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_visuals.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://ui/strategy_finances.gd:638)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/strategy_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: is_builtin_method_vararg (core/variant/variant_call.cpp:1640)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: get_builtin_method_argument_count (core/variant/variant_call.cpp:1566)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://main.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Failed to load script "res://main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+          at: ready (res://main_demarrage.gd:33)
+          GDScript backtrace (most recent call first):
+              [0] ready (res://main_demarrage.gd:33)
+              [1] _ready (res://main.gd:158)
+              [2] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:68)
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+          at: run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+
+
+#### avant scripts/mesure-appuis-courrier.cjs --rythme complet --semaines 10 --duree 1500 --detail
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Medium.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Bold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-Bold.tres".
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/Anton-Regular.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/PlayfairDisplay.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://ui/immersive08/fonts/SourceSerif4.ttf" has no resource loaders (unrecognized file extension).
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gauche" variable because the value doesn't have a set type.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "corps" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_FICHE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "after" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA_ITALIQUE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_EXTRA".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Preload file "res://fonts/DMSans.ttf" has no resource loaders (unrecognized file extension).
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TEXTE".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MEDIUM".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/office_canvas.gd".
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BOLD".
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "EXTRA_BOLD".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "POLICE" constant because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-ExtraBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-ExtraBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CHIFFRES".
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not preload resource file "res://fonts/tabulaire/BarlowCondensed-SemiBold.tres".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "last_width" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "text_size" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lt" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lt" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "DISPLAY".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Preload file "res://art/corps/corps-face.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/corps/corps-dos.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lw" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gauche" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Bold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Bold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-SemiBold.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://fonts/BarlowCondensed-SemiBold.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE_GRAS".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CORPS".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "TITRE".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fin_texte" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur_point" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "debut_lien" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fin_libelle" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "large" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "w" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/recruitment_tableau.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/club_histoire.gd".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "largeur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: The variable type is being inferred from a Variant value, so it will be typed as Variant. (Warning treated as error.)
+SCRIPT ERROR: Parse Error: Could not resolve class "res://ui/immersive08/match_avant_adversaire.gd".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+ERROR: res://fonts/tabulaire/BarlowCondensed-Medium.tres:5 - Parse Error: [ext_resource] referenced non-existent resource at: res://ui/immersive08/fonts/BarlowCondensed-Medium.ttf.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MEDIUM".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/fr.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/gb-eng.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://art/flags/jp.svg" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Could not resolve external class member "BODY".
+SCRIPT ERROR: Parse Error: Could not resolve external class member "CREATION_COUNTRIES".
+SCRIPT ERROR: Parse Error: Preload file "res://branding/rugby-legacy-27-logo.png" has no resource loaders (unrecognized file extension).
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_sur" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l_mot" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "x0" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+ÉCHEC complet
+Rk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_visuals.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/relationships_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "apres" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://ui/strategy_finances.gd:638)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/strategy_view.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: is_builtin_method_vararg (core/variant/variant_call.cpp:1640)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Parameter "method" is null.
+   at: get_builtin_method_argument_count (core/variant/variant_call.cpp:1566)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://main.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+ERROR: Failed to load script "res://main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:67)
+SCRIPT ERROR: Invalid access to property or key 'T' on a base object of type 'GDScript'.
+          at: ready (res://main_demarrage.gd:33)
+          GDScript backtrace (most recent call first):
+              [0] ready (res://main_demarrage.gd:33)
+              [1] _ready (res://main.gd:158)
+              [2] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:68)
+SCRIPT ERROR: Invalid call. Nonexistent function 'stop' in base 'Nil'.
+          at: run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+          GDScript backtrace (most recent call first):
+              [0] run (/tmp/tmp.6fOrAjKZRV/suite.xNUERk/avant/scripts/mesure-appuis-courrier.gd:71)
+
+
+# Subtest: mesure
+ok 1 - mesure
+  ---
+  duration_ms: 1583076.271217
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1583081.2078
+CD_CPU_PROFILE suite=tests/godot-mesure-courrier-temp.cjs user_s=1282.79 system_s=45.81 wall_s=1583.13 cpu_pct=83% max_rss_kb=2056644
+PASS tests/godot-mesure-courrier-temp.cjs (1584 s)
+::endgroup::

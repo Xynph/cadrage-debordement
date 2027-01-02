@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS maul couples=94663 bras_bras=0.056/3 bras_corps=0.102/3 bustes_tetes=0.0/0 jambes=0.159/217
+BANC_CONTACTS touche couples=10270 bras_bras=0.0/0 bras_corps=0.018/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=1047 bras_bras=0.108/23 bras_corps=0.039/0 bustes_tetes=0.0/0 jambes=0.128/6
+BANC_CONTACTS_SERRAGE maul n=18209 moyenne=0.6532 mediane=0.6322 p10=0.4795 p90=0.8214
+BANC_CONTACTS_MAINS {"maul":[0.633,9448,0.241,83532,2]}
+BANC_CONTACTS_FIN images=1887 calcul_ms_par_image=33.39 duree_s=120.596

@@ -1,0 +1,2 @@
+tests/grands-moments.cjs
+tests/godot-grands-moments.cjs

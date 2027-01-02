@@ -1,0 +1,4 @@
+tests/godot-recap-saison.cjs
+tests/godot-accueil-da.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-career-slots.cjs

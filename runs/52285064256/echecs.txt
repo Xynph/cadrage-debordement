@@ -1,0 +1,4 @@
+Suite inconnue : godot-action-obligatoire
+Suite godot-contract-review EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-gestion-carnet EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-profile-reading EXCLUE, non exécutée (ancien mode de carrière)

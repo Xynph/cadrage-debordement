@@ -1,0 +1,4 @@
+tests/qualites-cachees.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-prospect-profile.cjs

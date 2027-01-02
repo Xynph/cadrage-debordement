@@ -1,0 +1,115 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 38071.61495
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    ENVELOPPE {"checks":226,"failures":["Son à l'heure du geste : [\"plume\", 3.04012399999997]"]}
+    FAIL: Son à l'heure du geste : ["plume", 3.04012399999997]
+    
+    + actual - expected
+    
+    + [
+    +   `Son à l'heure du geste : ["plume", 3.04012399999997]`
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: `Son à l'heure du geste : ["plume", 3.04012399999997]`
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38076.998717
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=33.32 system_s=1.85 wall_s=38.11 cpu_pct=92% max_rss_kb=1492644
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 38 s, limite 900s
+::endgroup::
+::group::tests/godot-soundscape06.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Readonly Windows non applicable sur cet OS ; aucun succès Windows revendiqué.
+SOUNDS_DUMMY_CHECKS {"checks":83,"driver":"Dummy","failures":[]}
+
+Preuves Dummy : /tmp/tmp.dNp8ZUcEuH/suite.IVmBrc/cd-soundscape06-é CtwrYp
+TAP version 13
+# Subtest: Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+ok 1 - Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+  ---
+  duration_ms: 1872.521716
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1876.744644
+CD_CPU_PROFILE suite=tests/godot-soundscape06.cjs user_s=0.46 system_s=0.09 wall_s=1.90 cpu_pct=29% max_rss_kb=118444
+PASS tests/godot-soundscape06.cjs (2 s)
+::endgroup::
+::group::tests/godot-soundscape06-assets.cjs
+TAP version 13
+# Subtest: Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+ok 1 - Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+  ---
+  duration_ms: 113.443997
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122.039864
+CD_CPU_PROFILE suite=tests/godot-soundscape06-assets.cjs user_s=0.17 system_s=0.01 wall_s=0.14 cpu_pct=129% max_rss_kb=71284
+PASS tests/godot-soundscape06-assets.cjs (1 s)
+::endgroup::
+::group::tests/sons-enveloppe.cjs
+TAP version 13
+# Subtest: Sons de l’enveloppe : reproductibles, doux, bornés
+ok 1 - Sons de l’enveloppe : reproductibles, doux, bornés
+  ---
+  duration_ms: 181.203201
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185.187982
+CD_CPU_PROFILE suite=tests/sons-enveloppe.cjs user_s=0.27 system_s=0.02 wall_s=0.21 cpu_pct=141% max_rss_kb=79276
+PASS tests/sons-enveloppe.cjs (0 s)
+::endgroup::

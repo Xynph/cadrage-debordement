@@ -1,0 +1,4 @@
+tests/godot-continuer.cjs
+tests/godot-rythme-avancee.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-premiere-heure.cjs

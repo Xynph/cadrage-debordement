@@ -1,0 +1,10 @@
+g7 c29 s1 sem. 5, 174 s
+g7 c29 s1 sem. 10, 299 s
+g7 c29 s1 sem. 15, 432 s
+g7 c29 s1 sem. 20, 559 s
+g7 c29 s1 sem. 25, 708 s
+g7 c29 s1 sem. 30, 861 s
+g7 c29 s1 sem. 35, 1016 s
+g7 c29 s1 sem. 40, 1180 s
+g7 c29 s1 sem. 45, 1292 s
+graine 7 club 29 saison 1 : 23 min, confiance 90, renvois 0

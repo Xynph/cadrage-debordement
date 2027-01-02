@@ -1,0 +1,140 @@
+::group::tests/native-club-support-delegation.cjs
+Travail du club, responsabilités confiées (médical, briefing) : PASS
+CD_CPU_PROFILE suite=tests/native-club-support-delegation.cjs user_s=89.62 system_s=9.66 wall_s=86.05 cpu_pct=115% max_rss_kb=3003308
+PASS tests/native-club-support-delegation.cjs (86 s)
+::endgroup::
+::group::tests/godot-nuit10-gestion.cjs
+1920x1080 · NUIT10_GESTION {"checks":94,"failures":[]}
+1280x720 · NUIT10_GESTION {"checks":94,"failures":[]}
+TAP version 13
+# Subtest: Gestion : sept gênes d’affichage corrigées
+ok 1 - Gestion : sept gênes d’affichage corrigées
+  ---
+  duration_ms: 71929.886741
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71934.299248
+CD_CPU_PROFILE suite=tests/godot-nuit10-gestion.cjs user_s=77.23 system_s=5.58 wall_s=72.37 cpu_pct=114% max_rss_kb=2796736
+PASS tests/godot-nuit10-gestion.cjs (73 s)
+::endgroup::
+::group::tests/godot-banque-images.cjs
+Banque d’images (Godot) : {"controles":681,"failures":[]}
+TAP version 13
+# Subtest: Banque d’images : choix et écrans branchés
+ok 1 - Banque d’images : choix et écrans branchés
+  ---
+  duration_ms: 9223.32575
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9227.792196
+CD_CPU_PROFILE suite=tests/godot-banque-images.cjs user_s=8.24 system_s=0.92 wall_s=9.25 cpu_pct=99% max_rss_kb=1724752
+PASS tests/godot-banque-images.cjs (9 s)
+::endgroup::
+::group::tests/godot-infirmerie-reprise.cjs
+Infirmerie reprise Godot · 19 contrôles réussis
+TAP version 13
+# Subtest: Infirmerie Monde : un clic décide la reprise et permet de clore le rendez-vous
+ok 1 - Infirmerie Monde : un clic décide la reprise et permet de clore le rendez-vous
+  ---
+  duration_ms: 33109.390622
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33113.407428
+CD_CPU_PROFILE suite=tests/godot-infirmerie-reprise.cjs user_s=47.05 system_s=4.21 wall_s=33.13 cpu_pct=154% max_rss_kb=1816384
+PASS tests/godot-infirmerie-reprise.cjs (33 s)
+::endgroup::
+::group::tests/godot-centre-cartes.cjs
+Destinations :
+Carte Détection -> Recrutement › Relève (Recrutement)
+Carte Mentorat -> Staff › Mentorat (Staff)
+Carte Compétition junior -> petite fenêtre (3 résultats Crabos)
+Fenêtre junior · Suivi des jeunes -> Suivi des jeunes
+Tuile Espoirs suivis -> Formation
+Places professionnelles -> Effectif
+Contrôles : 66
+TAP version 13
+# Subtest: Centre : chaque carte ouvre sa destination, la petite fenêtre junior se ferme à Échap
+ok 1 - Centre : chaque carte ouvre sa destination, la petite fenêtre junior se ferme à Échap
+  ---
+  duration_ms: 34182.512141
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34187.01675
+CD_CPU_PROFILE suite=tests/godot-centre-cartes.cjs user_s=39.63 system_s=2.21 wall_s=34.21 cpu_pct=122% max_rss_kb=1849492
+PASS tests/godot-centre-cartes.cjs (34 s)
+::endgroup::
+::group::tests/godot-centre-parcours-fenetre.cjs
+Fenêtre d’un Espoir : {"controles":6498,"failures":[],"joueur":"youth-5-1-3"}
+Captures : /tmp/tmp.6mLQdizzJ6/suite.WhMcEq/rl27-parcours-captures-LFvvnc
+Fenêtre d’un Espoir : {"controles":3452,"failures":[],"joueur":"youth-5-1-1"}
+Captures : /tmp/tmp.6mLQdizzJ6/suite.WhMcEq/rl27-parcours-captures-e7L062
+TAP version 13
+# Subtest: Fenêtre d’un Espoir : trois blocs lisibles aux trois tailles, réglages par les commandes
+ok 1 - Fenêtre d’un Espoir : trois blocs lisibles aux trois tailles, réglages par les commandes
+  ---
+  duration_ms: 49631.633705
+  type: 'test'
+  ...
+# Subtest: Fenêtre d’un Espoir, vrais choix : qualités visées, coût du stage, convoité puis protégé
+ok 2 - Fenêtre d’un Espoir, vrais choix : qualités visées, coût du stage, convoité puis protégé
+  ---
+  duration_ms: 38901.03385
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88537.558043
+CD_CPU_PROFILE suite=tests/godot-centre-parcours-fenetre.cjs user_s=95.12 system_s=7.89 wall_s=89.02 cpu_pct=115% max_rss_kb=2722612
+PASS tests/godot-centre-parcours-fenetre.cjs (89 s)
+::endgroup::
+::group::tests/godot-dilemmes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DILEMMES 18 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-dilemmes.cjs user_s=110.99 system_s=13.69 wall_s=107.04 cpu_pct=116% max_rss_kb=2791876
+PASS tests/godot-dilemmes.cjs (108 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 127 marques, 2681 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.11 system_s=0.09 wall_s=1.09 cpu_pct=110% max_rss_kb=167536
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::

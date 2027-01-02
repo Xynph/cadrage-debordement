@@ -1,0 +1,7 @@
+Suite godot-match-action-review EXCLUE, non exécutée (ancien mode de carrière)
+== suites (14) (code 1)
+ERROR: Parameter "synth" is null.
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+::error file=tests/godot-match-score-essai.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

@@ -1,0 +1,374 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=45
+Carrières partagées du lot : 45 s
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 41025.134211
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 13892.658355
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 12274.736848
+  type: 'test'
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 4 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 15531.781803
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 5 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 25313.509223
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108045.2548
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=132.61 system_s=7.86 wall_s=108.46 cpu_pct=129% max_rss_kb=3278952
+PASS tests/jeunes-avant-renforts.cjs (108 s)
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 74545.646505
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74551.179094
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=88.44 system_s=6.62 wall_s=74.97 cpu_pct=126% max_rss_kb=2716236
+PASS tests/godot-jeunes-feuille.cjs (75 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 41 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=55.74 system_s=3.57 wall_s=47.83 cpu_pct=124% max_rss_kb=2012088
+PASS tests/godot-feuille-espoir.cjs (48 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 88653.249866
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88658.874547
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=96.35 system_s=8.76 wall_s=89.03 cpu_pct=118% max_rss_kb=2711324
+PASS tests/godot-renforts-texte.cjs (89 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 58115.441463
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58120.828452
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=61.08 system_s=2.80 wall_s=58.14 cpu_pct=109% max_rss_kb=1744644
+PASS tests/godot-composition.cjs (58 s)
+::endgroup::
+::group::tests/world-composition-staff.cjs
+TAP version 13
+# Subtest: Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+ok 1 - Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+  ---
+  duration_ms: 9562.53535
+  type: 'test'
+  ...
+# Subtest: Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+ok 2 - Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+  ---
+  duration_ms: 35228.492125
+  type: 'test'
+  ...
+# Subtest: Monde : la composition du staff est déterministe
+ok 3 - Monde : la composition du staff est déterministe
+  ---
+  duration_ms: 18646.521608
+  type: 'test'
+  ...
+# Subtest: Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+ok 4 - Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+  ---
+  duration_ms: 13834.413255
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77278.717379
+CD_CPU_PROFILE suite=tests/world-composition-staff.cjs user_s=98.66 system_s=2.90 wall_s=77.71 cpu_pct=130% max_rss_kb=3424588
+PASS tests/world-composition-staff.cjs (78 s)
+::endgroup::
+::group::tests/vraies-decisions.cjs
+TAP version 13
+# Subtest: arrivée : amicaux et stage restent à décider le 13 juillet
+ok 1 - arrivée : amicaux et stage restent à décider le 13 juillet
+  ---
+  duration_ms: 12994.093329
+  type: 'test'
+  ...
+# Subtest: la feuille se compose pendant que la conférence de presse attend
+ok 2 - la feuille se compose pendant que la conférence de presse attend
+  ---
+  duration_ms: 5915.726977
+  type: 'test'
+  ...
+# Subtest: matin du match : la séance est faite avant la feuille, une seule fois
+ok 3 - matin du match : la séance est faite avant la feuille, une seule fois
+  ---
+  duration_ms: 32970.212071
+  type: 'test'
+  ...
+# Subtest: vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+ok 4 - vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+  ---
+  duration_ms: 1.279114
+  type: 'test'
+  ...
+# Subtest: rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+ok 5 - rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+  ---
+  duration_ms: 1586.928697
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54193.982356
+CD_CPU_PROFILE suite=tests/vraies-decisions.cjs user_s=64.03 system_s=3.35 wall_s=55.43 cpu_pct=121% max_rss_kb=2489604
+PASS tests/vraies-decisions.cjs (56 s)
+::endgroup::
+::group::tests/jiff.cjs
+TAP version 13
+# Subtest: Barème : retrait de points sous 16 JIFF de moyenne, prime du fonds à partir de 17
+ok 1 - Barème : retrait de points sous 16 JIFF de moyenne, prime du fonds à partir de 17
+  ---
+  duration_ms: 0.930637
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : statuts initiaux, feuilles comptées en Top 14 / Pro D2, projection de la feuille
+ok 2 - Carrière Monde : statuts initiaux, feuilles comptées en Top 14 / Pro D2, projection de la feuille
+  ---
+  duration_ms: 155699.318065
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : la composition automatique de l’ordinateur remonte vers 16 JIFF
+ok 3 - Carrière Monde : la composition automatique de l’ordinateur remonte vers 16 JIFF
+  ---
+  duration_ms: 78040.023225
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le retrait de points JIFF compte au classement Monde
+ok 4 - Carrière Monde : le retrait de points JIFF compte au classement Monde
+  ---
+  duration_ms: 13679.203879
+  type: 'test'
+  ...
+# Subtest: Fin de saison : centre, licence, retrait la saison suivante et prime du fonds
+ok 5 - Fin de saison : centre, licence, retrait la saison suivante et prime du fonds
+  ---
+  duration_ms: 2739.033539
+  type: 'test'
+  ...
+# Subtest: Validation stricte : un état JIFF altéré est refusé
+ok 6 - Validation stricte : un état JIFF altéré est refusé
+  ---
+  duration_ms: 3026.272059
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 253196.339885
+CD_CPU_PROFILE suite=tests/jiff.cjs user_s=285.67 system_s=19.42 wall_s=253.67 cpu_pct=120% max_rss_kb=3490832
+PASS tests/jiff.cjs (253 s)
+::endgroup::
+::group::tests/continuer-arrets-saison.cjs
+Fenêtre 2026-10-02 · 102 s
+17 arrêts dont 11 informatifs · par type {"courrier":6,"lendemain":2,"groupe":1,"veille":2} · par mois {"2026-09":10,"2026-10":1}
+Jours à plusieurs arrêts : [["2026-09-19",3],["2026-09-21",3],["2026-09-28",2],["2026-10-01",2]]
+   2026-09-19 courrier · Le quotidien régional : Darcy SUTCLIFFE sur le départ ? · Le staff technique : Meadowbridge Rovers : pas de pluie prévue
+   2026-09-19 courrier · Le directeur du centre de formation : Une pépite chez les Espoirs : Reece Colclough
+   2026-09-20 lendemain · Victoire 27-20 à Meadowbridge Rovers. Infirmerie : aucun indisponible. · Le quotidien régional : Le quotidien revient sur Meadowbridge Rovers
+   2026-09-21 groupe · Gabi, ton adjoint : Meadowbridge Rovers, ce qu’il en reste · Le médecin du club : On perd Piers BICKERSTAFF pour 3 semaines
+   2026-09-21 courrier · Le président : Un mot du président
+   2026-09-22 courrier · Le médecin du club : Kyle FAIRCLOUGH : Côtes fêlées · Le service communication : Les autres terrains · Gabi, ton adjoint : Avant la séance
+   2026-09-23 courrier · Nathan Bridger : Un troisième ligne disponible
+   2026-09-25 veille · Demain, réception de Trentwood Archers : feuille de match complète (23). Adversaire : Trentwood Archers 1re, nous 3e, forme V. · Le staff technique : Les buteurs sont prévenus · La commission des arbitres : Trentwood Archers : l’arbitre est connu
+   2026-09-27 lendemain · Victoire 29-28 contre Trentwood Archers. Infirmerie : 2 indisponibles. · Le quotidien régional : Un papier sur nous · Le responsable de la billetterie : Il reste des fauteuils à vendre
+   2026-09-28 courrier · Gabi, ton adjoint : À froid, après Trentwood Archers · Le service communication : La semaine chez les autres · Le kiné du club : Qui est encore aux soins
+Durée totale 139 s
+TAP version 13
+# Subtest: Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+ok 1 - Règle : types informatifs toujours actifs, priorité, plusieurs arrêts le même jour
+  ---
+  duration_ms: 4.019125
+  type: 'test'
+  ...
+# Subtest: Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+ok 2 - Fenêtre de saison : veille, lendemain, plusieurs arrêts le même jour, monde inchangé
+  ---
+  duration_ms: 138547.07793
+  type: 'test'
+  ...
+# Subtest: Saison complète : arrêts informatifs répartis, monde inchangé au 15/12
+ok 3 - Saison complète : arrêts informatifs répartis, monde inchangé au 15/12 # SKIP
+  ---
+  duration_ms: 0.574437
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 138558.380358
+CD_CPU_PROFILE suite=tests/continuer-arrets-saison.cjs user_s=165.47 system_s=9.74 wall_s=138.99 cpu_pct=126% max_rss_kb=3518460
+PASS tests/continuer-arrets-saison.cjs (139 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1080 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 99750 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2354 ms
+ERROR: The process 101667 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1238 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 125 arrivées, Bureau 42 %, Réception 10 % des occasionnelles, ailleurs 53 %, 7 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 883220.518512
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 684014.411205
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1738.998113
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 35320.986429
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 26768.94059
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 57063.227436
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 75062.695484
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 3247.33085
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 883221.211888
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 883226.21834
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2137.50 system_s=104.67 wall_s=883.25 cpu_pct=253% max_rss_kb=2314644
+PASS tests/godot-continuer.cjs (884 s)
+::endgroup::

@@ -1,0 +1,16 @@
+== suites (7) (code 1)
+ECHEC : 1920 : Gabi à l'écran avant l'arrêt
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ECHEC : 1920 : Gabi à l'écran avant l'arrêt
+::error file=tests/godot-match-arrets-ecran.cjs::Godot : ECHEC (1), durée 112 s, limite 900s
+FAIL: Classement réel : notre club (TCX) surligné à son rang
+ECHEC mode multiplex
+AssertionError [ERR_ASSERTION]: modes en échec :
+FAIL: Classement réel : notre club (TCX) surligné à son rang
++     'FAIL: Classement réel : notre club (TCX) surligné à son rang\n' +
+::error file=tests/godot-match-temps-forts.cjs::Godot : ECHEC (1), durée 278 s, limite 1454s
+ERROR: Parameter "synth" is null.
+ECHEC : (2560, 1440) : sous-liste sans intersection avec le rectangle du terrain
+ECHEC : (2560, 1440) : sous-liste hors de la tuile du terrain
+::error file=tests/godot-cris-banc.cjs::Godot : ECHEC (1), durée 183 s, limite 1200s

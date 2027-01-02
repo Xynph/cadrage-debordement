@@ -1,0 +1,2 @@
+Suite world-senior-calibration EXCLUE, non exécutée (ancien mode de carrière)
+Suite progression-policies EXCLUE, non exécutée (ancien mode de carrière)

@@ -1,0 +1,18 @@
+Vente de joueurs (Godot) : {"controles":95,"failures":[],"offres":3}
+Captures : /home/runner/work/_temp/resultats/captures/vente-joueurs
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 65847.433371
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65852.192212

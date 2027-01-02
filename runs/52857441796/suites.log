@@ -1,0 +1,183 @@
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 4738 contrôles
+Captures : /tmp/tmp.UyEihvEi3P/suite.3llt06/rl27-nego-donnant-captures-PNQhBs
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 80926.466729
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80932.898533
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=84.49 system_s=4.65 wall_s=81.51 cpu_pct=109% max_rss_kb=2354964
+PASS tests/godot-nego-donnant.cjs (82 s)
+::endgroup::
+::group::tests/nego-contrepartie-rejeu.cjs
+petit club 18 sans 0.107 → 0.000 · avec 0.219 → 0.219
+TAP version 13
+# Subtest: Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+ok 1 - Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+  ---
+  duration_ms: 48905.71274
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48912.880218
+CD_CPU_PROFILE suite=tests/nego-contrepartie-rejeu.cjs user_s=60.93 system_s=2.99 wall_s=49.07 cpu_pct=130% max_rss_kb=2618584
+PASS tests/nego-contrepartie-rejeu.cjs (49 s)
+::endgroup::
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 132.007518
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 265.701169
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 133.85192
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 279.833091
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 273.897331
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 134.191156
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 271.90535
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 407.666952
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 4768.249588
+  type: 'test'
+  ...
+# Subtest: mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+ok 10 - mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+  ---
+  duration_ms: 153.98443
+  type: 'test'
+  ...
+# Subtest: même poste vide quatre semaines : une alerte, puis seulement les veilles
+ok 11 - même poste vide quatre semaines : une alerte, puis seulement les veilles
+  ---
+  duration_ms: 130.658485
+  type: 'test'
+  ...
+# Subtest: la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+ok 12 - la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+  ---
+  duration_ms: 1.453342
+  type: 'test'
+  ...
+# Subtest: match lointain : rien avant la dernière semaine
+ok 13 - match lointain : rien avant la dernière semaine
+  ---
+  duration_ms: 0.688579
+  type: 'test'
+  ...
+# Subtest: ligne de journal d’avant : rien n’est écrit
+ok 14 - ligne de journal d’avant : rien n’est écrit
+  ---
+  duration_ms: 0.55875
+  type: 'test'
+  ...
+# Subtest: la vraie carrière avance de la même façon avec et sans la mémoire
+ok 15 - la vraie carrière avance de la même façon avec et sans la mémoire
+  ---
+  duration_ms: 1471.96543
+  type: 'test'
+  ...
+# Subtest: « Continuer » suit la mémoire de la carrière
+ok 16 - « Continuer » suit la mémoire de la carrière
+  ---
+  duration_ms: 2.330312
+  type: 'test'
+  ...
+# Subtest: huit tournures par moment, toutes différentes, sans trou ni accord faux
+ok 17 - huit tournures par moment, toutes différentes, sans trou ni accord faux
+  ---
+  duration_ms: 0.789463
+  type: 'test'
+  ...
+# Subtest: rien n’a bougé : aucun bilan
+ok 18 - rien n’a bougé : aucun bilan
+  ---
+  duration_ms: 144.368732
+  type: 'test'
+  ...
+# Subtest: un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+ok 19 - un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+  ---
+  duration_ms: 16.130677
+  type: 'test'
+  ...
+# Subtest: blessé : jamais cité ; fatigue réelle seulement, une fois
+ok 20 - blessé : jamais cité ; fatigue réelle seulement, une fois
+  ---
+  duration_ms: 15.5337
+  type: 'test'
+  ...
+# Subtest: tournures : huit par cas, jamais deux fois de suite, sans trou
+ok 21 - tournures : huit par cas, jamais deux fois de suite, sans trou
+  ---
+  duration_ms: 982.240328
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9605.334957
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=52.52 system_s=2.37 wall_s=40.70 cpu_pct=134% max_rss_kb=2808636
+PASS tests/raisons-staff.cjs (41 s)
+::endgroup::

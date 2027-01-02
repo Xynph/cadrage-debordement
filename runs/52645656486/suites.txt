@@ -1,0 +1,7 @@
+tests/jugement-saison.cjs
+tests/jugement-saison-suite.cjs
+tests/journal-marques.cjs
+tests/courrier-changement-club.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/godot-regle-courrier.cjs

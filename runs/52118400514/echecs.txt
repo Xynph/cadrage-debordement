@@ -1,0 +1,11 @@
+== suites (3) (code 1)
+FAIL: Ballon porté : bras liés croisés de 0.110 m au pire (0.04 m au plus)
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+    FAIL: Ballon porté : bras liés croisés de 0.110 m au pire (0.04 m au plus)
+  name: 'AssertionError'
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 47 s, limite 900s
+FAIL: Tackle and ruck: no arm inside another body (0.166 m)
+not ok 1 - Native match: tackle at the end of the carry, ruck gathering and try applause
+    FAIL: Tackle and ruck: no arm inside another body (0.166 m)
+  name: 'AssertionError'
+::error file=tests/godot-match-contacts.cjs::Godot : ECHEC (1), durée 3 s, limite 900s

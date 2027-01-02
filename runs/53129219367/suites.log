@@ -1,0 +1,6 @@
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 53/52/54/54/55/52/53/57 -> 39/39/41/42/44/39/40/41 min
+ci-shard-replay PASS : pic rejoué 10×2 94/90/91/94/95/88/92/91 min -> 24×3 39/39/41/42/44/39/40/41 min (estimation, pas une mesure) ; 1839 suites, 482 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=77.94 system_s=4.14 wall_s=80.27 cpu_pct=102% max_rss_kb=145820
+PASS tests/ci-shard-replay.cjs (80 s)
+::endgroup::

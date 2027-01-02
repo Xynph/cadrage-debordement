@@ -1,0 +1,8 @@
+tests/godot-gabi-guidage.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-premiers-pas.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-accueil-da.cjs
+tests/godot-career-slots.cjs
+tests/career-slots-liste-sans-club.cjs
+tests/defis-depart.cjs

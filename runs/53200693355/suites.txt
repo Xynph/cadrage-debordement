@@ -1,0 +1,9 @@
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-gabi-guidage.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-amicaux-choix.cjs
+tests/godot-calendrier-deux-vues.cjs
+tests/godot-epcr-preparation.cjs
+tests/pack-partout.cjs

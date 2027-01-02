@@ -1,0 +1,10 @@
+tests/godot-mesure-courrier-temp.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-regle-courrier.cjs
+tests/courrier-routine-variete.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/serie-defaites.cjs
+tests/courrier-repos-varie.cjs
+tests/club-mail-tour-lundi-plein.cjs
+tests/club-mail.cjs
+tests/godot-courrier-club.cjs

@@ -1,0 +1,237 @@
+::group::tests/godot-attributs-staff.cjs
+ATTRIBUTS {"failures":[]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 42524.463247
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42529.775547
+CD_CPU_PROFILE suite=tests/godot-attributs-staff.cjs user_s=80.59 system_s=2.43 wall_s=42.55 cpu_pct=195% max_rss_kb=1796368
+PASS tests/godot-attributs-staff.cjs (43 s)
+::endgroup::
+::group::tests/godot-staff-fiche.cjs
+Fiche du staff (Godot) : 6119 contrôles
+Captures : /tmp/tmp.2JCgCXhADZ/suite.1H8sK9/rl27-staff-fiche-captures-0R6GiB
+TAP version 13
+# Subtest: Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+ok 1 - Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+  ---
+  duration_ms: 47709.875435
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47714.692201
+CD_CPU_PROFILE suite=tests/godot-staff-fiche.cjs user_s=45.30 system_s=2.89 wall_s=48.09 cpu_pct=100% max_rss_kb=2638544
+PASS tests/godot-staff-fiche.cjs (48 s)
+::endgroup::
+::group::tests/godot-staff-negociation.cjs
+Contrat du staff (Godot) : 4884 contrôles
+Captures : /tmp/tmp.2JCgCXhADZ/suite.aT80Ef/rl27-staff-nego-captures-KejFae
+Contrat du staff (Godot) : 1208 contrôles
+Captures : /tmp/tmp.2JCgCXhADZ/suite.aT80Ef/rl27-staff-nego-captures-XQattI
+TAP version 13
+# Subtest: Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+ok 1 - Contrat du staff : offre contre offre, accord, prolongation et rupture dans le vrai jeu (double clic sans refus)
+  ---
+  duration_ms: 50659.841554
+  type: 'test'
+  ...
+# Subtest: Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+ok 2 - Contrat du staff : un club sans réserve reconduit au coût actuel dans le vrai jeu
+  ---
+  duration_ms: 42189.250212
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92855.001619
+CD_CPU_PROFILE suite=tests/godot-staff-negociation.cjs user_s=99.71 system_s=6.20 wall_s=93.29 cpu_pct=113% max_rss_kb=2841220
+PASS tests/godot-staff-negociation.cjs (93 s)
+::endgroup::
+::group::tests/godot-staff-reponse-contrat.cjs
+TAP version 13
+# Subtest: Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+ok 1 - Staff : rouvrir le devis pendant une prolongation et réessayer après un refus
+  ---
+  duration_ms: 58495.766223
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58500.709185
+CD_CPU_PROFILE suite=tests/godot-staff-reponse-contrat.cjs user_s=71.79 system_s=5.30 wall_s=58.89 cpu_pct=130% max_rss_kb=1720272
+PASS tests/godot-staff-reponse-contrat.cjs (59 s)
+::endgroup::
+::group::tests/godot-club-organigramme.cjs
+organigramme : 542 vérifications
+TAP version 13
+# Subtest: Club Organigramme : cercles, fiche au clic, retours et candidats du service
+ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+  ---
+  duration_ms: 53016.356556
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53021.656485
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=59.96 system_s=3.00 wall_s=53.05 cpu_pct=118% max_rss_kb=1966636
+PASS tests/godot-club-organigramme.cjs (53 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 58129.449254
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58134.872074
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=59.76 system_s=2.00 wall_s=58.16 cpu_pct=106% max_rss_kb=1842504
+PASS tests/godot-club-da.cjs (58 s)
+::endgroup::
+::group::tests/godot-billetterie.cjs
+Billetterie (Godot) : {"apres":15,"avant":14,"confie":{"abonnement":127,"affiche":20,"base":15},"controles":25,"failures":[]}
+Captures : /tmp/tmp.2JCgCXhADZ/suite.GtZSQy/rl27-billetterie-captures-kQZYiJ
+TAP version 13
+# Subtest: Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+ok 1 - Billetterie : trois prix de la saison, conseil et délégation dans le vrai jeu
+  ---
+  duration_ms: 34136.404309
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34141.136309
+CD_CPU_PROFILE suite=tests/godot-billetterie.cjs user_s=39.27 system_s=2.76 wall_s=34.53 cpu_pct=121% max_rss_kb=2113200
+PASS tests/godot-billetterie.cjs (35 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=7.87 system_s=0.27 wall_s=8.74 cpu_pct=93% max_rss_kb=575744
+PASS tests/godot-conversations-staff-ecran.cjs (9 s)
+::endgroup::
+::group::tests/godot-entity-projections.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTITY_PROJECTIONS {"checks":21,"failures":[]}
+TAP version 13
+# Subtest: Consultations nation et staff ciblées, clavier et lecture pure des projections
+ok 1 - Consultations nation et staff ciblées, clavier et lecture pure des projections
+  ---
+  duration_ms: 6490.278808
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6495.559442
+CD_CPU_PROFILE suite=tests/godot-entity-projections.cjs user_s=6.26 system_s=0.25 wall_s=6.52 cpu_pct=100% max_rss_kb=539196
+PASS tests/godot-entity-projections.cjs (6 s)
+::endgroup::
+::group::tests/jugement-staff.cjs
+Choix du buteur contredits par le meilleur réel : {"faible":{"total":116,"contredits":11,"part":0.09482758620689655,"ecartMoyen":5.007742165408492},"reel":{"total":116,"contredits":5,"part":0.04310344827586207,"ecartMoyen":4.049206432933325},"fort":{"total":116,"contredits":2,"part":0.017241379310344827,"ecartMoyen":5.910628627000008},"piedFaible":{"total":116,"contredits":42,"part":0.3620689655172414,"ecartMoyen":2.9027355876803353},"piedFort":{"total":116,"contredits":5,"part":0.04310344827586207,"ecartMoyen":0.4991727911739844}}
+Mesures (72 affiches par cas) : {"faible":{"but":0.682,"points":28.5,"encaisses":21.9,"victoires":51,"decisifs":{"bas":"4/10","milieu":"11/13","haut":"23/27"}},"reel":{"but":0.688,"points":28.5,"encaisses":21.6,"victoires":51,"decisifs":{"bas":"4/9","milieu":"10/12","haut":"22/26"}},"fort":{"but":0.689,"points":28.6,"encaisses":21.6,"victoires":50,"decisifs":{"bas":"5/10","milieu":"13/15","haut":"21/25"}}}
+TAP version 13
+# Subtest: Erreur d’estimation : fixe par couple, décroissante avec le niveau, staff réel des clubs
+ok 1 - Erreur d’estimation : fixe par couple, décroissante avec le niveau, staff réel des clubs
+  ---
+  duration_ms: 120.547691
+  type: 'test'
+  ...
+# Subtest: Choix du staff : imparfaits, plus souvent contredits avec un staff faible
+ok 2 - Choix du staff : imparfaits, plus souvent contredits avec un staff faible
+  ---
+  duration_ms: 1409.882791
+  type: 'test'
+  ...
+# Subtest: Fenêtre « Tireurs et lanceur » : avis du staff, estimation, confiance et sang-froid révélé
+ok 3 - Fenêtre « Tireurs et lanceur » : avis du staff, estimation, confiance et sang-froid révélé
+  ---
+  duration_ms: 7689.141222
+  type: 'test'
+  ...
+# Subtest: Confiance : suit la surprise, bornée, revient vers la normale ; sauvegarde et anciennes rencontres
+ok 4 - Confiance : suit la surprise, bornée, revient vers la normale ; sauvegarde et anciennes rencontres
+  ---
+  duration_ms: 4950.788308
+  type: 'test'
+  ...
+# Subtest: Mesures IA contre IA : staff faible contre bon staff, sang-froid dans les moments décisifs
+ok 5 - Mesures IA contre IA : staff faible contre bon staff, sang-froid dans les moments décisifs
+  ---
+  duration_ms: 18867.956488
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33047.453147
+CD_CPU_PROFILE suite=tests/jugement-staff.cjs user_s=67.24 system_s=2.16 wall_s=56.56 cpu_pct=122% max_rss_kb=2689700
+PASS tests/jugement-staff.cjs (57 s)
+::endgroup::

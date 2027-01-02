@@ -1,0 +1,223 @@
+CD_PREPARATION groupe=jour-de-match wall_s=116
+Carrières partagées du lot : 116 s
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 105.736382
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 210.009032
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 106.446413
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 214.443838
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 216.671494
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 107.567726
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 211.777317
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 320.720287
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 3675.811427
+  type: 'test'
+  ...
+# Subtest: mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+ok 10 - mots : même cause, tournures variées, jamais de trou ni deux fois la même de suite
+  ---
+  duration_ms: 116.936423
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5302.677373
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=37.38 system_s=1.49 wall_s=28.99 cpu_pct=134% max_rss_kb=2484132
+PASS tests/raisons-staff.cjs (29 s)
+::endgroup::
+::group::tests/alerte-postes.cjs
+TAP version 13
+# Subtest: même poste vide quatre semaines : une alerte, puis seulement les veilles
+ok 1 - même poste vide quatre semaines : une alerte, puis seulement les veilles
+  ---
+  duration_ms: 2.266654
+  type: 'test'
+  ...
+# Subtest: la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+ok 2 - la liste change : nouvelle alerte ; poste couvert puis vide : annoncé de nouveau
+  ---
+  duration_ms: 1.11652
+  type: 'test'
+  ...
+# Subtest: match lointain : rien avant la dernière semaine
+ok 3 - match lointain : rien avant la dernière semaine
+  ---
+  duration_ms: 0.498679
+  type: 'test'
+  ...
+# Subtest: ligne de journal d’avant : rien n’est écrit
+ok 4 - ligne de journal d’avant : rien n’est écrit
+  ---
+  duration_ms: 0.571722
+  type: 'test'
+  ...
+# Subtest: la vraie carrière avance de la même façon avec et sans la mémoire
+ok 5 - la vraie carrière avance de la même façon avec et sans la mémoire
+  ---
+  duration_ms: 948.185066
+  type: 'test'
+  ...
+# Subtest: « Continuer » suit la mémoire de la carrière
+ok 6 - « Continuer » suit la mémoire de la carrière
+  ---
+  duration_ms: 1.945048
+  type: 'test'
+  ...
+# Subtest: huit tournures par moment, toutes différentes, sans trou ni accord faux
+ok 7 - huit tournures par moment, toutes différentes, sans trou ni accord faux
+  ---
+  duration_ms: 0.660979
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 964.394582
+CD_CPU_PROFILE suite=tests/alerte-postes.cjs user_s=31.66 system_s=1.08 wall_s=24.56 cpu_pct=133% max_rss_kb=1757544
+PASS tests/alerte-postes.cjs (24 s)
+::endgroup::
+::group::tests/bilan-seance.cjs
+TAP version 13
+# Subtest: rien n’a bougé : aucun bilan
+ok 1 - rien n’a bougé : aucun bilan
+  ---
+  duration_ms: 14.335206
+  type: 'test'
+  ...
+# Subtest: un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+ok 2 - un progrès est dit par la séance qui le travaille, avec le bon joueur et la bonne qualité
+  ---
+  duration_ms: 12.766797
+  type: 'test'
+  ...
+# Subtest: blessé : jamais cité ; fatigue réelle seulement, une fois
+ok 3 - blessé : jamais cité ; fatigue réelle seulement, une fois
+  ---
+  duration_ms: 12.710524
+  type: 'test'
+  ...
+# Subtest: tournures : huit par cas, jamais deux fois de suite, sans trou
+ok 4 - tournures : huit par cas, jamais deux fois de suite, sans trou
+  ---
+  duration_ms: 784.893315
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 876.056007
+CD_CPU_PROFILE suite=tests/bilan-seance.cjs user_s=31.69 system_s=0.88 wall_s=24.53 cpu_pct=132% max_rss_kb=1411932
+PASS tests/bilan-seance.cjs (25 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 55/58/60/62/62/55/62/57 -> 40/40/41/42/43/39/41/44 min
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6154 pour 6094
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:133:12
+    at Array.forEach (<anonymous>)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:131:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=13.84 system_s=0.62 wall_s=13.87 cpu_pct=104% max_rss_kb=151348
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 14 s, limite 900s
+::endgroup::
+::group::tests/godot-avis-staff.cjs
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":34,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"],"raisons":{"1280":["3 Plus rodé que Smart","5 Le vécu, devant Haines","7 30 ans, Slingsby 18","17 Plus expérimenté"],"1920":["3 Plus rodé que Smart","5 Le vécu, devant Haines","7 30 ans, Slingsby 18","17 Plus expérimenté"],"2560":["3 Plus rodé que Smart","5 Le vécu, devant Haines","7 30 ans, Slingsby 18","17 Plus expérimenté"]}}
+Captures : /tmp/tmp.aICfWreyQh/suite.9lfxwg/rl27-avis-captures-m8CwVh
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 30006.047918
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30010.726332
+CD_CPU_PROFILE suite=tests/godot-avis-staff.cjs user_s=33.16 system_s=2.36 wall_s=30.40 cpu_pct=116% max_rss_kb=1822496
+PASS tests/godot-avis-staff.cjs (30 s)
+::endgroup::

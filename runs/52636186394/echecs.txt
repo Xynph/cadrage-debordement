@@ -1,0 +1,6 @@
+== suites (6) (code 1)
+not ok 4 - été sans club : un club écrit à la reprise, poste accepté, saison jouable
+  name: 'AssertionError'
+not ok 5 - journal : marque sur la seule création, renvoi rejoué à l’identique ; création d’avant la marque : pas de règle
+  name: 'AssertionError'
+::error file=tests/jugement-saison-suite.cjs::Godot : ECHEC (1), durée 299 s, limite 900s

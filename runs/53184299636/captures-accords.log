@@ -1,0 +1,66 @@
+ACCORDS réunions {"scene":false,"file":0}
+ACCORDS prêt {"mode":"joue","signe":"a1"}
+ACCORDS-OK : accord-recrue-conclu (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-recrue-conclu (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-recrue-conclu (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1280, 720) : Transfert_bilan_panneau
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1440, 900) : Transfert_bilan_panneau
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1920, 1080) : Transfert_bilan_panneau
+ACCORDS-OK : entretien-saison-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6545 « NORTH » [P: (104.0, 706.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6546 « Numéro 8 » [P: (104.0, 730.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6555 « SUTCLIFFE » [P: (104.0, 778.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6556 « Ailier » [P: (104.0, 802.0), S: (164.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-OK : entretien-saison-medical (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@13311 « NORTH » [P: (104.0, 706.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@13312 « Numéro 8 » [P: (104.0, 730.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@13321 « SUTCLIFFE » [P: (104.0, 778.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@13322 « Ailier » [P: (104.0, 802.0), S: (164.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-2 (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@19478 « NORTH » [P: (104.0, 706.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@19479 « Numéro 8 » [P: (104.0, 730.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@19488 « SUTCLIFFE » [P: (104.0, 778.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@19489 « Ailier » [P: (104.0, 802.0), S: (164.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-2 (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-2 (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-OK : entretien-saison-medical-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@26127 « NORTH » [P: (104.0, 706.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@26128 « Numéro 8 » [P: (104.0, 730.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@26137 « SUTCLIFFE » [P: (104.0, 778.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@26138 « Ailier » [P: (104.0, 802.0), S: (164.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-fin (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-fin (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-adjoint (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@32048 « NORTH » [P: (104.0, 706.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@32049 « Numéro 8 » [P: (104.0, 730.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@32058 « SUTCLIFFE » [P: (104.0, 778.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@32059 « Ailier » [P: (104.0, 802.0), S: (164.0, 20.0)]
+ACCORDS-OK : entretien-saison-adjoint (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-adjoint (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-ALERTE : entretien-saison-joueur (1280, 720) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur (1440, 900) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien fini
+ACCORDS-ALERTE : entretien-saison-joueur-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur-fin (1440, 900) : ConversationEcranPanneau
+ACCORDS-ALERTE : entretien-saison-joueur-fin (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-groupe (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@47393 « NORTH » [P: (104.0, 706.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@47394 « Numéro 8 » [P: (104.0, 730.0), S: (164.0, 20.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@47403 « SUTCLIFFE » [P: (104.0, 778.0), S: (164.0, 24.0)]
+ACCORDS-HORS [entretien-groupe (1280, 720)] @Label@47404 « Ailier » [P: (104.0, 802.0), S: (164.0, 20.0)]
+ACCORDS-OK : entretien-groupe (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-groupe (1920, 1080) : ConversationEcranPanneau
+ACCORDS : 30 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

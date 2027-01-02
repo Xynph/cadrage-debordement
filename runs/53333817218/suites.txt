@@ -1,0 +1,6 @@
+tests/godot-composition-guidee.cjs
+tests/godot-composition.cjs
+tests/godot-portraits-prechauffage.cjs
+tests/godot-feuille-fm.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-interface-layout.cjs

@@ -1,0 +1,306 @@
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 12 prévus, 2 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.
+MATIN premier jour : 7 lettres
+MATIN 442 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 120453.838768
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120460.400551
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=139.77 system_s=8.70 wall_s=121.05 cpu_pct=122% max_rss_kb=2927336
+PASS tests/godot-courrier-matin.cjs (121 s)
+::endgroup::
+::group::tests/club-mail-tour-lundi-plein.cjs
+TAP version 13
+# Subtest: Carrière Monde : lundi plein, le tour du championnat arrive quand même dans la semaine
+ok 1 - Carrière Monde : lundi plein, le tour du championnat arrive quand même dans la semaine
+  ---
+  duration_ms: 63229.740006
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63235.586907
+CD_CPU_PROFILE suite=tests/club-mail-tour-lundi-plein.cjs user_s=75.23 system_s=4.39 wall_s=63.63 cpu_pct=125% max_rss_kb=2896020
+PASS tests/club-mail-tour-lundi-plein.cjs (64 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 227 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 238 s {"creation":22667,"reponses":17814,"controles":5923,"partie":227455}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.75581
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.049223
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 239131.236003
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239364.770485
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=274.36 system_s=18.10 wall_s=239.77 cpu_pct=121% max_rss_kb=3359628
+PASS tests/club-mail.cjs (240 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 74273.490708
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74279.00851
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=89.31 system_s=3.58 wall_s=74.30 cpu_pct=125% max_rss_kb=2060736
+PASS tests/godot-courrier-club.cjs (74 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.873476
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.808059
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.10432
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.304562
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 154525.933087
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154536.965633
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=177.61 system_s=9.12 wall_s=154.94 cpu_pct=120% max_rss_kb=3059700
+PASS tests/courrier-classe.cjs (155 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, role_avertissement=promettre, role_ultimatum=promettre, role_depart=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, renvoi_ultimatum=engager, renvoi_remontee=compris, renvoi_poste=null, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, jeune_convoite=laisser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_alerte=lu, quota_feuille=lu, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.687716
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 32167.737046
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32173.536412
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=40.21 system_s=1.86 wall_s=32.60 cpu_pct=129% max_rss_kb=2591424
+PASS tests/club-mail-delegation.cjs (32 s)
+::endgroup::
+::group::tests/blessure-bulletin-coupe-monde.cjs
+TAP version 13
+# Subtest: Coupe d’Europe, carrière Monde : le bulletin nomme l’adversaire et l’origine est sur la blessure
+ok 1 - Coupe d’Europe, carrière Monde : le bulletin nomme l’adversaire et l’origine est sur la blessure
+  ---
+  duration_ms: 251919.197205
+  type: 'test'
+  ...
+# Subtest: Entraînement, carrière Monde : l’origine est posée à la blessure, le bulletin n’a pas besoin du journal
+ok 2 - Entraînement, carrière Monde : l’origine est posée à la blessure, le bulletin n’a pas besoin du journal
+  ---
+  duration_ms: 19297.957787
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 271224.390588
+CD_CPU_PROFILE suite=tests/blessure-bulletin-coupe-monde.cjs user_s=311.75 system_s=15.18 wall_s=271.66 cpu_pct=120% max_rss_kb=3089344
+PASS tests/blessure-bulletin-coupe-monde.cjs (272 s)
+::endgroup::
+::group::tests/godot-reception-medicale.cjs
+TAP version 13
+# Subtest: Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure
+ok 1 - Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure # SKIP Recette graphique opt-in : CD_RECEPTION_MEDICALE_OUTPUT=<dossier> (captures « reception-medicale »)
+  ---
+  duration_ms: 0.496673
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 5.580872
+CD_CPU_PROFILE suite=tests/godot-reception-medicale.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=49456
+PASS tests/godot-reception-medicale.cjs (0 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 8.928693
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 2.39495
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 1.136542
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.196493
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 0.754303
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.586871
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.353208
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.249413
+  type: 'test'
+  ...
+# Subtest: Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+ok 9 - Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+  ---
+  duration_ms: 0.370565
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.445039
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.06 system_s=0.01 wall_s=0.06 cpu_pct=107% max_rss_kb=71960
+PASS tests/continuer-rythmes.cjs (0 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 47046.952965
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47052.498729
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=57.00 system_s=2.33 wall_s=47.07 cpu_pct=126% max_rss_kb=1865296
+PASS tests/godot-regle-courrier.cjs (47 s)
+::endgroup::

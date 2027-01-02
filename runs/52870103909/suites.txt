@@ -1,0 +1,6 @@
+tests/pack-partout.cjs
+tests/selection-direct.cjs
+tests/textes-jeu-base.cjs
+tests/ci-shard-replay.cjs
+tests/club-cree.cjs
+tests/pack-talents.cjs

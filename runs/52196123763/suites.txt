@@ -1,0 +1,2 @@
+tests/recuperation-semaine.cjs
+tests/journal-marques.cjs

@@ -1,0 +1,19 @@
+== suites (4) (code 1)
+FAIL: arrivee_vestiaire 720 : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire 900 : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans relais : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ"]
+FAIL: arrivee_vestiaire au mot long : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    FAIL: arrivee_vestiaire 720 : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire 900 : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans relais : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ"]
+    FAIL: arrivee_vestiaire au mot long : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+== vrais courriers (code 1)
+FAIL textes vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Personne ne se plaint", "hors fiche : À voir avant juin", "hors carte : À voir avant juin"]
+FAIL textes saison-vestiaire 720 ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Personne ne se plaint", "hors fiche : Rien ne presse", "hors carte : Rien ne presse"]

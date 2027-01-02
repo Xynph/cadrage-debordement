@@ -1,0 +1,659 @@
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.984895
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 2 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 1.157484
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 3 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 30027.557966
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 4 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 108941.188959
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 5 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 30391.028842
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169377.040783
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=209.01 system_s=9.76 wall_s=170.19 cpu_pct=128% max_rss_kb=3142140
+PASS tests/arrivee-club.cjs (171 s)
+::endgroup::
+::group::tests/arrivee-club-changement.cjs
+TAP version 13
+# Subtest: Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+ok 1 - Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+  ---
+  duration_ms: 213609.704163
+  type: 'test'
+  ...
+# Subtest: Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+ok 2 - Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+  ---
+  duration_ms: 233647.829443
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 447268.222676
+CD_CPU_PROFILE suite=tests/arrivee-club-changement.cjs user_s=508.22 system_s=35.17 wall_s=447.94 cpu_pct=121% max_rss_kb=3570916
+PASS tests/arrivee-club-changement.cjs (448 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 62349.805696
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62357.037011
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=75.57 system_s=3.10 wall_s=62.39 cpu_pct=126% max_rss_kb=1864452
+PASS tests/godot-regle-courrier.cjs (62 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 98296.351443
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98303.468459
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=117.75 system_s=4.75 wall_s=98.33 cpu_pct=124% max_rss_kb=2074124
+PASS tests/godot-courrier-club.cjs (98 s)
+::endgroup::
+::group::tests/godot-courrier-depart-suivi.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER DEPART SUIVI : 291 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+ok 1 - Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+  ---
+  duration_ms: 87446.785842
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87453.562944
+CD_CPU_PROFILE suite=tests/godot-courrier-depart-suivi.cjs user_s=101.69 system_s=5.33 wall_s=87.59 cpu_pct=122% max_rss_kb=2796484
+PASS tests/godot-courrier-depart-suivi.cjs (88 s)
+::endgroup::
+::group::tests/continuer-courrier.cjs
+TAP version 13
+# Subtest: courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+ok 1 - courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+  ---
+  duration_ms: 2.478293
+  type: 'test'
+  ...
+# Subtest: jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+ok 2 - jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+  ---
+  duration_ms: 0.307062
+  type: 'test'
+  ...
+# Subtest: réglage invalide refusé
+ok 3 - réglage invalide refusé
+  ---
+  duration_ms: 0.377032
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.8165
+CD_CPU_PROFILE suite=tests/continuer-courrier.cjs user_s=0.06 system_s=0.01 wall_s=0.07 cpu_pct=106% max_rss_kb=68684
+PASS tests/continuer-courrier.cjs (0 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 12.175371
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 3.290858
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 1.533457
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.26118
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 1.067719
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.991846
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.46564
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.326843
+  type: 'test'
+  ...
+# Subtest: Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+ok 9 - Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+  ---
+  duration_ms: 0.529916
+  type: 'test'
+  ...
+# Subtest: Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+ok 10 - Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+  ---
+  duration_ms: 0.621384
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29.970525
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.08 system_s=0.01 wall_s=0.09 cpu_pct=108% max_rss_kb=72200
+PASS tests/continuer-rythmes.cjs (0 s)
+::endgroup::
+::group::tests/responsabilites-courrier.cjs
+OK responsabilites-courrier (2/3)
+CD_CPU_PROFILE suite=tests/responsabilites-courrier.cjs user_s=351.88 system_s=20.95 wall_s=308.22 cpu_pct=120% max_rss_kb=3137660
+PASS tests/responsabilites-courrier.cjs (308 s)
+::endgroup::
+::group::tests/defis-conseil.cjs
+TAP version 13
+# Subtest: Sans la marque : aucun état, aucun courrier, S identique au bit près et générateur intact
+ok 1 - Sans la marque : aucun état, aucun courrier, S identique au bit près et générateur intact
+  ---
+  duration_ms: 12423.768667
+  type: 'test'
+  ...
+# Subtest: Carrière neuve : marque au journal, état vide, pas de défi pendant la préparation
+ok 2 - Carrière neuve : marque au journal, état vide, pas de défi pendant la préparation
+  ---
+  duration_ms: 12633.126527
+  type: 'test'
+  ...
+# Subtest: Série de défaites : défi de redressement, déterministe, 4 à 6 semaines, un seul, courrier du président
+ok 3 - Série de défaites : défi de redressement, déterministe, 4 à 6 semaines, un seul, courrier du président
+  ---
+  duration_ms: 23237.950563
+  type: 'test'
+  ...
+# Subtest: Suivi et coche : progrès lisibles, tenu dès la cible atteinte, confiance +2 bornée à 100, une semaine de pause
+ok 4 - Suivi et coche : progrès lisibles, tenu dès la cible atteinte, confiance +2 bornée à 100, une semaine de pause
+  ---
+  duration_ms: 11702.785225
+  type: 'test'
+  ...
+# Subtest: Manqué : clos dès que la cible n’est plus atteignable, confiance −2 bornée à 0, conséquence douce
+ok 5 - Manqué : clos dès que la cible n’est plus atteignable, confiance −2 bornée à 0, conséquence douce
+  ---
+  duration_ms: 12701.990177
+  type: 'test'
+  ...
+# Subtest: Situation ordinaire : un seul défi à la fois (« jeunes » avant le classement), jeunes comptés par leurs matchs joués
+ok 6 - Situation ordinaire : un seul défi à la fois (« jeunes » avant le classement), jeunes comptés par leurs matchs joués
+  ---
+  duration_ms: 11776.71874
+  type: 'test'
+  ...
+# Subtest: Validation : état optionnel, un seul défi à la fois, durée de 6 semaines au plus, bilan cohérent
+ok 7 - Validation : état optionnel, un seul défi à la fois, durée de 6 semaines au plus, bilan cohérent
+  ---
+  duration_ms: 11708.173422
+  type: 'test'
+  ...
+# Subtest: Courrier : jamais plus de lettres par jour que le plafond de la boîte, la lettre attend le lendemain
+ok 8 - Courrier : jamais plus de lettres par jour que le plafond de la boîte, la lettre attend le lendemain
+  ---
+  duration_ms: 12621.414884
+  type: 'test'
+  ...
+# Subtest: Carrière sans limite de courriers : boîte du jour déjà pleine, la lettre du président part le jour même
+ok 9 - Carrière sans limite de courriers : boîte du jour déjà pleine, la lettre du président part le jour même
+  ---
+  duration_ms: 11858.287802
+  type: 'test'
+  ...
+# Subtest: Confiance affichée : un défi tenu la monte de 2, et les bilans suivants ne l’effacent pas ; ligne d’avant : rien
+ok 10 - Confiance affichée : un défi tenu la monte de 2, et les bilans suivants ne l’effacent pas ; ligne d’avant : rien
+  ---
+  duration_ms: 24147.874472
+  type: 'test'
+  ...
+# Subtest: Résultats jugés face à l’objectif : le petit club qui se maintient garde la confiance, le favori en retard la perd
+ok 11 - Résultats jugés face à l’objectif : le petit club qui se maintient garde la confiance, le favori en retard la perd
+  ---
+  duration_ms: 11823.136672
+  type: 'test'
+  ...
+# Subtest: Objectif du président : +10 tenu, −8 raté de deux places, −16 de trois, sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien
+ok 12 - Objectif du président : +10 tenu, −8 raté de deux places, −16 de trois, sur la confiance affichée à l’échéance, moitié gardée la saison suivante ; jalon du manager : rien
+  ---
+  duration_ms: 137275.513942
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 293928.170184
+CD_CPU_PROFILE suite=tests/defis-conseil.cjs user_s=371.91 system_s=12.83 wall_s=294.59 cpu_pct=130% max_rss_kb=3753344
+PASS tests/defis-conseil.cjs (295 s)
+::endgroup::
+::group::tests/point-de-crise.cjs
+série {
+  n: 3,
+  plaq: 24,
+  pen: 17.333333333333332,
+  penEux: 5.333333333333333,
+  touche: 71,
+  toucheEux: 77,
+  melee: 57,
+  meleeEux: 79,
+  bilan: '2026-09-21',
+  date: '2026-09-19'
+} [{"id":"penalites","label":"Pénalités concédées","affiche":"17,3","eux":"5,3","ratio":1,"repere":0.308,"etat":"rouge"},{"id":"melee","label":"Mêlées gagnées","affiche":"57 %","eux":"79 %","ratio":0.57,"repere":0.79,"etat":"rouge"},{"id":"plaquages","label":"Plaquages manqués","affiche":"24","eux":null,"ratio":0.608,"repere":null,"etat":"orange"},{"id":"touche","label":"Touches gagnées","affiche":"71 %","eux":"77 %","ratio":0.71,"repere":0.77,"etat":"orange"}] Ce n’est ni la forme ni la tête. On plaque mal et on se fait siffler. [["xv","CHARDON pour BECKER · 7 pénalités","libre",""],["entrainement","Défense · fatigue +4","libre",""],["plan","Glissée prudente · moins de pénalités","libre",""],["vestiaire","Moral 76 · effet léger","libre",""]]
+TAP version 13
+# Subtest: Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+ok 1 - Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+  ---
+  duration_ms: 1.838383
+  type: 'test'
+  ...
+# Subtest: Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+ok 2 - Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+  ---
+  duration_ms: 26434.389097
+  type: 'test'
+  ...
+# Subtest: Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+ok 3 - Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+  ---
+  duration_ms: 24123.189546
+  type: 'test'
+  ...
+# Subtest: Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+ok 4 - Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+  ---
+  duration_ms: 24071.716245
+  type: 'test'
+  ...
+# Subtest: Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+ok 5 - Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+  ---
+  duration_ms: 195761.80718
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+ok 6 - Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 24715.373935
+  type: 'test'
+  ...
+# Subtest: Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+ok 7 - Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+  ---
+  duration_ms: 22549.32542
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 317669.278199
+CD_CPU_PROFILE suite=tests/point-de-crise.cjs user_s=363.61 system_s=23.38 wall_s=318.29 cpu_pct=121% max_rss_kb=3381044
+PASS tests/point-de-crise.cjs (318 s)
+::endgroup::
+::group::tests/defaite-recit.cjs
+TAP version 13
+# Subtest: Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+ok 1 - Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+  ---
+  duration_ms: 1.776361
+  type: 'test'
+  ...
+# Subtest: Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+ok 2 - Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+  ---
+  duration_ms: 22579.733712
+  type: 'test'
+  ...
+# Subtest: Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+ok 3 - Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+  ---
+  duration_ms: 21480.962555
+  type: 'test'
+  ...
+# Subtest: Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+ok 4 - Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+  ---
+  duration_ms: 20706.759773
+  type: 'test'
+  ...
+# Subtest: Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+ok 5 - Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+  ---
+  duration_ms: 21111.455557
+  type: 'test'
+  ...
+# Subtest: Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+ok 6 - Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+  ---
+  duration_ms: 20190.660118
+  type: 'test'
+  ...
+# Subtest: Derby perdu : fil « rival », souvenir à rendre
+ok 7 - Derby perdu : fil « rival », souvenir à rendre
+  ---
+  duration_ms: 21040.707241
+  type: 'test'
+  ...
+# Subtest: Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+ok 8 - Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+  ---
+  duration_ms: 20718.329583
+  type: 'test'
+  ...
+# Subtest: 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+ok 9 - 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+  ---
+  duration_ms: 21606.143865
+  type: 'test'
+  ...
+# Subtest: Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+ok 10 - Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+  ---
+  duration_ms: 20201.5659
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+ok 11 - Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 20971.014828
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210620.943527
+CD_CPU_PROFILE suite=tests/defaite-recit.cjs user_s=253.16 system_s=14.43 wall_s=211.22 cpu_pct=126% max_rss_kb=3321988
+PASS tests/defaite-recit.cjs (211 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 1.102292
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 42899.988918
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 17445.907827
+  type: 'test'
+  ...
+# Subtest: Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+ok 4 - Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+  ---
+  duration_ms: 0.344844
+  type: 'test'
+  ...
+# Subtest: Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+ok 5 - Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+  ---
+  duration_ms: 71047.836047
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131404.947779
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=162.46 system_s=8.51 wall_s=132.02 cpu_pct=129% max_rss_kb=3560224
+PASS tests/budget-salaires.cjs (133 s)
+::endgroup::
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 1.844263
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 1.066899
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 2.51573
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 18206.276018
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 55035.887609
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+ok 6 - Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+  ---
+  duration_ms: 36339.193241
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109596.754073
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=133.69 system_s=7.59 wall_s=110.17 cpu_pct=128% max_rss_kb=3426680
+PASS tests/courrier-routine-variete.cjs (110 s)
+::endgroup::
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 29 lettres sur 8 saisons (3.6 par saison), 26 tournures, la plus reprise 2 fois, écart mini 16, 6 expéditeurs, 7 sortes
+  S2 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S2 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S3 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S3 · 1 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune2 · Premier essai, il y a un an. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S3 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S4 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S4 · 1 an(s) · large · Le service communication · 48-7, sans trembler · Vannes Morbihan XV n’avait pas vu le jour. | C’était à cette époque, il y a un an.
+  S4 · 2 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a deux ans. | Italie.
+  S4 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S5 · 3 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a trois ans, et on en parle encore.
+  S5 · 2 an(s) · debut · Le service communication · L’album de Théo Jeune3 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a deux ans.
+  S5 · 1 an(s) · selection · Le président · Une fierté du club · Sacha Cape débutait en sélection, il y a un an : Italie.
+  S5 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S6 · 3 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a trois ans. Je n’ai toujours pas tout digéré.
+  S6 · 5 an(s) · large · Les supporters · Un match sans stress · On s’était régalés : 46-7 contre Paris Deux-Rives XV, il y a cinq ans.
+  S6 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capf · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Italie, il y a un an.
+  S6 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S7 · 3 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a trois ans. J’aimerais bien en revoir un comme ça.
+  S7 · 2 an(s) · debut · Le centre de formation · Théo Jeune5, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S7 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capg en sélection · Premier match avec son pays : Italie.
+  S7 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S8 · 3 an(s) · arrachee · Le président · Mes nerfs s’en souviennent · 21-20. Montpellier Garrigues XV y a cru, il y a trois ans, et c’est nous qui avons gagné.
+  S8 · 2 an(s) · large · Le président · J’ai retrouvé une feuille de match · 51 pour nous, 7 pour Brive Corrèze XV. | Elle date d’il y a deux ans.
+  S8 · 5 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capd a connu sa première sélection en jouant ici. Il y a cinq ans. | Italie.
+  S8 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 3 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a trois ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 5 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune4. Premier essai, il y a cinq ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 2 an(s) · selection · Le président · Une fierté du club · Sacha Caph débutait en sélection, il y a deux ans : Italie.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+huit saisons : 903 octets de repères
+dix saisons : 50 moments, 6589 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 768.723226
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 420.148506
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 3482.088661
+  type: 'test'
+  ...
+# Subtest: Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+ok 4 - Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+  ---
+  duration_ms: 2608.492991
+  type: 'test'
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 5 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 249.264278
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 6 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 296.858217
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30035.626773
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=39.92 system_s=2.44 wall_s=31.81 cpu_pct=133% max_rss_kb=2040400
+PASS tests/memoire-longue.cjs (32 s)
+::endgroup::

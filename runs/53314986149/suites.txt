@@ -1,0 +1,4 @@
+tests/godot-enveloppe-lettre.cjs
+tests/sons-enveloppe.cjs
+tests/godot-soundscape06-assets.cjs
+tests/godot-credits.cjs

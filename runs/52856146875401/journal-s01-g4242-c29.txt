@@ -1,0 +1,10 @@
+g4242 c29 s1 sem. 5, 133 s
+g4242 c29 s1 sem. 10, 228 s
+g4242 c29 s1 sem. 15, 328 s
+g4242 c29 s1 sem. 20, 423 s
+g4242 c29 s1 sem. 25, 529 s
+g4242 c29 s1 sem. 30, 639 s
+g4242 c29 s1 sem. 35, 761 s
+g4242 c29 s1 sem. 40, 876 s
+g4242 c29 s1 sem. 45, 987 s
+graine 4242 club 29 saison 1 : 17 min, confiance 94, renvois 0

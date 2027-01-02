@@ -1,0 +1,16 @@
+== suites (4) (code 1)
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+    ERROR: Required object "rp_child" is null.
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+    ERROR: Required object "rp_child" is null.
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+    ERROR: Required object "rp_child" is null.
+  name: 'AssertionError'
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 10 s, limite 900s
+not ok 1 - Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+    ERROR: Failed to load script "res://ui/contextual/live_view.gd" with error "Compilation failed".
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+    SCRIPT ERROR: Cannot call method 'get_child' on a null value.

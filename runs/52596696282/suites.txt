@@ -1,0 +1,5 @@
+tests/godot-delegue-composition.cjs
+tests/godot-dilemmes.cjs
+tests/godot-jauges-reglement.cjs
+tests/godot-courrier-club.cjs
+tests/godot-feuille-selection.cjs

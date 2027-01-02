@@ -1,0 +1,10 @@
+tests/godot-gabi-variete.cjs
+tests/causeries-variete.cjs
+tests/godot-match-pourquoi.cjs
+tests/godot-match-entracte-da.cjs
+tests/godot-planche-direct-2d.cjs
+tests/godot-point-de-crise.cjs
+tests/godot-gabi-adjoint.cjs
+tests/match-commentaire.cjs
+tests/courrier-classe.cjs
+tests/ci-shard-replay.cjs

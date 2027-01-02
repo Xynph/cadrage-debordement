@@ -1,0 +1,60 @@
+::group::tests/match-consignes-direct.cjs
+192 matchs par consigne, même graine, consigne posée à la 50e (club 102, après la 50e) :
+piedJeu=moins      suite changée  63 %  coups de pied -1.02  actions -0.06  touches gagnées 70 %  pénalités 0.16  tirs -0.01  portés -0.03  marge -1.07
+piedJeu=plus       suite changée  48 %  coups de pied 0.47  actions 0.22  touches gagnées 69 %  pénalités 0.15  tirs -0.01  portés 0.01  marge -1.80
+rythme=lent        suite changée  70 %  coups de pied -0.08  actions 0.38  touches gagnées 70 %  pénalités 0.26  tirs 0.02  portés 0.01  marge -1.90
+rythme=rapide      suite changée  72 %  coups de pied -0.11  actions 0.00  touches gagnées 71 %  pénalités 0.33  tirs -0.04  portés -0.01  marge -1.31
+relance=degager    suite changée  34 %  coups de pied 0.23  actions -0.06  touches gagnées 69 %  pénalités 0.10  tirs -0.03  portés 0.01  marge -0.92
+relance=relancer   suite changée  49 %  coups de pied -0.34  actions 0.03  touches gagnées 69 %  pénalités 0.11  tirs -0.02  portés -0.01  marge -0.90
+finDeMatch=montre  suite changée 100 %  coups de pied -0.12  actions -1.36  touches gagnées 69 %  pénalités -0.31  tirs -0.01  portés -0.02  marge 0.59
+finDeMatch=tout    suite changée  99 %  coups de pied -0.06  actions 1.11  touches gagnées 69 %  pénalités 0.17  tirs -0.02  portés -0.01  marge -0.96
+rucks=prudente     suite changée  93 %  coups de pied 0.10  actions 0.28  touches gagnées 70 %  pénalités -0.39  tirs -0.06  portés 0.03  marge -1.31
+rucks=agressive    suite changée  97 %  coups de pied 0.05  actions 0.08  touches gagnées 71 %  pénalités 0.88  tirs 0.04  portés 0.02  marge 0.84
+discipline=stricte suite changée  96 %  coups de pied 0.05  actions 0.64  touches gagnées 70 %  pénalités -0.66  tirs -0.01  portés 0.00  marge -0.96
+discipline=limite  suite changée  96 %  coups de pied 0.03  actions -0.04  touches gagnées 69 %  pénalités 1.16  tirs -0.02  portés 0.02  marge -1.13
+touche=sure        suite changée  32 %  coups de pied 0.05  actions 0.29  touches gagnées 77 %  pénalités -0.07  tirs 0.01  portés 0.04  marge -0.42
+touche=risquee     suite changée  64 %  coups de pied 0.05  actions 0.03  touches gagnées 65 %  pénalités -0.11  tirs -0.03  portés 0.01  marge 0.66
+maul=jamais        suite changée  30 %  coups de pied 0.01  actions 0.15  touches gagnées 71 %  pénalités 0.06  tirs 0.06  portés -0.04  marge -0.34
+maul=souvent       suite changée  42 %  coups de pied -0.12  actions 0.04  touches gagnées 69 %  pénalités 0.11  tirs -0.13  portés 0.13  marge -0.10
+melee=vite         suite changée  34 %  coups de pied 0.06  actions 0.32  touches gagnées 72 %  pénalités -0.04  tirs -0.05  portés -0.01  marge -0.09
+melee=pousser      suite changée  45 %  coups de pied -0.11  actions -0.48  touches gagnées 72 %  pénalités 0.43  tirs -0.01  portés 0.03  marge -0.96
+coupsEnvoi=longs   suite changée  92 %  coups de pied 0.04  actions 0.10  touches gagnées 72 %  pénalités 0.07  tirs 0.02  portés 0.03  marge 0.36
+coupsEnvoi=courts  suite changée  94 %  coups de pied 0.10  actions -0.08  touches gagnées 73 %  pénalités 0.21  tirs -0.09  portés -0.04  marge -1.96
+cible=aile         suite changée  92 %  coups de pied -0.03  actions 0.22  touches gagnées 70 %  pénalités 0.06  tirs -0.09  portés 0.02  marge 0.15
+cible=ouvreur      suite changée  58 %  coups de pied 0.05  actions -0.03  touches gagnées 70 %  pénalités 0.26  tirs -0.04  portés 0.02  marge -0.72
+plan=occupation    suite changée 100 %  coups de pied 1.78  actions 0.74  touches gagnées 71 %  pénalités 0.35  tirs -0.02  portés 0.06  marge -2.01
+base : 1.95 coups de pied, 30.8 actions, touches 70 %
+TAP version 13
+# Subtest: Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  ---
+  duration_ms: 779953.670951
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-consignes-direct.cjs:79:1'
+  failureType: 'testCodeFailure'
+  error: 'Occuper : plus de coups de pied 0.47'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-consignes-direct.cjs:102:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 779963.275552
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-consignes-direct.cjs user_s=826.04 system_s=15.31 wall_s=780.84 cpu_pct=107% max_rss_kb=2997900
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 781 s, limite 900s
+::endgroup::

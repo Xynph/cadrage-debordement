@@ -1,0 +1,10 @@
+tests/godot-match-arrets-ecran.cjs
+tests/godot-match-temps-forts.cjs
+tests/godot-match-2d-seul.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-grands-moments.cjs
+tests/godot-match-liaison-monde.cjs
+tests/godot-incident-arret.cjs
+tests/godot-match-pause-barre.cjs
+tests/godot-match-stats-direct.cjs
+tests/godot-match-verdict-monde.cjs

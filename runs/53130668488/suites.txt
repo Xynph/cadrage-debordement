@@ -1,0 +1,10 @@
+tests/godot-fenetres-natives.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-reception-medicale.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/courrier-classe.cjs

@@ -1,0 +1,19 @@
+== captures salle de presse (rentrée, bilan, après-match, adjoint ; 1080p) (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: Aucune conférence à la création de la carrière
+FAIL: Chaque question vise un vrai joueur de l'effectif
+SCRIPT ERROR: Invalid access to property or key 'player' on a base object of type 'Dictionary'.
+FAIL: Bilan à la réouverture : joueur à la hauteur de sa question (Shaun BOWKER)
+FAIL: Bilan à la réouverture : joueur à la hauteur de sa question (Kyle FAIRCLOUGH)
+SCRIPT ERROR: Invalid access to property or key 'player' on a base object of type 'Dictionary'.
+FAIL: Bilan : joueurs non rattachables listés à part (2)
+FAIL: Progression publique du calendrier : advance_day
+FAIL: Le 1er match est joué jusqu'au résultat (2026-07-13)
+not ok 1 - Conférence de presse rapide dans le jeu
+    ERROR: Parameter "synth" is null.
+    FAIL: Aucune conférence à la création de la carrière
+    FAIL: Chaque question vise un vrai joueur de l'effectif
+    SCRIPT ERROR: Invalid access to property or key 'player' on a base object of type 'Dictionary'.
+== capture prolongations au staff (vraie carrière, Effectif > Contrats, 1080p) (code 1)
+not ok 1 - Contrats : case des prolongations au staff dans le vrai jeu
+  name: 'AssertionError'

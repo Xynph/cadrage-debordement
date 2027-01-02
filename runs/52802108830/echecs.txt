@@ -1,0 +1,8 @@
+Suite inconnue : godot-effectif
+== bilan seance (code 1)
+FAIL: Début de carrière : au moins une arrivée sans fil observée (0)
+FAIL: Préparation : au moins un amical montré, dans la semaine ou « à venir » (0)
+not ok 1 - Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+    FAIL: Début de carrière : au moins une arrivée sans fil observée (0)
+    FAIL: Préparation : au moins un amical montré, dans la semaine ou « à venir » (0)
+  name: 'AssertionError'

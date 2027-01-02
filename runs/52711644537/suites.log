@@ -1,0 +1,369 @@
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 30 lettres sur 8 saisons (3.8 par saison), 23 tournures, la plus reprise 2 fois, écart mini 8, 6 expéditeurs, 7 sortes
+  S9 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S9 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S9 · 2 an(s) · debut · Le centre de formation · Théo Jeune1, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 1 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a un an. | Italie.
+  S9 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S9 · 2 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a deux ans, et on en parle encore.
+  S9 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S9 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capd · Il quittait le vestiaire pour rejoindre sa sélection, et il a joué. | Italie, il y a un an.
+  S9 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S9 · 2 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a deux ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 3 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune2. Premier essai, il y a trois ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 1 an(s) · selection · Le président · Une fierté du club · Italie appelait Sacha Cape et le lançait, il y a un an.
+  S9 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S9 · 2 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a deux ans. J’aimerais bien en revoir un comme ça.
+  S9 · 5 an(s) · large · Le président · J’ai retrouvé une feuille de match · 46 pour nous, 7 pour Paris Deux-Rives XV. | Elle date d’il y a cinq ans.
+  S9 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capf en sélection · Premier match avec son pays : Italie.
+  S9 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 2 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a deux ans · Le derby était pour nous, 24-19. | Ça fait toujours du bien d’y repenser.
+  S9 · 3 an(s) · debut · Le service communication · L’album de Théo Jeune4 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a trois ans.
+  S9 · 1 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capg a connu sa première sélection en jouant ici. Il y a un an. | Italie.
+  S9 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S9 · 2 an(s) · derby · Les supporters · Ce derby-là · 24-17 contre La Rochelle Océan XV. | Il y a deux ans, et on en parle encore.
+  S9 · 5 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a cinq ans. Je n’ai toujours pas tout digéré.
+  S9 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Caph · Il quittait le vestiaire pour rejoindre sa sélection, et il a joué. | Italie, il y a un an.
+  S9 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S9 · 3 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune6 · Premier essai, il y a trois ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 1 an(s) · selection · Le président · Une fierté du club · Italie appelait Sacha Capundefined et le lançait, il y a un an.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+dix saisons : 50 moments, 6605 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 554.110612
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 283.426647
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+not ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 2227.109426
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/memoire-longue.cjs:92:1'
+  failureType: 'testCodeFailure'
+  error: 'saison 9 : 30'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/memoire-longue.cjs:114:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 4 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 204.106174
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 5 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 250.321703
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18995.675317
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=24.41 system_s=2.02 wall_s=20.27 cpu_pct=130% max_rss_kb=2032912
+::error file=tests/memoire-longue.cjs::Godot : ECHEC (1), durée 20 s, limite 900s
+::endgroup::
+::group::tests/souvenir-an.cjs
+TAP version 13
+# Subtest: Il y a un an : aucun courrier sans historique
+ok 1 - Il y a un an : aucun courrier sans historique
+  ---
+  duration_ms: 27382.7767
+  type: 'test'
+  ...
+# Subtest: Il y a un an : le bon souvenir, une fois par mois, jamais deux fois le même, lien vers la fiche ou l’Histoire
+ok 2 - Il y a un an : le bon souvenir, une fois par mois, jamais deux fois le même, lien vers la fiche ou l’Histoire
+  ---
+  duration_ms: 28016.72868
+  type: 'test'
+  ...
+# Subtest: Il y a un an : journal d’avant la marque — aucun souvenir, rien d’écrit
+ok 3 - Il y a un an : journal d’avant la marque — aucun souvenir, rien d’écrit
+  ---
+  duration_ms: 27707.044186
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83115.749557
+CD_CPU_PROFILE suite=tests/souvenir-an.cjs user_s=100.26 system_s=4.12 wall_s=83.64 cpu_pct=124% max_rss_kb=3608000
+PASS tests/souvenir-an.cjs (84 s)
+::endgroup::
+::group::tests/defaite-recit.cjs
+TAP version 13
+# Subtest: Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+ok 1 - Données : plusieurs textes par fil, expéditeur nommé, aucune réponse, aucun chiffre caché
+  ---
+  duration_ms: 1.20724
+  type: 'test'
+  ...
+# Subtest: Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+ok 2 - Défaite lourde : un mot du capitaine et un souvenir, une seule fois, rien sur une victoire
+  ---
+  duration_ms: 15266.0471
+  type: 'test'
+  ...
+# Subtest: Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+ok 3 - Le soir même du match : le récit arrive tout de suite (observe), une seule fois, sans doublon le lendemain
+  ---
+  duration_ms: 14606.778516
+  type: 'test'
+  ...
+# Subtest: Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+ok 4 - Au bout du suspense : le jeune resté en jeu écrit ; sans jeune, le capitaine
+  ---
+  duration_ms: 14052.175261
+  type: 'test'
+  ...
+# Subtest: Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+ok 5 - Défaite ordinaire (écart moyen, personne de blessé, pas de série) : aucun récit
+  ---
+  duration_ms: 14729.106268
+  type: 'test'
+  ...
+# Subtest: Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+ok 6 - Joueur blessé dans le match : le service médical écrit, lien vers sa fiche
+  ---
+  duration_ms: 14472.889559
+  type: 'test'
+  ...
+# Subtest: Derby perdu : fil « rival », souvenir à rendre
+ok 7 - Derby perdu : fil « rival », souvenir à rendre
+  ---
+  duration_ms: 15186.030572
+  type: 'test'
+  ...
+# Subtest: Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+ok 8 - Deuxième défaite de suite : fil « série » ; au plus un récit tous les six jours
+  ---
+  duration_ms: 14881.304751
+  type: 'test'
+  ...
+# Subtest: 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+ok 9 - 3e défaite de suite : le point de crise garde la main, le souvenir seul est écrit
+  ---
+  duration_ms: 15470.295278
+  type: 'test'
+  ...
+# Subtest: Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+ok 10 - Boîte du jour déjà pleine : le récit attend le lendemain ; carrière sans limite de courriers, il arrive le jour même
+  ---
+  duration_ms: 14868.641535
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+ok 11 - Sans le marqueur defaiteRecit (ancien journal) : rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 15048.006913
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148590.485138
+CD_CPU_PROFILE suite=tests/defaite-recit.cjs user_s=172.72 system_s=11.78 wall_s=149.06 cpu_pct=123% max_rss_kb=3331688
+PASS tests/defaite-recit.cjs (149 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 108 marques, 2282 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.82 system_s=0.09 wall_s=0.81 cpu_pct=111% max_rss_kb=155120
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/histoire-club.cjs
+TAP version 13
+# Subtest: assemblage : saisons d’avant carrière dans l’ordre, archives, trophées, inconnues à null
+ok 1 - assemblage : saisons d’avant carrière dans l’ordre, archives, trophées, inconnues à null
+  ---
+  duration_ms: 1.967542
+  type: 'test'
+  ...
+# Subtest: saison close avant le passage : ligne terminée, rang compté au meilleur rang
+ok 2 - saison close avant le passage : ligne terminée, rang compté au meilleur rang
+  ---
+  duration_ms: 0.222646
+  type: 'test'
+  ...
+# Subtest: Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture
+ok 3 - Monde : la saison passée garde bilan, capitaine, marqueurs et affluence ; rejeu identique, ligne d’avant sans écriture
+  ---
+  duration_ms: 160890.717299
+  type: 'test'
+  ...
+# Subtest: Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la saison ; sélectionneur sans club ; état abîmé refusé
+ok 4 - Monde : rang inconnu avant le 1er match, champion reconnu, capitaine de la saison ; sélectionneur sans club ; état abîmé refusé
+  ---
+  duration_ms: 16785.541027
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177732.280265
+CD_CPU_PROFILE suite=tests/histoire-club.cjs user_s=208.82 system_s=9.52 wall_s=178.40 cpu_pct=122% max_rss_kb=4208380
+PASS tests/histoire-club.cjs (178 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 205 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 214 s {"creation":19293,"reponses":16151,"controles":5971,"partie":204675}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.710912
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.104826
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 215130.079218
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215357.335425
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=238.27 system_s=19.78 wall_s=215.79 cpu_pct=119% max_rss_kb=3350784
+PASS tests/club-mail.cjs (216 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=204.09 system_s=9.08 wall_s=167.97 cpu_pct=126% max_rss_kb=3825524
+PASS tests/reprise-journal-barrage-japon.cjs (168 s)
+::endgroup::
+::group::tests/godot-souvenir-an.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUVENIR AN : 69 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+ok 1 - Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+  ---
+  duration_ms: 51270.535946
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51274.834658
+CD_CPU_PROFILE suite=tests/godot-souvenir-an.cjs user_s=55.60 system_s=3.73 wall_s=51.45 cpu_pct=115% max_rss_kb=2743256
+PASS tests/godot-souvenir-an.cjs (52 s)
+::endgroup::
+::group::tests/godot-defaite-recit.cjs
+RECIT 425 controles, 0 echec
+RECIT 825 controles, 0 echec
+TAP version 13
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+ok 1 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+  ---
+  duration_ms: 31947.578968
+  type: 'test'
+  ...
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+ok 2 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+  ---
+  duration_ms: 32805.742807
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64761.723603
+CD_CPU_PROFILE suite=tests/godot-defaite-recit.cjs user_s=73.74 system_s=5.90 wall_s=65.25 cpu_pct=122% max_rss_kb=2744240
+PASS tests/godot-defaite-recit.cjs (65 s)
+::endgroup::
+::group::tests/godot-carte-reprise-bureau.cjs
+CARTE-REPRISE lecture du résumé : 1.35 ms
+CARTE-REPRISE-BUREAU : 107 contrôles ; 0 échec(s)
+CARTE-REPRISE-BUREAU vide : visible=true resume={"adversaire_club":{"abbr":"BCV","cash":3600000.0,"color":"#d6d8d9","goal":"Jouer le titre","id":16.0,"name":"Brive Corrèze XV","points":0.0,"presentation":{"abbr":"BCV","base":74.0,"cashMillions":3.6,"city":"Brive-la-Gaillarde","cityImage":"assets/club-atlas/brive-city.webp","color":"#d6d8d9","color2":"#1b1d20","country":"FR","division":"accession","financialBasis":"fictional-game-parameter","goa vide=true
+CARTE-REPRISE-BUREAU : 13 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bande Reprise du Bureau : états normal, plein et vide, 720p à 1440p
+ok 1 - Bande Reprise du Bureau : états normal, plein et vide, 720p à 1440p
+  ---
+  duration_ms: 100778.981527
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100784.244963
+CD_CPU_PROFILE suite=tests/godot-carte-reprise-bureau.cjs user_s=102.30 system_s=12.49 wall_s=100.92 cpu_pct=113% max_rss_kb=2789344
+PASS tests/godot-carte-reprise-bureau.cjs (101 s)
+::endgroup::

@@ -1,0 +1,99 @@
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 111 controles, 26 echecs
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (6)
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 111 controles, 26 echecs
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (6)
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-delegue-composition.cjs:56:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=230.16 system_s=15.54 wall_s=209.82 cpu_pct=117% max_rss_kb=3005440
+::error file=tests/godot-delegue-composition.cjs::Godot : ECHEC (1), durée 210 s, limite 900s
+::endgroup::

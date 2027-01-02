@@ -1,0 +1,10 @@
+g4242 c0 s9 sem. 5, 266 s
+g4242 c0 s9 sem. 10, 488 s
+g4242 c0 s9 sem. 15, 719 s
+g4242 c0 s9 sem. 20, 969 s
+g4242 c0 s9 sem. 25, 1219 s
+g4242 c0 s9 sem. 30, 1478 s
+g4242 c0 s9 sem. 35, 1730 s
+g4242 c0 s9 sem. 40, 1963 s
+g4242 c0 s9 sem. 45, 2177 s
+graine 4242 club 0 saison 9 : 38 min, confiance 100, renvois 1

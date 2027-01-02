@@ -1,0 +1,3 @@
+== vrais courriers (code 1)
+FAIL textes vestiaire 720 ["hors carte : 77"]
+FAIL textes saison-vestiaire 720 ["hors carte : 79"]

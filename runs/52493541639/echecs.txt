@@ -1,0 +1,3 @@
+== suites (11) (code 1)
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6088 pour 6030
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 14 s, limite 900s

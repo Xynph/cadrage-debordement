@@ -1,0 +1,161 @@
+::group::tests/godot-reactivite-tous-ecrans.cjs
+| Écran | 1re ouverture (ms) | 2e ouverture (ms) |
+| --- | ---: | ---: |
+| Effectif | 589 | 536 |
+| Formation | 404 | 292 |
+| Vestiaire | 417 | 288 |
+| Sélections | 452 | 284 |
+| Composition | 327 | 265 |
+| Centre | 290 | 255 |
+| Suivi des jeunes | 276 | 222 |
+| Calendrier | 198 | 157 |
+| Travail du club | 322 | 157 |
+| Fiche joueur | 155 | 156 |
+| Recrutement | 1023 (lecture du moteur comprise) | 156 |
+| Stratégie | 188 | 156 |
+| Bureau | 149 | 150 |
+| Classements | 153 | 121 |
+| Fiche joueur du marché | 119 | 121 |
+| Finances | 241 | 119 |
+| Rivalités | 143 | 118 |
+| Carrière | 245 | 117 |
+| Plan de jeu | 202 | 112 |
+| Match | 281 | 111 |
+| Staff | 121 | 110 |
+| Club | 163 | 109 |
+| Réglages | 644 (lecture du moteur comprise) | 101 |
+| Fiche club | 487 (lecture du moteur comprise) | 93 |
+| Réception | 186 | 78 |
+| Préparation | 88 | 71 |
+| Suivi | 65 | 59 |
+TAP version 13
+# Subtest: Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+ok 1 - Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+  ---
+  duration_ms: 59810.211141
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59814.823466
+CD_CPU_PROFILE suite=tests/godot-reactivite-tous-ecrans.cjs user_s=51.86 system_s=1.75 wall_s=59.84 cpu_pct=89% max_rss_kb=1452048
+PASS tests/godot-reactivite-tous-ecrans.cjs (60 s)
+::endgroup::
+::group::tests/godot-reception-tout-lu.cjs
+TAP version 13
+# Subtest: Réception : Tout marquer comme lu ne touche que les informations
+ok 1 - Réception : Tout marquer comme lu ne touche que les informations
+  ---
+  duration_ms: 37634.646169
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37640.284483
+CD_CPU_PROFILE suite=tests/godot-reception-tout-lu.cjs user_s=45.41 system_s=1.98 wall_s=37.66 cpu_pct=125% max_rss_kb=1834924
+PASS tests/godot-reception-tout-lu.cjs (38 s)
+::endgroup::
+::group::tests/godot-courriers-reponses-apres-match.cjs
+SONDE match 1 trained=true live=false jour=2026-09-19
+SONDE apres-match-1 plan_adverse/rien ok trained=true
+SONDE apres-match-1 rumeur/dementir ok trained=true
+SONDE apres-match-1 arbitre/rien ok trained=true
+SONDE apres-match-1 meteo/rien ok trained=true
+SONDE apres-match-1 analyste/plan ok trained=true
+SONDE apres-match-1 moral_groupe/reunir ok trained=true
+SONDE apres-match-1 seance_adjoint/garder ok trained=true
+SONDE apres-match-1 kine_bilan/programme ok trained=true
+SONDE apres-match-1 pepite/progresser ok trained=true
+SONDE apres-match-1 blessure/progressif ok trained=true
+SONDE match 2 trained=true live=false jour=2026-09-26
+SONDE apres-match-2 arbitre/rien ok trained=true
+SONDE apres-match-2 meteo/rien ok trained=true
+SONDE apres-match-2 entraineur_arrieres/non ok trained=true
+SONDE apres-match-2 analyste/plan ok trained=true
+SONDE apres-match-2 agent/rapport ok trained=true
+SONDE apres-match-2 seance_adjoint/garder ok trained=true
+SONDE apres-match-2 tour_championnats/vestiaire ok trained=true
+SONDE apres-match-2 blessure/progressif ok trained=true
+SONDE apres-match-2 blessure/progressif ok trained=true
+SONDE apres-match-2 bilan_match/plan ok trained=true
+SONDE apres-match-2 article/saluer ok trained=true
+SONDE apres-match-2 retour_blesse/progressif ok trained=true
+SONDE match 3 trained=true live=false jour=2026-10-02
+SONDE apres-match-3 plan_adverse/rien ok trained=true
+SONDE apres-match-3 arbitre/rien ok trained=true
+SONDE apres-match-3 retour_blesse/progressif ok trained=true
+SONDE apres-match-3 meteo/rien ok trained=true
+SONDE apres-match-3 anniversaire/feter ok trained=true
+SONDE apres-match-3 moral_groupe/reunir ok trained=true
+SONDE apres-match-3 analyste/plan ok trained=true
+SONDE apres-match-3 seance_adjoint/garder ok trained=true
+SONDE apres-match-3 blessure/progressif ok trained=true
+SONDE apres-match-3 tour_championnats/vestiaire ok trained=true
+SONDE apres-match-3 bilan_match/plan ok trained=true
+SONDE apres-match-3 commotion_exception/specialiste ok trained=true
+SONDE apres-match-3 affluence/operation ok trained=true
+SONDE apres-match-3 article/saluer ok trained=true
+SONDE match 4 trained=true live=false jour=2026-10-10
+SONDE apres-match-4 plan_adverse/rien ok trained=true
+SONDE apres-match-4 sponsor/objectif ok trained=true
+SONDE apres-match-4 meteo/rien ok trained=true
+SONDE apres-match-4 retour_blesse/progressif ok trained=true
+SONDE apres-match-4 analyste/plan ok trained=true
+SONDE apres-match-4 seance_adjoint/garder ok trained=true
+SONDE apres-match-4 kine_bilan/programme ok trained=true
+SONDE apres-match-4 tour_championnats/vestiaire ok trained=true
+SONDE apres-match-4 bilan_match/plan ok trained=true
+SONDE apres-match-4 article/saluer ok trained=true
+SONDE_FIN 427 controles, 0 echec
+TAP version 13
+# Subtest: Courriers : réponses proposées après un match acceptées par le moteur
+ok 1 - Courriers : réponses proposées après un match acceptées par le moteur
+  ---
+  duration_ms: 290524.75389
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 290530.193953
+CD_CPU_PROFILE suite=tests/godot-courriers-reponses-apres-match.cjs user_s=378.73 system_s=21.93 wall_s=290.55 cpu_pct=137% max_rss_kb=2087480
+PASS tests/godot-courriers-reponses-apres-match.cjs (290 s)
+::endgroup::
+::group::tests/godot-carnet-ecran.cjs
+CARNET ECRAN 160 controles, 0 echec(s)
+TAP version 13
+# Subtest: Mon carnet à deux volets (carrière Monde)
+ok 1 - Mon carnet à deux volets (carrière Monde)
+  ---
+  duration_ms: 49552.486656
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49557.883681
+CD_CPU_PROFILE suite=tests/godot-carnet-ecran.cjs user_s=45.20 system_s=2.54 wall_s=49.58 cpu_pct=96% max_rss_kb=1671040
+PASS tests/godot-carnet-ecran.cjs (50 s)
+::endgroup::

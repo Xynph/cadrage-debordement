@@ -1,0 +1,1504 @@
+{
+ "bras_croises": [],
+ "captures": [],
+ "images": 22467,
+ "images_rejeu_ignorees": 1152,
+ "maul_bustes_tetes": [],
+ "melee_bustes_tetes": [],
+ "pires": [
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:6f4f701b56eaef769087",
+   "b_couche": false,
+   "image": 94,
+   "kind": "reception",
+   "os": "LowerLeg.R/LowerLeg.R",
+   "penetration": 0.096,
+   "phase": "debout",
+   "porteur": "world:champ:0ceea2261906ecd8925c",
+   "t": 27.86
+  },
+  {
+   "a": "world:champ:7f37929a4d436686fbf8",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 103,
+   "kind": "reception",
+   "os": "UpperLeg.L/LowerLeg.R",
+   "penetration": 0.117,
+   "phase": "debout",
+   "porteur": "world:champ:0ceea2261906ecd8925c",
+   "t": 28.16
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 143,
+   "kind": "reception",
+   "os": "UpperArm.R/UpperArm.L",
+   "penetration": 0.099,
+   "phase": "debout",
+   "porteur": "world:champ:0ceea2261906ecd8925c",
+   "t": 29.49
+  },
+  {
+   "a": "world:champ:7a61f3078518fe633645",
+   "a_couche": false,
+   "b": "world:champ:7f37929a4d436686fbf8",
+   "b_couche": false,
+   "image": 149,
+   "kind": "reception",
+   "os": "Torso/UpperArm.R",
+   "penetration": 0.129,
+   "phase": "debout",
+   "porteur": "world:champ:0ceea2261906ecd8925c",
+   "t": 29.69
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 299,
+   "kind": "carry",
+   "os": "LowerLeg.L/LowerLeg.R",
+   "penetration": 0.11,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 30.29
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 305,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.111,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 30.49
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 309,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.11,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 30.63
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 313,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.085,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 30.76
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 330,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.113,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 31.33
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 334,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.097,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 31.46
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 345,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.115,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 31.83
+  },
+  {
+   "a": "world:champ:f8ded3e53121aa71cf5d",
+   "a_couche": false,
+   "b": "world:champ:14c012c31932c42be038",
+   "b_couche": false,
+   "image": 349,
+   "kind": "carry",
+   "os": "UpperArm.L/Head",
+   "penetration": 0.106,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 31.96
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 354,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.087,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 32.13
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 364,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.083,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 32.46
+  },
+  {
+   "a": "world:champ:ebce784b0e7739c33536",
+   "a_couche": false,
+   "b": "world:champ:0ceea2261906ecd8925c",
+   "b_couche": false,
+   "image": 365,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.115,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 32.49
+  },
+  {
+   "a": "world:champ:384fde29bdeb14295e0d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 367,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.101,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 32.56
+  },
+  {
+   "a": "world:champ:ebce784b0e7739c33536",
+   "a_couche": false,
+   "b": "world:champ:0ceea2261906ecd8925c",
+   "b_couche": false,
+   "image": 368,
+   "kind": "carry",
+   "os": "LowerLeg.L/LowerLeg.L",
+   "penetration": 0.094,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 32.59
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 374,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.087,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 32.79
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 384,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.096,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 33.13
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 394,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.084,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 33.46
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 405,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.114,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 33.83
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 416,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.096,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 34.19
+  },
+  {
+   "a": "world:champ:85c2b917d2c4f7e3baeb",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 423,
+   "kind": "carry",
+   "os": "UpperArm.R/Head",
+   "penetration": 0.095,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 34.43
+  },
+  {
+   "a": "world:champ:85c2b917d2c4f7e3baeb",
+   "a_couche": true,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": true,
+   "image": 426,
+   "kind": "carry",
+   "os": "UpperArm.R/UpperArm.R",
+   "penetration": 0.099,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 34.53
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 458,
+   "kind": "carry",
+   "os": "UpperLeg.R/LowerLeg.R",
+   "penetration": 0.117,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 35.59
+  },
+  {
+   "a": "world:champ:db6bfb8df683a617fe52",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 461,
+   "kind": "carry",
+   "os": "LowerArm.R/UpperArm.R",
+   "penetration": 0.094,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 35.69
+  },
+  {
+   "a": "world:champ:db6bfb8df683a617fe52",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 469,
+   "kind": "carry",
+   "os": "Torso/UpperArm.L",
+   "penetration": 0.097,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 35.96
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 475,
+   "kind": "carry",
+   "os": "Abdomen/UpperArm.L",
+   "penetration": 0.093,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.16
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:0a3aaed6a8197f2426b7",
+   "b_couche": false,
+   "image": 476,
+   "kind": "carry",
+   "os": "Abdomen/UpperArm.R",
+   "penetration": 0.085,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.19
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:0a3aaed6a8197f2426b7",
+   "b_couche": false,
+   "image": 477,
+   "kind": "carry",
+   "os": "Head/UpperArm.L",
+   "penetration": 0.125,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.23
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:4070c124df8b3a50b96d",
+   "b_couche": false,
+   "image": 481,
+   "kind": "carry",
+   "os": "LowerLeg.R/LowerLeg.L",
+   "penetration": 0.094,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.36
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 495,
+   "kind": "carry",
+   "os": "UpperArm.R/Head",
+   "penetration": 0.081,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.83
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:4070c124df8b3a50b96d",
+   "b_couche": false,
+   "image": 500,
+   "kind": "carry",
+   "os": "Head/UpperArm.L",
+   "penetration": 0.091,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.99
+  },
+  {
+   "a": "world:champ:db6bfb8df683a617fe52",
+   "a_couche": false,
+   "b": "world:champ:4070c124df8b3a50b96d",
+   "b_couche": false,
+   "image": 500,
+   "kind": "carry",
+   "os": "UpperArm.R/Torso",
+   "penetration": 0.08,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 36.99
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 503,
+   "kind": "carry",
+   "os": "UpperArm.R/Head",
+   "penetration": 0.109,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.09
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 506,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.111,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.19
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 513,
+   "kind": "carry",
+   "os": "LowerLeg.R/LowerLeg.L",
+   "penetration": 0.09,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.43
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 513,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.098,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.43
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 515,
+   "kind": "carry",
+   "os": "LowerArm.R/UpperArm.R",
+   "penetration": 0.083,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.49
+  },
+  {
+   "a": "world:champ:384fde29bdeb14295e0d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 515,
+   "kind": "carry",
+   "os": "UpperArm.R/UpperArm.L",
+   "penetration": 0.119,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.49
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:db6bfb8df683a617fe52",
+   "b_couche": false,
+   "image": 516,
+   "kind": "carry",
+   "os": "LowerLeg.L/LowerLeg.R",
+   "penetration": 0.086,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.53
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 517,
+   "kind": "carry",
+   "os": "UpperLeg.R/LowerLeg.R",
+   "penetration": 0.115,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.56
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 518,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.081,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.59
+  },
+  {
+   "a": "world:champ:384fde29bdeb14295e0d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 523,
+   "kind": "carry",
+   "os": "UpperLeg.R/UpperLeg.L",
+   "penetration": 0.102,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 37.76
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 533,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.115,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 38.09
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 538,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.09,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 38.26
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 549,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.102,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 38.63
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 558,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.1,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 38.93
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 568,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.119,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 39.26
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 578,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.095,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 39.59
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 587,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.105,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 39.89
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 597,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.119,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 40.23
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 606,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.09,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 40.53
+  },
+  {
+   "a": "world:champ:384fde29bdeb14295e0d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 607,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.08,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 40.56
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 616,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.101,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 40.86
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 625,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.094,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 41.16
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 637,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.11,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 41.56
+  },
+  {
+   "a": "world:champ:85c2b917d2c4f7e3baeb",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 641,
+   "kind": "carry",
+   "os": "LowerArm.L/LowerArm.L",
+   "penetration": 0.099,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 41.69
+  },
+  {
+   "a": "world:champ:85c2b917d2c4f7e3baeb",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 644,
+   "kind": "carry",
+   "os": "LowerArm.R/LowerArm.L",
+   "penetration": 0.098,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 41.79
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 645,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.08,
+   "phase": "debout",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 41.83
+  },
+  {
+   "a": "world:champ:85c2b917d2c4f7e3baeb",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 650,
+   "kind": "carry",
+   "os": "UpperArm.R/Head",
+   "penetration": 0.117,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 41.99
+  },
+  {
+   "a": "world:champ:db6bfb8df683a617fe52",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 694,
+   "kind": "carry",
+   "os": "Torso/UpperArm.L",
+   "penetration": 0.094,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 43.46
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:0a3aaed6a8197f2426b7",
+   "b_couche": false,
+   "image": 700,
+   "kind": "carry",
+   "os": "Abdomen/UpperArm.R",
+   "penetration": 0.095,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 43.66
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:0a3aaed6a8197f2426b7",
+   "b_couche": false,
+   "image": 702,
+   "kind": "carry",
+   "os": "LowerLeg.R/UpperLeg.R",
+   "penetration": 0.093,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 43.73
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 704,
+   "kind": "carry",
+   "os": "UpperArm.L/Head",
+   "penetration": 0.118,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 43.79
+  },
+  {
+   "a": "world:champ:4070c124df8b3a50b96d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 709,
+   "kind": "carry",
+   "os": "UpperArm.R/Head",
+   "penetration": 0.081,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 43.96
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 719,
+   "kind": "carry",
+   "os": "UpperArm.R/Head",
+   "penetration": 0.081,
+   "phase": "plaquage",
+   "porteur": "world:champ:85c2b917d2c4f7e3baeb",
+   "t": 44.29
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:4070c124df8b3a50b96d",
+   "b_couche": false,
+   "image": 726,
+   "kind": "carry",
+   "os": "Head/UpperArm.L",
+   "penetration": 0.089,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.53
+  },
+  {
+   "a": "world:champ:f8ded3e53121aa71cf5d",
+   "a_couche": false,
+   "b": "world:champ:4070c124df8b3a50b96d",
+   "b_couche": false,
+   "image": 729,
+   "kind": "carry",
+   "os": "LowerLeg.L/UpperLeg.R",
+   "penetration": 0.097,
+   "phase": "plaquage",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.63
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:4070c124df8b3a50b96d",
+   "b_couche": false,
+   "image": 732,
+   "kind": "carry",
+   "os": "LowerLeg.R/LowerLeg.L",
+   "penetration": 0.112,
+   "phase": "ruck_sol",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.73
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 734,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.104,
+   "phase": "debout",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.79
+  },
+  {
+   "a": "world:champ:384fde29bdeb14295e0d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 735,
+   "kind": "carry",
+   "os": "LowerArm.R/LowerArm.L",
+   "penetration": 0.097,
+   "phase": "plaquage",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.83
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 740,
+   "kind": "carry",
+   "os": "LowerArm.R/UpperArm.R",
+   "penetration": 0.102,
+   "phase": "plaquage",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.99
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 740,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.117,
+   "phase": "debout",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 44.99
+  },
+  {
+   "a": "world:champ:2e5d179e96f9a6a2b1f6",
+   "a_couche": false,
+   "b": "world:champ:db6bfb8df683a617fe52",
+   "b_couche": false,
+   "image": 742,
+   "kind": "carry",
+   "os": "LowerLeg.L/LowerLeg.R",
+   "penetration": 0.092,
+   "phase": "debout",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 45.06
+  },
+  {
+   "a": "world:champ:0a3aaed6a8197f2426b7",
+   "a_couche": false,
+   "b": "world:champ:384fde29bdeb14295e0d",
+   "b_couche": false,
+   "image": 742,
+   "kind": "carry",
+   "os": "UpperArm.R/UpperArm.L",
+   "penetration": 0.086,
+   "phase": "plaquage",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 45.06
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 744,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.087,
+   "phase": "debout",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 45.13
+  },
+  {
+   "a": "world:champ:f8ded3e53121aa71cf5d",
+   "a_couche": false,
+   "b": "world:champ:85c2b917d2c4f7e3baeb",
+   "b_couche": true,
+   "image": 748,
+   "kind": "carry",
+   "os": "LowerLeg.R/LowerLeg.L",
+   "penetration": 0.092,
+   "phase": "plaquage",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 45.26
+  },
+  {
+   "a": "world:champ:384fde29bdeb14295e0d",
+   "a_couche": false,
+   "b": "world:champ:970c4ea303adc532baab",
+   "b_couche": false,
+   "image": 751,
+   "kind": "carry",
+   "os": "LowerLeg.R/LowerLeg.L",
+   "penetration": 0.11,
+   "phase": "plaquage",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 45.36
+  },
+  {
+   "a": "world:champ:7c8b8a958fb0522bb063",
+   "a_couche": false,
+   "b": "world:champ:c6871ef632cfc151e5c9",
+   "b_couche": false,
+   "image": 761,
+   "kind": "carry",
+   "os": "UpperArm.L/UpperArm.R",
+   "penetration": 0.115,
+   "phase": "debout",
+   "porteur": "world:champ:f8ded3e53121aa71cf5d",
+   "t": 45.69
+  }
+ ],
+ "resume": {
+  "debout": {
+   "couples_franc": 4272,
+   "couples_franc_tronc_tete": 2,
+   "couples_images_proches": 227773,
+   "couples_leger": 5887,
+   "episodes_franc": 964,
+   "episodes_leger": 955,
+   "images_franc": 3197,
+   "membres": {
+    "bras_bras": {
+     "au_dela_4_cm": 5605,
+     "couples": 2963,
+     "episodes": 531,
+     "images": 2567,
+     "max_m": 0.12,
+     "moyenne_m": 0.103
+    },
+    "bras_corps": {
+     "au_dela_4_cm": 1319,
+     "couples": 39,
+     "episodes": 27,
+     "images": 26,
+     "max_m": 0.198,
+     "moyenne_m": 0.105
+    },
+    "epaule": {
+     "au_dela_4_cm": 436,
+     "couples": 436,
+     "episodes": 169,
+     "images": 404,
+     "max_m": 0.164,
+     "moyenne_m": 0.104
+    },
+    "jambes": {
+     "au_dela_4_cm": 2212,
+     "couples": 891,
+     "episodes": 342,
+     "images": 538,
+     "max_m": 0.196,
+     "moyenne_m": 0.103
+    },
+    "tronc_tete": {
+     "au_dela_4_cm": 10,
+     "couples": 2,
+     "episodes": 2,
+     "images": 2,
+     "max_m": 0.2,
+     "moyenne_m": 0.147
+    }
+   },
+   "os": [
+    [
+     "UpperArm.R/UpperArm.L",
+     1196
+    ],
+    [
+     "UpperArm.L/UpperArm.R",
+     828
+    ],
+    [
+     "LowerArm.R/LowerArm.L",
+     549
+    ],
+    [
+     "LowerLeg.R/LowerLeg.L",
+     238
+    ],
+    [
+     "LowerLeg.R/LowerLeg.R",
+     187
+    ],
+    [
+     "LowerLeg.L/LowerLeg.L",
+     126
+    ]
+   ],
+   "os_tronc_tete": [
+    [
+     "Torso/Head",
+     1
+    ],
+    [
+     "Torso/Torso",
+     1
+    ]
+   ],
+   "penetration_max_m": 0.2,
+   "penetration_moyenne_m": 0.103,
+   "tronc_tete_max_m": 0.2
+  },
+  "maul": {
+   "couples_franc": 0,
+   "couples_franc_tronc_tete": 0,
+   "couples_images_proches": 0,
+   "couples_leger": 0,
+   "episodes_franc": 0,
+   "episodes_leger": 0,
+   "images_franc": 0,
+   "membres": {
+    "bras_bras": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "bras_corps": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "epaule": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "jambes": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "tronc_tete": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    }
+   },
+   "os": [],
+   "os_tronc_tete": [],
+   "penetration_max_m": 0.0,
+   "penetration_moyenne_m": 0.0,
+   "tronc_tete_max_m": 0.0
+  },
+  "melee": {
+   "couples_franc": 0,
+   "couples_franc_tronc_tete": 0,
+   "couples_images_proches": 0,
+   "couples_leger": 0,
+   "episodes_franc": 0,
+   "episodes_leger": 0,
+   "images_franc": 0,
+   "membres": {
+    "bras_bras": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "bras_corps": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "epaule": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "jambes": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "tronc_tete": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    }
+   },
+   "os": [],
+   "os_tronc_tete": [],
+   "penetration_max_m": 0.0,
+   "penetration_moyenne_m": 0.0,
+   "tronc_tete_max_m": 0.0
+  },
+  "plaquage": {
+   "couples_franc": 608,
+   "couples_franc_tronc_tete": 4,
+   "couples_images_proches": 17281,
+   "couples_leger": 902,
+   "episodes_franc": 180,
+   "episodes_leger": 210,
+   "images_franc": 549,
+   "membres": {
+    "bras_bras": {
+     "au_dela_4_cm": 226,
+     "couples": 72,
+     "episodes": 55,
+     "images": 72,
+     "max_m": 0.119,
+     "moyenne_m": 0.095
+    },
+    "bras_corps": {
+     "au_dela_4_cm": 719,
+     "couples": 143,
+     "episodes": 23,
+     "images": 143,
+     "max_m": 0.158,
+     "moyenne_m": 0.094
+    },
+    "epaule": {
+     "au_dela_4_cm": 287,
+     "couples": 287,
+     "episodes": 89,
+     "images": 267,
+     "max_m": 0.167,
+     "moyenne_m": 0.102
+    },
+    "jambes": {
+     "au_dela_4_cm": 307,
+     "couples": 129,
+     "episodes": 35,
+     "images": 128,
+     "max_m": 0.185,
+     "moyenne_m": 0.109
+    },
+    "tronc_tete": {
+     "au_dela_4_cm": 11,
+     "couples": 4,
+     "episodes": 3,
+     "images": 4,
+     "max_m": 0.169,
+     "moyenne_m": 0.109
+    }
+   },
+   "os": [
+    [
+     "LowerArm.L/LowerLeg.R",
+     96
+    ],
+    [
+     "UpperArm.R/Head",
+     65
+    ],
+    [
+     "Abdomen/UpperArm.L",
+     36
+    ],
+    [
+     "LowerLeg.R/UpperLeg.R",
+     29
+    ],
+    [
+     "UpperArm.L/Torso",
+     27
+    ],
+    [
+     "UpperArm.L/Head",
+     27
+    ]
+   ],
+   "os_tronc_tete": [
+    [
+     "Torso/Head",
+     3
+    ],
+    [
+     "Abdomen/Torso",
+     1
+    ]
+   ],
+   "penetration_max_m": 0.185,
+   "penetration_moyenne_m": 0.101,
+   "tronc_tete_max_m": 0.169
+  },
+  "ruck_sol": {
+   "couples_franc": 187,
+   "couples_franc_tronc_tete": 0,
+   "couples_images_proches": 13629,
+   "couples_leger": 436,
+   "episodes_franc": 77,
+   "episodes_leger": 120,
+   "images_franc": 166,
+   "membres": {
+    "bras_bras": {
+     "au_dela_4_cm": 36,
+     "couples": 9,
+     "episodes": 9,
+     "images": 9,
+     "max_m": 0.12,
+     "moyenne_m": 0.104
+    },
+    "bras_corps": {
+     "au_dela_4_cm": 271,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.079,
+     "moyenne_m": 0.0
+    },
+    "epaule": {
+     "au_dela_4_cm": 68,
+     "couples": 68,
+     "episodes": 35,
+     "images": 67,
+     "max_m": 0.15,
+     "moyenne_m": 0.099
+    },
+    "jambes": {
+     "au_dela_4_cm": 229,
+     "couples": 112,
+     "episodes": 38,
+     "images": 106,
+     "max_m": 0.138,
+     "moyenne_m": 0.099
+    },
+    "tronc_tete": {
+     "au_dela_4_cm": 2,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.049,
+     "moyenne_m": 0.0
+    }
+   },
+   "os": [
+    [
+     "LowerLeg.R/LowerLeg.L",
+     55
+    ],
+    [
+     "UpperLeg.R/LowerLeg.L",
+     29
+    ],
+    [
+     "Torso/UpperArm.R",
+     16
+    ],
+    [
+     "Head/UpperArm.L",
+     13
+    ],
+    [
+     "Abdomen/UpperArm.R",
+     9
+    ],
+    [
+     "Torso/UpperArm.L",
+     7
+    ]
+   ],
+   "os_tronc_tete": [],
+   "penetration_max_m": 0.15,
+   "penetration_moyenne_m": 0.099,
+   "tronc_tete_max_m": 0.0
+  },
+  "touche": {
+   "couples_franc": 3,
+   "couples_franc_tronc_tete": 0,
+   "couples_images_proches": 37383,
+   "couples_leger": 5,
+   "episodes_franc": 2,
+   "episodes_leger": 4,
+   "images_franc": 3,
+   "membres": {
+    "bras_bras": {
+     "au_dela_4_cm": 4,
+     "couples": 2,
+     "episodes": 1,
+     "images": 2,
+     "max_m": 0.116,
+     "moyenne_m": 0.105
+    },
+    "bras_corps": {
+     "au_dela_4_cm": 3,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.068,
+     "moyenne_m": 0.0
+    },
+    "epaule": {
+     "au_dela_4_cm": 1,
+     "couples": 1,
+     "episodes": 1,
+     "images": 1,
+     "max_m": 0.084,
+     "moyenne_m": 0.084
+    },
+    "jambes": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    },
+    "tronc_tete": {
+     "au_dela_4_cm": 0,
+     "couples": 0,
+     "episodes": 0,
+     "images": 0,
+     "max_m": 0.0,
+     "moyenne_m": 0.0
+    }
+   },
+   "os": [
+    [
+     "UpperArm.R/UpperArm.L",
+     2
+    ],
+    [
+     "UpperArm.R/Torso",
+     1
+    ]
+   ],
+   "os_tronc_tete": [],
+   "penetration_max_m": 0.116,
+   "penetration_moyenne_m": 0.098,
+   "tronc_tete_max_m": 0.0
+  }
+ },
+ "seuil_franc_m": 0.08,
+ "seuil_leger_m": 0.03,
+ "sortie_n8": {
+  "couples_franc": 0,
+  "couples_franc_en_course": 0,
+  "couples_franc_tronc_tete": 0,
+  "en_course_max_m": 0.0,
+  "episodes_franc": 0,
+  "images": 0,
+  "os": {},
+  "penetration_max_m": 0.0,
+  "pires": [],
+  "sorties": 0
+ }
+}

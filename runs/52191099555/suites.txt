@@ -1,0 +1,6 @@
+tests/vraies-decisions.cjs
+tests/delegue-composition-staff.cjs
+tests/dilemmes-carriere.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/opposition.cjs
+tests/match-consignes-direct.cjs

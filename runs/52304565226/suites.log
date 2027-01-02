@@ -1,0 +1,54 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 71840.044248
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CREATION_DA {"checks":550,"failures":["Dossier chargé defi · (1920, 1080) : palmarès en lignes"]}
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    
+    + actual - expected
+    
+    + [
+    +   'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71846.262554
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=52.55 system_s=2.53 wall_s=71.90 cpu_pct=76% max_rss_kb=1448792
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 72 s, limite 900s
+::endgroup::
+::group::tests/defis-depart.cjs
+douceur : Montpellier Garrigues XV (Top 6, Abordable), Oyonnax Haut-Bugey XV (Top 6, Abordable)
+defis-depart : ok (douceur:2, promu:2, nationale:3, petit-budget:3, geant:3)
+CD_CPU_PROFILE suite=tests/defis-depart.cjs user_s=24.08 system_s=1.47 wall_s=20.03 cpu_pct=127% max_rss_kb=1852744
+PASS tests/defis-depart.cjs (20 s)
+::endgroup::

@@ -1,0 +1,9 @@
+tests/marche-ia-renouvellement-sans-pret.cjs
+tests/masse-clubs-geres.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/marche-occasions.cjs
+tests/club-directions-pack-renvoi.cjs
+tests/prets-pros-carriere.cjs
+tests/blocages-carriere.cjs

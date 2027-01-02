@@ -1,0 +1,9 @@
+tests/fenetre-promu.cjs
+tests/budget-salaires-saison.cjs
+tests/budget-salaires.cjs
+tests/journal-marques.cjs
+tests/courrier-classe.cjs
+tests/responsabilites.cjs
+tests/godot-fenetre-promu.cjs
+tests/godot-salaires-saison.cjs
+tests/godot-nego-donnant.cjs

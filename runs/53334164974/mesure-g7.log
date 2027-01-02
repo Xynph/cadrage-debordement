@@ -1,0 +1,94 @@
+sans 1 ["2026-07-14",4,1,7471] 25 s
+avec 1 ["2026-07-14",4,1,7529] 25 s
+sans 31 ["2026-08-13",12,1,17650] 58 s
+avec 31 ["2026-08-13",1,1,1988] 59 s
+sans 61 ["2026-09-10",56,1,40695] 164 s
+avec 61 ["2026-09-10",37,0,22643] 164 s
+sans 91 ["2026-10-07",110,3,65168] 311 s
+avec 91 ["2026-10-07",26,2,20838] 311 s
+sans 121 ["2026-11-02",172,3,95581] 475 s
+avec 121 ["2026-11-02",41,0,31540] 477 s
+sans 151 ["2026-11-29",172,3,96711] 627 s
+avec 151 ["2026-11-29",27,0,27965] 629 s
+sans 181 ["2026-12-26",172,4,99696] 791 s
+avec 181 ["2026-12-26",45,0,40320] 795 s
+sans 211 ["2027-01-22",172,4,103838] 975 s
+avec 211 ["2027-01-22",41,0,41521] 977 s
+sans 241 ["2027-02-19",172,4,108702] 1164 s
+avec 241 ["2027-02-19",37,0,41363] 1165 s
+avec 271 ["2027-03-18",36,2,39200] 1368 s
+sans 271 ["2027-03-18",172,6,111669] 1369 s
+avec 301 ["2027-04-14",48,0,45332] 1572 s
+sans 301 ["2027-04-14",172,6,110074] 1574 s
+avec 331 ["2027-05-11",33,0,40452] 1780 s
+sans 331 ["2027-05-11",172,6,106346] 1783 s
+avec 361 ["2027-06-09",20,0,36298] 1952 s
+sans 361 ["2027-06-09",172,6,109031] 1961 s
+avec 387 ["2027-07-05",15,0,30740] 2086 s
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: next_season : Termine les journées de l’intersaison avant de changer de saison.
+
+false !== true
+
+    at Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/mesure-courrier-14j.cjs:15:98)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+sans 387 ["2027-07-05",172,6,107263] 2095 s
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: next_season : Termine les journées de l’intersaison avant de changer de saison.
+
+false !== true
+
+    at Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/mesure-courrier-14j.cjs:15:98)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+lettres 661 661 identiques
+2026-07-14 identique (118) ["2026-07-14",4,1,7529] ["2026-07-14",4,1,7471]
+2026-08-13 identique (117) ["2026-08-13",1,1,1988] ["2026-08-13",12,1,17650]
+2026-09-10 identique (137) ["2026-09-10",37,0,22643] ["2026-09-10",56,1,40695]
+2026-10-07 identique (139) ["2026-10-07",26,2,20838] ["2026-10-07",110,3,65168]
+2026-11-02 identique (140) ["2026-11-02",41,0,31540] ["2026-11-02",172,3,95581]
+2026-11-29 identique (139) ["2026-11-29",27,0,27965] ["2026-11-29",172,3,96711]
+2026-12-26 identique (141) ["2026-12-26",45,0,40320] ["2026-12-26",172,4,99696]
+2027-01-22 identique (141) ["2027-01-22",41,0,41521] ["2027-01-22",172,4,103838]
+2027-02-19 identique (141) ["2027-02-19",37,0,41363] ["2027-02-19",172,4,108702]
+2027-03-18 identique (142) ["2027-03-18",36,2,39200] ["2027-03-18",172,6,111669]
+2027-04-14 identique (142) ["2027-04-14",48,0,45332] ["2027-04-14",172,6,110074]
+2027-05-11 identique (144) ["2027-05-11",33,0,40452] ["2027-05-11",172,6,106346]
+2027-06-09 identique (143) ["2027-06-09",20,0,36298] ["2027-06-09",172,6,109031]

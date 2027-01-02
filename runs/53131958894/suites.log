@@ -1,0 +1,544 @@
+::group::tests/attributs-manager-neutre.cjs
+TAP version 13
+# Subtest: dix partout = sans attributs, au bit près ; vingt partout = une autre carrière
+ok 1 - dix partout = sans attributs, au bit près ; vingt partout = une autre carrière
+  ---
+  duration_ms: 162363.819173
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162370.938635
+CD_CPU_PROFILE suite=tests/attributs-manager-neutre.cjs user_s=195.20 system_s=5.82 wall_s=163.02 cpu_pct=123% max_rss_kb=2986648
+PASS tests/attributs-manager-neutre.cjs (163 s)
+::endgroup::
+::group::tests/attributs-manager.cjs
+TAP version 13
+# Subtest: réglages : la grille commune, dix-sept attributs avec un effet et une raison, deux sans ; copie de l’écran identique
+ok 1 - réglages : la grille commune, dix-sept attributs avec un effet et une raison, deux sans ; copie de l’écran identique
+  ---
+  duration_ms: 0.986612
+  type: 'test'
+  ...
+# Subtest: départ : même total pour tous les passés, postes, rugbys et caractères ; seul le diplôme le change ; rien du genre
+ok 2 - départ : même total pour tous les passés, postes, rugbys et caractères ; seul le diplôme le change ; rien du genre
+  ---
+  duration_ms: 98.101855
+  type: 'test'
+  ...
+# Subtest: chaque attribut agit dans les deux sens, borné ; à dix, exactement comme sans la règle
+ok 3 - chaque attribut agit dans les deux sens, borné ; à dix, exactement comme sans la règle
+  ---
+  duration_ms: 6830.619435
+  type: 'test'
+  ...
+# Subtest: à dix partout : agents, avis, fourchettes, réactions identiques à une carrière sans attributs
+ok 4 - à dix partout : agents, avis, fourchettes, réactions identiques à une carrière sans attributs
+  ---
+  duration_ms: 338.583822
+  type: 'test'
+  ...
+# Subtest: progression : des actes vrais, une raison, trois hausses par saison, plafond du diplôme, jamais de baisse
+ok 5 - progression : des actes vrais, une raison, trois hausses par saison, plafond du diplôme, jamais de baisse
+  ---
+  duration_ms: 184.382372
+  type: 'test'
+  ...
+# Subtest: diplôme obtenu : sept points, une lettre, plafond relevé ; le bonus d’entraînement ne compte pas deux fois
+ok 6 - diplôme obtenu : sept points, une lettre, plafond relevé ; le bonus d’entraînement ne compte pas deux fois
+  ---
+  duration_ms: 88.494774
+  type: 'test'
+  ...
+# Subtest: fiche : l’effet écrit suit la valeur, 19 valeurs montrées ; sans la règle, rien
+ok 7 - fiche : l’effet écrit suit la valeur, 19 valeurs montrées ; sans la règle, rien
+  ---
+  duration_ms: 178.26907
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7872.289232
+CD_CPU_PROFILE suite=tests/attributs-manager.cjs user_s=25.45 system_s=2.07 wall_s=20.52 cpu_pct=134% max_rss_kb=2630268
+PASS tests/attributs-manager.cjs (21 s)
+::endgroup::
+::group::tests/attributs-reprise.cjs
+TAP version 13
+# Subtest: attributs : réouverture, rejeu et carrière d’avant
+ok 1 - attributs : réouverture, rejeu et carrière d’avant
+  ---
+  duration_ms: 59358.725472
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59365.208929
+CD_CPU_PROFILE suite=tests/attributs-reprise.cjs user_s=70.39 system_s=4.97 wall_s=59.95 cpu_pct=125% max_rss_kb=3151412
+PASS tests/attributs-reprise.cjs (60 s)
+::endgroup::
+::group::tests/attributs-staff.cjs
+TAP version 13
+# Subtest: grille : 19 attributs, une importance par fonction, quatre groupes
+ok 1 - grille : 19 attributs, une importance par fonction, quatre groupes
+  ---
+  duration_ms: 1.362243
+  type: 'test'
+  ...
+# Subtest: écran et moteur : même grille, même ordre, même importance
+ok 2 - écran et moteur : même grille, même ordre, même importance
+  ---
+  duration_ms: 0.911871
+  type: 'test'
+  ...
+# Subtest: valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques
+ok 3 - valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques
+  ---
+  duration_ms: 9.014328
+  type: 'test'
+  ...
+# Subtest: effets existants : un staff moyen rend son niveau, écart borné à 4
+ok 4 - effets existants : un staff moyen rend son niveau, écart borné à 4
+  ---
+  duration_ms: 6.559758
+  type: 'test'
+  ...
+# Subtest: l'âge change le profil, jamais la moyenne du métier
+ok 5 - l'âge change le profil, jamais la moyenne du métier
+  ---
+  duration_ms: 1.537801
+  type: 'test'
+  ...
+# Subtest: entraîneurs en place : ±3 % au plus, neutre en moyenne dans le Monde, sans avantage de grandeur
+ok 6 - entraîneurs en place : ±3 % au plus, neutre en moyenne dans le Monde, sans avantage de grandeur
+  ---
+  duration_ms: 26.513677
+  type: 'test'
+  ...
+# Subtest: un meilleur entraîneur des avants fait mieux travailler les avants, pas les arrières autant
+ok 7 - un meilleur entraîneur des avants fait mieux travailler les avants, pas les arrières autant
+  ---
+  duration_ms: 182.766662
+  type: 'test'
+  ...
+# Subtest: séance : la progression suit le facteur, club par club
+ok 8 - séance : la progression suit le facteur, club par club
+  ---
+  duration_ms: 1.84241
+  type: 'test'
+  ...
+# Subtest: nouveau venu : son écart compte à moitié, de 2 à 8 semaines
+ok 9 - nouveau venu : son écart compte à moitié, de 2 à 8 semaines
+  ---
+  duration_ms: 0.88343
+  type: 'test'
+  ...
+# Subtest: écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs
+ok 10 - écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs
+  ---
+  duration_ms: 559.255789
+  type: 'test'
+  ...
+# Subtest: sans la règle : niveau et facteurs d’avant, rien à l’écran
+ok 11 - sans la règle : niveau et facteurs d’avant, rien à l’écran
+  ---
+  duration_ms: 117.064758
+  type: 'test'
+  ...
+# Subtest: centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant
+ok 12 - centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant
+  ---
+  duration_ms: 118.229201
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1258.204568
+CD_CPU_PROFILE suite=tests/attributs-staff.cjs user_s=17.18 system_s=0.86 wall_s=14.27 cpu_pct=126% max_rss_kb=1089020
+PASS tests/attributs-staff.cjs (14 s)
+::endgroup::
+::group::tests/godot-attributs-staff.cjs
+ATTRIBUTS {"failures":[]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 45719.0292
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45724.7815
+CD_CPU_PROFILE suite=tests/godot-attributs-staff.cjs user_s=85.44 system_s=4.58 wall_s=45.75 cpu_pct=196% max_rss_kb=1851844
+PASS tests/godot-attributs-staff.cjs (46 s)
+::endgroup::
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 51335.965912
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 17251.677763
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 14996.474385
+  type: 'test'
+  ...
+# Subtest: Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+ok 4 - Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+  ---
+  duration_ms: 11855.083107
+  type: 'test'
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 5 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 20813.817613
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 6 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 30434.446301
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146698.515867
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=171.78 system_s=10.86 wall_s=147.36 cpu_pct=123% max_rss_kb=3833688
+PASS tests/jeunes-avant-renforts.cjs (147 s)
+::endgroup::
+::group::tests/diplomes-manager.cjs
+TAP version 13
+# Subtest: accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+ok 1 - accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+  ---
+  duration_ms: 88.148203
+  type: 'test'
+  ...
+# Subtest: refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+ok 2 - refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+  ---
+  duration_ms: 381.107466
+  type: 'test'
+  ...
+# Subtest: blocages dits : arrivée récente, diplôme maximum, demande invalide
+ok 3 - blocages dits : arrivée récente, diplôme maximum, demande invalide
+  ---
+  duration_ms: 352.863193
+  type: 'test'
+  ...
+# Subtest: cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+ok 4 - cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+  ---
+  duration_ms: 1197.792753
+  type: 'test'
+  ...
+# Subtest: partir tout en haut se paie, y monter non
+ok 5 - partir tout en haut se paie, y monter non
+  ---
+  duration_ms: 184.970893
+  type: 'test'
+  ...
+# Subtest: sans la règle : rien
+ok 6 - sans la règle : rien
+  ---
+  duration_ms: 102.310102
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2460.024209
+CD_CPU_PROFILE suite=tests/diplomes-manager.cjs user_s=18.61 system_s=1.17 wall_s=15.11 cpu_pct=130% max_rss_kb=1306552
+PASS tests/diplomes-manager.cjs (15 s)
+::endgroup::
+::group::tests/passe-manager.cjs
+TAP version 13
+# Subtest: sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+ok 1 - sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+  ---
+  duration_ms: 271.636342
+  type: 'test'
+  ...
+# Subtest: causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+ok 2 - causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+  ---
+  duration_ms: 1375.348271
+  type: 'test'
+  ...
+# Subtest: international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+ok 3 - international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+  ---
+  duration_ms: 376.077284
+  type: 'test'
+  ...
+# Subtest: rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+ok 4 - rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+  ---
+  duration_ms: 294.011138
+  type: 'test'
+  ...
+# Subtest: pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+ok 5 - pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+  ---
+  duration_ms: 98.965768
+  type: 'test'
+  ...
+# Subtest: première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+ok 6 - première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+  ---
+  duration_ms: 2465.729912
+  type: 'test'
+  ...
+# Subtest: entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+ok 7 - entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+  ---
+  duration_ms: 535.382555
+  type: 'test'
+  ...
+# Subtest: préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+ok 8 - préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+  ---
+  duration_ms: 312.702688
+  type: 'test'
+  ...
+# Subtest: poste : le premier rapport sur un joueur du poste suffit
+ok 9 - poste : le premier rapport sur un joueur du poste suffit
+  ---
+  duration_ms: 420.462182
+  type: 'test'
+  ...
+# Subtest: presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+ok 10 - presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+  ---
+  duration_ms: 532.718993
+  type: 'test'
+  ...
+# Subtest: matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+ok 11 - matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+  ---
+  duration_ms: 103.428394
+  type: 'test'
+  ...
+# Subtest: veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+ok 12 - veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+  ---
+  duration_ms: 212.225072
+  type: 'test'
+  ...
+# Subtest: genre et nationalité ne changent aucun effet
+ok 13 - genre et nationalité ne changent aucun effet
+  ---
+  duration_ms: 709.686664
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7860.867248
+CD_CPU_PROFILE suite=tests/passe-manager.cjs user_s=26.13 system_s=2.04 wall_s=20.82 cpu_pct=135% max_rss_kb=2705136
+PASS tests/passe-manager.cjs (21 s)
+::endgroup::
+::group::tests/godot-carriere-fiche.cjs
+Contrôles : 3004
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 55546.656466
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55552.409037
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=59.05 system_s=2.92 wall_s=55.58 cpu_pct=111% max_rss_kb=1863208
+PASS tests/godot-carriere-fiche.cjs (56 s)
+::endgroup::
+::group::tests/godot-creation-passe.cjs
+TAP version 13
+# Subtest: Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+ok 1 - Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+  ---
+  duration_ms: 14894.247908
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14900.002724
+CD_CPU_PROFILE suite=tests/godot-creation-passe.cjs user_s=16.55 system_s=1.27 wall_s=14.92 cpu_pct=119% max_rss_kb=624308
+PASS tests/godot-creation-passe.cjs (14 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 47012.573702
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47018.33754
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=63.86 system_s=3.40 wall_s=47.04 cpu_pct=142% max_rss_kb=1440996
+PASS tests/godot-creation-identite.cjs (48 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 73915.691926
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73921.523586
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=56.24 system_s=2.69 wall_s=73.95 cpu_pct=79% max_rss_kb=1563132
+PASS tests/godot-creation-da.cjs (73 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.681219
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 10279.451227
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 9772.607118
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 35327.617993
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69143.273346
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=85.49 system_s=6.26 wall_s=69.64 cpu_pct=131% max_rss_kb=2353016
+PASS tests/sauvegarde-journal-monde.cjs (70 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 64280.12159
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64299.118268
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=73.81 system_s=6.12 wall_s=65.13 cpu_pct=122% max_rss_kb=3309580
+PASS tests/effets-simules-rejeu-main.cjs (65 s)
+::endgroup::

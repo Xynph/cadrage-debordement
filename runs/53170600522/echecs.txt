@@ -1,0 +1,16 @@
+== suites (13) (code 1)
+not ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  name: 'AssertionError'
+::error file=tests/native-player-knowledge-worker.cjs::Godot : ECHEC (1), durée 113 s, limite 900s
+FAIL: Phrase cliquable « Fais-le observer… »
+not ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+    FAIL: Phrase cliquable « Fais-le observer… »
+  name: 'AssertionError'
+::error file=tests/godot-fiche-joueur.cjs::Godot : ECHEC (1), durée 41 s, limite 900s
+    not ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+        FAIL: Qualités masquées avant la première observation
+      name: 'AssertionError'
+not ok 1 - Rapport du recruteur
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/godot-rapport-recruteur.cjs::Godot : ECHEC (1), durée 225 s, limite 900s
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre

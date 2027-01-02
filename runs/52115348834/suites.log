@@ -1,0 +1,469 @@
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 42 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.d5SoyNWWKd/suite.BjEmHo/oval-international-ui-xYBaGv
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 34220.26769
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34227.779872
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=32.76 system_s=2.10 wall_s=34.27 cpu_pct=101% max_rss_kb=1198516
+PASS tests/godot-international-reception.cjs (35 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 62 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.d5SoyNWWKd/suite.AUUytE/oval-rencontres-ui-20aeEQ
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 33566.001202
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33573.359994
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=32.51 system_s=2.11 wall_s=33.60 cpu_pct=103% max_rss_kb=1196120
+PASS tests/godot-selections-rencontres.cjs (33 s)
+::endgroup::
+::group::tests/godot-selections-robustesse.cjs
+TAP version 13
+# Subtest: Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+ok 1 - Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+  ---
+  duration_ms: 52790.963639
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52798.762108
+CD_CPU_PROFILE suite=tests/godot-selections-robustesse.cjs user_s=61.74 system_s=2.89 wall_s=52.83 cpu_pct=122% max_rss_kb=1756044
+PASS tests/godot-selections-robustesse.cjs (53 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 326 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 184244.578077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184252.269523
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=218.78 system_s=9.66 wall_s=184.28 cpu_pct=123% max_rss_kb=1875472
+PASS tests/godot-selections-groupe.cjs (185 s)
+::endgroup::
+::group::tests/godot-convocations-groupees.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVOCATIONS_GROUPEES {"checks":516,"failures":[]}
+TAP version 13
+# Subtest: Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+ok 1 - Sélections : convocations groupées par sélection, compte juste, page fixe, frise lisible à 1280
+  ---
+  duration_ms: 38034.308647
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38041.830849
+CD_CPU_PROFILE suite=tests/godot-convocations-groupees.cjs user_s=37.81 system_s=2.48 wall_s=38.07 cpu_pct=105% max_rss_kb=1473368
+PASS tests/godot-convocations-groupees.cjs (38 s)
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 65127.385503
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65134.813818
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=73.32 system_s=4.72 wall_s=65.17 cpu_pct=119% max_rss_kb=1858092
+PASS tests/godot-agenda-calendrier.cjs (65 s)
+::endgroup::
+::group::tests/godot-nation-xv-clics.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATION_XV_CLICS 43 controles, 0 echec
+TAP version 13
+# Subtest: sélectionneur seul : les 15 maillots ouvrent la fiche du joueur, même ceux de l’effectif du club
+ok 1 - sélectionneur seul : les 15 maillots ouvrent la fiche du joueur, même ceux de l’effectif du club
+  ---
+  duration_ms: 44590.288084
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44597.849289
+CD_CPU_PROFILE suite=tests/godot-nation-xv-clics.cjs user_s=47.80 system_s=2.69 wall_s=44.63 cpu_pct=113% max_rss_kb=1465964
+PASS tests/godot-nation-xv-clics.cjs (44 s)
+::endgroup::
+::group::tests/godot-preferences.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Préférences : 263 contrôles ; 0 échec(s)
+
+Preuves préférences : /tmp/tmp.d5SoyNWWKd/suite.Xo5Qwq/cd-preferences-oB51Jy
+Lectures concurrentes : {"samples":258215,"missing":0,"invalid":0,"readErrors":0}
+CD_CPU_PROFILE suite=tests/godot-preferences.cjs user_s=145.46 system_s=11.96 wall_s=127.17 cpu_pct=123% max_rss_kb=2045576
+PASS tests/godot-preferences.cjs (128 s)
+::endgroup::
+::group::tests/godot-interface-layout.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROSTER_RESIZE_GEOMETRY {"pixel_tolerance":42,"rows":["[P: (408.196, 272.3958), S: (856.1556, 24.4058)]","[P: (455.0552, 272.3958), S: (17.57218, 24.4058)]","[P: (1226.279, 272.3958), S: (34.16813, 24.4058)]"],"strict":42,"viewport":"[P: (408.196, 247.0138), S: (863.9655, 380.7306)]"}
+Interface adaptative : 1276 contrôles ; 0 échec(s)
+
+Preuves interface : /tmp/tmp.d5SoyNWWKd/suite.SpeTWZ/cd-layout-c8sd9V
+CD_CPU_PROFILE suite=tests/godot-interface-layout.cjs user_s=237.97 system_s=20.49 wall_s=250.13 cpu_pct=103% max_rss_kb=2820460
+PASS tests/godot-interface-layout.cjs (250 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 55158.049714
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55165.444743
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=77.79 system_s=3.32 wall_s=55.20 cpu_pct=146% max_rss_kb=1520244
+PASS tests/godot-creation-identite.cjs (55 s)
+::endgroup::
+::group::tests/godot-creation-depuis-fichier.cjs
+TAP version 13
+# Subtest: Création : « Nouvelle carrière » depuis un fichier de personnalisation passe par le manager
+ok 1 - Création : « Nouvelle carrière » depuis un fichier de personnalisation passe par le manager
+  ---
+  duration_ms: 16149.948506
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16157.82835
+CD_CPU_PROFILE suite=tests/godot-creation-depuis-fichier.cjs user_s=14.09 system_s=1.25 wall_s=16.19 cpu_pct=94% max_rss_kb=658644
+PASS tests/godot-creation-depuis-fichier.cjs (16 s)
+::endgroup::
+::group::tests/godot-club-identite.cjs
+TAP version 13
+# Subtest: Ton club · Identité : mise en page, saisie, club remplacé et champ clubCree
+ok 1 - Ton club · Identité : mise en page, saisie, club remplacé et champ clubCree
+  ---
+  duration_ms: 96052.697715
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96059.612541
+CD_CPU_PROFILE suite=tests/godot-club-identite.cjs user_s=86.12 system_s=3.95 wall_s=96.09 cpu_pct=93% max_rss_kb=1294804
+PASS tests/godot-club-identite.cjs (97 s)
+::endgroup::
+::group::tests/godot-formation-suivi.cjs
+LOT trois objectifs en 2332 ms
+LOT 77 objectifs en 2478 ms
+FORMATION_SUIVI {"checks":233,"failures":[]}
+TAP version 13
+# Subtest: Suivi des jeunes : classement de progression, objectif groupé en un clic, sans défilement
+ok 1 - Suivi des jeunes : classement de progression, objectif groupé en un clic, sans défilement
+  ---
+  duration_ms: 62100.931611
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62108.523475
+CD_CPU_PROFILE suite=tests/godot-formation-suivi.cjs user_s=74.44 system_s=3.59 wall_s=62.14 cpu_pct=125% max_rss_kb=1869836
+PASS tests/godot-formation-suivi.cjs (62 s)
+::endgroup::
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 95473.277228
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95480.686245
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=99.63 system_s=7.87 wall_s=95.51 cpu_pct=112% max_rss_kb=2027296
+PASS tests/godot-career-slots.cjs (95 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 76 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 36169.720838
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36177.33774
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=40.41 system_s=2.44 wall_s=36.21 cpu_pct=118% max_rss_kb=1209888
+PASS tests/godot-raccourcis-clavier.cjs (36 s)
+::endgroup::
+::group::tests/godot-rythme-avancee.cjs
+TAP version 13
+# Subtest: Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+  ---
+  duration_ms: 52228.883131
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52236.564376
+CD_CPU_PROFILE suite=tests/godot-rythme-avancee.cjs user_s=61.47 system_s=3.07 wall_s=52.27 cpu_pct=123% max_rss_kb=1758364
+PASS tests/godot-rythme-avancee.cjs (53 s)
+::endgroup::
+::group::tests/godot-salary-preference-live.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES GLOBAUX : 97 contrôles ; 0 échecs
+
+Preuves salaires : /tmp/tmp.d5SoyNWWKd/suite.Bjhshe/oval-salary-live-Hal3qm
+TAP version 13
+# Subtest: Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+ok 1 - Salaires globaux : paramètres, trois unités et commande moteur hebdomadaire
+  ---
+  duration_ms: 82950.904515
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82958.307192
+CD_CPU_PROFILE suite=tests/godot-salary-preference-live.cjs user_s=95.16 system_s=5.52 wall_s=82.99 cpu_pct=121% max_rss_kb=1744392
+PASS tests/godot-salary-preference-live.cjs (83 s)
+::endgroup::
+::group::tests/godot-guide-integration.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 14005 godot-guide-integration new_career
+SDK_MEETING 31779 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 32849 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 33609 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 34093 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 35085 godot-guide-integration new_career
+SDK_MEETING 53948 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 54878 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 55654 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 56255 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 57110 godot-guide-integration new_career
+SDK_MEETING 77044 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 77993 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 78783 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 79407 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 80073 godot-guide-integration export
+SDK_COMMAND 94203 godot-guide-integration snapshot
+SDK_COMMAND 97651 godot-guide-integration snapshot
+SDK_COMMAND 100696 godot-guide-integration snapshot
+SDK_COMMAND 111006 godot-guide-integration snapshot
+SDK_COMMAND 113543 godot-guide-integration snapshot
+SDK_COMMAND 116512 godot-guide-integration snapshot
+SDK_COMMAND 124987 godot-guide-integration snapshot
+SDK_COMMAND 127648 godot-guide-integration snapshot
+SDK_COMMAND 130428 godot-guide-integration snapshot
+SDK_COMMAND 139935 godot-guide-integration export
+RACCORD COACH : 491 contrôles ; 0 échec(s)
+Preuves raccord : /tmp/tmp.d5SoyNWWKd/suite.3b0AnD/cd-guide-integrated-f3QYsQ
+TAP version 13
+# Subtest: Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+ok 1 - Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+  ---
+  duration_ms: 146218.413145
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146226.34326
+CD_CPU_PROFILE suite=tests/godot-guide-integration.cjs user_s=147.46 system_s=9.23 wall_s=146.26 cpu_pct=107% max_rss_kb=1925248
+PASS tests/godot-guide-integration.cjs (146 s)
+::endgroup::
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 497 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.d5SoyNWWKd/suite.iIMXp5/oval-reprise-ui-PTUdyg
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 64037.662398
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 64326.018026
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128371.569224
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=121.92 system_s=8.38 wall_s=128.40 cpu_pct=101% max_rss_kb=1845412
+PASS tests/godot-reprise.cjs (128 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 60634.67394
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60642.168488
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=63.54 system_s=2.81 wall_s=60.67 cpu_pct=109% max_rss_kb=1546368
+PASS tests/godot-plancher-12px.cjs (61 s)
+::endgroup::

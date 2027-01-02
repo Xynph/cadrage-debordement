@@ -1,0 +1,2 @@
+Suite inconnue : transferts-journal
+Suite regen-scouting EXCLUE, non exécutée (ancien mode de carrière)

@@ -1,0 +1,38 @@
+::group::tests/godot-renvoi-parcours.cjs
+FAIL: import : Copie de sécurité : limite atteinte (8 copies ou 512 Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.
+FAIL: poste : lettre reçue
+FAIL: Un lundi : prise de poste immédiate
+FAIL: « Prendre le poste » : le jour est écrit sur le bouton
+SCRIPT ERROR: Invalid access to property or key 'club' on a base object of type 'Dictionary'.
+TAP version 13
+# Subtest: Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+not ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+  ---
+  duration_ms: 1338726.454399
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-renvoi-parcours.cjs:100:1'
+  failureType: 'testCodeFailure'
+  error: 'spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT'
+  code: 'ETIMEDOUT'
+  stack: |-
+    Object.spawnSync (node:internal/child_process:1120:20)
+    spawnSync (node:child_process:902:24)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-renvoi-parcours.cjs:110:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1338739.240166
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-renvoi-parcours.cjs user_s=430.00 system_s=21.31 wall_s=1339.55 cpu_pct=33% max_rss_kb=3410500
+::error file=tests/godot-renvoi-parcours.cjs::Godot : ECHEC (1), durée 1339 s, limite 1500s
+::endgroup::

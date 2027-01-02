@@ -1,0 +1,10 @@
+tests/godot-manager-planning.cjs
+tests/godot-manager-planning-flow.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-formation-preparation-robustesse.cjs
+tests/godot-salaires-affichage.cjs
+tests/godot-planificateur.cjs
+tests/godot-gabi-bandeau.cjs
+tests/godot-bureau-da.cjs
+tests/godot-boutons-fermes.cjs
+tests/godot-preparation-tabs.cjs

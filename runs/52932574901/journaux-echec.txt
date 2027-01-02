@@ -1,0 +1,2 @@
+ci/run-godot-suites.sh
+CD_PLANCHER_TAILLE=1440

@@ -1,0 +1,6 @@
+tests/godot-courrier-matin.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-continuer.cjs
+tests/courrier-classe.cjs
+tests/club-mail.cjs
+tests/courrier-routine-variete.cjs

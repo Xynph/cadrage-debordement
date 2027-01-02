@@ -1,0 +1,5 @@
+== captures Réception médicale (vraie carrière, vrai courrier de blessure ; 1920x1080, 1280x720) (code 1)
+not ok 1 - Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure
+    FAIL: Progression publique du calendrier : advance_day
+    FAIL: Un vrai courrier médical (blessure du moteur) est arrivé en 0 rencontre(s)
+  name: 'AssertionError'

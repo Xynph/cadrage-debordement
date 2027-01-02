@@ -1,0 +1,8 @@
+tests/godot-conversations-ecran.cjs
+tests/godot-conversations-staff-ecran.cjs
+tests/godot-conversations-groupe-ecran.cjs
+tests/godot-transferts-rival.cjs
+tests/godot-transfert-bilan.cjs
+tests/godot-joker-medical.cjs
+tests/godot-coque-commune.cjs
+tests/godot-strategie-finances.cjs

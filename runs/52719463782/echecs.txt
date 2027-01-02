@@ -1,0 +1,3 @@
+Suite godot-immersive-interclub EXCLUE, non exécutée (ancien mode de carrière)
+== suites (5) (code 1)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

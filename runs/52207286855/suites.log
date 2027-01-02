@@ -1,0 +1,41 @@
+::group::tests/godot-renvoi-parcours.cjs
+RENVOI_PARCOURS 129 controles, 0 echec(s)
+TAP version 13
+# Subtest: Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+  ---
+  duration_ms: 199962.098412
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199973.496309
+CD_CPU_PROFILE suite=tests/godot-renvoi-parcours.cjs user_s=213.91 system_s=16.68 wall_s=200.51 cpu_pct=115% max_rss_kb=3303984
+PASS tests/godot-renvoi-parcours.cjs (200 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 50970.39755
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50976.886162
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=61.36 system_s=2.40 wall_s=51.00 cpu_pct=125% max_rss_kb=1766132
+PASS tests/godot-regle-courrier.cjs (51 s)
+::endgroup::

@@ -1,0 +1,5 @@
+== captures Préparer la suite (rencontres, reprise, objectif, essai des contrats ; 720p, 1080p, 1440p) (code 1)
+# SCRIPT ERROR: Invalid call. Nonexistent function 'close' in base 'Nil'.
+not ok 1 - Préparer la suite : trois rencontres, reprise dans la feuille, objectif, essai des contrats
+    SCRIPT ERROR: Invalid call. Nonexistent function 'close' in base 'Nil'.
+  name: 'AssertionError'

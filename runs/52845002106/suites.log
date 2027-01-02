@@ -1,0 +1,48 @@
+::group::tests/nego-contrepartie.cjs
+grand club 18 sans 0.103 → 0.000 · avec 0.219 → 0.219
+TAP version 13
+# Subtest: Grand club : sans contrepartie presque rien, avec contrepartie comme avant
+ok 1 - Grand club : sans contrepartie presque rien, avec contrepartie comme avant
+  ---
+  duration_ms: 17421.126036
+  type: 'test'
+  ...
+# Subtest: Répliques : assez de tournures, sans doublon
+ok 2 - Répliques : assez de tournures, sans doublon
+  ---
+  duration_ms: 0.234345
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17426.845763
+CD_CPU_PROFILE suite=tests/nego-contrepartie.cjs user_s=20.11 system_s=1.45 wall_s=18.18 cpu_pct=118% max_rss_kb=1919532
+PASS tests/nego-contrepartie.cjs (18 s)
+::endgroup::
+::group::tests/nego-contrepartie-rejeu.cjs
+petit club 18 sans 0.107 → 0.000 · avec 0.219 → 0.219
+TAP version 13
+# Subtest: Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+ok 1 - Petit club : ancienne ligne de journal rejouée avec l’ancienne règle ; sans contrepartie presque rien
+  ---
+  duration_ms: 45229.588895
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45234.74186
+CD_CPU_PROFILE suite=tests/nego-contrepartie-rejeu.cjs user_s=53.25 system_s=2.87 wall_s=45.43 cpu_pct=123% max_rss_kb=2667524
+PASS tests/nego-contrepartie-rejeu.cjs (46 s)
+::endgroup::

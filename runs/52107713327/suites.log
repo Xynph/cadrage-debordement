@@ -1,0 +1,1487 @@
+[... tronqué : 708773 octets, fin conservée ...]
+07)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+           [10] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:246)
+           [11] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] open_entity (res://ui/navigation_controller.gd:941)
+                  [11] _ouvrir_competition (res://ui/selections_nation.gd:144)
+                  [12] <anonymous lambda> (res://ui/selections_nation.gd:170)
+                  [13] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] open_entity (res://ui/navigation_controller.gd:941)
+           [10] _ouvrir_competition (res://ui/selections_nation.gd:144)
+           [11] <anonymous lambda> (res://ui/selections_nation.gd:170)
+           [12] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    FAIL: Pastille six-nations-2027 : onglet Compétitions (Offres)
+    FAIL: Pastille six-nations-2027 : édition affichée «  », attendue « Tournoi du Nord 2027 » (six-nations-2027)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+                  [11] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:246)
+                  [12] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [14] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+           [10] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:246)
+           [11] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+                  [11] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:246)
+                  [12] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [14] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+           [10] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:246)
+           [11] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] open_entity (res://ui/navigation_controller.gd:941)
+                  [11] _ouvrir_competition (res://ui/selections_nation.gd:144)
+                  [12] <anonymous lambda> (res://ui/selections_nation.gd:170)
+                  [13] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] open_entity (res://ui/navigation_controller.gd:941)
+           [10] _ouvrir_competition (res://ui/selections_nation.gd:144)
+           [11] <anonymous lambda> (res://ui/selections_nation.gd:170)
+           [12] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    FAIL: Pastille rugby-world-cup-2027 : onglet Compétitions (Offres)
+    FAIL: Pastille rugby-world-cup-2027 : édition affichée «  », attendue « Mondial des Nations 2027 » (rugby-world-cup-2027)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+                  [11] verifier_bilan (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:252)
+                  [12] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:408)
+                  [13] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:249)
+                  [14] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+           [10] verifier_bilan (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:252)
+           [11] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:408)
+           [12] verifier_pastilles (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:249)
+           [13] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+                  [11] verifier_bilan (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:263)
+                  [12] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:104)
+                  [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+           [10] verifier_bilan (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:263)
+           [11] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:104)
+           [12] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] open_entity (res://ui/navigation_controller.gd:941)
+                  [11] _ouvrir_competition (res://ui/selections_nation.gd:144)
+                  [12] <anonymous lambda> (res://ui/selections_nation.gd:335)
+                  [13] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] open_entity (res://ui/navigation_controller.gd:941)
+           [10] _ouvrir_competition (res://ui/selections_nation.gd:144)
+           [11] <anonymous lambda> (res://ui/selections_nation.gd:335)
+           [12] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    FAIL: Tuile Bilan : onglet Compétitions (Offres)
+    FAIL: Tuile Bilan : édition affichée «  », attendue « Tournoi du Nord 2027 » (six-nations-2027)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+                  [11] verifier_classement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:301)
+                  [12] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:409)
+                  [13] verifier_bilan (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:267)
+                  [14] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] aller_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:100)
+           [10] verifier_classement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:301)
+           [11] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:409)
+           [12] verifier_bilan (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:267)
+           [13] retour_fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:122)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] verifier_classement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:314)
+                  [11] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [12] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] verifier_classement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:314)
+           [10] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [11] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate_menu (res://main.gd:286)
+                  [10] <anonymous lambda> (res://ui/immersive08/shell_rail.gd:223)
+                  [11] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate_menu (res://main.gd:286)
+           [9] <anonymous lambda> (res://ui/immersive08/shell_rail.gd:223)
+           [10] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Index p_current = 3 is out of bounds (get_tab_count() = 3).
+       at: set_current_tab (scene/gui/tab_bar.cpp:830)
+       GDScript backtrace (most recent call first):
+           [0] <anonymous lambda> (res://ui/selections_vue.gd:273)
+           [1] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_onglets (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:341)
+                  [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_onglets (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:341)
+           [14] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_onglets (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:345)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_onglets (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:345)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] <anonymous lambda> (res://ui/selections_nation.gd:161)
+                  [9] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] <anonymous lambda> (res://ui/selections_nation.gd:161)
+           [8] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] open (res://ui/international_availability.gd:42)
+                  [11] verifier_historique_onglets (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:352)
+                  [12] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:71)
+                  [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] open (res://ui/international_availability.gd:42)
+           [10] verifier_historique_onglets (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:352)
+           [11] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:71)
+           [12] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    FAIL: Historique : Disponibilités ouvertes (InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate_menu (res://main.gd:286)
+                  [10] <anonymous lambda> (res://ui/immersive08/shell_rail.gd:223)
+                  [11] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate_menu (res://main.gd:286)
+           [9] <anonymous lambda> (res://ui/immersive08/shell_rail.gd:223)
+           [10] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] open (res://ui/international_availability.gd:42)
+                  [11] <anonymous lambda> (res://ui/selections_vue.gd:489)
+                  [12] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] open (res://ui/international_availability.gd:42)
+           [10] <anonymous lambda> (res://ui/selections_vue.gd:489)
+           [11] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    FAIL: N convoqués : Disponibilités affichées (InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+                  [15] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:71)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+           [14] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:71)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    FAIL: N convoqués : second Suivant affiche les Disponibilités (route Sélections, onglet InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    FAIL: N convoqués : second Suivant affiche les Disponibilités (route Sélections, onglet InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate_menu (res://main.gd:286)
+                  [10] <anonymous lambda> (res://ui/immersive08/shell_rail.gd:223)
+                  [11] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate_menu (res://main.gd:286)
+           [9] <anonymous lambda> (res://ui/immersive08/shell_rail.gd:223)
+           [10] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] open (res://ui/international_availability.gd:42)
+                  [11] <anonymous lambda> (res://ui/selections_vue.gd:489)
+                  [12] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] open (res://ui/international_availability.gd:42)
+           [10] <anonymous lambda> (res://ui/selections_vue.gd:489)
+           [11] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:68)
+    FAIL: Groupe au complet : Disponibilités affichées (InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+                  [15] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:71)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+           [14] clic (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:71)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    FAIL: Groupe au complet : second Suivant affiche les Disponibilités (route Sélections, onglet InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:380)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:384)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] navigate (res://main_navigation.gd:43)
+                  [9] _navigate (res://main.gd:282)
+                  [10] _travel (res://ui/navigation_controller.gd:685)
+                  [11] handle_shortcut (res://ui/navigation_controller.gd:364)
+                  [12] _input (res://ui/navigation_controller.gd:304)
+                  [13] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+                  [14] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+                  [15] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+                  [16] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] navigate (res://main_navigation.gd:43)
+           [8] _navigate (res://main.gd:282)
+           [9] _travel (res://ui/navigation_controller.gd:685)
+           [10] handle_shortcut (res://ui/navigation_controller.gd:364)
+           [11] _input (res://ui/navigation_controller.gd:304)
+           [12] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:80)
+           [13] verifier_historique_convoques (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:386)
+           [14] touche (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:82)
+           [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.gd:22)
+    FAIL: Groupe au complet : second Suivant affiche les Disponibilités (route Sélections, onglet InternationalVueEnsemble)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+              at: _editions (res://ui/international_view.gd:509)
+              GDScript backtrace (most recent call first):
+                  [0] _editions (res://ui/international_view.gd:509)
+                  [1] build (res://ui/international_view.gd:288)
+                  [2] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [3] render (res://ui/immersive08/shell.gd:234)
+                  [4] render_screen (res://main_rendu.gd:60)
+                  [5] _render_screen (res://main.gd:310)
+                  [6] render (res://main_rendu.gd:33)
+                  [7] _render (res://main.gd:307)
+                  [8] refresh_after_response (res://main_moteur.gd:449)
+                  [9] _refresh_after_response (res://main.gd:216)
+                  [10] receive (res://main_moteur.gd:234)
+                  [11] _receive_model (res://main.gd:182)
+                  [12] _accept (res://engine_bridge.gd:369)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] build (res://ui/international_view.gd:288)
+           [1] _existing_page (res://ui/immersive08/shell.gd:432)
+           [2] render (res://ui/immersive08/shell.gd:234)
+           [3] render_screen (res://main_rendu.gd:60)
+           [4] _render_screen (res://main.gd:310)
+           [5] render (res://main_rendu.gd:33)
+           [6] _render (res://main.gd:307)
+           [7] refresh_after_response (res://main_moteur.gd:449)
+           [8] _refresh_after_response (res://main.gd:216)
+           [9] receive (res://main_moteur.gd:234)
+           [10] _receive_model (res://main.gd:182)
+           [11] _accept (res://engine_bridge.gd:369)
+    WARNING: 183 RIDs of type "Canvas" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 2318 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 9665 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 3 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.cjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73677.166603
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-nation-liens.cjs user_s=61.99 system_s=2.05 wall_s=73.70 cpu_pct=86% max_rss_kb=1270340
+::error file=tests/godot-nation-liens.cjs::Godot : ECHEC (1), durée 74 s, limite 900s
+::endgroup::
+::group::tests/godot-reglages-images.cjs
+Réglages en images (Godot) : 586 contrôles
+TAP version 13
+# Subtest: Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+ok 1 - Réglages en images : commandes cliquables, préférences enregistrées, une seule page aux trois tailles
+  ---
+  duration_ms: 59418.194842
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59424.423006
+CD_CPU_PROFILE suite=tests/godot-reglages-images.cjs user_s=65.17 system_s=4.18 wall_s=59.96 cpu_pct=115% max_rss_kb=2132320
+PASS tests/godot-reglages-images.cjs (60 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 56785.054965
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56791.292307
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=62.07 system_s=2.13 wall_s=56.82 cpu_pct=112% max_rss_kb=1749248
+PASS tests/godot-accueil-da.cjs (57 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 86528.097477
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86535.239364
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=71.17 system_s=2.24 wall_s=86.56 cpu_pct=84% max_rss_kb=1400408
+PASS tests/godot-creation-da.cjs (86 s)
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 74 contrôles ; 11 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+SCRIPT ERROR: Parse Error: The member "Projection" cannot have the same name as a builtin type.
+SCRIPT ERROR: Parse Error: Cannot find member "fixture_date" in base "Projection".
+SCRIPT ERROR: Parse Error: Function "fixture_date()" not found in base Projection.
+ERROR: Failed to load script "res://ui/selections_classement.gd" with error "Parse error".
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_nom' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_cle' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_cle' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+FAIL: Une ligne par match de la sélection à (1280, 720) (0 / 16)
+FAIL: AgendaAujourdhui visible à (1280, 720)
+FAIL: AgendaListeSelection tient dans la fenêtre (1280, 720) : absent
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_nom' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_cle' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+FAIL: Une ligne par match de la sélection à (2560, 1440) (0 / 16)
+FAIL: AgendaAujourdhui visible à (2560, 1440)
+FAIL: AgendaListeSelection tient dans la fenêtre (2560, 1440) : absent
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_nom' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'prochain' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'comp_cle' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+ERROR: Required object "rp_child" is null.
+FAIL: Une ligne par match de la sélection à (1920, 1080) (0 / 16)
+FAIL: AgendaAujourdhui visible à (1920, 1080)
+FAIL: AgendaListeSelection tient dans la fenêtre (1920, 1080) : absent
+FAIL: Une pastille par match : nations-championship-2026-r1-1
+FAIL: Une pastille par match : nations-championship-2026-r2-2
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+not ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 65516.41715
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    )
+                  [7] render (res://ui/immersive08/shell.gd:234)
+                  [8] render_screen (res://main_rendu.gd:60)
+                  [9] _render_screen (res://main.gd:310)
+                  [10] render (res://main_rendu.gd:33)
+                  [11] _render (res://main.gd:307)
+                  [12] navigate (res://main_navigation.gd:43)
+                  [13] _navigate (res://main.gd:282)
+                  [14] open_calendar (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:94)
+                  [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:22)
+    SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+              at: <anonymous lambda> (res://ui/agenda_calendrier.gd:780)
+              GDScript backtrace (most recent call first):
+                  [0] <anonymous lambda> (res://ui/agenda_calendrier.gd:780)
+                  [1] _bilan (res://ui/agenda_calendrier.gd:780)
+                  [2] _panneau_competitions (res://ui/agenda_calendrier.gd:824)
+                  [3] _page_a (res://ui/agenda_calendrier.gd:859)
+                  [4] nation (res://ui/agenda_calendrier.gd:937)
+                  [5] calendar (res://ui/international_view.gd:219)
+                  [6] _existing_page (res://ui/immersive08/shell.gd:437)
+                  [7] render (res://ui/immersive08/shell.gd:234)
+                  [8] render_screen (res://main_rendu.gd:60)
+                  [9] _render_screen (res://main.gd:310)
+                  [10] render (res://main_rendu.gd:33)
+                  [11] _render (res://main.gd:307)
+                  [12] navigate (res://main_navigation.gd:43)
+                  [13] _navigate (res://main.gd:282)
+                  [14] open_calendar (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:94)
+                  [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:22)
+    SCRIPT ERROR: Invalid access to property or key 'code' on a base object of type 'Dictionary'.
+              at: <anonymous lambda> (res://ui/agenda_calendrier.gd:780)
+              GDScript backtrace (most recent call first):
+                  [0] <anonymous lambda> (res://ui/agenda_calendrier.gd:780)
+                  [1] _bilan (res://ui/agenda_calendrier.gd:780)
+                  [2] _panneau_competitions (res://ui/agenda_calendrier.gd:824)
+                  [3] _page_a (res://ui/agenda_calendrier.gd:859)
+                  [4] nation (res://ui/agenda_calendrier.gd:937)
+                  [5] calendar (res://ui/international_view.gd:219)
+                  [6] _existing_page (res://ui/immersive08/shell.gd:437)
+                  [7] render (res://ui/immersive08/shell.gd:234)
+                  [8] render_screen (res://main_rendu.gd:60)
+                  [9] _render_screen (res://main.gd:310)
+                  [10] render (res://main_rendu.gd:33)
+                  [11] _render (res://main.gd:307)
+                  [12] navigate (res://main_navigation.gd:43)
+                  [13] _navigate (res://main.gd:282)
+                  [14] open_calendar (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:94)
+                  [15] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:22)
+    SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+              at: _liste_a (res://ui/agenda_calendrier.gd:642)
+              GDScript backtrace (most recent call first):
+                  [0] _liste_a (res://ui/agenda_calendrier.gd:642)
+                  [1] _page_a (res://ui/agenda_calendrier.gd:866)
+                  [2] nation (res://ui/agenda_calendrier.gd:937)
+                  [3] calendar (res://ui/international_view.gd:219)
+                  [4] _existing_page (res://ui/immersive08/shell.gd:437)
+                  [5] render (res://ui/immersive08/shell.gd:234)
+                  [6] render_screen (res://main_rendu.gd:60)
+                  [7] _render_screen (res://main.gd:310)
+                  [8] render (res://main_rendu.gd:33)
+                  [9] _render (res://main.gd:307)
+                  [10] navigate (res://main_navigation.gd:43)
+                  [11] _navigate (res://main.gd:282)
+                  [12] open_calendar (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:94)
+                  [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:22)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] _page_a (res://ui/agenda_calendrier.gd:866)
+           [1] nation (res://ui/agenda_calendrier.gd:937)
+           [2] calendar (res://ui/international_view.gd:219)
+           [3] _existing_page (res://ui/immersive08/shell.gd:437)
+           [4] render (res://ui/immersive08/shell.gd:234)
+           [5] render_screen (res://main_rendu.gd:60)
+           [6] _render_screen (res://main.gd:310)
+           [7] render (res://main_rendu.gd:33)
+           [8] _render (res://main.gd:307)
+           [9] navigate (res://main_navigation.gd:43)
+           [10] _navigate (res://main.gd:282)
+           [11] open_calendar (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:94)
+           [12] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.gd:22)
+    FAIL: Une ligne par match de la sélection à (1920, 1080) (0 / 16)
+    FAIL: AgendaAujourdhui visible à (1920, 1080)
+    FAIL: AgendaListeSelection tient dans la fenêtre (1920, 1080) : absent
+    FAIL: Une pastille par match : nations-championship-2026-r1-1
+    FAIL: Une pastille par match : nations-championship-2026-r2-2
+    WARNING: 121 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 401 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-agenda-calendrier.cjs:25:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65523.607589
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=75.85 system_s=3.75 wall_s=65.55 cpu_pct=121% max_rss_kb=1810944
+::error file=tests/godot-agenda-calendrier.cjs::Godot : ECHEC (1), durée 66 s, limite 900s
+::endgroup::

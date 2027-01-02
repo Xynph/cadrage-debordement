@@ -1,0 +1,142 @@
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 28/12 à 11 h 33
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":19,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 28/12 à 11 h 33
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":19,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RETOUR Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée.  En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250.  La journée du 14 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 13 juillet 2026.
+CONFIRMATION Tu reprends ta partie au 13 juillet 2026.  Ta partie actuelle, au 14 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.
+NOM 1280 AVANT RETOUR · ALDER FEN XV
+NOM 1920 AVANT RETOUR · ALDER FEN XV
+NOM 1280 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+NOM 1920 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+{"checks":30,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 33168.451531
+  type: 'test'
+  ...
+# Subtest: Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+ok 2 - Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 32606.882473
+  type: 'test'
+  ...
+# Subtest: Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+ok 3 - Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+  ---
+  duration_ms: 55681.451318
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121464.425438
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=134.99 system_s=11.36 wall_s=122.40 cpu_pct=119% max_rss_kb=3057948
+PASS tests/godot-sauvegarde-precedente.cjs (122 s)
+::endgroup::
+::group::tests/godot-vestiaire-carnet.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1737 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-carnet.cjs user_s=0.75 system_s=0.08 wall_s=1.02 cpu_pct=83% max_rss_kb=165320
+PASS tests/godot-vestiaire-carnet.cjs (1 s)
+::endgroup::
+::group::tests/godot-vestiaire-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_LIENS checks=1629 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-liens.cjs user_s=1.88 system_s=0.13 wall_s=2.41 cpu_pct=83% max_rss_kb=187224
+PASS tests/godot-vestiaire-liens.cjs (3 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1565 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=281.40 system_s=25.43 wall_s=270.43 cpu_pct=113% max_rss_kb=2951856
+PASS tests/godot-vestiaire-semaine.cjs (270 s)
+::endgroup::
+::group::tests/godot-vestiaire-entretiens-clics.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CLICS checks=194 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-entretiens-clics.cjs user_s=0.99 system_s=0.09 wall_s=1.39 cpu_pct=77% max_rss_kb=173312
+PASS tests/godot-vestiaire-entretiens-clics.cjs (1 s)
+::endgroup::
+::group::tests/godot-conversations-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_ECRAN checks=126 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-conversations-ecran.cjs user_s=5.89 system_s=0.49 wall_s=6.99 cpu_pct=91% max_rss_kb=562168
+PASS tests/godot-conversations-ecran.cjs (7 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 46149.480614
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46154.56807
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=48.03 system_s=2.69 wall_s=46.18 cpu_pct=109% max_rss_kb=1729376
+PASS tests/godot-accueil-da.cjs (47 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 127323.545834
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127328.528519
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=112.62 system_s=3.03 wall_s=127.35 cpu_pct=90% max_rss_kb=1258544
+PASS tests/godot-plancher-tous-ecrans-720.cjs (127 s)
+::endgroup::

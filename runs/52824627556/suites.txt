@@ -1,0 +1,10 @@
+tests/dettes-equilibre-monde.cjs
+tests/dettes-centimes-monde.cjs
+tests/pro-d2-equilibre.cjs
+tests/investissements-excedents.cjs
+tests/echeancier-pret-proprietaire.cjs
+tests/dette-crise-echeance.cjs
+tests/pret-vente-partielle-monde.cjs
+tests/argent-annonce-vrai.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/reprise-base-dettes-monde.cjs

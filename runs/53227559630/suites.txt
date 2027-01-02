@@ -1,0 +1,14 @@
+tests/arrivee-club.cjs
+tests/arrivee-club-changement.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-courrier-club.cjs
+tests/godot-courrier-depart-suivi.cjs
+tests/continuer-courrier.cjs
+tests/continuer-rythmes.cjs
+tests/responsabilites-courrier.cjs
+tests/defis-conseil.cjs
+tests/point-de-crise.cjs
+tests/defaite-recit.cjs
+tests/budget-salaires.cjs
+tests/courrier-routine-variete.cjs
+tests/memoire-longue.cjs

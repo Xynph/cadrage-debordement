@@ -1,0 +1,5 @@
+## Tests en ligne : main @ 57a3e99
+
+- OK : captures direct d'un amical jusqu'à la fin (dernier fait, colonne de droite ; 720p, 1080p, 1440p) (408 s)
+- OK : captures direct de championnat en fin de match (720p, 1080p, 1440p) (317 s)
+- Captures PNG : direct-fin  23 fichier(s)

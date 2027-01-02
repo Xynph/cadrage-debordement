@@ -1,0 +1,10 @@
+g7 c0 s2 sem. 5, 272 s
+g7 c0 s2 sem. 10, 563 s
+g7 c0 s2 sem. 15, 840 s
+g7 c0 s2 sem. 20, 1135 s
+g7 c0 s2 sem. 25, 1424 s
+g7 c0 s2 sem. 30, 1743 s
+g7 c0 s2 sem. 35, 2107 s
+g7 c0 s2 sem. 40, 2386 s
+g7 c0 s2 sem. 45, 2647 s
+graine 7 club 0 saison 2 : 47 min, confiance 100, renvois 0

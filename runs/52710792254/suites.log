@@ -1,0 +1,102 @@
+::group::tests/godot-gabi-signe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_SIGNE_NATUREL Bureau attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (93) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Effectif attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (93) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Recrutement attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (93) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Finances attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (93) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Classements attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (93) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE 4817 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1143/@VBoxContainer@1144/ImmersiveContentStage/@MarginContainer@1145/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1149/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1361/MatchPrematchTiles/@HBoxContainer@1375/TuileGabi/@VBoxContainer@1457/@HBoxContainer@1477/GabiMedaillon
+GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1628/@VBoxContainer@1629/ImmersiveContentStage/@MarginContainer@1630/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1634/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1846/MatchPrematchTiles/@HBoxContainer@1860/TuileGabi/@VBoxContainer@1942/@HBoxContainer@1962/GabiMedaillon
+GABI_SIGNE_AVANT_MATCH (1280, 720) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1980/@VBoxContainer@1981/ImmersiveContentStage/@MarginContainer@1982/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1986/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@2198/MatchPrematchTiles/@HBoxContainer@2213/TuileGabi/@VBoxContainer@2297/@HBoxContainer@2317/GabiMedaillon
+GABI_SIGNE 43 controles, 3 echecs
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+FAIL: avant-match-2560, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: avant-match-2560, clic sur le signe : signe éteint dès la lecture
+FAIL: avant-match-2560, clic sur le signe : signe toujours éteint, bulle refermée
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: match : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1143/@VBoxContainer@1144/ImmersiveContentStage/@MarginContainer@1145/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1149/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1361/MatchPrematchTiles/@HBoxContainer@1375/TuileGabi/@VBoxContainer@1457/@HBoxContainer@1477/GabiMedaillon
+GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1628/@VBoxContainer@1629/ImmersiveContentStage/@MarginContainer@1630/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1634/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1846/MatchPrematchTiles/@HBoxContainer@1860/TuileGabi/@VBoxContainer@1942/@HBoxContainer@1962/GabiMedaillon
+GABI_SIGNE_AVANT_MATCH (1280, 720) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1980/@VBoxContainer@1981/ImmersiveContentStage/@MarginContainer@1982/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1986/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@2198/MatchPrematchTiles/@HBoxContainer@2213/TuileGabi/@VBoxContainer@2297/@HBoxContainer@2317/GabiMedaillon
+GABI_SIGNE 43 controles, 3 echecs
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+FAIL: avant-match-2560, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: avant-match-2560, clic sur le signe : signe éteint dès la lecture
+FAIL: avant-match-2560, clic sur le signe : signe toujours éteint, bulle refermée
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-signe.cjs user_s=121.81 system_s=7.80 wall_s=115.95 cpu_pct=111% max_rss_kb=1865212
+::error file=tests/godot-gabi-signe.cjs::Godot : ECHEC (1), durée 116 s, limite 900s
+::endgroup::

@@ -1,0 +1,16 @@
+== suites (4) (code 1)
+FAIL (chrono): 1re Composition construite en 298 ms, budget 250 ms
+FAIL (chrono): 1re Composition construite en 300 ms, budget 250 ms
+FAIL (chrono): 1re Composition construite en 296 ms, budget 250 ms
+FAIL (chrono): 1re Composition construite en 271 ms, budget 250 ms
+FAIL (chrono): 1re Composition construite en 298 ms, budget 250 ms
+FAIL (chrono): 1re Composition construite en 303 ms, budget 250 ms
+not ok 1 - Analyses : vraie application, activation, rencontre, lecture et reprise
+  name: 'AssertionError'
+::error file=tests/deepen-analytics-real-ui.cjs::Godot : ECHEC (1), durée 90 s, limite 900s
+FAIL: Réponse native terminée
+FAIL: Calendrier réel : rencontre disponible le jour du coup d’envoi
+COACH WRITE ERROR : 51 contrôles ; 0 échec(s)
+not ok 2 - Coach natif : match (profil, interactions et invariance)
+    FAIL: Réponse native terminée
+    FAIL: Calendrier réel : rencontre disponible le jour du coup d’envoi

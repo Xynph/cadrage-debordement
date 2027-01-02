@@ -1,0 +1,7 @@
+tests/reactivite-projection-verification.cjs
+tests/reactivite-projection-verification-semaines.cjs
+tests/reactivite-projection-verification-direct.cjs
+tests/reactivite-projection-decisions.cjs
+tests/reactivite-projection-refus.cjs
+tests/marche-date-selections.cjs
+tests/continuer-listes-gardees.cjs

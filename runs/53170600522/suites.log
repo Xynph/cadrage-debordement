@@ -1,0 +1,565 @@
+CD_PREPARATION groupe=deux-matchs wall_s=266
+Carrières partagées du lot : 266 s
+::group::tests/attributs-visibles.cjs
+TAILLE precises création  15371649
+TAILLE fourchette création  15746266
+TAP version 13
+# Subtest: « Précises » : attributs toujours là, Niveau et Potentiel cachés
+ok 1 - « Précises » : attributs toujours là, Niveau et Potentiel cachés
+  ---
+  duration_ms: 70611.27616
+  type: 'test'
+  ...
+# Subtest: « En fourchette » : attributs toujours là, Niveau et Potentiel cachés
+ok 2 - « En fourchette » : attributs toujours là, Niveau et Potentiel cachés
+  ---
+  duration_ms: 74395.999284
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145017.259194
+CD_CPU_PROFILE suite=tests/attributs-visibles.cjs user_s=163.02 system_s=10.79 wall_s=145.66 cpu_pct=119% max_rss_kb=3121644
+PASS tests/attributs-visibles.cjs (145 s)
+::endgroup::
+::group::tests/tmp-identite-attributs.cjs
+From https://github.com/Xynph/cadrage-debordement
+ * branch            main       -> FETCH_HEAD
+Preparing worktree (detached HEAD 45247d9)
+Updating files:  49% (4114/8344)Updating files:  50% (4172/8344)Updating files:  51% (4256/8344)Updating files:  52% (4339/8344)Updating files:  53% (4423/8344)Updating files:  54% (4506/8344)Updating files:  55% (4590/8344)Updating files:  56% (4673/8344)Updating files:  57% (4757/8344)Updating files:  58% (4840/8344)Updating files:  59% (4923/8344)Updating files:  60% (5007/8344)Updating files:  61% (5090/8344)Updating files:  62% (5174/8344)Updating files:  63% (5257/8344)Updating files:  64% (5341/8344)Updating files:  65% (5424/8344)Updating files:  66% (5508/8344)Updating files:  67% (5591/8344)Updating files:  68% (5674/8344)Updating files:  69% (5758/8344)Updating files:  70% (5841/8344)Updating files:  71% (5925/8344)Updating files:  71% (5959/8344)Updating files:  72% (6008/8344)Updating files:  73% (6092/8344)Updating files:  74% (6175/8344)Updating files:  75% (6258/8344)Updating files:  76% (6342/8344)Updating files:  77% (6425/8344)Updating files:  78% (6509/8344)Updating files:  79% (6592/8344)Updating files:  80% (6676/8344)Updating files:  81% (6759/8344)Updating files:  82% (6843/8344)Updating files:  83% (6926/8344)Updating files:  84% (7009/8344)Updating files:  85% (7093/8344)Updating files:  86% (7176/8344)Updating files:  87% (7260/8344)Updating files:  88% (7343/8344)Updating files:  89% (7427/8344)Updating files:  90% (7510/8344)Updating files:  91% (7594/8344)Updating files:  92% (7677/8344)Updating files:  93% (7760/8344)Updating files:  94% (7844/8344)Updating files:  95% (7927/8344)Updating files:  96% (8011/8344)Updating files:  97% (8094/8344)Updating files:  98% (8178/8344)Updating files:  99% (8261/8344)Updating files: 100% (8344/8344)Updating files: 100% (8344/8344), done.
+HEAD is now at 45247d9 feat(écrans): Cellule médicale et Encadrement refaits (#2207)
+fourchette IDENTIQUE 0ad82adffa12890f 267b2fab3e28a832 b6437e429733a967
+main fourchette MESURE creation octets 16069439 ms 409 | MESURE 4 matchs octets 16768164 ms 521
+branche fourchette MESURE creation octets 16348369 ms 458 | MESURE 4 matchs octets 17044020 ms 567
+CD_CPU_PROFILE suite=tests/tmp-identite-attributs.cjs user_s=308.74 system_s=18.85 wall_s=280.60 cpu_pct=116% max_rss_kb=3039052
+PASS tests/tmp-identite-attributs.cjs (281 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.109469
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.068408
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.128684
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.583182
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 204731.69357
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 204744.523837
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=225.47 system_s=12.22 wall_s=205.34 cpu_pct=115% max_rss_kb=3061076
+PASS tests/courrier-classe.cjs (205 s)
+::endgroup::
+::group::tests/native-player-knowledge-worker.cjs
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+not ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 17842.247895
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/native-player-knowledge-worker.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + {
+    +   acceleration: 18,
+    +   aerialAbility: 24,
+    +   agility: 24,
+    +   anticipation: 33,
+    +   ballCarry: 57,
+    +   ballHandling: 35,
+    +   composure: 37,
+    +   decisions: 27,
+    +   discipline: 39,
+    +   endurance: 44,
+    +   evasion: 17,
+    +   explosiveness: 62,
+    +   goalAccuracy: 25,
+    +   hooking: 18,
+    +   jackal: 29,
+    +   jumping: 32,
+    +   kickAccuracy: 17,
+    +   kickChase: 21,
+    +   kickDistance: 24,
+    +   leadership: 29,
+    +   lineoutJump: 30,
+    +   lineoutLift: 60,
+    +   lineoutThrow: 25,
+    +   maul: 62,
+    +   offload: 24,
+    +   passing: 31,
+    +   positioning: 43,
+    +   receiving: 35,
+    +   ruckClearout: 61,
+    +   scrumTechnique: 55,
+    +   strength: 69,
+    +   tackling: 46,
+    +   teamwork: 46,
+    +   topSpeed: 25,
+    +   vision: 20,
+    +   workRate: 43
+    + }
+    - {}
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    passing: 31
+    receiving: 35
+    offload: 24
+    tackling: 46
+    jackal: 29
+    ruckClearout: 61
+    ballCarry: 57
+    evasion: 17
+    kickDistance: 24
+    kickAccuracy: 17
+    goalAccuracy: 25
+    ballHandling: 35
+    decisions: 27
+    anticipation: 33
+    vision: 20
+    positioning: 43
+    composure: 37
+    discipline: 39
+    teamwork: 46
+    leadership: 29
+    workRate: 43
+    acceleration: 18
+    topSpeed: 25
+    agility: 24
+    explosiveness: 62
+    strength: 69
+    endurance: 44
+    jumping: 32
+    scrumTechnique: 55
+    hooking: 18
+    lineoutThrow: 25
+    lineoutJump: 30
+    lineoutLift: 60
+    maul: 62
+    kickChase: 21
+    aerialAbility: 24
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/native-player-knowledge-worker.cjs:19:109)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 94169.194437
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112019.433856
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=128.24 system_s=8.01 wall_s=112.70 cpu_pct=120% max_rss_kb=3146440
+::error file=tests/native-player-knowledge-worker.cjs::Godot : ECHEC (1), durée 113 s, limite 900s
+::endgroup::
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=12
+DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=12
+DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+DIAG Effectif 1080p : fenêtre=(1920, 1080) vert=12
+DIAG Fiche joueur 1080p : fenêtre=(1920, 1080) vert=12
+DIAG Marché contre effectif 1080p : fenêtre=(1920, 1080) vert=9
+DIAG Effectif 720p : fenêtre=(1280, 720) vert=12
+DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=12
+DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+COMPARATEUR ÉCRANS : 319 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 447.036064
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 94220.521015
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94673.866091
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=58.82 system_s=4.62 wall_s=94.82 cpu_pct=66% max_rss_kb=1623784
+PASS tests/godot-comparateur-joueurs.cjs (95 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1800 contrôles ; 1 échec(s)
+FAIL: Phrase cliquable « Fais-le observer… »
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+not ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 41300.424058
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-fiche-joueur.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    FICHE JOUEUR : 1800 contrôles ; 1 échec(s)
+    FAIL: Phrase cliquable « Fais-le observer… »
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-fiche-joueur.cjs:28:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41306.801402
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=48.44 system_s=3.47 wall_s=41.34 cpu_pct=125% max_rss_kb=1763472
+::error file=tests/godot-fiche-joueur.cjs::Godot : ECHEC (1), durée 41 s, limite 900s
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+TAP version 13
+RAPPORT_RECRUTEUR {"checks":269,"failures":[]}
+# Subtest: Rapport du recruteur
+    # Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+    ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+      ---
+      duration_ms: 62615.997675
+      type: 'test'
+      ...
+RAPPORT_RECRUTEUR {"checks":174,"failures":["Qualités masquées avant la première observation"]}
+    # Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+    not ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+      ---
+      duration_ms: 224775.364646
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-rapport-recruteur.cjs:37:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+        
+        FAIL: Qualités masquées avant la première observation
+        RAPPORT_RECRUTEUR {"checks":174,"failures":["Qualités masquées avant la première observation"]}
+        
+        + actual - expected
+        
+        + [
+        +   'Qualités masquées avant la première observation'
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0: 'Qualités masquées avant la première observation'
+      operator: 'deepStrictEqual'
+      stack: |-
+        jouerRapport (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-rapport-recruteur.cjs:28:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Promise.all (index 1)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    1..2
+not ok 1 - Rapport du recruteur
+  ---
+  duration_ms: 224780.428355
+  type: 'suite'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-rapport-recruteur.cjs:35:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 2
+# suites 1
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224784.766651
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=346.78 system_s=19.85 wall_s=224.81 cpu_pct=163% max_rss_kb=2085188
+::error file=tests/godot-rapport-recruteur.cjs::Godot : ECHEC (1), durée 225 s, limite 900s
+::endgroup::
+::group::tests/godot-meteo-vent.cjs
+Météo (Godot) : {"controles":819,"failures":[],"textes":{"arbitre_sans-annonce":"ARBITRE | Julien Castaing | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Souple","arbitre_vent":"ARBITRE | Julien Castaing | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Souple","avant":["MÉTÉO","VENT","▶ HCX","CIEL","GRAND VENT","STADE","College Paddock","Le vent souffle dans le dos de Hawthorn College XV en première période ; il changera de camp à la mi-temps.","Grand vent : le staff prévient que les tirs au but et le jeu au pied long deviennent aléatoires ; prenez les points faciles et jouez la touche.","College Paddock"],"direct":"Grand vent · dans le dos de Hawthorn College XV en 1re période","ecran_match":"CONDITIONS DU MATCH | ANNONCÉES LA VEILLE | MÉTÉO | Vent | · pelouse souple | VENT | 1re période · notre dos\n2e période · dos adverse | « Du vent : tirs au but un peu moins sûrs, jeu au pied plus court. » | ARBITRE | Owen Pritchard-Lloyd | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Équilibré | Adapter le plan de jeu →","ecran_match_bandeau":"Grand vent","ecran_match_vent":"1re période · notre dos\n2e période · dos adverse","gabi":"LE MOT DE GABI | 3 CLÉS | « Ils sont 12es et prennent 27 points par match. Si je devais n’en garder que trois : » | 1 | Ils vont varier le jeu | c’est l’identité de leur club | 2 | Profiter du vent avant la pause | il est dans notre dos en 1re période | 3 | Se méfier de nous-mêmes | favoris, donc attendus : une causerie exigeante s’impose | Ouvrir le plan de jeu → | Voir le vestiaire →","joueurs":"L’ADVERSAIRE | 12E · 2 PTS | PLAN | PROBABLE | Ils vont varier le jeu | POINT FORT | C’est l’identité de leur club | 6 | troisième ligne aile · franchissements · 1,0 / m | 4 | deuxième ligne · grattages · 1,0 / m | MÊLÉE | 50 % contre 70 % · ▼ −20 | Ieuan QUARMBY | Zachary HOLLAND | Régler les consignes → | Dossier adverse →","mi_temps":"Mi-temps · changement de camp : le vent passe dans le dos de Alder Fen XV","photos":{"chaleur":"match-tunnel-chaleur","forte-pluie":"match-tunnel-forte-pluie","jour-pluie":"stade-pelouse-pluie-jour","jour-sec":"stade-pelouse-sec-jour","neutre":"match-tunnel-neutre","pluie":"match-tunnel","sec":"match-tunnel-sec","vent":"match-tunnel-vent"},"plan":{"action":"consignes","cle":"identite","confiance":"probable","conseil":"garde ton plan et gagne les collisions","lecteur":{"nom":"Ben Franklin","role":"analyste vidéo"},"libelle":"Régler les consignes","raison":"c’est l’identité de leur club","style":"equilibre","titre":"Ils vont varier le jeu"}}}
+Captures : /tmp/tmp.wKHnfjHBr0/suite.NPfVSf/rl27-meteo-captures-vhuEBF
+TAP version 13
+# Subtest: Météo et vent : avant-match, bandeau du direct, mi-temps
+ok 1 - Météo et vent : avant-match, bandeau du direct, mi-temps
+  ---
+  duration_ms: 42538.805867
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42544.009286
+CD_CPU_PROFILE suite=tests/godot-meteo-vent.cjs user_s=42.57 system_s=3.05 wall_s=42.57 cpu_pct=107% max_rss_kb=1532096
+PASS tests/godot-meteo-vent.cjs (43 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 9676.481843
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    FAIL: Mini-fiche adverse : poste, club, niveau inconnu : ["XV", "J. Pell", "Ailier · Alder Test", "CE QUE LE JEU CONNAÎT", "Niveau", "?", "Attributs", "indisponibles", "Ce match", "note 7,0 · 1 essai · 4 plaquages · 58 m", "Clic : XV type de Alder Test"]
+    Après-match Godot · 1 échec(s) sur 269
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9682.541509
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=7.95 system_s=0.55 wall_s=9.71 cpu_pct=87% max_rss_kb=600184
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 9 s, limite 900s
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 292 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 183703.859275
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183709.674962
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=222.88 system_s=15.45 wall_s=183.73 cpu_pct=129% max_rss_kb=2009220
+PASS tests/godot-apres-match-jeu.cjs (184 s)
+::endgroup::
+::group::tests/godot-avant-match-bilan.cjs
+Destinations :
+MatchLastMatchOpen [bandeau] -> petite fenêtre Dernière rencontre
+BilanChoixAttaqueLien [fenêtre] -> Plan de jeu
+BilanChoixDefenseLien [fenêtre] -> Plan de jeu
+BilanChoixStaffLien [fenêtre] -> Plan de jeu
+BilanClubAdverse [fenêtre] -> Fiche club
+Réception : article du dernier match -> carte du compte rendu
+Frise : essais autour de la 40e sans recouvrir « MT »
+Frise chargée : sept essais d'un camp sans chevauchement
+Fenêtre 1280×720 à 11 et 16 essais : entière à l'écran
+Bandeau 1280×720, feuille incomplète : coup d'envoi à l'écran
+Contrôles : 1050
+TAP version 13
+# Subtest: Avant-match : pastille et petite fenêtre de la dernière rencontre
+ok 1 - Avant-match : pastille et petite fenêtre de la dernière rencontre
+  ---
+  duration_ms: 221046.431257
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221052.425184
+CD_CPU_PROFILE suite=tests/godot-avant-match-bilan.cjs user_s=265.70 system_s=17.04 wall_s=221.08 cpu_pct=127% max_rss_kb=1966820
+PASS tests/godot-avant-match-bilan.cjs (221 s)
+::endgroup::
+::group::tests/godot-tris-lettre.cjs
+TRIS_LETTRE Effectif, ordre par défaut (groupe 0) : 15 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 1) : 8 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 2) : 13 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Recherche ciblée : 60 pistes, 37 voisins de même lettre à valeurs cachées différentes, 5 recherches à ordre différent
+TRIS_LETTRE Marché entre clubs, colonne Niv. décroissante : 5925 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. croissante : 5925 lignes, 0 écarts
+TRIS_LETTRE Centre, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Formation, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Planificateur : 58 égalités comparées, 0 écarts
+TRIS_LETTRE Recrutement, couleur du Niveau : 0 cellules, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel croissante : 36 lignes, 0 écarts
+FAIL: Recrutement : au moins 8 cellules Niveau lues (0 ; 90 lignes, 90 joueurs trouvés ; ["small-1-10-0|MarketPlayer_small-1-10-0|Darragh Conneely,Ailier,19,—,—,▼", "small-1-10-1|MarketPlayer_small-1-10-1|Dougie Lockhart,Ailier,20,—,—,=", "small-1-10-2|MarketPlayer_small-1-10-2|Javier Gil,Ailier,21,—,—,=", "small-1-10-3|MarketPlayer_small-1-10-3|Lisiate Lolohea,Ailier,22,—,—,▼", "small-1-10-4|MarketPlayer_small-1-10-4|Sireli Matanatabu,Ailier,23,—,—,▼", "small-1-10-5|MarketPlayer_small-1-10-5|Marcos Barrionuevo,Ailier,24,—,—,="])
+Tris sur la lettre (Godot) : 73 contrôles, 1 échec(s)
+TAP version 13
+# Subtest: Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+not ok 1 - Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+  ---
+  duration_ms: 194434.850126
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'Recrutement : au moins 8 cellules Niveau lues (0 ; 90 lignes, 90 joueurs trouvés ; ["small-1-10-0|MarketPlayer_small-1-10-0|Darragh Conneely,Ailier,19,—,—,▼", "small-1-10-1|MarketPlayer_small-1-10-1|Dougie Lockhart,Ailier,20,—,—,=", "small-1-10-2|MarketPlayer_small-1-10-2|Javier Gil,Ailier,21,—,—,=", "small-1-10-3|MarketPlayer_small-1-10-3|Lisiate Lolohea,Ailier,22,—,—,▼", "small-1-10-4|MarketPlayer_small-1-10-4|Sireli Matanatabu,Ailier,23,—,—,▼", "small-1-10-5|MarketPlayer_small-1-10-5|Marcos Barrionuevo,Ailier,24,—,—,="])'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Recrutement : au moins 8 cellules Niveau lues (0 ; 90 lignes, 90 joueurs trouvés ; ["small-1-10-0|MarketPlayer_small-1-10-0|Darragh Conneely,Ailier,19,—,—,▼", "small-1-10-1|MarketPlayer_small-1-10-1|Dougie Lockhart,Ailier,20,—,—,=", "small-1-10-2|MarketPlayer_small-1-10-2|Javier Gil,Ailier,21,—,—,=", "small-1-10-3|MarketPlayer_small-1-10-3|Lisiate Lolohea,Ailier,22,—,—,▼", "small-1-10-4|MarketPlayer_small-1-10-4|Sireli Matanatabu,Ailier,23,—,—,▼", "small-1-10-5|MarketPlayer_small-1-10-5|Marcos Barrionuevo,Ailier,24,—,—,="])'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-tris-lettre.cjs:52:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194442.247656
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-tris-lettre.cjs user_s=199.69 system_s=20.10 wall_s=194.94 cpu_pct=112% max_rss_kb=2841168
+::error file=tests/godot-tris-lettre.cjs::Godot : ECHEC (1), durée 195 s, limite 900s
+::endgroup::
+::group::tests/godot-style-de-jeu.cjs
+club 29.0 : lettres ["B-", "A-", "B+", "B-"], états { "correct": 16, "manque": 13, "atout": 11 }
+club 102.0 : lettres ["S-", "B+", "B+", "B+"], états { "atout": 20, "correct": 11, "manque": 9 }
+STYLE_DE_JEU 134 controles, 0 echec(s)
+TAP version 13
+# Subtest: Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+ok 1 - Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+  ---
+  duration_ms: 77689.834838
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77694.992648
+CD_CPU_PROFILE suite=tests/godot-style-de-jeu.cjs user_s=85.87 system_s=4.54 wall_s=77.72 cpu_pct=116% max_rss_kb=1905456
+PASS tests/godot-style-de-jeu.cjs (78 s)
+::endgroup::

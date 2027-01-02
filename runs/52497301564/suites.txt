@@ -1,0 +1,15 @@
+tests/nego-donnant.cjs
+tests/depart-serein.cjs
+tests/negociation-agent.cjs
+tests/prolongations-staff.cjs
+tests/prolongation-masse-engagee.cjs
+tests/prolongations-staff-salaire-promis.cjs
+tests/prolongations-staff-plafond-juillet.cjs
+tests/rejeu-journal-accord.cjs
+tests/devis-renfort-signe-monde.cjs
+tests/paie-staff-monde.cjs
+tests/plancher-apres-descente.cjs
+tests/conseil-discussion-moteur.cjs
+tests/salaire-annonce-recrue.cjs
+tests/budget-leviers.cjs
+tests/league-economy.cjs

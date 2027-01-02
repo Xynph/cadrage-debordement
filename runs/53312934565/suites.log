@@ -1,0 +1,239 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 47377.730808
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47384.212131
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=43.97 system_s=3.01 wall_s=47.42 cpu_pct=99% max_rss_kb=1493024
+PASS tests/godot-enveloppe-lettre.cjs (47 s)
+::endgroup::
+::group::tests/sons-enveloppe.cjs
+TAP version 13
+# Subtest: Sons de l’enveloppe : sourcés, doux, bornés
+ok 1 - Sons de l’enveloppe : sourcés, doux, bornés
+  ---
+  duration_ms: 21.085733
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.475582
+CD_CPU_PROFILE suite=tests/sons-enveloppe.cjs user_s=0.05 system_s=0.01 wall_s=0.06 cpu_pct=109% max_rss_kb=62592
+PASS tests/sons-enveloppe.cjs (0 s)
+::endgroup::
+::group::tests/godot-soundscape06.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Readonly Windows non applicable sur cet OS ; aucun succès Windows revendiqué.
+SOUNDS_DUMMY_CHECKS {"checks":83,"driver":"Dummy","failures":[]}
+
+Preuves Dummy : /tmp/tmp.GLECcBHB5N/suite.TWun5O/cd-soundscape06-é 4fOVnZ
+TAP version 13
+# Subtest: Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+ok 1 - Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+  ---
+  duration_ms: 2026.530997
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2031.970971
+CD_CPU_PROFILE suite=tests/godot-soundscape06.cjs user_s=0.58 system_s=0.17 wall_s=2.06 cpu_pct=36% max_rss_kb=118608
+PASS tests/godot-soundscape06.cjs (2 s)
+::endgroup::
+::group::tests/godot-soundscape06-assets.cjs
+TAP version 13
+# Subtest: Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+ok 1 - Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+  ---
+  duration_ms: 157.364923
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.653036
+CD_CPU_PROFILE suite=tests/godot-soundscape06-assets.cjs user_s=0.24 system_s=0.02 wall_s=0.20 cpu_pct=129% max_rss_kb=71580
+PASS tests/godot-soundscape06-assets.cjs (1 s)
+::endgroup::
+::group::tests/godot-ambiance.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Ambiance : 117 vérifications, 0 échec(s)
+
+TAP version 13
+# Subtest: Sifflets de foule : WAV déterministe, discret, publié égal au générateur ; bruits synthétisés retirés
+ok 1 - Sifflets de foule : WAV déterministe, discret, publié égal au générateur ; bruits synthétisés retirés
+  ---
+  duration_ms: 64.070543
+  type: 'test'
+  ...
+# Subtest: Bruits de match enregistrés : OGG présents, empreintes, boucles signalées, tous branchés, provenance sans clé
+ok 2 - Bruits de match enregistrés : OGG présents, empreintes, boucles signalées, tous branchés, provenance sans clé
+  ---
+  duration_ms: 3.386751
+  type: 'test'
+  ...
+# Subtest: Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de musique en match, fichiers absents tolérés
+ok 3 - Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de musique en match, fichiers absents tolérés
+  ---
+  duration_ms: 36.93645
+  type: 'test'
+  ...
+# Subtest: Ambiance native : sons de match, ancien sound.json avec champs de musique ignorés, foule selon le camp
+ok 4 - Ambiance native : sons de match, ancien sound.json avec champs de musique ignorés, foule selon le camp
+  ---
+  duration_ms: 1315.447163
+  type: 'test'
+  ...
+# Subtest: Ambiance native : captures des paramètres audio (CD_AMBIANCE_CAPTURE)
+ok 5 - Ambiance native : captures des paramètres audio (CD_AMBIANCE_CAPTURE) # SKIP CD_AMBIANCE_CAPTURE absent
+  ---
+  duration_ms: 0.108704
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 1432.657926
+CD_CPU_PROFILE suite=tests/godot-ambiance.cjs user_s=0.90 system_s=0.32 wall_s=1.46 cpu_pct=84% max_rss_kb=376912
+PASS tests/godot-ambiance.cjs (1 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 737 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 76268.549729
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76274.744517
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=66.78 system_s=2.84 wall_s=76.30 cpu_pct=91% max_rss_kb=1614228
+PASS tests/godot-courrier-arrivee.cjs (76 s)
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 10710.120882
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10715.511053
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=10.00 system_s=0.71 wall_s=10.74 cpu_pct=99% max_rss_kb=833288
+PASS tests/godot-arrivee-groupe.cjs (11 s)
+::endgroup::
+::group::tests/godot-credits.cjs
+TAP version 13
+# Subtest: Crédits : générique complet, sans coupe, commandes actives
+ok 1 - Crédits : générique complet, sans coupe, commandes actives
+  ---
+  duration_ms: 16586.828023
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16592.876252
+CD_CPU_PROFILE suite=tests/godot-credits.cjs user_s=12.68 system_s=1.17 wall_s=16.62 cpu_pct=83% max_rss_kb=674676
+PASS tests/godot-credits.cjs (17 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.032567
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.117655
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.124648
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.594455
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 203616.808457
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203852.670777
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=226.22 system_s=12.18 wall_s=204.41 cpu_pct=116% max_rss_kb=3166188
+PASS tests/courrier-classe.cjs (204 s)
+::endgroup::

@@ -1,0 +1,596 @@
+::group::tests/grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue, souvenirs
+ok 1 - Grands moments : titre, montée, finale, finale perdue, souvenirs
+  ---
+  duration_ms: 17160.361044
+  type: 'test'
+  ...
+# Subtest: Textes des grands moments : au moins deux par liste, jamais deux fois le même, tutoiement
+ok 2 - Textes des grands moments : au moins deux par liste, jamais deux fois le même, tutoiement
+  ---
+  duration_ms: 0.537164
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17165.186
+CD_CPU_PROFILE suite=tests/grands-moments.cjs user_s=19.98 system_s=1.75 wall_s=17.55 cpu_pct=123% max_rss_kb=1436652
+PASS tests/grands-moments.cjs (18 s)
+::endgroup::
+::group::tests/godot-grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue
+ok 1 - Grands moments : titre, montée, finale, finale perdue
+  ---
+  duration_ms: 27326.250688
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27330.819827
+CD_CPU_PROFILE suite=tests/godot-grands-moments.cjs user_s=29.93 system_s=2.27 wall_s=27.35 cpu_pct=117% max_rss_kb=1749032
+PASS tests/godot-grands-moments.cjs (27 s)
+::endgroup::
+::group::tests/godot-memoire-longue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MÉMOIRE LONGUE : 731 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+ok 1 - Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+  ---
+  duration_ms: 46471.947431
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46476.154808
+CD_CPU_PROFILE suite=tests/godot-memoire-longue.cjs user_s=47.97 system_s=3.10 wall_s=46.65 cpu_pct=109% max_rss_kb=1875080
+PASS tests/godot-memoire-longue.cjs (47 s)
+::endgroup::
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 29 lettres sur 8 saisons (3.6 par saison), 26 tournures, la plus reprise 2 fois, écart mini 16, 6 expéditeurs, 7 sortes
+  S2 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S2 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S3 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S3 · 1 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune2 · Premier essai, il y a un an. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S3 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S4 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S4 · 1 an(s) · large · Le service communication · 48-7, sans trembler · Vannes Morbihan XV n’avait pas vu le jour. | C’était à cette époque, il y a un an.
+  S4 · 2 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a deux ans. | Italie.
+  S4 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S5 · 3 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a trois ans, et on en parle encore.
+  S5 · 2 an(s) · debut · Le service communication · L’album de Théo Jeune3 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a deux ans.
+  S5 · 1 an(s) · selection · Le président · Une fierté du club · Sacha Cape débutait en sélection, il y a un an : Italie.
+  S5 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S6 · 3 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a trois ans. Je n’ai toujours pas tout digéré.
+  S6 · 5 an(s) · large · Les supporters · Un match sans stress · On s’était régalés : 46-7 contre Paris Deux-Rives XV, il y a cinq ans.
+  S6 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capf · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Italie, il y a un an.
+  S6 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S7 · 3 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a trois ans. J’aimerais bien en revoir un comme ça.
+  S7 · 2 an(s) · debut · Le centre de formation · Théo Jeune5, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S7 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capg en sélection · Premier match avec son pays : Italie.
+  S7 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S8 · 3 an(s) · arrachee · Le président · Mes nerfs s’en souviennent · 21-20. Montpellier Garrigues XV y a cru, il y a trois ans, et c’est nous qui avons gagné.
+  S8 · 2 an(s) · large · Le président · J’ai retrouvé une feuille de match · 51 pour nous, 7 pour Brive Corrèze XV. | Elle date d’il y a deux ans.
+  S8 · 5 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capd a connu sa première sélection en jouant ici. Il y a cinq ans. | Italie.
+  S8 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 3 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a trois ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 5 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune4. Premier essai, il y a cinq ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 2 an(s) · selection · Le président · Une fierté du club · Sacha Caph débutait en sélection, il y a deux ans : Italie.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+huit saisons : 903 octets de repères
+dix saisons : 50 moments, 6589 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 495.04668
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 275.070298
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 2076.632758
+  type: 'test'
+  ...
+# Subtest: Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+ok 4 - Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+  ---
+  duration_ms: 1616.561048
+  type: 'test'
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 5 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 158.869042
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 6 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 191.392376
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19351.267129
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=24.70 system_s=2.04 wall_s=20.53 cpu_pct=130% max_rss_kb=2037980
+PASS tests/memoire-longue.cjs (20 s)
+::endgroup::
+::group::tests/godot-defaite-recit.cjs
+RECIT 425 controles, 0 echec
+RECIT 825 controles, 0 echec
+TAP version 13
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+ok 1 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+  ---
+  duration_ms: 31966.384174
+  type: 'test'
+  ...
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+ok 2 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+  ---
+  duration_ms: 33067.379032
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65038.68506
+CD_CPU_PROFILE suite=tests/godot-defaite-recit.cjs user_s=73.59 system_s=5.88 wall_s=65.46 cpu_pct=121% max_rss_kb=2759684
+PASS tests/godot-defaite-recit.cjs (66 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":951,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 32455.250511
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32459.627639
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=13.75 system_s=0.76 wall_s=32.48 cpu_pct=44% max_rss_kb=1069164
+PASS tests/godot-recap-saison.cjs (32 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 0.96912
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 87.023096
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.778961
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.628182
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B-","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 28
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"A-","fin":"A","sup":"D","con":"D","gen":"C"} blessures 26
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 297232.144102
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.536305
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 297325.420535
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=640.78 system_s=24.87 wall_s=297.60 cpu_pct=223% max_rss_kb=3896676
+PASS tests/season-recap.cjs (298 s)
+::endgroup::
+::group::tests/season-recap-soiree.cjs
+TAP version 13
+# Subtest: Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+ok 1 - Monde : le récap nomme la révélation, les départs et arrivées du 1er juillet, la saison suivante
+  ---
+  duration_ms: 17959.461618
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17968.037629
+CD_CPU_PROFILE suite=tests/season-recap-soiree.cjs user_s=21.87 system_s=1.31 wall_s=18.34 cpu_pct=126% max_rss_kb=1417928
+PASS tests/season-recap-soiree.cjs (18 s)
+::endgroup::
+::group::tests/model-lecture-pure.cjs
+TAP version 13
+# Subtest: graine 4242 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 1 - graine 4242 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 107065.400049
+  type: 'test'
+  ...
+# Subtest: graine 77 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 2 - graine 77 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 111429.718617
+  type: 'test'
+  ...
+# Subtest: graine 2026 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 3 - graine 2026 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 119097.224043
+  type: 'test'
+  ...
+# Subtest: le programme de la semaine calculé d’après la carrière est celui de l’écran Entraînement
+ok 4 - le programme de la semaine calculé d’après la carrière est celui de l’écran Entraînement
+  ---
+  duration_ms: 139073.489511
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 476674.192104
+CD_CPU_PROFILE suite=tests/model-lecture-pure.cjs user_s=547.58 system_s=20.44 wall_s=477.16 cpu_pct=119% max_rss_kb=3975780
+PASS tests/model-lecture-pure.cjs (478 s)
+::endgroup::
+::group::tests/bilan-lecture-seule-monde.cjs
+TAP version 13
+# Subtest: Le premier Bilan laisse la carrière intacte et le potentiel monte à la reprise
+ok 1 - Le premier Bilan laisse la carrière intacte et le potentiel monte à la reprise
+  ---
+  duration_ms: 27621.325098
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27625.297109
+CD_CPU_PROFILE suite=tests/bilan-lecture-seule-monde.cjs user_s=32.85 system_s=0.98 wall_s=27.98 cpu_pct=120% max_rss_kb=1147960
+PASS tests/bilan-lecture-seule-monde.cjs (28 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 39951.509985
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39955.877743
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=37.71 system_s=2.21 wall_s=39.98 cpu_pct=99% max_rss_kb=1656360
+PASS tests/godot-coque-commune.cjs (40 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1521 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=4.06 system_s=0.20 wall_s=4.09 cpu_pct=104% max_rss_kb=334688
+PASS tests/textes-jeu-base.cjs (4 s)
+::endgroup::
+::group::tests/espacements-echelle.cjs
+TAP version 13
+# Subtest: l’échelle est celle validée
+ok 1 - l’échelle est celle validée
+  ---
+  duration_ms: 0.898442
+  type: 'test'
+  ...
+# Subtest: le relevé lit les formes d’écriture du projet
+ok 2 - le relevé lit les formes d’écriture du projet
+  ---
+  duration_ms: 0.881417
+  type: 'test'
+  ...
+# Subtest: aucun écart hors échelle dans les écrans
+ok 3 - aucun écart hors échelle dans les écrans
+  ---
+  duration_ms: 130.326634
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.610993
+CD_CPU_PROFILE suite=tests/espacements-echelle.cjs user_s=0.15 system_s=0.02 wall_s=0.16 cpu_pct=113% max_rss_kb=66080
+PASS tests/espacements-echelle.cjs (0 s)
+::endgroup::
+::group::tests/boutons-fermes.cjs
+TAP version 13
+# Subtest: Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+ok 1 - Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+  ---
+  duration_ms: 1.178607
+  type: 'test'
+  ...
+# Subtest: Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+ok 2 - Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+  ---
+  duration_ms: 126.240614
+  type: 'test'
+  ...
+# Subtest: Les clés passées au composant existent dans le vocabulaire commun
+ok 3 - Les clés passées au composant existent dans le vocabulaire commun
+  ---
+  duration_ms: 57.798442
+  type: 'test'
+  ...
+# Subtest: Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+ok 4 - Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+  ---
+  duration_ms: 0.317421
+  type: 'test'
+  ...
+# Subtest: Aucune raison écrite ne disparaît (nombre par fichier)
+ok 5 - Aucune raison écrite ne disparaît (nombre par fichier)
+  ---
+  duration_ms: 53.294552
+  type: 'test'
+  ...
+# Subtest: Une pilule fermable porte sa raison
+ok 6 - Une pilule fermable porte sa raison
+  ---
+  duration_ms: 44.752816
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291.282189
+CD_CPU_PROFILE suite=tests/boutons-fermes.cjs user_s=0.31 system_s=0.05 wall_s=0.31 cpu_pct=115% max_rss_kb=79652
+PASS tests/boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/bulles-phrases-gardees.cjs
+TAP version 13
+# Subtest: Les phrases explicatives et infobulles retirées ne reviennent pas
+ok 1 - Les phrases explicatives et infobulles retirées ne reviennent pas
+  ---
+  duration_ms: 2.549186
+  type: 'test'
+  ...
+# Subtest: Fiche joueur : le bouton « Disponibilité » grisé reste muet et le statut de vente se limite à la valeur
+ok 2 - Fiche joueur : le bouton « Disponibilité » grisé reste muet et le statut de vente se limite à la valeur
+  ---
+  duration_ms: 0.427598
+  type: 'test'
+  ...
+# Subtest: Aucune infobulle non vide nouvelle sur les écrans traités
+ok 3 - Aucune infobulle non vide nouvelle sur les écrans traités
+  ---
+  duration_ms: 2.474712
+  type: 'test'
+  ...
+# Subtest: Le compteur voit bien une infobulle ajoutée
+ok 4 - Le compteur voit bien une infobulle ajoutée
+  ---
+  duration_ms: 0.466888
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.431238
+CD_CPU_PROFILE suite=tests/bulles-phrases-gardees.cjs user_s=0.02 system_s=0.01 wall_s=0.03 cpu_pct=109% max_rss_kb=57536
+PASS tests/bulles-phrases-gardees.cjs (0 s)
+::endgroup::
+::group::tests/rafraichissement-ecrans-table.cjs
+TAP version 13
+# Subtest: la table du rafraîchissement par écran se lit et nomme des écrans existants
+ok 1 - la table du rafraîchissement par écran se lit et nomme des écrans existants
+  ---
+  duration_ms: 1.511041
+  type: 'test'
+  ...
+# Subtest: sous-sections du moteur connues du module Godot
+ok 2 - sous-sections du moteur connues du module Godot
+  ---
+  duration_ms: 0.087413
+  type: 'test'
+  ...
+# Subtest: chaque section de la table a exactement les lecteurs notés (sinon revoir ses écrans)
+ok 3 - chaque section de la table a exactement les lecteurs notés (sinon revoir ses écrans)
+  ---
+  duration_ms: 38.193835
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44.724227
+CD_CPU_PROFILE suite=tests/rafraichissement-ecrans-table.cjs user_s=0.09 system_s=0.03 wall_s=0.12 cpu_pct=115% max_rss_kb=92624
+PASS tests/rafraichissement-ecrans-table.cjs (0 s)
+::endgroup::
+::group::tests/godot-club-history-clicks.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+CLUB HISTORY CLICKS {"checks":208,"destinations":["Étape ClubHistoryStep_2022-23_0 -> Club","Étape ClubHistoryStep_2025-26_1 -> Club","Étape ClubHistoryStep_2026-27_2 -> Club","Ruban ClubHistoryStep_2026-27_2 -> Classements","Trophée ClubHistoryTrophyOpen0 -> Club","Bilan -> Classements","Barres de statistiques -> Classements","Score -> Club","Adversaire -> Fiche club"],"failures":[]}
+Preuves clics histoire : /tmp/tmp.oP4J7wlRFD/suite.NrDwg7/cd-club-history-BS6pum
+TAP version 13
+# Subtest: Club › Histoire : frise, bilan, barres, score et adversaire ouvrent leur écran
+ok 1 - Club › Histoire : frise, bilan, barres, score et adversaire ouvrent leur écran
+  ---
+  duration_ms: 80222.911062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80227.327259
+CD_CPU_PROFILE suite=tests/godot-club-history-clicks.cjs user_s=95.51 system_s=8.63 wall_s=80.25 cpu_pct=129% max_rss_kb=1940364
+PASS tests/godot-club-history-clicks.cjs (81 s)
+::endgroup::

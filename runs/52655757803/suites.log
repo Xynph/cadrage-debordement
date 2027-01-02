@@ -1,0 +1,679 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=49
+Carrières partagées du lot : 49 s
+::group::tests/elite-stable.cjs
+TAP version 13
+# Subtest: Un point de niveau vaut un point de note, jusqu’au sommet
+ok 1 - Un point de niveau vaut un point de note, jusqu’au sommet
+  ---
+  duration_ms: 9229.396489
+  type: 'test'
+  ...
+# Subtest: Rien ne change pour un joueur loin du plafond
+ok 2 - Rien ne change pour un joueur loin du plafond
+  ---
+  duration_ms: 9310.19373
+  type: 'test'
+  ...
+# Subtest: Les derniers points sont plus longs à partir de 88, pas en dessous
+ok 3 - Les derniers points sont plus longs à partir de 88, pas en dessous
+  ---
+  duration_ms: 1.103178
+  type: 'test'
+  ...
+# Subtest: Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+ok 4 - Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+  ---
+  duration_ms: 24.342719
+  type: 'test'
+  ...
+# Subtest: Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans toucher à leur niveau
+ok 5 - Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans toucher à leur niveau
+  ---
+  duration_ms: 11.920605
+  type: 'test'
+  ...
+# Subtest: Une création rejouée sans la marque garde le monde de départ d’avant
+ok 6 - Une création rejouée sans la marque garde le monde de départ d’avant
+  ---
+  duration_ms: 7951.864986
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33964.776965
+CD_CPU_PROFILE suite=tests/elite-stable.cjs user_s=39.89 system_s=0.88 wall_s=35.16 cpu_pct=115% max_rss_kb=1053132
+PASS tests/elite-stable.cjs (35 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 105 marques, 2219 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.84 system_s=0.08 wall_s=0.83 cpu_pct=111% max_rss_kb=160568
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/career-variation.cjs
+TAP version 13
+# Subtest: bounded variations are concentrated around zero and stable by ID independent of iteration order
+ok 1 - bounded variations are concentrated around zero and stable by ID independent of iteration order
+  ---
+  duration_ms: 37.852122
+  type: 'test'
+  ...
+# Subtest: disabling current-level variation keeps every quality unchanged but still changes potential
+ok 2 - disabling current-level variation keeps every quality unchanged but still changes potential
+  ---
+  duration_ms: 0.422899
+  type: 'test'
+  ...
+# Subtest: actual full and compact qualities move with the level, with caps above the current ability
+ok 3 - actual full and compact qualities move with the level, with caps above the current ability
+  ---
+  duration_ms: 0.744287
+  type: 'test'
+  ...
+# Subtest: initial populations, market copies and coaching references vary once without any RNG draw
+ok 4 - initial populations, market copies and coaching references vary once without any RNG draw
+  ---
+  duration_ms: 0.8834
+  type: 'test'
+  ...
+# Subtest: manifest types, bounds, unknown fields and creation phase are strictly checked
+ok 5 - manifest types, bounds, unknown fields and creation phase are strictly checked
+  ---
+  duration_ms: 0.206982
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45.385585
+CD_CPU_PROFILE suite=tests/career-variation.cjs user_s=0.09 system_s=0.01 wall_s=0.07 cpu_pct=151% max_rss_kb=63220
+PASS tests/career-variation.cjs (0 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 9306.544769
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9310.826018
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=12.27 system_s=0.51 wall_s=9.64 cpu_pct=132% max_rss_kb=767508
+PASS tests/pyramide-stable.cjs (10 s)
+::endgroup::
+::group::tests/native-academy-potential.cjs
+{"u21":[87,89,81,75,81,77,77,68,86,76,89,75,80,77,89,80,84,82,78,85,76,78,79,79,87,82,87,86,76,82],"publicRanges":[{"min":86,"max":90},{"min":86,"max":90},{"min":80,"max":84},{"min":71,"max":75},{"min":77,"max":81},{"min":73,"max":77},{"min":76,"max":80},{"min":68,"max":72},{"min":82,"max":86},{"min":75,"max":79},{"min":88,"max":92},{"min":75,"max":79},{"min":77,"max":81},{"min":74,"max":78},{"min":88,"max":92},{"min":76,"max":80},{"min":83,"max":87},{"min":81,"max":85},{"min":75,"max":79},{"min":85,"max":89},{"min":75,"max":79},{"min":77,"max":81},{"min":79,"max":83},{"min":76,"max":80},{"min":86,"max":90},{"min":78,"max":82},{"min":84,"max":88},{"min":82,"max":86},{"min":73,"max":77},{"min":78,"max":82}]}
+{"sample":5400,"min":64,"p10":68,"median":77,"p90":87,"max":94,"elite":138}
+{"0":{"weight":6,"elite":122,"prospects":437,"max":94},"3":{"weight":3.5,"elite":71,"prospects":377,"max":94},"25":{"weight":4.5,"elite":76,"prospects":394,"max":94},"26":{"weight":0,"elite":37,"prospects":268,"max":94},"generatedPerClub":1500}
+{"france":{"weight":1,"mean":76.71888888888888,"prospects":177},"japan":{"weight":0,"mean":76.28111111111112,"prospects":154},"goodStaff":{"weight":2.5,"mean":77.45,"prospects":204},"weakStaff":{"weight":0,"mean":76.28111111111112,"prospects":154},"bounded":[5.5,0]}
+TAP version 13
+# Subtest: Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+ok 1 - Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+  ---
+  duration_ms: 8979.837135
+  type: 'test'
+  ...
+# Subtest: Génération : la queue supérieure est rare à travers postes, clubs et saisons
+ok 2 - Génération : la queue supérieure est rare à travers postes, clubs et saisons
+  ---
+  duration_ms: 9541.738119
+  type: 'test'
+  ...
+# Subtest: Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+ok 3 - Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+  ---
+  duration_ms: 9462.823162
+  type: 'test'
+  ...
+# Subtest: Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+ok 4 - Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+  ---
+  duration_ms: 9615.780783
+  type: 'test'
+  ...
+# Subtest: Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+ok 5 - Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+  ---
+  duration_ms: 9455.043104
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47063.000664
+CD_CPU_PROFILE suite=tests/native-academy-potential.cjs user_s=59.58 system_s=2.73 wall_s=47.66 cpu_pct=130% max_rss_kb=3214516
+PASS tests/native-academy-potential.cjs (47 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=232.25 system_s=9.64 wall_s=188.19 cpu_pct=128% max_rss_kb=3759268
+PASS tests/reprise-journal-barrage-japon.cjs (188 s)
+::endgroup::
+::group::tests/rejeu-integral-barrage-japon.cjs
+Barrage Japon Monde : 12 actions reprises, graine et empreinte sportive identiques.
+CD_CPU_PROFILE suite=tests/rejeu-integral-barrage-japon.cjs user_s=82.26 system_s=3.55 wall_s=67.84 cpu_pct=126% max_rss_kb=2883752
+PASS tests/rejeu-integral-barrage-japon.cjs (68 s)
+::endgroup::
+::group::tests/reprise-journal-banc-marque.cjs
+Journal marqué : 14 lignes rejouées avec le banc v1, graine et carrière identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-marque.cjs user_s=116.06 system_s=5.03 wall_s=94.85 cpu_pct=127% max_rss_kb=3259804
+PASS tests/reprise-journal-banc-marque.cjs (95 s)
+::endgroup::
+::group::tests/reprise-journal-banc-mele-strict.cjs
+Journal mêlé strict : 14 lignes, toutes marquées après la mise à jour, état complet identique.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-mele-strict.cjs user_s=113.09 system_s=4.85 wall_s=94.46 cpu_pct=124% max_rss_kb=3276948
+PASS tests/reprise-journal-banc-mele-strict.cjs (95 s)
+::endgroup::
+::group::tests/reprise-journal-banc-mele.cjs
+Journal mêlé : 1 ligne du jeu de base puis 13 lignes du banc v1, rejouées à l’identique.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-mele.cjs user_s=172.04 system_s=6.99 wall_s=142.72 cpu_pct=125% max_rss_kb=3371808
+PASS tests/reprise-journal-banc-mele.cjs (142 s)
+::endgroup::
+::group::tests/reprise-journal-banc-non-marque.cjs
+Journal non marqué : barrage aller rejoué avec les anciennes règles, même graine ; marque inconnue refusée.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-non-marque.cjs user_s=74.36 system_s=3.31 wall_s=59.76 cpu_pct=129% max_rss_kb=3032652
+PASS tests/reprise-journal-banc-non-marque.cjs (60 s)
+::endgroup::
+::group::tests/reprise-journal-banc-sans-marque-v1.cjs
+TAP version 13
+# Subtest: Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres du calendrier en banc v1
+ok 1 - Lignes sans marque `banc` notées en banc v1 : toutes reprises, rencontres du calendrier en banc v1
+  ---
+  duration_ms: 51681.828986
+  type: 'test'
+  ...
+# 6/6 actions reprises, 1348 rencontres en banc v1.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51686.70518
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-sans-marque-v1.cjs user_s=64.33 system_s=3.17 wall_s=52.08 cpu_pct=129% max_rss_kb=2795128
+PASS tests/reprise-journal-banc-sans-marque-v1.cjs (52 s)
+::endgroup::
+::group::tests/selections-choix-manager.cjs
+TAP version 13
+# Subtest: Monde : le moteur prépare les choix manuels uniquement pour la feuille affichée
+ok 1 - Monde : le moteur prépare les choix manuels uniquement pour la feuille affichée
+  ---
+  duration_ms: 7460.425851
+  type: 'test'
+  ...
+# Empreinte des tirages, scores et feuilles : 8c2bd1c8f7e073195e234a6752dd32f2ef6eb7b2516e058a0b588a55b6c6a7be
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7468.517017
+CD_CPU_PROFILE suite=tests/selections-choix-manager.cjs user_s=9.96 system_s=0.44 wall_s=7.80 cpu_pct=133% max_rss_kb=664028
+PASS tests/selections-choix-manager.cjs (8 s)
+::endgroup::
+::group::tests/world-direction-publication-refusee.cjs
+avant coupure ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12
+avant coupure ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12
+TAP version 13
+# Subtest: Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+ok 1 - Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+  ---
+  duration_ms: 39238.949237
+  type: 'test'
+  ...
+# Subtest: Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+ok 2 - Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+  ---
+  duration_ms: 44028.851802
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83930.055826
+CD_CPU_PROFILE suite=tests/world-direction-publication-refusee.cjs user_s=101.69 system_s=7.65 wall_s=84.33 cpu_pct=129% max_rss_kb=3123720
+PASS tests/world-direction-publication-refusee.cjs (84 s)
+::endgroup::
+::group::tests/blessures-noms.cjs
+TAP version 13
+# Subtest: Données : chaque type a un nom, un conseil, une fourchette plausible ; chaque durée de 1 à 30 semaines a au moins trois noms par ligne
+ok 1 - Données : chaque type a un nom, un conseil, une fourchette plausible ; chaque durée de 1 à 30 semaines a au moins trois noms par ligne
+  ---
+  duration_ms: 1.223842
+  type: 'test'
+  ...
+# Subtest: Blessures de match : aucune tranche de durée n’a un seul nom, et la durée reste dans la fourchette du type
+ok 2 - Blessures de match : aucune tranche de durée n’a un seul nom, et la durée reste dans la fourchette du type
+  ---
+  duration_ms: 33.375316
+  type: 'test'
+  ...
+# Subtest: Nom stable : même tirage rejoué, nom gardé quand les semaines passent, effacé à la guérison
+ok 3 - Nom stable : même tirage rejoué, nom gardé quand les semaines passent, effacé à la guérison
+  ---
+  duration_ms: 6.892363
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque : table d’avant, au nom près
+ok 4 - Ligne de journal sans la marque : table d’avant, au nom près
+  ---
+  duration_ms: 15.001917
+  type: 'test'
+  ...
+# Subtest: Écrans : chaque type a sa zone du corps (fenêtre de blessure, planche de la fiche)
+ok 5 - Écrans : chaque type a sa zone du corps (fenêtre de blessure, planche de la fiche)
+  ---
+  duration_ms: 0.890252
+  type: 'test'
+  ...
+# Subtest: Réglage de consignes (ligne set_tactics, jamais marquée) : table d’avant en direct comme au rejeu, journal léger
+ok 6 - Réglage de consignes (ligne set_tactics, jamais marquée) : table d’avant en direct comme au rejeu, journal léger
+  ---
+  duration_ms: 6.296334
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.244288
+CD_CPU_PROFILE suite=tests/blessures-noms.cjs user_s=0.15 system_s=0.01 wall_s=0.10 cpu_pct=153% max_rss_kb=72820
+PASS tests/blessures-noms.cjs (0 s)
+::endgroup::
+::group::tests/feuille-fm-12.cjs
+TAP version 13
+# Subtest: Historique : même feuille octet par octet pour le même rejeu
+ok 1 - Historique : même feuille octet par octet pour le même rejeu
+  ---
+  duration_ms: 51364.91804
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51369.904639
+CD_CPU_PROFILE suite=tests/feuille-fm-12.cjs user_s=58.10 system_s=4.26 wall_s=51.75 cpu_pct=120% max_rss_kb=2782764
+PASS tests/feuille-fm-12.cjs (52 s)
+::endgroup::
+::group::tests/memoire-clubs-cout.cjs
+Mémoire des clubs, lignes lues par résultat : [{"total":1,"mesures":[1,1,1,1],"derbys":[[75,true],[79,true],[89,true],[88,true]]},{"total":2800,"mesures":[1,1,1,1],"derbys":[[75,true],[79,true],[89,true],[88,true]]}]
+Empreinte mémoire et derbys : 7e158ff73fd8446e5f9e7dbe0cd29e411295d2f7348af13bf2b12363b4914266
+CD_CPU_PROFILE suite=tests/memoire-clubs-cout.cjs user_s=12.01 system_s=0.51 wall_s=9.46 cpu_pct=132% max_rss_kb=729312
+PASS tests/memoire-clubs-cout.cjs (10 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 0.750701
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 31224.062818
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 13198.060221
+  type: 'test'
+  ...
+# Subtest: Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+ok 4 - Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+  ---
+  duration_ms: 0.221548
+  type: 'test'
+  ...
+# Subtest: Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+ok 5 - Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+  ---
+  duration_ms: 51127.829861
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95560.476935
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=115.66 system_s=7.28 wall_s=95.97 cpu_pct=128% max_rss_kb=3574552
+PASS tests/budget-salaires.cjs (96 s)
+::endgroup::
+::group::tests/salaires-credibles.cjs
+TAP version 13
+# Subtest: À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+ok 1 - À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+  ---
+  duration_ms: 2.21147
+  type: 'test'
+  ...
+# Subtest: Plancher de championnat : posé sur les nouvelles carrières seulement
+ok 2 - Plancher de championnat : posé sur les nouvelles carrières seulement
+  ---
+  duration_ms: 1.101783
+  type: 'test'
+  ...
+# Subtest: Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+ok 3 - Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+  ---
+  duration_ms: 0.617884
+  type: 'test'
+  ...
+# Subtest: Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+ok 4 - Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+  ---
+  duration_ms: 0.512226
+  type: 'test'
+  ...
+# Subtest: Vrai moteur : nouvelle carrière, promotion et reprise identiques
+ok 5 - Vrai moteur : nouvelle carrière, promotion et reprise identiques
+  ---
+  duration_ms: 18274.934729
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18285.079307
+CD_CPU_PROFILE suite=tests/salaires-credibles.cjs user_s=22.90 system_s=1.59 wall_s=18.67 cpu_pct=131% max_rss_kb=2270584
+PASS tests/salaires-credibles.cjs (18 s)
+::endgroup::
+::group::tests/marche-libres-credibles.cjs
+Demande d’un joueur sans club bornée et dégressive : OK
+Marché libre borné par club : OK
+Pas de remplaçants tirés au sort pour les départs : OK
+Marché et vivier d’accord après rechargement : OK
+CD_CPU_PROFILE suite=tests/marche-libres-credibles.cjs user_s=16.18 system_s=0.62 wall_s=13.57 cpu_pct=123% max_rss_kb=714032
+PASS tests/marche-libres-credibles.cjs (14 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=17.36 system_s=1.19 wall_s=13.79 cpu_pct=134% max_rss_kb=1739716
+PASS tests/marche-ia-journal-main.cjs (14 s)
+::endgroup::
+::group::tests/marche-jeunes-sortie.cjs
+TAP version 13
+# Subtest: Marché : un jeune jamais recruté sort après une saison entière, sauf s'il est suivi ou en discussion
+ok 1 - Marché : un jeune jamais recruté sort après une saison entière, sauf s'il est suivi ou en discussion
+  ---
+  duration_ms: 10642.69753
+  type: 'test'
+  ...
+# Subtest: Marché : la règle des jeunes ne touche que les jeunes sortis des centres
+ok 2 - Marché : la règle des jeunes ne touche que les jeunes sortis des centres
+  ---
+  duration_ms: 7199.021854
+  type: 'test'
+  ...
+# Subtest: Marché : à la vraie bascule, chaque jeune sorti du centre reste une saison entière (centre du manager comme centres des autres clubs)
+ok 3 - Marché : à la vraie bascule, chaque jeune sorti du centre reste une saison entière (centre du manager comme centres des autres clubs)
+  ---
+  duration_ms: 27791.74941
+  type: 'test'
+  ...
+# Subtest: Marché : le manager change de club à la bascule, les jeunes de son ancien centre restent une saison entière
+ok 4 - Marché : le manager change de club à la bascule, les jeunes de son ancien centre restent une saison entière
+  ---
+  duration_ms: 27639.816544
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73281.304628
+CD_CPU_PROFILE suite=tests/marche-jeunes-sortie.cjs user_s=88.42 system_s=1.72 wall_s=73.66 cpu_pct=122% max_rss_kb=1818952
+PASS tests/marche-jeunes-sortie.cjs (73 s)
+::endgroup::
+::group::tests/clubs-geres-mutations.cjs
+clubs-geres-mutations : 17 accords, 2 pré-contrats, 156 s
+clubs-geres-mutations (rumeurs) : 2 fausses, 2 démenties, 2 vraies, 2 suivies, 173 s
+TAP version 13
+# Subtest: Calendrier des tours, indemnité plafonnée, réglage de mesure
+ok 1 - Calendrier des tours, indemnité plafonnée, réglage de mesure
+  ---
+  duration_ms: 1.669519
+  type: 'test'
+  ...
+# Subtest: Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+not ok 2 - Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+  ---
+  duration_ms: 13242.459202
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/clubs-geres-mutations.cjs:49:1'
+  failureType: 'testCodeFailure'
+  error: 'libérations écrites'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/clubs-geres-mutations.cjs:89:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+ok 3 - Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+  ---
+  duration_ms: 156105.412204
+  type: 'test'
+  ...
+# Subtest: Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+ok 4 - Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+  ---
+  duration_ms: 172998.075745
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 342358.756047
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/clubs-geres-mutations.cjs user_s=388.24 system_s=23.56 wall_s=342.79 cpu_pct=120% max_rss_kb=3241136
+::error file=tests/clubs-geres-mutations.cjs::Godot : ECHEC (1), durée 343 s, limite 900s
+::endgroup::
+::group::tests/world-academy-intake-prodige-protege.cjs
+TAP version 13
+# Subtest: Club 11, saison 139 sans Crabos : la coupe laisse le prodige dans les dossiers proposés
+ok 1 - Club 11, saison 139 sans Crabos : la coupe laisse le prodige dans les dossiers proposés
+  ---
+  duration_ms: 9609.451896
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9614.01722
+CD_CPU_PROFILE suite=tests/world-academy-intake-prodige-protege.cjs user_s=12.71 system_s=0.52 wall_s=9.98 cpu_pct=132% max_rss_kb=730192
+PASS tests/world-academy-intake-prodige-protege.cjs (10 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5742.633906
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5554.249744
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 4947.234967
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 9635.144385
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38437.00661
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=45.90 system_s=3.86 wall_s=38.86 cpu_pct=128% max_rss_kb=3670096
+PASS tests/rejeu-journal-accord.cjs (39 s)
+::endgroup::
+::group::tests/sauvegarde-idempotente.cjs
+TAP version 13
+# Subtest: Monde : export -> import -> export identique à la création (avant-saison, reprise)
+ok 1 - Monde : export -> import -> export identique à la création (avant-saison, reprise)
+  ---
+  duration_ms: 27826.012224
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27959.34388
+CD_CPU_PROFILE suite=tests/sauvegarde-idempotente.cjs user_s=32.35 system_s=2.95 wall_s=28.34 cpu_pct=124% max_rss_kb=2963592
+PASS tests/sauvegarde-idempotente.cjs (29 s)
+::endgroup::
+::group::tests/godot-centre-centres.cjs
+Centres (Godot) : {"controles":233,"failures":[],"mesures":{"1280x720":{"cible":24.4,"lignes":9,"pays":9,"texte":12.7},"1920x1080":{"cible":24.3,"lignes":11,"pays":9,"texte":12.7},"2560x1440":{"cible":32.1,"lignes":11,"pays":9,"texte":14.6}}}
+Captures : /tmp/tmp.FFVFKilZde/suite.qUyz00/rl27-centres-captures-rufQr4
+TAP version 13
+# Subtest: Centre › Centres : carte du monde déplaçable et registre par pays
+ok 1 - Centre › Centres : carte du monde déplaçable et registre par pays
+  ---
+  duration_ms: 42403.535218
+  type: 'test'
+  ...
+# Subtest: Centre › Centres : division courante après une montée et une descente
+ok 2 - Centre › Centres : division courante après une montée et une descente
+  ---
+  duration_ms: 15894.916098
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58303.370112
+CD_CPU_PROFILE suite=tests/godot-centre-centres.cjs user_s=63.60 system_s=4.29 wall_s=58.71 cpu_pct=115% max_rss_kb=2802040
+PASS tests/godot-centre-centres.cjs (58 s)
+::endgroup::
+::group::tests/godot-centre-generations.cjs
+Générations : {"checks":3699,"failures":[],"mesures":{"sept-generations-1280x720 panneau":{"cible":24.4,"texte":13},"sept-generations-1280x720 rivière":{"cible":24.4,"texte":13},"sept-generations-1920x1080 panneau":{"cible":29.2,"texte":13},"sept-generations-1920x1080 rivière":{"cible":26.3,"texte":13},"sept-generations-2560x1440 panneau":{"cible":38.9,"texte":17},"sept-generations-2560x1440 rivière":{"cible":35.1,"texte":15},"une-generation-1280x720 panneau":{"cible":24.4,"texte":13},"une-generation-1280x720 rivière":{"cible":24.4,"texte":13},"une-generation-1920x1080 panneau":{"cible":29.2,"texte":13},"une-generation-1920x1080 rivière":{"cible":26.3,"texte":13},"une-generation-2560x1440 panneau":{"cible":38.9,"texte":17},"une-generation-2560x1440 rivière":{"cible":35.1,"texte":15}}}
+TAP version 13
+# Subtest: Centre › Générations : la rivière, avec une génération comme avec sept
+ok 1 - Centre › Générations : la rivière, avec une génération comme avec sept
+  ---
+  duration_ms: 39402.243409
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39406.924617
+CD_CPU_PROFILE suite=tests/godot-centre-generations.cjs user_s=42.19 system_s=2.73 wall_s=39.79 cpu_pct=112% max_rss_kb=2108392
+PASS tests/godot-centre-generations.cjs (40 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 41 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=53.86 system_s=3.94 wall_s=47.04 cpu_pct=122% max_rss_kb=2022340
+PASS tests/godot-feuille-espoir.cjs (47 s)
+::endgroup::

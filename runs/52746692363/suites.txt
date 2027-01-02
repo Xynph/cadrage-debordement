@@ -1,0 +1,6 @@
+tests/godot-nego-donnant.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-joker-medical.cjs
+tests/godot-salaires-saison.cjs
+tests/godot-fenetre-promu.cjs
+tests/godot-prets-entrants.cjs

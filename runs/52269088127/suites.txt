@@ -1,0 +1,11 @@
+tests/selections-reputation-reprise.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-recrutement-plan.cjs
+tests/godot-recrutement-recherches.cjs
+tests/godot-recrutement-xv.cjs
+tests/memo-projection-monde.cjs
+tests/reactivite-projection-verification.cjs
+tests/reactivite-projection-decisions.cjs
+tests/native-projection-cache.cjs
+tests/godot-selections-groupe.cjs
+tests/godot-selections-rencontres.cjs

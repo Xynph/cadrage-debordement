@@ -1,0 +1,3 @@
+== captures esquisse des attributs (720p, 1080p, 1440p) (code 1)
+not ok 1 - Esquisse des attributs : fiche du staff et « Ta fiche »
+  name: 'AssertionError'

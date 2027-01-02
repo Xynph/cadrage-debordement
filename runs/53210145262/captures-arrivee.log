@@ -1,0 +1,18 @@
+ARRIVEE cas ete 33 s
+ARRIVEE arrêt 2026-08-28 Joue la rencontre prévue aujourd’hui avant de continuer.
+ARRIVEE cas veille 34 s
+ARRIVEE cas poste-ete 226 s
+ARRIVEE arrêt 2026-08-28 Joue la rencontre prévue aujourd’hui avant de continuer.
+ARRIVEE arrêt 2026-09-04 Joue la rencontre prévue aujourd’hui avant de continuer.
+ARRIVEE cas renvoi 71 s
+ARRIVEE charge ete-j0.json true 
+ARRIVEE charge ete-j7.json true 
+ARRIVEE charge poste-ete-j0.json true 
+ARRIVEE charge poste-ete-j7.json true 
+ARRIVEE charge renvoi-j0.json true 
+ARRIVEE charge renvoi-j7.json true 
+ARRIVEE charge veille-j0.json true 
+ARRIVEE charge veille-j7.json true 
+ARRIVEE : 8 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

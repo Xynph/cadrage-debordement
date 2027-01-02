@@ -1,0 +1,63 @@
+CAPTURE titre-0.35
+CAPTURE titre-0.75
+CAPTURE titre-1.60
+CAPTURE titre-2.70
+CAPTURE titre-3.15
+CAPTURE titre-4.40
+CAPTURE titre-5.70
+CAPTURE titre-5.95
+CAPTURE titre-6.60
+CAPTURE titre-souvenir
+CAPTURE titre-tour2-long
+CAPTURE titre-souvenir-long
+CAPTURE montee-0.90
+CAPTURE montee-1.95
+CAPTURE montee-2.90
+CAPTURE montee-3.40
+CAPTURE montee-4.00
+CAPTURE montee-4.70
+CAPTURE montee-5.60
+CAPTURE montee-souvenir
+CAPTURE montee-souvenir-long
+CAPTURE finale-0.50
+CAPTURE finale-0.75
+CAPTURE finale-1.45
+CAPTURE finale-2.30
+CAPTURE finale-3.10
+CAPTURE finale-3.60
+CAPTURE finale-3.90
+CAPTURE finale-4.90
+CAPTURE finale-souvenir
+CAPTURE finale-souvenir-long
+CAPTURE finale_perdue-0.70
+CAPTURE finale_perdue-2.00
+CAPTURE finale_perdue-3.50
+CAPTURE finale_perdue-5.00
+CAPTURE finale_perdue-souvenir
+CAPTURE finale_perdue-souvenir-long
+CAPTURE titre-souvenir-720
+CAPTURE montee-souvenir-720
+CAPTURE finale-souvenir-720
+CAPTURE finale_perdue-souvenir-720
+FILM FIN
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+FFMPEG film-finale 0 crf 18 1630113
+FFMPEG film-finale 0 crf 20 1183728
+FFMPEG film-finale 0 crf 22 883267
+FFMPEG film-finale_perdue 0 crf 18 2125896
+FFMPEG film-finale_perdue 0 crf 20 1498094
+FFMPEG film-finale_perdue 0 crf 22 1068623
+FFMPEG film-finale_perdue 0 crf 24 780105
+FFMPEG film-montee 0 crf 18 4104009
+FFMPEG film-montee 0 crf 20 2962061
+FFMPEG film-montee 0 crf 22 2157652
+FFMPEG film-montee 0 crf 24 1599435
+FFMPEG film-montee 0 crf 26 1205795
+FFMPEG film-montee 0 crf 28 928978
+FFMPEG film-titre 0 crf 18 4482379
+FFMPEG film-titre 0 crf 20 3385165
+FFMPEG film-titre 0 crf 22 2602465
+FFMPEG film-titre 0 crf 24 2022671
+FFMPEG film-titre 0 crf 26 1590754
+FFMPEG film-titre 0 crf 28 1259193
+FFMPEG film-titre 0 crf 30 999038

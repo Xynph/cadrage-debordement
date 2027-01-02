@@ -1,0 +1,6 @@
+tests/tmp-identite-1.cjs
+tests/tmp-identite-2.cjs
+tests/attributs-manager.cjs
+tests/attributs-staff.cjs
+tests/attributs-reprise.cjs
+tests/godot-attributs-staff.cjs

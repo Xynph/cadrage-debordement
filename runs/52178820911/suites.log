@@ -1,0 +1,92 @@
+::group::tests/godot-match-gestes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GESTES_DIRECT {"attente_s":2.87,"ballon_haut_m":3.14,"lanceur":"lnr:2445","levee_m":1.05,"sauteur":"lnr:2498"}
+MATCH_GESTES_FORM {"cut":true,"planned_peak_m_s":1.50000125169754,"seconds_after_cut":1.0,"staged":30}
+MATCH_GESTES_PACE {"by_phase":{"approche":7.09,"essai_maul":7.5,"maul":7.73,"reprise":1.5,"touche":7.5},"cuts":[[1.37,"lineout"],[19.97,"kickoff"]],"fast_steps_off_screen":0,"per_player":{"lnr:1009":3.93,"lnr:11716":4.97,"lnr:12335":2.58,"lnr:13598":6.08,"lnr:1678":6.5,"lnr:1707":6.11,"lnr:1806":4.73,"lnr:1845":6.5,"lnr:1863":6.18,"lnr:1866":7.5,"lnr:1893":4.66,"lnr:1895":7.5,"lnr:1917":6.5,"lnr:1927":7.5,"lnr:2405":4.9,"lnr:2425":5.79,"lnr:2436":7.5,"lnr:2443":7.5,"lnr:2445":7.73,"lnr:2449":6.27,"lnr:2453":4.92,"lnr:2462":5.78,"lnr:2498":2.51,"lnr:25047":1.64,"lnr:440":7.5},"visible_peak_m_s":7.73}
+MATCH_GESTES_PRISE {"bras_dans_cuisses_m":0.016}
+MATCH_GESTES_MAUL_PIRE buste 2453>1707 [0.045, 10, 0.1, "essai_maul", "pack0 (-0.75, -0.32) j0.72", "opp_pack1 (1.3, -0.3) j0.70"]
+MATCH_GESTES_MAUL_PIRE bras croisés 1009>3598 [0.058, 1, 7.03, "essai_maul", "pack0 (0.0, 0.6) j0.70", "opp_pack1 (1.3, 0.9) j0.70"]
+MATCH_GESTES_MAUL_MAINS [0.45813953876495, 240, 9558] calcul_ms_par_image=8.81 touche=3.52
+MATCH_GESTES_MAUL_BUSTES {"bras_couples_images":0,"bras_croises_m":0.058,"bras_pire_m":0.027,"couples_images":0,"pire_m":0.0}
+MATCH_GESTES_MAUL {"aplati_s":7.17,"attente_s":{"kickoff":1.0,"lineout":0.966666666666667,"setpiece-win":8.79999999999998,"touch":0.666666666666667,"try":8.73333333333331},"avance_m":2.66,"chemin_m":{"essai_maul":14.0576002545422,"maul":12.1882289876812},"moyenne_m_s":{"essai_maul":2.00822860779174,"maul":1.99999990594683},"pointe_m_s":{"essai_maul":2.5105856359005,"maul":2.50007450580597}}
+MATCH_GESTES_CAMERA {"aim_step_m":0.0134320431388915,"size_log_step":0.0,"tv_min_size":{"essai_maul":15.0,"maul":15.0,"touche":15.0},"yaw_step_rad":0.0}
+MATCH_GESTES_ACTION_TOUCHE_SIZE 10.5214567184448
+MATCH_GESTES_CHECKS 161 failures=0
+
+TAP version 13
+# Subtest: Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+ok 1 - Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+  ---
+  duration_ms: 15985.090458
+  type: 'test'
+  ...
+# Subtest: Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+  ---
+  duration_ms: 18021.485388
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34012.920436
+CD_CPU_PROFILE suite=tests/godot-match-gestes.cjs user_s=39.75 system_s=1.10 wall_s=34.49 cpu_pct=118% max_rss_kb=1368980
+PASS tests/godot-match-gestes.cjs (34 s)
+::endgroup::
+::group::tests/godot-match-formations.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FORMATIONS_METRICS {"demi_tunnel_m":1.83,"exit_ball_nearest_m":0.3,"exit_half_bust_overlap_m":0.0,"exit_n8_body_overlap_m":0.005,"exit_n8_bust_overlap_m":0.0,"front_heads_lateral_gap_m":0.31,"front_rows_gap_m":2.4,"intro_ball_demi_m":0.63,"intro_ball_height_m":0.3,"intro_hips_m":0.51,"intro_knees_m":0.23,"scrum_arm_in_body_m":0.019,"scrum_arms_crossed_m":0.02,"scrum_bust_overlap_m":0.0,"scrum_half_bust_overlap_m":0.0,"scrum_half_pressed_overlap_m":0.0,"scrum_head_gap_m":0.315,"scrum_head_height_m":0.96,"scrum_lowest_foot_m":0.03,"scrum_pack_head_max_m":1.2,"scrum_place_error_m":0.0,"tv_scrum_axis_deg":25.0,"tv_scrum_bottom_deg":37.0,"tv_scrum_pack_width":0.49,"tv_scrum_pack_width_max":0.53,"tv_scrum_size_m":7.5}
+MATCH_FORMATIONS_OK
+
+Proof: /tmp/tmp.CrN7tHSh52/suite.75MEtb/cd-match-formations-k5ebLN
+TAP version 13
+# Subtest: Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+ok 1 - Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+  ---
+  duration_ms: 43297.961317
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43303.296346
+CD_CPU_PROFILE suite=tests/godot-match-formations.cjs user_s=43.17 system_s=0.12 wall_s=43.32 cpu_pct=99% max_rss_kb=319568
+PASS tests/godot-match-formations.cjs (44 s)
+::endgroup::
+::group::tests/godot-match-contacts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CONTACTS_CHECKS {"failures":[],"metrics":{"ball_height_m":0.12,"contact_distance_m":1.45,"contact_s":2.72,"crossed_leg_left_m":-0.025,"crossed_leg_push_m":0.165,"fallen_head_local":[0.0,0.04,1.57],"pires":{},"ruck_farthest_m":1.6,"ruck_leg_in_grounded_max_m":0.0,"ruck_side_0":3,"ruck_side_1":3,"support_peak_mps":7.5,"tackle":{"a_plat":0.566666666666666,"buste":0.166189163923264,"mains":0.270957082509995,"pieds":0.286678224802017},"tackle_ruck_arm_in_body_max_m":0.019,"tackle_ruck_torso_head_max_m":0.027,"try_clapping":4}}
+
+Proof: /tmp/tmp.CrN7tHSh52/suite.QT55Jg/cd-match-contacts-vPt40n
+TAP version 13
+# Subtest: Native match: tackle at the end of the carry, ruck gathering and try applause
+ok 1 - Native match: tackle at the end of the carry, ruck gathering and try applause
+  ---
+  duration_ms: 2478.901552
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2484.154957
+CD_CPU_PROFILE suite=tests/godot-match-contacts.cjs user_s=2.43 system_s=0.06 wall_s=2.50 cpu_pct=99% max_rss_kb=206464
+PASS tests/godot-match-contacts.cjs (2 s)
+::endgroup::

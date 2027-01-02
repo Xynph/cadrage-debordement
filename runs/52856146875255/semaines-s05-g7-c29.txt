@@ -1,0 +1,1 @@
+{"etat":"g7-c29-s5.br","jours":14,"depuis":"2030-10-05","appuis":0,"genres":{},"medianeMs":null,"maxMs":null,"exportOctets":24216092,"refus":["Joue la rencontre prévue aujourd’hui avant de continuer."]}

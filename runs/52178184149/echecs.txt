@@ -1,0 +1,4 @@
+== suites (20) (code 137)
+not ok 4 - un effet reçu dans la semaine reste après la séance ; la semaine se sauvegarde
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/recuperation-semaine.cjs::Godot : ECHEC (1), durée 116 s, limite 900s

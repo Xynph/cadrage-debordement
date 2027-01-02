@@ -1,0 +1,7 @@
+tests/plafond-clubs-ia.cjs
+tests/fins-de-contrat-1er-juillet.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/quota-staff.cjs
+tests/world-finance-flow-audit.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs
+tests/club-mail.cjs

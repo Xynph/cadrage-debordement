@@ -1,0 +1,5 @@
+Suite potential-evolution-season EXCLUE, non exécutée (ancien mode de carrière)
+== suites (10) (code 1)
+not ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  name: 'AssertionError'
+::error file=tests/club-mail.cjs::Godot : ECHEC (1), durée 117 s, limite 900s

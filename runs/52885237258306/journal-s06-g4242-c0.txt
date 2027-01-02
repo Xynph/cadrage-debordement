@@ -1,0 +1,10 @@
+g4242 c0 s6 sem. 5, 233 s
+g4242 c0 s6 sem. 10, 507 s
+g4242 c0 s6 sem. 15, 816 s
+g4242 c0 s6 sem. 20, 1120 s
+g4242 c0 s6 sem. 25, 1455 s
+g4242 c0 s6 sem. 30, 1789 s
+g4242 c0 s6 sem. 35, 2097 s
+g4242 c0 s6 sem. 40, 2412 s
+g4242 c0 s6 sem. 45, 2718 s
+graine 4242 club 0 saison 6 : 48 min, confiance 100, renvois 1

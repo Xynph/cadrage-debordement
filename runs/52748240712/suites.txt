@@ -1,0 +1,8 @@
+tests/reprise-journal-barrage-japon.cjs
+tests/memoire-longue.cjs
+tests/souvenir-an.cjs
+tests/club-mail.cjs
+tests/courrier-modules.cjs
+tests/godot-souvenir-an.cjs
+tests/godot-defaite-recit.cjs
+tests/godot-club-records.cjs

@@ -1,0 +1,21 @@
+== suites (11) (code 1)
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+    FAIL: Le fil de la création devient « 1 Identité › 2 Visage › 3 Parcours › 4 Personnage › 5 Club › 6 Carrière »
+  name: 'AssertionError'
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 75 s, limite 900s
+== captures création (choix du club, options de carrière ; 1080p) (code 1)
+# ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+# FAIL: Continuer s’arrête sur la décision des amicaux
+# FAIL: Arrêt le jour de la reprise
+# FAIL: La reprise s’ouvre d’elle-même sur la décision
+# FAIL: Option rodage à domicile disponible
+# FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+# FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+# FAIL: Reprise déjà ouverte : aucune avance, même écran
+# FAIL: Programme retenu par le moteur
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])

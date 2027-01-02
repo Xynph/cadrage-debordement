@@ -1,0 +1,889 @@
+TAP version 13
+# Subtest: La signature d’un joueur : contrat, stylo, photo officielle
+not ok 1 - La signature d’un joueur : contrat, stylo, photo officielle
+  ---
+  duration_ms: 90987.888585
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    onsider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    SCRIPT ERROR: Invalid access to property or key 'jeune' on a base object of type 'Dictionary'.
+              at: images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:279)
+              GDScript backtrace (most recent call first):
+                  [0] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:279)
+                  [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    SIGNATURE {"checks":489,"failures":["« Contrat signé » est déjà derrière","la photo sait où aller","un jeune a signé : Active les parcours de formation."]}
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] apres_reponse (res://ui/immersive08/signature_joueur.gd:102)
+             [4] receive (res://main_moteur.gd:256)
+             [5] _receive_model (res://main.gd:182)
+             [6] _accept (res://engine_bridge.gd:369)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] apres_reponse (res://ui/immersive08/signature_joueur.gd:102)
+             [4] receive (res://main_moteur.gd:256)
+             [5] _receive_model (res://main.gd:182)
+             [6] _accept (res://engine_bridge.gd:369)
+    FAIL: « Contrat signé » est déjà derrière
+    FAIL: la photo sait où aller
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] apres_reponse (res://ui/immersive08/signature_joueur.gd:102)
+             [4] receive (res://main_moteur.gd:256)
+             [5] _receive_model (res://main.gd:182)
+             [6] _accept (res://engine_bridge.gd:369)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] apres_reponse (res://ui/immersive08/signature_joueur.gd:102)
+             [4] receive (res://main_moteur.gd:256)
+             [5] _receive_model (res://main.gd:182)
+             [6] _accept (res://engine_bridge.gd:369)
+    FAIL: un jeune a signé : Active les parcours de formation.
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+             [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:78)
+             [5] jeune (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:179)
+             [6] commande (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:35)
+             [7] attendre (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:30)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+             [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:78)
+             [5] jeune (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:179)
+             [6] commande (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:35)
+             [7] attendre (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:30)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:187)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:204)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:204)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] calme (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:229)
+             [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:80)
+             [5] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:209)
+             [6] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] calme (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:229)
+             [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:80)
+             [5] gestes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:209)
+             [6] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] lisible (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:248)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:274)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/immersive08/signature_joueur.gd:303)
+             [1] _ready (res://ui/immersive08/signature_joueur.gd:219)
+             [2] ouvrir (res://ui/immersive08/signature_joueur.gd:215)
+             [3] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:283)
+             [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    SCRIPT ERROR: Invalid access to property or key 'jeune' on a base object of type 'Dictionary'.
+              at: images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:279)
+              GDScript backtrace (most recent call first):
+                  [0] images (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:279)
+                  [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.gd:24)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-signature-joueur.cjs:31:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90993.287977

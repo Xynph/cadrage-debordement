@@ -1,0 +1,16 @@
+== captures signe « Gabi a un conseil » (Bureau, Effectif ; 720p, 1080p, 1440p) (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: Bureau : signe allumé seulement si un mot attend vraiment
+FAIL: Effectif : signe allumé seulement si un mot attend vraiment
+FAIL: Recrutement : signe allumé seulement si un mot attend vraiment
+FAIL: Finances : signe allumé seulement si un mot attend vraiment
+FAIL: Classements : signe allumé seulement si un mot attend vraiment
+FAIL: bureau-2560 : signe visible quand un mot attend
+FAIL: effectif-2560 : signe visible quand un mot attend
+FAIL: bureau-1920 : signe visible quand un mot attend
+FAIL: effectif-1920 : signe visible quand un mot attend
+FAIL: bureau-1280 : signe visible quand un mot attend
+FAIL: effectif-1280 : signe visible quand un mot attend
+FAIL: Mot propre au Bureau : signe au Bureau
+FAIL: Mot propre au Bureau : il ne suit pas à l'Effectif
+FAIL: Mot valable partout, pas encore lu : le signe suit le coach

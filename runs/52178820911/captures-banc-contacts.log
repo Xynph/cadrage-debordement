@@ -1,0 +1,30 @@
+== maul-a.log
+BANC_CONTACTS maul couples=94663 bras_bras=0.12/236 bras_corps=0.137/5 bustes_tetes=0.0/0 jambes=0.16/229
+BANC_CONTACTS touche couples=10270 bras_bras=0.0/0 bras_corps=0.018/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=1047 bras_bras=0.108/23 bras_corps=0.039/0 bustes_tetes=0.0/0 jambes=0.128/6
+BANC_CONTACTS_FIN images=1887 duree_s=55.998
+== maul-b.log
+BANC_CONTACTS maul couples=95029 bras_bras=0.118/275 bras_corps=0.196/1 bustes_tetes=0.0/0 jambes=0.16/369
+BANC_CONTACTS touche couples=10248 bras_bras=0.0/0 bras_corps=0.019/0 bustes_tetes=0.0/0 jambes=0.023/0
+BANC_CONTACTS debout couples=1290 bras_bras=0.09/13 bras_corps=0.076/0 bustes_tetes=0.0/0 jambes=0.126/2
+BANC_CONTACTS_FIN images=1887 duree_s=54.942
+== maul-c.log
+BANC_CONTACTS maul couples=93621 bras_bras=0.082/17 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.138/93
+BANC_CONTACTS touche couples=10243 bras_bras=0.053/1 bras_corps=0.02/0 bustes_tetes=0.0/0 jambes=0.037/0
+BANC_CONTACTS debout couples=1203 bras_bras=0.108/22 bras_corps=0.069/0 bustes_tetes=0.0/0 jambes=0.117/6
+BANC_CONTACTS_FIN images=1887 duree_s=55.256
+== maul-d.log
+BANC_CONTACTS maul couples=95265 bras_bras=0.12/228 bras_corps=0.2/9 bustes_tetes=0.0/0 jambes=0.16/221
+BANC_CONTACTS touche couples=10291 bras_bras=0.0/0 bras_corps=0.019/0 bustes_tetes=0.0/0 jambes=0.05/0
+BANC_CONTACTS debout couples=1232 bras_bras=0.096/13 bras_corps=0.056/0 bustes_tetes=0.0/0 jambes=0.107/2
+BANC_CONTACTS_FIN images=1887 duree_s=57.074
+== melee-a.log
+BANC_CONTACTS melee couples=39625 bras_bras=0.117/86 bras_corps=0.2/3 bustes_tetes=0.0/0 jambes=0.133/33
+BANC_CONTACTS plaquage couples=272 bras_bras=0.089/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=3338 bras_bras=0.111/20 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.139/6
+BANC_CONTACTS_FIN images=930 duree_s=32.204
+== melee-b.log
+BANC_CONTACTS melee couples=39657 bras_bras=0.117/77 bras_corps=0.2/3 bustes_tetes=0.0/0 jambes=0.133/23
+BANC_CONTACTS plaquage couples=374 bras_bras=0.0/0 bras_corps=0.0/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=4086 bras_bras=0.106/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.12/4
+BANC_CONTACTS_FIN images=930 duree_s=28.998

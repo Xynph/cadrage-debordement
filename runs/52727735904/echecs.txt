@@ -1,0 +1,27 @@
+== captures Réception (1920x1080, 1280x720) (code 1)
+not ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club attend une réponse
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club que Gabi peut traiter
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+== provisoire : saisons simulées (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: next_season : Termine les journées de l’intersaison avant de changer de saison.
+APRÈS fin saison 1 courriers 546
+APRÈS moments [{"saison":1,"club":29,"semaine":3,"date":"2026-09-11","genre":"arrachee","info":"","adversaire":26,"pour":34,"contre":31},
+{"saison":1,"club":29,"semaine":11,"date":"2026-11-06","genre":"large","info":"","adversaire":28,"pour":51,"contre":24},
+{"saison":1,"club":29,"semaine":24,"date":"2027-02-06","genre":"selection","info":"GEO","adversaire":null,"pour":null,"contre":null,"joueur":{"id":"lnr:12522","nom":"Luka CHKHEIDZE"}},
+{"saison":1,"club":29,"semaine":32,"date":"2027-04-02","genre":"large","info":"","adversaire":26,"pour":34,"contre":14}]
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: next_season : Termine les journées de l’intersaison avant de changer de saison.
+    at saisonSuivante (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-reprise.cjs:57:25)

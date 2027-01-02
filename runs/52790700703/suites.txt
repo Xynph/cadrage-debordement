@@ -1,0 +1,5 @@
+tests/raisons-staff.cjs
+tests/alerte-postes.cjs
+tests/bilan-seance.cjs
+tests/ci-shard-replay.cjs
+tests/godot-avis-staff.cjs

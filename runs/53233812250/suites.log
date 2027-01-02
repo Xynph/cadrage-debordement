@@ -1,0 +1,141 @@
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 709 controles, 7 echec(s)
+FAIL: arrivee_vestiaire 720 : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire 900 : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans relais : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ"]
+FAIL: arrivee_vestiaire au mot long : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 66221.340679
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    COURRIER_ARRIVEE 709 controles, 7 echec(s)
+    FAIL: arrivee_vestiaire 720 : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire 900 : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans relais : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ"]
+    FAIL: arrivee_vestiaire au mot long : textes ["hors carte : La saison n’a pas encore parlé : le groupe vit sur sa préparation.", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66227.502284
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=56.23 system_s=2.13 wall_s=66.25 cpu_pct=88% max_rss_kb=1600876
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 66 s, limite 900s
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 10125.599331
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10130.521967
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=9.70 system_s=0.38 wall_s=10.16 cpu_pct=99% max_rss_kb=819564
+PASS tests/godot-arrivee-groupe.cjs (11 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 52344.406241
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52350.443744
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=63.01 system_s=2.68 wall_s=52.37 cpu_pct=125% max_rss_kb=1863892
+PASS tests/godot-regle-courrier.cjs (52 s)
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.859057
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 2 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 1.088248
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 3 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 25050.142194
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 4 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 92559.458927
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 5 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 25785.038355
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143406.204173
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=175.13 system_s=8.88 wall_s=143.91 cpu_pct=127% max_rss_kb=3087056
+PASS tests/arrivee-club.cjs (144 s)
+::endgroup::

@@ -1,0 +1,394 @@
+::group::tests/courrier-deux-semaines.cjs
+boîte pleine rangée en 3 ms : 33305 -> 26858 octets
+TAP version 13
+# Subtest: Même carrière avec et sans la règle : mêmes lettres, même suite ; rien de plus de quatorze jours
+ok 1 - Même carrière avec et sans la règle : mêmes lettres, même suite ; rien de plus de quatorze jours
+  ---
+  duration_ms: 108100.160018
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : journal d’avant rejoué à l’identique, vieille boîte pleine rangée en une fois, étoiles et réponses gardées
+ok 2 - Carrière en cours : journal d’avant rejoué à l’identique, vieille boîte pleine rangée en une fois, étoiles et réponses gardées
+  ---
+  duration_ms: 63218.02558
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171325.352415
+CD_CPU_PROFILE suite=tests/courrier-deux-semaines.cjs user_s=191.20 system_s=10.39 wall_s=172.00 cpu_pct=117% max_rss_kb=3657344
+PASS tests/courrier-deux-semaines.cjs (173 s)
+::endgroup::
+::group::tests/courrier-deux-semaines-selection.cjs
+TAP version 13
+# Subtest: Sélectionneur sans club : deux semaines de courrier de sélection, l’étoile garde le sien
+ok 1 - Sélectionneur sans club : deux semaines de courrier de sélection, l’étoile garde le sien
+  ---
+  duration_ms: 80523.530178
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80530.234824
+CD_CPU_PROFILE suite=tests/courrier-deux-semaines-selection.cjs user_s=85.12 system_s=6.54 wall_s=81.06 cpu_pct=113% max_rss_kb=2898076
+PASS tests/courrier-deux-semaines-selection.cjs (81 s)
+::endgroup::
+::group::tests/arrivee-club-octobre.cjs
+TAP version 13
+# Subtest: Aucun refus de sauvegarde jusqu’en novembre, graine 7, club 29
+ok 1 - Aucun refus de sauvegarde jusqu’en novembre, graine 7, club 29
+  ---
+  duration_ms: 393618.046365
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 393626.032618
+CD_CPU_PROFILE suite=tests/arrivee-club-octobre.cjs user_s=430.35 system_s=17.28 wall_s=394.28 cpu_pct=113% max_rss_kb=3329768
+PASS tests/arrivee-club-octobre.cjs (394 s)
+::endgroup::
+::group::tests/arrivee-club-octobre-2.cjs
+TAP version 13
+# Subtest: Aucun refus de sauvegarde jusqu’en novembre, graine 4242, club 102
+ok 1 - Aucun refus de sauvegarde jusqu’en novembre, graine 4242, club 102
+  ---
+  duration_ms: 374575.948601
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 374586.495869
+CD_CPU_PROFILE suite=tests/arrivee-club-octobre-2.cjs user_s=410.18 system_s=16.47 wall_s=375.18 cpu_pct=113% max_rss_kb=3360228
+PASS tests/arrivee-club-octobre-2.cjs (375 s)
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.695514
+  type: 'test'
+  ...
+# Subtest: Treize courriers : aucun double point
+ok 2 - Treize courriers : aucun double point
+  ---
+  duration_ms: 0.564474
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+ok 3 - Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+  ---
+  duration_ms: 3.98122
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+ok 4 - Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+  ---
+  duration_ms: 69552.617725
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 5 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 2.005563
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 6 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 28574.973742
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 7 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 110731.890933
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 8 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 30125.50197
+  type: 'test'
+  ...
+# Subtest: Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+ok 9 - Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+  ---
+  duration_ms: 40574.144902
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 279577.829317
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=326.06 system_s=17.59 wall_s=280.22 cpu_pct=122% max_rss_kb=3523416
+PASS tests/arrivee-club.cjs (280 s)
+::endgroup::
+::group::tests/arrivee-club-boite-pleine.cjs
+TAP version 13
+# Subtest: Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+ok 1 - Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+  ---
+  duration_ms: 46186.58643
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46191.980546
+CD_CPU_PROFILE suite=tests/arrivee-club-boite-pleine.cjs user_s=53.32 system_s=2.02 wall_s=46.70 cpu_pct=118% max_rss_kb=1513516
+PASS tests/arrivee-club-boite-pleine.cjs (47 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=282.73 system_s=10.76 wall_s=239.85 cpu_pct=122% max_rss_kb=3282924
+PASS tests/reprise-journal-barrage-japon.cjs (240 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 280 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 294 s {"creation":27067,"reponses":22522,"controles":7457,"partie":280285}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.8532
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.214686
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 295329.944761
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295340.112003
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=322.17 system_s=23.80 wall_s=295.91 cpu_pct=116% max_rss_kb=3353180
+PASS tests/club-mail.cjs (296 s)
+::endgroup::
+::group::tests/international-selections-donnees.cjs
+TAP version 13
+# Subtest: classement mondial : 114 nations réelles, rangs uniques 1..114, 24 sélections jouables reliées
+ok 1 - classement mondial : 114 nations réelles, rangs uniques 1..114, 24 sélections jouables reliées
+  ---
+  duration_ms: 52.782078
+  type: 'test'
+  ...
+# Subtest: classement mondial : méthode officielle d’échange de points (sens, plafond, ×1,5, ×2, sans domicile)
+ok 2 - classement mondial : méthode officielle d’échange de points (sens, plafond, ×1,5, ×2, sans domicile)
+  ---
+  duration_ms: 52.585261
+  type: 'test'
+  ...
+# Subtest: fenêtres de la saison triées avec statut, pressentis de mon club en mots
+ok 3 - fenêtres de la saison triées avec statut, pressentis de mon club en mots
+  ---
+  duration_ms: 18.772902
+  type: 'test'
+  ...
+# Subtest: postes de sélectionneur : statuts, salaires, offres reçues, poste occupé refusé
+ok 4 - postes de sélectionneur : statuts, salaires, offres reçues, poste occupé refusé
+  ---
+  duration_ms: 37.76858
+  type: 'test'
+  ...
+# Subtest: déterminisme : même graine, mêmes valeurs ; fonctions pures sans Math.random
+ok 5 - déterminisme : même graine, mêmes valeurs ; fonctions pures sans Math.random
+  ---
+  duration_ms: 56.65332
+  type: 'test'
+  ...
+# Subtest: pressentis : jamais dans une fenêtre passée ni commencée, à toute date de la saison
+ok 6 - pressentis : jamais dans une fenêtre passée ni commencée, à toute date de la saison
+  ---
+  duration_ms: 133.402903
+  type: 'test'
+  ...
+# Subtest: prochaine fenêtre de chaque sélection : début ET fin, même au-delà des 90 jours et de la saison
+ok 7 - prochaine fenêtre de chaque sélection : début ET fin, même au-delà des 90 jours et de la saison
+  ---
+  duration_ms: 22.24392
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381.410048
+CD_CPU_PROFILE suite=tests/international-selections-donnees.cjs user_s=0.56 system_s=0.04 wall_s=0.43 cpu_pct=137% max_rss_kb=97116
+PASS tests/international-selections-donnees.cjs (0 s)
+::endgroup::
+::group::tests/native-international-mail.cjs
+TAP version 13
+# Subtest: a new profile starting on the camp opening day immediately gets the call-up mail
+ok 1 - a new profile starting on the camp opening day immediately gets the call-up mail
+  ---
+  duration_ms: 38.925438
+  type: 'test'
+  ...
+# Subtest: international mail explains the camp and records the club return exactly once after reloading
+ok 2 - international mail explains the camp and records the club return exactly once after reloading
+  ---
+  duration_ms: 514.359146
+  type: 'test'
+  ...
+# Subtest: a closed club season retains the international date at the next opening after 2027
+ok 3 - a closed club season retains the international date at the next opening after 2027
+  ---
+  duration_ms: 104.60088
+  type: 'test'
+  ...
+# Subtest: the call-up mail ends on the same day as the camp window shown in Selections
+ok 4 - the call-up mail ends on the same day as the camp window shown in Selections
+  ---
+  duration_ms: 223.117772
+  type: 'test'
+  ...
+# Subtest: one call-up wave with several nations produces a single club mail listing every player
+ok 5 - one call-up wave with several nations produces a single club mail listing every player
+  ---
+  duration_ms: 8.701806
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+ok 6 - a job offer reaches the mailbox once per offer and season, never for a post already held (ancien)
+  ---
+  duration_ms: 94.500625
+  type: 'test'
+  ...
+# Subtest: a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+ok 7 - a job offer reaches the mailbox once per offer and season, never for a post already held (candidature)
+  ---
+  duration_ms: 242.434945
+  type: 'test'
+  ...
+# Subtest: French article and verb agreement for the 24 playable nations
+ok 8 - French article and verb agreement for the 24 playable nations
+  ---
+  duration_ms: 0.34374
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+ok 9 - an announced offer stays an offer with the same conditions for weeks and after a reload (ancien)
+  ---
+  duration_ms: 68.970282
+  type: 'test'
+  ...
+# Subtest: an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+ok 10 - an announced offer stays an offer with the same conditions for weeks and after a reload (candidature)
+  ---
+  duration_ms: 153.226513
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (ancien)
+ok 11 - a later offer from the same nation does not rewrite the archived letter (ancien)
+  ---
+  duration_ms: 19.265843
+  type: 'test'
+  ...
+# Subtest: a later offer from the same nation does not rewrite the archived letter (candidature)
+ok 12 - a later offer from the same nation does not rewrite the archived letter (candidature)
+  ---
+  duration_ms: 103.676802
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (ancien)
+ok 13 - an archived offer cannot take the current job for the same nation (ancien)
+  ---
+  duration_ms: 7.427338
+  type: 'test'
+  ...
+# Subtest: an archived offer cannot take the current job for the same nation (candidature)
+ok 14 - an archived offer cannot take the current job for the same nation (candidature)
+  ---
+  duration_ms: 87.360695
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+ok 15 - choosing a live offer changes the mandate once, including if the click is replayed (ancien)
+  ---
+  duration_ms: 5.042323
+  type: 'test'
+  ...
+# Subtest: choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+ok 16 - choosing a live offer changes the mandate once, including if the click is replayed (candidature)
+  ---
+  duration_ms: 86.421625
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (ancien)
+ok 17 - an accepted letter stays spent after taking another open national post (ancien)
+  ---
+  duration_ms: 28.449311
+  type: 'test'
+  ...
+# Subtest: an accepted letter stays spent after taking another open national post (candidature)
+ok 18 - an accepted letter stays spent after taking another open national post (candidature)
+  ---
+  duration_ms: 111.57911
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1908.305612
+CD_CPU_PROFILE suite=tests/native-international-mail.cjs user_s=2.46 system_s=0.09 wall_s=1.96 cpu_pct=129% max_rss_kb=123944
+PASS tests/native-international-mail.cjs (2 s)
+::endgroup::

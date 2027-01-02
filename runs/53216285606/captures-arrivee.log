@@ -1,0 +1,131 @@
+CAPTURE club (1280, 720)
+CAPTURE visite (1280, 720)
+CAPTURE promesse (1280, 720)
+CAPTURE legende (1280, 720)
+CAPTURE bilan (1280, 720)
+CAPTURE club (1440, 900)
+CAPTURE visite (1440, 900)
+CAPTURE promesse (1440, 900)
+CAPTURE legende (1440, 900)
+CAPTURE bilan (1440, 900)
+CAPTURE club (1920, 1080)
+CAPTURE visite (1920, 1080)
+CAPTURE promesse (1920, 1080)
+CAPTURE legende (1920, 1080)
+CAPTURE bilan (1920, 1080)
+CAPTURE club (2560, 1440)
+CAPTURE visite (2560, 1440)
+CAPTURE promesse (2560, 1440)
+CAPTURE legende (2560, 1440)
+CAPTURE bilan (2560, 1440)
+CAPTURE bilan-rompu (1280, 720)
+CAPTURE legende-poste (1280, 720)
+CAPTURE visite-centre (1280, 720)
+CAPTURE promesse-match (1280, 720)
+CAPTURE bilan-rompu (1920, 1080)
+CAPTURE legende-poste (1920, 1080)
+CAPTURE visite-centre (1920, 1080)
+CAPTURE promesse-match (1920, 1080)
+COURRIER_ARRIVEE 319 controles, 12 echec(s)
+ERROR: Parameter "synth" is null.
+FAIL: arrivee_promesse 720 : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: arrivee_accueil 720 : sans fiche, la lettre
+FAIL: arrivee_promesse 900 : textes ["hors carte : D+", "hors carte : C+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: arrivee_accueil 900 : sans fiche, la lettre
+FAIL: arrivee_accueil 1080 : sans fiche, la lettre
+FAIL: arrivee_legende 1080 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+FAIL: arrivee_accueil 1440 : sans fiche, la lettre
+FAIL: arrivee_legende 1440 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+FAIL: arrivee_promesse réduit à l'indispensable : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: arrivee_promesse au mot long : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+FAIL: promesse-match 720 : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+"]
+FAIL: legende-poste 1080 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 262731.272028
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    CAPTURE club (1280, 720)
+    CAPTURE visite (1280, 720)
+    CAPTURE promesse (1280, 720)
+    CAPTURE legende (1280, 720)
+    CAPTURE bilan (1280, 720)
+    CAPTURE club (1440, 900)
+    CAPTURE visite (1440, 900)
+    CAPTURE promesse (1440, 900)
+    CAPTURE legende (1440, 900)
+    CAPTURE bilan (1440, 900)
+    CAPTURE club (1920, 1080)
+    CAPTURE visite (1920, 1080)
+    CAPTURE promesse (1920, 1080)
+    CAPTURE legende (1920, 1080)
+    CAPTURE bilan (1920, 1080)
+    CAPTURE club (2560, 1440)
+    CAPTURE visite (2560, 1440)
+    CAPTURE promesse (2560, 1440)
+    CAPTURE legende (2560, 1440)
+    CAPTURE bilan (2560, 1440)
+    CAPTURE bilan-rompu (1280, 720)
+    CAPTURE legende-poste (1280, 720)
+    CAPTURE visite-centre (1280, 720)
+    CAPTURE promesse-match (1280, 720)
+    CAPTURE bilan-rompu (1920, 1080)
+    CAPTURE legende-poste (1920, 1080)
+    CAPTURE visite-centre (1920, 1080)
+    CAPTURE promesse-match (1920, 1080)
+    COURRIER_ARRIVEE 319 controles, 12 echec(s)
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: Parameter "synth" is null.
+       at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+       GDScript backtrace (most recent call first):
+           [0] setup (res://guide/guide_speech.gd:135)
+           [1] setup (res://guide/coach_guide.gd:77)
+           [2] ready (res://main_demarrage.gd:90)
+           [3] _ready (res://main.gd:158)
+           [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:132)
+    FAIL: arrivee_promesse 720 : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+    FAIL: arrivee_accueil 720 : sans fiche, la lettre
+    FAIL: arrivee_promesse 900 : textes ["hors carte : D+", "hors carte : C+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+    FAIL: arrivee_accueil 900 : sans fiche, la lettre
+    FAIL: arrivee_accueil 1080 : sans fiche, la lettre
+    FAIL: arrivee_legende 1080 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+    FAIL: arrivee_accueil 1440 : sans fiche, la lettre
+    FAIL: arrivee_legende 1440 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+    FAIL: arrivee_promesse réduit à l'indispensable : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+    FAIL: arrivee_promesse au mot long : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+", "hors carte : C+", "hors carte : D+", "hors carte : D+"]
+    FAIL: promesse-match 720 : textes ["hors carte : B-", "hors carte : D+", "hors carte : C+", "hors carte : B+", "hors carte : A+", "hors carte : A+"]
+    FAIL: legende-poste 1080 : textes ["hors fiche : ILS ONT COMPTÉ AUSSI"]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 262739.110558

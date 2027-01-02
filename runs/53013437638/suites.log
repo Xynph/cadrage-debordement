@@ -1,0 +1,449 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 99299.921996
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99304.030401
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=82.95 system_s=2.71 wall_s=99.33 cpu_pct=86% max_rss_kb=1420504
+PASS tests/godot-plancher-tous-ecrans-720.cjs (100 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 102845.853843
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102850.342736
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=85.45 system_s=2.74 wall_s=102.87 cpu_pct=85% max_rss_kb=1421092
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (103 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 102864.464896
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102869.175322
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=85.86 system_s=2.74 wall_s=102.89 cpu_pct=86% max_rss_kb=1423140
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (102 s)
+::endgroup::
+::group::tests/godot-boutons-fermes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOUTONS FERMÉS : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+ok 1 - Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+  ---
+  duration_ms: 242.596269
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 246.926181
+CD_CPU_PROFILE suite=tests/godot-boutons-fermes.cjs user_s=0.19 system_s=0.05 wall_s=0.27 cpu_pct=90% max_rss_kb=126944
+PASS tests/godot-boutons-fermes.cjs (1 s)
+::endgroup::
+::group::tests/match-pilotage.cjs
+causerie adverse : Vestiaire de Meadowbridge Rovers : discours calme avant le match.
+banc adverse actif (60 matchs) : changements de consigne par match 3.22 · écart du club joué -2.68 (banc adverse figé : -3.12)
+pénalités concédées : base 11.83 · rucks agressifs 13.71 · prudents 10.91 · zéro faute 9.59 · agressifs + arbitre pointilleux 15.96 · galvanisés 11.76 · vexés 12.64
+ballons arrachés : base 7.93 · agressifs 9.07 · prudents 7.84
+jaunes : base 0.93 · arbitre sévère 1.27 | coups de pied : base 5.55 · occuper 8.34 · garder 2.35
+touche gagnée : base 0.79 · sûre 0.82 | écart de score : base -1.59 · galvanisés -0.29 · vexés -4.01
+relance : coups de pied 7.31 / 4.25 · mètres 177.97 / 208.23 · pertes 7.86 / 8.43
+coups d’envoi repris : courts 0.27 · base 0.15 · longs 0.08
+pénalités de mêlée : base 1.76 · pousser 3.41 | essais sur ballon porté : jamais 0.2 · base 0.49 · souvent 0.86 | aile faible visée : écart 5.74 contre -2.52 · mètres 277.46 contre 204.43 | aile solide visée : écart -2.68 contre -2.68
+adversaire mené : 0′ Vestiaire de Meadowbridge Rovers : discours calme avant le match. | 60′ Meadowbridge Rovers accélère le rythme. | 60′ Meadowbridge Rovers garde le ballon en main. | 70′ Meadowbridge Rovers tente le tout pour le tout.
+journal du staff : 65′ Meadowbridge Rovers occupe le terrain au pied. | 65′ Meadowbridge Rovers ralentit le jeu. | 75′ Meadowbridge Rovers accélère le rythme. | 75′ Meadowbridge Rovers garde le ballon en main. | 75′ Meadowbridge Rovers tente le tout pour le tout. | 75′ Le staff passe « Jeu au pied » sur « Occuper ». | 75′ Le staff passe « Rythme » sur « Ralentir ». | 80′ Le staff passe « Fin de match » sur « Jouer la montre ».
+match-pilotage : OK
+CD_CPU_PROFILE suite=tests/match-pilotage.cjs user_s=866.72 system_s=7.26 wall_s=845.76 cpu_pct=103% max_rss_kb=2911972
+PASS tests/match-pilotage.cjs (846 s)
+::endgroup::
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.066159
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 26114.832662
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 19856.434666
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 27011.577891
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 16931.610309
+  type: 'test'
+  ...
+# Subtest: Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+ok 6 - Prime de match contre salaire : pesée, raison dite, ancienne règle rejouée, même suite après rechargement
+  ---
+  duration_ms: 20844.279671
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110769.330745
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=125.04 system_s=9.05 wall_s=111.24 cpu_pct=120% max_rss_kb=3392148
+PASS tests/nego-donnant.cjs (111 s)
+::endgroup::
+::group::tests/native-player-knowledge.cjs
+TAP version 13
+# Subtest: club exact rating, five inclusive potential values, unknown foreign and pure reads
+ok 1 - club exact rating, five inclusive potential values, unknown foreign and pure reads
+  ---
+  duration_ms: 1.831573
+  type: 'test'
+  ...
+# Subtest: inclusive asymmetric bounded intervals contain truth and deep subset
+ok 2 - inclusive asymmetric bounded intervals contain truth and deep subset
+  ---
+  duration_ms: 9.061963
+  type: 'test'
+  ...
+# Subtest: real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+ok 3 - real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+  ---
+  duration_ms: 1.466773
+  type: 'test'
+  ...
+# Subtest: archived reports work without a migration and persist after report rotation
+ok 4 - archived reports work without a migration and persist after report rotation
+  ---
+  duration_ms: 0.282906
+  type: 'test'
+  ...
+# Subtest: own actual match participation observes; zero-minute and global AI games do not
+ok 5 - own actual match participation observes; zero-minute and global AI games do not
+  ---
+  duration_ms: 0.434586
+  type: 'test'
+  ...
+# Subtest: departure converts previous own exact to last-known deep intervals, recruitment to own exact
+ok 6 - departure converts previous own exact to last-known deep intervals, recruitment to own exact
+  ---
+  duration_ms: 0.142475
+  type: 'test'
+  ...
+# Subtest: all player copies, report prose, aliases, nested potential, international and preview extras masked
+ok 7 - all player copies, report prose, aliases, nested potential, international and preview extras masked
+  ---
+  duration_ms: 1.406692
+  type: 'test'
+  ...
+# Subtest: mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+ok 8 - mode fourchette : qualités cachées tant que non observé, fourchette de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+  ---
+  duration_ms: 1.006178
+  type: 'test'
+  ...
+# Subtest: mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+ok 9 - mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+  ---
+  duration_ms: 0.432121
+  type: 'test'
+  ...
+# Subtest: mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+ok 10 - mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+  ---
+  duration_ms: 0.705985
+  type: 'test'
+  ...
+# Subtest: jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien
+ok 11 - jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = rien
+  ---
+  duration_ms: 1.102013
+  type: 'test'
+  ...
+# Subtest: mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+ok 12 - mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+  ---
+  duration_ms: 0.195525
+  type: 'test'
+  ...
+# Subtest: strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+ok 13 - strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+  ---
+  duration_ms: 0.40436
+  type: 'test'
+  ...
+# Subtest: more than 2 000 active observed people survive block rollover and a real match
+ok 14 - more than 2 000 active observed people survive block rollover and a real match
+  ---
+  duration_ms: 22.628957
+  type: 'test'
+  ...
+# Subtest: a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+ok 15 - a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+  ---
+  duration_ms: 0.432898
+  type: 'test'
+  ...
+# Subtest: national-only manager has no silently owned club; missing development getter stays pure
+ok 16 - national-only manager has no silently owned club; missing development getter stays pure
+  ---
+  duration_ms: 0.218229
+  type: 'test'
+  ...
+# Subtest: targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+ok 17 - targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+  ---
+  duration_ms: 1.247932
+  type: 'test'
+  ...
+# Subtest: targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+ok 18 - targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+  ---
+  duration_ms: 0.32502
+  type: 'test'
+  ...
+# Subtest: unknown IDs default to hidden, nested qualities cannot escape the player boundary
+ok 19 - unknown IDs default to hidden, nested qualities cannot escape the player boundary
+  ---
+  duration_ms: 0.201905
+  type: 'test'
+  ...
+# Subtest: actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+ok 20 - actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+  ---
+  duration_ms: 0.412171
+  type: 'test'
+  ...
+# Subtest: our loaned player remains exactly known while an actual departure loses exact visibility
+ok 21 - our loaned player remains exactly known while an actual departure loses exact visibility
+  ---
+  duration_ms: 0.191248
+  type: 'test'
+  ...
+# Subtest: old manager cumulative weeks never become a fabricated season date or invalid migration
+ok 22 - old manager cumulative weeks never become a fabricated season date or invalid migration
+  ---
+  duration_ms: 0.348666
+  type: 'test'
+  ...
+# Subtest: a pending report planned without a scout never invents the source of a later hire
+ok 23 - a pending report planned without a scout never invents the source of a later hire
+  ---
+  duration_ms: 0.182635
+  type: 'test'
+  ...
+# Subtest: actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+ok 24 - actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+  ---
+  duration_ms: 4.722755
+  type: 'test'
+  ...
+# Subtest: a completed targeted report cannot precede its own planning date
+ok 25 - a completed targeted report cannot precede its own planning date
+  ---
+  duration_ms: 0.213712
+  type: 'test'
+  ...
+# Subtest: historical academy plans and unknown playerId copies cannot leak a lone level alias
+ok 26 - historical academy plans and unknown playerId copies cannot leak a lone level alias
+  ---
+  duration_ms: 0.21204
+  type: 'test'
+  ...
+# Subtest: normalized scene actors and selection references preserve their exact transport shape
+ok 27 - normalized scene actors and selection references preserve their exact transport shape
+  ---
+  duration_ms: 0.239872
+  type: 'test'
+  ...
+# Subtest: recent form keeps its public match marks for an unobserved player while the level stays hidden
+ok 28 - recent form keeps its public match marks for an unobserved player while the level stays hidden
+  ---
+  duration_ms: 0.443329
+  type: 'test'
+  ...
+# Subtest: prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+ok 29 - prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+  ---
+  duration_ms: 0.287614
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.579529
+CD_CPU_PROFILE suite=tests/native-player-knowledge.cjs user_s=0.12 system_s=0.02 wall_s=0.09 cpu_pct=156% max_rss_kb=76068
+PASS tests/native-player-knowledge.cjs (0 s)
+::endgroup::
+::group::tests/native-player-knowledge-worker.cjs
+weekly target completed twice; source lnr:10372 profile /tmp/tmp.80nTupoNaO/suite.328b7r/oval-knowledge-worker-R41zTh
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 131417.446663
+  type: 'test'
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 69930.253853
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 201354.283598
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=230.14 system_s=16.15 wall_s=201.92 cpu_pct=121% max_rss_kb=3758072
+PASS tests/native-player-knowledge-worker.cjs (202 s)
+::endgroup::
+::group::tests/passe-manager-reprise.cjs
+TAP version 13
+# Subtest: règle active : lettre d’arrivée, jours joués, réouverture et rejeu identiques
+ok 1 - règle active : lettre d’arrivée, jours joués, réouverture et rejeu identiques
+  ---
+  duration_ms: 39621.095511
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39626.149376
+CD_CPU_PROFILE suite=tests/passe-manager-reprise.cjs user_s=46.98 system_s=4.00 wall_s=40.11 cpu_pct=127% max_rss_kb=2885288
+PASS tests/passe-manager-reprise.cjs (40 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.812706
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.896102
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.097898
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.246721
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 142410.64046
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142420.822841
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=158.94 system_s=10.06 wall_s=142.96 cpu_pct=118% max_rss_kb=3149432
+PASS tests/courrier-classe.cjs (143 s)
+::endgroup::

@@ -1,0 +1,6 @@
+== suites (2) (code 1)
+FAIL: Heures du moteur (meta.horloge.courriers)
+not ok 1 - Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+    FAIL: Heures du moteur (meta.horloge.courriers)
+  name: 'AssertionError'
+::error file=tests/godot-traitement-fenetre.cjs::Godot : ECHEC (1), durée 151 s, limite 900s

@@ -1,0 +1,10 @@
+g7 c29 s6 sem. 5, 226 s
+g7 c29 s6 sem. 10, 423 s
+g7 c29 s6 sem. 15, 644 s
+g7 c29 s6 sem. 20, 851 s
+g7 c29 s6 sem. 25, 1048 s
+g7 c29 s6 sem. 30, 1279 s
+g7 c29 s6 sem. 35, 1488 s
+g7 c29 s6 sem. 40, 1699 s
+g7 c29 s6 sem. 45, 1881 s
+graine 7 club 29 saison 6 : 33 min, confiance 88, renvois 0

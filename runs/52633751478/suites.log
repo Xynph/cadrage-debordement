@@ -1,0 +1,244 @@
+::group::tests/plafond-clubs-ia.cjs
+plafond-clubs-ia : OK {"liberation":6,"contrat-plancher":1,"renouvellement-baisse":8,"urgence-limite-club":1,"complement-remplace":4,"pret-prolonge":1}
+CD_CPU_PROFILE suite=tests/plafond-clubs-ia.cjs user_s=20.75 system_s=1.74 wall_s=18.23 cpu_pct=123% max_rss_kb=1910200
+PASS tests/plafond-clubs-ia.cjs (18 s)
+::endgroup::
+::group::tests/fins-de-contrat-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+ok 1 - Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+  ---
+  duration_ms: 136361.952093
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+ok 2 - Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+  ---
+  duration_ms: 59960.091082
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196331.911125
+CD_CPU_PROFILE suite=tests/fins-de-contrat-1er-juillet.cjs user_s=228.07 system_s=17.34 wall_s=197.04 cpu_pct=124% max_rss_kb=3239772
+PASS tests/fins-de-contrat-1er-juillet.cjs (198 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 70629.141726
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70650.544047
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=83.61 system_s=7.50 wall_s=71.70 cpu_pct=127% max_rss_kb=3250652
+PASS tests/effets-simules-rejeu-main.cjs (71 s)
+::endgroup::
+::group::tests/quota-staff.cjs
+TAP version 13
+# Subtest: Effectif complet : le moins cher du poste manquant reste, même au-delà de la limite du club
+ok 1 - Effectif complet : le moins cher du poste manquant reste, même au-delà de la limite du club
+  ---
+  duration_ms: 1.773647
+  type: 'test'
+  ...
+# Subtest: Quota : les formés en France manquants restent ; jamais au-dessus du plafond ni sans trésorerie
+ok 2 - Quota : les formés en France manquants restent ; jamais au-dessus du plafond ni sans trésorerie
+  ---
+  duration_ms: 0.476379
+  type: 'test'
+  ...
+# Subtest: Lettre avant le retrait : sous l’exigé seulement, points encourus annoncés
+ok 3 - Lettre avant le retrait : sous l’exigé seulement, points encourus annoncés
+  ---
+  duration_ms: 76071.942541
+  type: 'test'
+  ...
+# Subtest: Conseil : les victoires ne rachètent pas un retrait de points
+ok 4 - Conseil : les victoires ne rachètent pas un retrait de points
+  ---
+  duration_ms: 131.421858
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76223.500288
+CD_CPU_PROFILE suite=tests/quota-staff.cjs user_s=91.56 system_s=2.69 wall_s=76.82 cpu_pct=122% max_rss_kb=2630532
+PASS tests/quota-staff.cjs (77 s)
+::endgroup::
+::group::tests/world-finance-flow-audit.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro, every week, under the season budget
+ok 1 - Every managed club reconciles to the euro, every week, under the season budget
+  ---
+  duration_ms: 417892.995725
+  type: 'test'
+  ...
+# Subtest: Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+ok 2 - Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+  ---
+  duration_ms: 0.598485
+  type: 'test'
+  ...
+# Subtest: Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+ok 3 - Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+  ---
+  duration_ms: 0.095264
+  type: 'test'
+  ...
+# Subtest: A constructed week with billing and an accord reconciles
+ok 4 - A constructed week with billing and an accord reconciles
+  ---
+  duration_ms: 1.275199
+  type: 'test'
+  ...
+# Subtest: Loaned-in players: the lender billed wage includes the share it keeps, and only that
+ok 5 - Loaned-in players: the lender billed wage includes the share it keeps, and only that
+  ---
+  duration_ms: 0.937928
+  type: 'test'
+  ...
+# Subtest: July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out
+ok 6 - July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out
+  ---
+  duration_ms: 0.772118
+  type: 'test'
+  ...
+# Subtest: A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)
+ok 7 - A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)
+  ---
+  duration_ms: 0.373445
+  type: 'test'
+  ...
+# Subtest: A valued free agent signed by a managed club reconciles as the recruitment window does
+ok 8 - A valued free agent signed by a managed club reconciles as the recruitment window does
+  ---
+  duration_ms: 0.341587
+  type: 'test'
+  ...
+# Subtest: Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+ok 9 - Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+  ---
+  duration_ms: 1.720593
+  type: 'test'
+  ...
+# Subtest: A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+ok 10 - A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+  ---
+  duration_ms: 2.032735
+  type: 'test'
+  ...
+# Subtest: Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record
+ok 11 - Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record
+  ---
+  duration_ms: 1.188678
+  type: 'test'
+  ...
+# Subtest: Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+ok 12 - Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+  ---
+  duration_ms: 1.431014
+  type: 'test'
+  ...
+# Subtest: Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+ok 13 - Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+  ---
+  duration_ms: 0.519265
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 417916.337921
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit.cjs user_s=464.81 system_s=23.34 wall_s=418.63 cpu_pct=116% max_rss_kb=3156160
+PASS tests/world-finance-flow-audit.cjs (419 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 34346.097306
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 50202.102897
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84568.511611
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=101.02 system_s=7.50 wall_s=85.67 cpu_pct=126% max_rss_kb=3279640
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (85 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 314 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 328 s {"creation":30562,"reponses":24866,"controles":8409,"partie":313665}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.958888
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.458212
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 329832.323918
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 330172.862226
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=367.51 system_s=29.54 wall_s=330.86 cpu_pct=120% max_rss_kb=3349132
+PASS tests/club-mail.cjs (331 s)
+::endgroup::

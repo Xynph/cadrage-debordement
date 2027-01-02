@@ -1,0 +1,600 @@
+::group::tests/jugement-saison.cjs
+TAP version 13
+# Subtest: seuils de la sévérité équilibrée
+ok 1 - seuils de la sévérité équilibrée
+  ---
+  duration_ms: 1.845238
+  type: 'test'
+  ...
+# Subtest: saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 2 - saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 87.175709
+  type: 'test'
+  ...
+# Subtest: saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 3 - saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 89.605717
+  type: 'test'
+  ...
+# Subtest: saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 4 - saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 81.895431
+  type: 'test'
+  ...
+# Subtest: saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 5 - saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 85.005532
+  type: 'test'
+  ...
+# Subtest: saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 6 - saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 92.069364
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 7 - saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 95.035847
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 8 - saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 85.030557
+  type: 'test'
+  ...
+# Subtest: saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 9 - saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 89.007242
+  type: 'test'
+  ...
+# Subtest: saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 10 - saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 99.893796
+  type: 'test'
+  ...
+# Subtest: trois places de retard, confiance de 40, objectif tenu : il reste
+ok 11 - trois places de retard, confiance de 40, objectif tenu : il reste
+  ---
+  duration_ms: 482.522367
+  type: 'test'
+  ...
+# Subtest: champion sans la première place de la saison régulière : objectif tenu, il reste
+ok 12 - champion sans la première place de la saison régulière : objectif tenu, il reste
+  ---
+  duration_ms: 91.4982
+  type: 'test'
+  ...
+# Subtest: arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+ok 13 - arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+  ---
+  duration_ms: 377.589547
+  type: 'test'
+  ...
+# Subtest: club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+ok 14 - club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+  ---
+  duration_ms: 187.315129
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : rien après la dernière journée, même très loin
+ok 15 - carrière créée sans la règle : rien après la dernière journée, même très loin
+  ---
+  duration_ms: 91.301718
+  type: 'test'
+  ...
+# Subtest: la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+ok 16 - la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+  ---
+  duration_ms: 102.475436
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2295.499834
+CD_CPU_PROFILE suite=tests/jugement-saison.cjs user_s=18.15 system_s=1.17 wall_s=14.37 cpu_pct=134% max_rss_kb=1462028
+PASS tests/jugement-saison.cjs (15 s)
+::endgroup::
+::group::tests/jugement-saison-suite.cjs
+TAP version 13
+# Subtest: trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+ok 1 - trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+  ---
+  duration_ms: 65180.794203
+  type: 'test'
+  ...
+# Subtest: saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+ok 2 - saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+  ---
+  duration_ms: 34374.919216
+  type: 'test'
+  ...
+# Subtest: poste trouvé pendant l’été : saison suivante jouable au nouveau club
+ok 3 - poste trouvé pendant l’été : saison suivante jouable au nouveau club
+  ---
+  duration_ms: 119504.085982
+  type: 'test'
+  ...
+# Subtest: été sans club : un club écrit à la reprise, poste accepté, saison jouable
+not ok 4 - été sans club : un club écrit à la reprise, poste accepté, saison jouable
+  ---
+  duration_ms: 6124.09183
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jugement-saison-suite.cjs:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    import : Copie de sécurité : limite atteinte (8 copies ou 512 Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    importer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jugement-saison-suite.cjs:13:37)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jugement-saison-suite.cjs:78:23)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: journal : marque sur la seule création, renvoi rejoué à l’identique ; création d’avant la marque : pas de règle
+not ok 5 - journal : marque sur la seule création, renvoi rejoué à l’identique ; création d’avant la marque : pas de règle
+  ---
+  duration_ms: 12910.888271
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jugement-saison-suite.cjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'new_career'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'new_career'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jugement-saison-suite.cjs:102:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 3
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 299298.13129
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/jugement-saison-suite.cjs user_s=320.15 system_s=26.50 wall_s=299.81 cpu_pct=115% max_rss_kb=3587272
+::error file=tests/jugement-saison-suite.cjs::Godot : ECHEC (1), durée 299 s, limite 900s
+::endgroup::
+::group::tests/conseil-mi-saison.cjs
+TAP version 13
+# Subtest: mi-saison de « elite » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 1 - mi-saison de « elite » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 104.98789
+  type: 'test'
+  ...
+# Subtest: mi-saison de « accession » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 2 - mi-saison de « accession » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 99.00178
+  type: 'test'
+  ...
+# Subtest: mi-saison de « prem » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 3 - mi-saison de « prem » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 104.333007
+  type: 'test'
+  ...
+# Subtest: mi-saison de « urc » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 4 - mi-saison de « urc » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 104.250537
+  type: 'test'
+  ...
+# Subtest: mi-saison de « srp » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 5 - mi-saison de « srp » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 113.865997
+  type: 'test'
+  ...
+# Subtest: mi-saison de « jlo-d1 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 6 - mi-saison de « jlo-d1 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 104.626232
+  type: 'test'
+  ...
+# Subtest: mi-saison de « jlo-d2 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 7 - mi-saison de « jlo-d2 » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 110.757245
+  type: 'test'
+  ...
+# Subtest: mi-saison de « nationale » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 8 - mi-saison de « nationale » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 103.253596
+  type: 'test'
+  ...
+# Subtest: mi-saison de « champ » : trois places de retard, une seule lettre, à la moitié des matchs du club
+ok 9 - mi-saison de « champ » : trois places de retard, une seule lettre, à la moitié des matchs du club
+  ---
+  duration_ms: 104.70437
+  type: 'test'
+  ...
+# Subtest: deux places de retard hors zone, objectif tenu ou conseil en mode détente : rien
+ok 10 - deux places de retard hors zone, objectif tenu ou conseil en mode détente : rien
+  ---
+  duration_ms: 313.874302
+  type: 'test'
+  ...
+# Subtest: zone de relégation de « elite » : 1 place(s) de retard suffisent, une seule lettre, à la mi-saison
+ok 11 - zone de relégation de « elite » : 1 place(s) de retard suffisent, une seule lettre, à la mi-saison
+  ---
+  duration_ms: 110.008053
+  type: 'test'
+  ...
+# Subtest: zone de relégation de « elite » : 2 place(s) de retard suffisent, une seule lettre, à la mi-saison
+ok 12 - zone de relégation de « elite » : 2 place(s) de retard suffisent, une seule lettre, à la mi-saison
+  ---
+  duration_ms: 113.884985
+  type: 'test'
+  ...
+# Subtest: zone de relégation de « accession » : 1 place(s) de retard suffisent, une seule lettre, à la mi-saison
+ok 13 - zone de relégation de « accession » : 1 place(s) de retard suffisent, une seule lettre, à la mi-saison
+  ---
+  duration_ms: 100.582751
+  type: 'test'
+  ...
+# Subtest: zone de relégation de « jlo-d1 » : 2 place(s) de retard suffisent, une seule lettre, à la mi-saison
+ok 14 - zone de relégation de « jlo-d1 » : 2 place(s) de retard suffisent, une seule lettre, à la mi-saison
+  ---
+  duration_ms: 103.342097
+  type: 'test'
+  ...
+# Subtest: dernier du classement, une place de retard : la lettre part aussi
+ok 15 - dernier du classement, une place de retard : la lettre part aussi
+  ---
+  duration_ms: 199.926478
+  type: 'test'
+  ...
+# Subtest: objectif tenu dans la zone, ligue sans relégation ou conseil en mode détente : rien
+ok 16 - objectif tenu dans la zone, ligue sans relégation ou conseil en mode détente : rien
+  ---
+  duration_ms: 309.907939
+  type: 'test'
+  ...
+# Subtest: zone de relégation : journal d’avant sans la lettre nouvelle, celle des trois places reste
+ok 17 - zone de relégation : journal d’avant sans la lettre nouvelle, celle des trois places reste
+  ---
+  duration_ms: 224.285184
+  type: 'test'
+  ...
+# Subtest: zone de relégation : confiance qui tombe ensuite, mêmes étapes aux mêmes semaines que sans la lettre
+ok 18 - zone de relégation : confiance qui tombe ensuite, mêmes étapes aux mêmes semaines que sans la lettre
+  ---
+  duration_ms: 257.148088
+  type: 'test'
+  ...
+# Subtest: lettre de la zone : place, objectif, relégation et attente du conseil, arrêt dans tous les rythmes
+ok 19 - lettre de la zone : place, objectif, relégation et attente du conseil, arrêt dans tous les rythmes
+  ---
+  duration_ms: 3504.465919
+  type: 'test'
+  ...
+# Subtest: avertissement déjà en cours : pas de seconde lettre ; averti il y a peu, puis confiance revenue : non plus
+ok 20 - avertissement déjà en cours : pas de seconde lettre ; averti il y a peu, puis confiance revenue : non plus
+  ---
+  duration_ms: 216.97909
+  type: 'test'
+  ...
+# Subtest: confiance qui tombe après la lettre : avertissement, ultimatum et renvoi aux mêmes semaines que sans elle
+ok 21 - confiance qui tombe après la lettre : avertissement, ultimatum et renvoi aux mêmes semaines que sans elle
+  ---
+  duration_ms: 259.62894
+  type: 'test'
+  ...
+# Subtest: manager arrivé depuis moins de dix semaines, ou sans club : rien
+ok 22 - manager arrivé depuis moins de dix semaines, ou sans club : rien
+  ---
+  duration_ms: 223.711151
+  type: 'test'
+  ...
+# Subtest: journée d’un journal d’avant : aucune lettre
+ok 23 - journée d’un journal d’avant : aucune lettre
+  ---
+  duration_ms: 109.452764
+  type: 'test'
+  ...
+# Subtest: lettre lisible : place, objectif et attente du conseil dans les trois formulations, arrêt dans tous les rythmes
+ok 24 - lettre lisible : place, objectif et attente du conseil dans les trois formulations, arrêt dans tous les rythmes
+  ---
+  duration_ms: 1322.120638
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8507.949979
+CD_CPU_PROFILE suite=tests/conseil-mi-saison.cjs user_s=25.26 system_s=1.91 wall_s=20.28 cpu_pct=134% max_rss_kb=2064712
+PASS tests/conseil-mi-saison.cjs (21 s)
+::endgroup::
+::group::tests/finitions-renvoi.cjs
+TAP version 13
+# Subtest: poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+ok 1 - poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+  ---
+  duration_ms: 9351.38496
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+ok 2 - pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+  ---
+  duration_ms: 764.235174
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+ok 3 - pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+  ---
+  duration_ms: 113.030419
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+ok 4 - nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+  ---
+  duration_ms: 751.572847
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+ok 5 - pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+  ---
+  duration_ms: 116.244244
+  type: 'test'
+  ...
+# Subtest: même club : pré-contrat inchangé
+ok 6 - même club : pré-contrat inchangé
+  ---
+  duration_ms: 92.536401
+  type: 'test'
+  ...
+# Subtest: nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+ok 7 - nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+  ---
+  duration_ms: 3204.494544
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+ok 8 - nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+  ---
+  duration_ms: 3103.342413
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+ok 9 - nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+  ---
+  duration_ms: 1508.00066
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+ok 10 - nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+  ---
+  duration_ms: 2692.515415
+  type: 'test'
+  ...
+# Subtest: sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre
+ok 11 - sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre
+  ---
+  duration_ms: 25899.022271
+  type: 'test'
+  ...
+# Subtest: Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+ok 12 - Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+  ---
+  duration_ms: 105000.342606
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152803.601143
+CD_CPU_PROFILE suite=tests/finitions-renvoi.cjs user_s=194.22 system_s=12.48 wall_s=164.60 cpu_pct=125% max_rss_kb=3939192
+PASS tests/finitions-renvoi.cjs (164 s)
+::endgroup::
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 9822.953557
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 9211.612952
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 50286.454821
+  type: 'test'
+  ...
+# Subtest: conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+ok 4 - conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+  ---
+  duration_ms: 1548.285708
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 5 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 7491.355082
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 6 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 6535.960684
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 7 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 15078.517422
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 8 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 15051.986113
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 9 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 9441.718422
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 10 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 7243.426911
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 11 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 277.409811
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 12 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 5737.71484
+  type: 'test'
+  ...
+# Subtest: conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+ok 13 - conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+  ---
+  duration_ms: 7309.855528
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 14 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 76927.292729
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223473.623099
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=287.84 system_s=15.48 wall_s=234.30 cpu_pct=129% max_rss_kb=4200464
+PASS tests/courrier-changement-club.cjs (235 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 10.843958
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 3.376648
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 1.321347
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.23456
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 1.017261
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.399335
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.36054
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.66686
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.484088
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.07 system_s=0.01 wall_s=0.08 cpu_pct=107% max_rss_kb=71852
+PASS tests/continuer-rythmes.cjs (0 s)
+::endgroup::

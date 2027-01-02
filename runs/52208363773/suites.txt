@@ -1,0 +1,7 @@
+tests/godot-continuer.cjs
+tests/godot-barre-temps.cjs
+tests/godot-selections-groupe.cjs
+tests/godot-selections-robustesse.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-agenda-calendrier.cjs
+tests/godot-meme-semaine.cjs

@@ -1,0 +1,3758 @@
+{
+  "attente": "figee",
+  "audio": "Dummy",
+  "carte": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "chrono": [
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 0.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 1.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 1.0,
+        "kind": "kickoff",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": -1,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 2,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 2.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 3.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 4.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 0.0,
+        "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+      },
+      "direct": {
+        "borne": 3.0,
+        "horloge": "0′",
+        "horlogeMontree": "0′",
+        "possession": 1.0
+      },
+      "faits_moteur": 3,
+      "horloge": "0′",
+      "image": 1,
+      "journal": [
+        "0' Angus FORBES (AFN) récupère le ballon à la réception.",
+        "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 0,
+      "plan": {
+        "fin": 2.0,
+        "horloge": "0′",
+        "i": 2.0,
+        "kind": "reception",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 0
+      },
+      "s": 5.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 5.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 5.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 5.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 6.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 7.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 8.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 9.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 10.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 11.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Linden NORTH avance de 19 mètres avant le plaquage.",
+        "0' Angus FORBES (AFN) récupère le ballon à la réception."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 3.0,
+        "kind": "carry",
+        "nb": 2,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Alder Fen XV a le ballon dans son camp",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 4,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 12.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 13.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 14.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 15.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1′",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "plan": {
+        "fin": 4.0,
+        "horloge": "1′",
+        "i": 4.0,
+        "kind": "kick",
+        "nb": 2,
+        "possession": 0.0
+      },
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.27,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 5,
+        "min": 1.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 1.0,
+        "text": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON"
+      },
+      "direct": {
+        "borne": 5.0,
+        "horloge": "1′",
+        "horlogeMontree": "1′",
+        "possession": 0.0
+      },
+      "faits_moteur": 5,
+      "horloge": "1:00",
+      "image": 1,
+      "journal": [
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+        "1' Linden NORTH avance de 19 mètres avant le plaquage."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 1,
+      "porteur_3d": 0,
+      "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+      "regie": {
+        "etat": 2,
+        "index": -1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 3
+      },
+      "s": 16.53,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 3,
+        "min": 0.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 16.8,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 17.07,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 17.33,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 17.6,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 17.87,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 18.13,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 18.4,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 18.67,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' AFN prépare la mêlée, introduction à suivre.",
+        "1' Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 6.0,
+        "kind": "scrum",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": 1,
+      "possession": "Mêlée pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 0,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 18.93,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 7,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' Coup franc pour AFN : talonnage avant l’introduction (MBR).",
+        "2' AFN prépare la mêlée, introduction à suivre."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "penalty",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Coup franc pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 19.2,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' Coup franc pour AFN : talonnage avant l’introduction (MBR).",
+        "2' AFN prépare la mêlée, introduction à suivre."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "penalty",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Coup franc pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 19.47,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' Coup franc pour AFN : talonnage avant l’introduction (MBR).",
+        "2' AFN prépare la mêlée, introduction à suivre."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "penalty",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Coup franc pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 19.73,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    },
+    {
+      "dernier_fait_moteur": {
+        "kind": "",
+        "min": 2.0,
+        "text": "Donal GANNON (AFN) joue vite le coup franc ; Donal GANNON av"
+      },
+      "direct": {
+        "borne": 9.0,
+        "horloge": "2′",
+        "horlogeMontree": "2′",
+        "possession": 1.0
+      },
+      "faits_moteur": 9,
+      "horloge": "2′",
+      "image": 1,
+      "journal": [
+        "2' Coup franc pour AFN : talonnage avant l’introduction (MBR).",
+        "2' AFN prépare la mêlée, introduction à suivre."
+      ],
+      "journal_visible": true,
+      "minute_moteur": 2,
+      "plan": {
+        "fin": 8.0,
+        "horloge": "2′",
+        "i": 7.0,
+        "kind": "penalty",
+        "nb": 3,
+        "possession": 1.0
+      },
+      "porteur_3d": -1,
+      "possession": "Coup franc pour Alder Fen XV",
+      "regie": {
+        "etat": 1,
+        "index": 1,
+        "loi": false,
+        "phase": "jeu",
+        "retenu": false,
+        "vus": 5
+      },
+      "s": 20.0,
+      "score": "0 — 0",
+      "tiroir": {
+        "faits": 8,
+        "min": 2.0
+      }
+    }
+  ],
+  "decor": {
+    "images": 602,
+    "mesures": [
+      {
+        "appels": 341,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 187.2,
+        "p95_ms": 198.0,
+        "qualite": "economy",
+        "triangles": 418634,
+        "triangles_ombre": 0,
+        "vue": "large"
+      },
+      {
+        "appels": 341,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 188.4,
+        "p95_ms": 203.3,
+        "qualite": "economy",
+        "triangles": 418634,
+        "triangles_ombre": 0,
+        "vue": "large"
+      },
+      {
+        "appels": 803,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 356.8,
+        "p95_ms": 370.7,
+        "qualite": "detail",
+        "triangles": 451287,
+        "triangles_ombre": 181200,
+        "vue": "large"
+      },
+      {
+        "appels": 803,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 362.8,
+        "p95_ms": 381.6,
+        "qualite": "detail",
+        "triangles": 451287,
+        "triangles_ombre": 181200,
+        "vue": "large"
+      },
+      {
+        "appels": 559,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 205.6,
+        "p95_ms": 224.8,
+        "qualite": "economy",
+        "triangles": 410421,
+        "triangles_ombre": 0,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 558,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 207.4,
+        "p95_ms": 233.4,
+        "qualite": "economy",
+        "triangles": 410381,
+        "triangles_ombre": 0,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 1067,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 380.4,
+        "p95_ms": 395.7,
+        "qualite": "detail",
+        "triangles": 430264,
+        "triangles_ombre": 103672,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 1066,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 375.9,
+        "p95_ms": 388.7,
+        "qualite": "detail",
+        "triangles": 430224,
+        "triangles_ombre": 103672,
+        "vue": "mi-temps"
+      },
+      {
+        "appels": 443,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 188.4,
+        "p95_ms": 205.2,
+        "qualite": "economy",
+        "triangles": 421211,
+        "triangles_ombre": 0,
+        "vue": "sortie"
+      },
+      {
+        "appels": 442,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 187.6,
+        "p95_ms": 207.6,
+        "qualite": "economy",
+        "triangles": 421171,
+        "triangles_ombre": 0,
+        "vue": "sortie"
+      },
+      {
+        "appels": 879,
+        "appels_ombre": 0,
+        "cas": "complet",
+        "image_ms": 361.8,
+        "p95_ms": 376.6,
+        "qualite": "detail",
+        "triangles": 455539,
+        "triangles_ombre": 135805,
+        "vue": "sortie"
+      },
+      {
+        "appels": 878,
+        "appels_ombre": 0,
+        "cas": "sans vitre",
+        "image_ms": 355.8,
+        "p95_ms": 374.6,
+        "qualite": "detail",
+        "triangles": 455499,
+        "triangles_ombre": 135805,
+        "vue": "sortie"
+      }
+    ],
+    "proches_m": {
+      "abri": 11.1999988555908,
+      "ballon_drapeau": 24.199728012085,
+      "drapeau": 6.18465852737427,
+      "poteau": 6.64830732345581
+    },
+    "secondes_3d": 20.0,
+    "traversees": []
+  },
+  "duree_reelle_s": 472.8,
+  "duree_s": 20.1,
+  "equipes": [
+    "Meadowbridge Rovers",
+    "Alder Fen XV"
+  ],
+  "fenetre": {
+    "mode": 0,
+    "taille": [
+      1280,
+      720
+    ]
+  },
+  "images": [
+    {
+      "affichage": {
+        "dernier_fait_moteur": {
+          "kind": "",
+          "min": 0.0,
+          "text": "Angus FORBES (AFN) récupère le ballon à la réception."
+        },
+        "direct": {
+          "borne": 3.0,
+          "horloge": "0′",
+          "horlogeMontree": "0′",
+          "possession": 1.0
+        },
+        "faits_moteur": 3,
+        "horloge": "0′",
+        "journal": [
+          "0' Torquil TURNBULL (MBR) effectue le coup d’envoi."
+        ],
+        "journal_visible": true,
+        "minute_moteur": 0,
+        "plan": {
+          "fin": 2.0,
+          "horloge": "0′",
+          "i": 1.0,
+          "kind": "kickoff",
+          "nb": 2,
+          "possession": 0.0
+        },
+        "porteur_3d": -1,
+        "possession": "Meadowbridge Rovers a le ballon dans le camp adverse",
+        "regie": {
+          "etat": 1,
+          "index": 0,
+          "loi": false,
+          "phase": "jeu",
+          "retenu": false,
+          "vus": 0
+        },
+        "score": "0 — 0",
+        "tiroir": {
+          "faits": 2,
+          "min": 0.0
+        }
+      },
+      "etat": "temps_fort",
+      "fichier": "image-0001.png",
+      "foule": {
+        "debout": 2.0,
+        "intensite": 0.22,
+        "sons": []
+      },
+      "luminance": 0.234,
+      "mention_ralenti": false,
+      "minute": 0,
+      "moment": "",
+      "ralenti": false,
+      "score": [
+        0.0,
+        0.0
+      ],
+      "secondes": 0.0
+    }
+  ],
+  "images_par_seconde_reelles": 1.3,
+  "images_ralenti": 0,
+  "images_rendues": 608,
+  "legendes": [
+    {
+      "ecart_ms": 0,
+      "horloge": "0′",
+      "image_s": 0.0,
+      "kind": "kickoff",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Torquil TURNBULL (MBR) effectue le coup d’envoi.",
+      "texte_s": 0.0
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "0′",
+      "image_s": 2.3,
+      "kind": "reception",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Angus FORBES (AFN) récupère le ballon à la réception.",
+      "texte_s": 2.3
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "1′",
+      "image_s": 5.23,
+      "kind": "carry",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Linden NORTH avance de 19 mètres avant le plaquage.",
+      "texte_s": 5.23
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "1′",
+      "image_s": 12.47,
+      "kind": "kick",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Donal GANNON (AFN) voit son dégagement contré ; Jack WOOTTON récupère pour MBR.",
+      "texte_s": 12.47
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "2′",
+      "image_s": 16.53,
+      "kind": "scrum",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "AFN prépare la mêlée, introduction à suivre.",
+      "texte_s": 16.53
+    },
+    {
+      "ecart_ms": 0,
+      "horloge": "2′",
+      "image_s": 19.07,
+      "kind": "penalty",
+      "meme_fait": true,
+      "phase": "jeu",
+      "texte": "Coup franc pour AFN : talonnage avant l’introduction (MBR).",
+      "texte_s": 19.07
+    }
+  ],
+  "minute": 2,
+  "moments": [],
+  "noires": 0,
+  "options": {
+    "attente": "figee",
+    "cadence": 60.0,
+    "cadence_moments": 60.0,
+    "camera": "tv",
+    "duree_max": 400.0,
+    "minutes": 0,
+    "niveau": "integral",
+    "taille": [
+      1280,
+      720
+    ]
+  },
+  "pas_fixe": 30,
+  "pelouse": {
+    "episodes": 0,
+    "images_3d": 608,
+    "pelouse_vide": 0,
+    "pires": []
+  },
+  "pilote": "opengl3",
+  "ralentis": [],
+  "score": [
+    0.0,
+    0.0
+  ],
+  "termine": false
+}

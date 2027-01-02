@@ -1,0 +1,638 @@
+::group::tests/recuperation-semaine.cjs
+TAP version 13
+# Subtest: la condition monte chaque jour ; avant, elle attendait la séance
+ok 1 - la condition monte chaque jour ; avant, elle attendait la séance
+  ---
+  duration_ms: 1.091973
+  type: 'test'
+  ...
+# Subtest: le matin du match : même condition, même charge, mêmes blessés qu’avant
+ok 2 - le matin du match : même condition, même charge, mêmes blessés qu’avant
+  ---
+  duration_ms: 0.737589
+  type: 'test'
+  ...
+# Subtest: la séance annoncée ne dépend pas du jour où on la regarde
+ok 3 - la séance annoncée ne dépend pas du jour où on la regarde
+  ---
+  duration_ms: 0.129194
+  type: 'test'
+  ...
+# Subtest: un effet reçu dans la semaine reste après la séance ; la semaine se sauvegarde
+not ok 4 - un effet reçu dans la semaine reste après la séance ; la semaine se sauvegarde
+  ---
+  duration_ms: 693.033032
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/recuperation-semaine.cjs:58:1'
+  failureType: 'testCodeFailure'
+  error: 'Monde international : purge de suspension invalide.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    check (native-bootstrap:4907:44)
+    Object.validate (native-bootstrap:6000:5)
+    Object.validate (native-bootstrap:4869:18)
+    validateCareer (eval at <anonymous> (evalmachine.<anonymous>:4:47), <anonymous>:175:625)
+    validateCareer (evalmachine.<anonymous>:5:99)
+    validateCareer (evalmachine.<anonymous>:1:73)
+    validateCareer (evalmachine.<anonymous>:1:78)
+    validateCareer (native-systems:28913:16)
+    validateCareer (evalmachine.<anonymous>:920:91)
+    validateCareer (evalmachine.<anonymous>:383:86)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114990.284003
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/recuperation-semaine.cjs user_s=136.19 system_s=5.99 wall_s=115.50 cpu_pct=123% max_rss_kb=2910404
+::error file=tests/recuperation-semaine.cjs::Godot : ECHEC (1), durée 116 s, limite 900s
+::endgroup::
+::group::tests/vraies-decisions.cjs
+TAP version 13
+# Subtest: arrivée : amicaux et stage restent à décider le 13 juillet
+ok 1 - arrivée : amicaux et stage restent à décider le 13 juillet
+  ---
+  duration_ms: 13027.277894
+  type: 'test'
+  ...
+# Subtest: la feuille se compose pendant que la conférence de presse attend
+ok 2 - la feuille se compose pendant que la conférence de presse attend
+  ---
+  duration_ms: 5944.39314
+  type: 'test'
+  ...
+# Subtest: matin du match : la séance est faite avant la feuille, une seule fois
+ok 3 - matin du match : la séance est faite avant la feuille, une seule fois
+  ---
+  duration_ms: 35576.948166
+  type: 'test'
+  ...
+# Subtest: vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+ok 4 - vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+  ---
+  duration_ms: 1.679901
+  type: 'test'
+  ...
+# Subtest: rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+ok 5 - rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+  ---
+  duration_ms: 998.95275
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56252.978961
+CD_CPU_PROFILE suite=tests/vraies-decisions.cjs user_s=66.20 system_s=3.46 wall_s=57.49 cpu_pct=121% max_rss_kb=2444896
+PASS tests/vraies-decisions.cjs (57 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 81 marques, 1715 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.60 system_s=0.07 wall_s=0.58 cpu_pct=115% max_rss_kb=161572
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/conseil-fatigue-coherent.cjs
+24 alertes, 172 entrants dont 95 hors des 23
+24 feuilles sous quota, 24 encore sous quota après « Suivre », 130 échanges proposés, 0 alertes sans proposition
+écarts : contraires 0, sous70 0, depanneurs 0, contestes 0, muettes 0, illegales 0
+TAP version 13
+# Subtest: Carrière jouée : conseil suivi, le staff ne redemande ni le joueur sorti ni un autre au poste réglé
+ok 1 - Carrière jouée : conseil suivi, le staff ne redemande ni le joueur sorti ni un autre au poste réglé
+  ---
+  duration_ms: 76542.800958
+  type: 'test'
+  ...
+# Subtest: Plusieurs clubs et formes : spécialiste d’abord, staff jamais sous 70 % ni contre le conseil, feuille légale
+ok 2 - Plusieurs clubs et formes : spécialiste d’abord, staff jamais sous 70 % ni contre le conseil, feuille légale
+  ---
+  duration_ms: 59235.797402
+  type: 'test'
+  ...
+# Subtest: Sous quota : l’alerte ne contredit ni le conseil de fatigue ni le staff, avant comme après « Suivre »
+ok 3 - Sous quota : l’alerte ne contredit ni le conseil de fatigue ni le staff, avant comme après « Suivre »
+  ---
+  duration_ms: 55908.959843
+  type: 'test'
+  ...
+# Subtest: Un spécialiste hors des 23 passe devant un dépanneur du banc ; sans spécialiste frais, un dépanneur
+ok 4 - Un spécialiste hors des 23 passe devant un dépanneur du banc ; sans spécialiste frais, un dépanneur
+  ---
+  duration_ms: 14162.6388
+  type: 'test'
+  ...
+# Subtest: Maillots reposés : gardés jusqu’au match, effacés une fois joué ou périmés
+ok 5 - Maillots reposés : gardés jusqu’au match, effacés une fois joué ou périmés
+  ---
+  duration_ms: 36781.640471
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242642.105815
+CD_CPU_PROFILE suite=tests/conseil-fatigue-coherent.cjs user_s=295.86 system_s=7.96 wall_s=243.08 cpu_pct=124% max_rss_kb=2899076
+PASS tests/conseil-fatigue-coherent.cjs (243 s)
+::endgroup::
+::group::tests/courrier-repos-varie.cjs
+16 courriers de repos · 16 textes · 5 auteurs · 7 formulations
+  2026-08-21 | Le kiné | Piers BICKERSTAFF : les ischios tirent
+  2026-08-27 | Callum BOND, capitaine | Entre nous : Kyle DANGERFIELD
+  2026-09-02 | Le responsable de la formation | On va vite avec Monty ABBOTT
+  2026-09-08 | Le préparateur physique | Point charge : Donal GANNON
+  2026-09-14 | Le kiné | Angus FORBES passe de plus en plus en soins
+  2026-09-20 | Le médecin du club | Darren DOWNES : je tire la sonnette d’alarme
+  2026-09-26 | Le kiné | Shaun BOWKER passe de plus en plus en soins
+  2026-10-02 | Le responsable de la formation | On va vite avec Darcy SUTCLIFFE
+  2026-10-08 | Le préparateur physique | Monty ABBOTT encaisse mal la charge
+  2026-10-14 | Le responsable de la formation | On va vite avec Kurt WAKEFIELD
+  2026-10-20 | Le médecin du club | Sebastian ATHERTON : je tire la sonnette d’alarme
+  2026-10-26 | Le kiné | Linden NORTH passe de plus en plus en soins
+  2026-11-01 | Le préparateur physique | Point charge : Alasdair MCCULLOCH
+  2026-11-07 | Le kiné | Shaun BOWKER passe de plus en plus en soins
+  2026-11-13 | Le responsable de la formation | On va vite avec Darcy SUTCLIFFE
+  2026-11-19 | Le médecin du club | Monty ABBOTT : je tire la sonnette d’alarme
+6 courriers de gêne · 4 auteurs · 6 textes
+13 séances · 7 avis écrits · 3 choix
+TAP version 13
+# Subtest: Courriers de repos : auteurs, textes et joueurs variés, jamais deux fois de suite
+ok 1 - Courriers de repos : auteurs, textes et joueurs variés, jamais deux fois de suite
+  ---
+  duration_ms: 19707.906273
+  type: 'test'
+  ...
+# Subtest: Avis de Gabi sur un courrier de repos : suit la situation, parfois contraire, et il agit en conséquence
+ok 2 - Avis de Gabi sur un courrier de repos : suit la situation, parfois contraire, et il agit en conséquence
+  ---
+  duration_ms: 19624.027242
+  type: 'test'
+  ...
+# Subtest: « Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, pas les mêmes joueurs en boucle
+ok 3 - « Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, pas les mêmes joueurs en boucle
+  ---
+  duration_ms: 36753.456639
+  type: 'test'
+  ...
+# Subtest: Suspendu : ni courrier de repos ni courrier de gêne
+ok 4 - Suspendu : ni courrier de repos ni courrier de gêne
+  ---
+  duration_ms: 40943.598143
+  type: 'test'
+  ...
+# Subtest: « Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié
+ok 5 - « Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié
+  ---
+  duration_ms: 39498.174972
+  type: 'test'
+  ...
+# Subtest: Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre
+ok 6 - Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre
+  ---
+  duration_ms: 24082.637039
+  type: 'test'
+  ...
+# Subtest: En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne
+ok 7 - En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne
+  ---
+  duration_ms: 12893.622852
+  type: 'test'
+  ...
+# Subtest: Veille de match : aucun courrier de surcharge ne parle d’une semaine légère
+ok 8 - Veille de match : aucun courrier de surcharge ne parle d’une semaine légère
+  ---
+  duration_ms: 16051.736359
+  type: 'test'
+  ...
+# Subtest: Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire
+ok 9 - Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire
+  ---
+  duration_ms: 0.693055
+  type: 'test'
+  ...
+# Subtest: Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond
+ok 10 - Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond
+  ---
+  duration_ms: 31046.267315
+  type: 'test'
+  ...
+# Subtest: Rejeu d’un ancien journal : les trois formulations d’avant, sans avis ; la marque entre dans le journal
+ok 11 - Rejeu d’un ancien journal : les trois formulations d’avant, sans avis ; la marque entre dans le journal
+  ---
+  duration_ms: 16731.511484
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 257347.266484
+CD_CPU_PROFILE suite=tests/courrier-repos-varie.cjs user_s=307.86 system_s=13.99 wall_s=257.83 cpu_pct=124% max_rss_kb=4138344
+PASS tests/courrier-repos-varie.cjs (258 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 27978.086179
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 183016.455281
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 30204.573024
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 14827.363763
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 15000.498783
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 16720.186388
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287756.059946
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=334.23 system_s=19.27 wall_s=288.21 cpu_pct=122% max_rss_kb=3797460
+PASS tests/dilemmes-carriere.cjs (288 s)
+::endgroup::
+::group::tests/entrainement-camps.cjs
+OK entrainement-camps
+CD_CPU_PROFILE suite=tests/entrainement-camps.cjs user_s=59.15 system_s=4.92 wall_s=50.03 cpu_pct=128% max_rss_kb=3200680
+PASS tests/entrainement-camps.cjs (50 s)
+::endgroup::
+::group::tests/intensite-auto.cjs
+Espoir appelé au coup d’envoi : Pilier gauche, Pilier gauche
+TAP version 13
+# Subtest: Carrière Monde : règle Auto par forme, commande, séance, sauvegarde
+ok 1 - Carrière Monde : règle Auto par forme, commande, séance, sauvegarde
+  ---
+  duration_ms: 23367.263908
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : blessure à la séance du jour, un espoir complète la feuille ; sinon refus clair
+ok 2 - Coup d’envoi : blessure à la séance du jour, un espoir complète la feuille ; sinon refus clair
+  ---
+  duration_ms: 44827.949675
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : sans jeune au centre, le refus nomme les blessés de la séance du jour
+ok 3 - Coup d’envoi : sans jeune au centre, le refus nomme les blessés de la séance du jour
+  ---
+  duration_ms: 40844.61946
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109046.88505
+CD_CPU_PROFILE suite=tests/intensite-auto.cjs user_s=133.98 system_s=5.40 wall_s=109.50 cpu_pct=127% max_rss_kb=2890580
+PASS tests/intensite-auto.cjs (110 s)
+::endgroup::
+::group::tests/gabi-repliques.cjs
+TAP version 13
+# Subtest: Sans carrière ou sans club : aucune réplique
+ok 1 - Sans carrière ou sans club : aucune réplique
+  ---
+  duration_ms: 0.634592
+  type: 'test'
+  ...
+# Subtest: Le prochain match est la réplique de repli, avec son action
+ok 2 - Le prochain match est la réplique de repli, avec son action
+  ---
+  duration_ms: 1.054188
+  type: 'test'
+  ...
+# Subtest: Priorités : courrier > feuille > blessé > condition > presse > contrat > match
+ok 3 - Priorités : courrier > feuille > blessé > condition > presse > contrat > match
+  ---
+  duration_ms: 1.087337
+  type: 'test'
+  ...
+# Subtest: Condition et blessures ne comptent qu’à l’approche du match (3 jours)
+ok 4 - Condition et blessures ne comptent qu’à l’approche du match (3 jours)
+  ---
+  duration_ms: 0.358386
+  type: 'test'
+  ...
+# Subtest: Contrat urgent : les mieux notés d’abord, sans match au calendrier
+ok 5 - Contrat urgent : les mieux notés d’abord, sans match au calendrier
+  ---
+  duration_ms: 0.21989
+  type: 'test'
+  ...
+# Subtest: Déterminisme et ambiance rare : une fois sur quatre au plus, jamais seule
+ok 6 - Déterminisme et ambiance rare : une fois sur quatre au plus, jamais seule
+  ---
+  duration_ms: 2.053898
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le moteur attache la réplique à l’instantané (jour 1 et jour de match)
+ok 7 - Carrière Monde : le moteur attache la réplique à l’instantané (jour 1 et jour de match)
+  ---
+  duration_ms: 29361.455945
+  type: 'test'
+  ...
+# Subtest: Registre unique : Gabi tutoie le manager dans toutes ses répliques
+ok 8 - Registre unique : Gabi tutoie le manager dans toutes ses répliques
+  ---
+  duration_ms: 0.443495
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29374.094261
+CD_CPU_PROFILE suite=tests/gabi-repliques.cjs user_s=36.63 system_s=2.34 wall_s=29.47 cpu_pct=132% max_rss_kb=2688204
+PASS tests/gabi-repliques.cjs (29 s)
+::endgroup::
+::group::tests/sante-lisible.cjs
+TAP version 13
+# Subtest: Lecture pure : la projection n’écrit rien et ne tire rien
+ok 1 - Lecture pure : la projection n’écrit rien et ne tire rien
+  ---
+  duration_ms: 13278.507327
+  type: 'test'
+  ...
+# Subtest: Trois niveaux suivant la condition, la fragilité et le test de reprise ; raisons
+ok 2 - Trois niveaux suivant la condition, la fragilité et le test de reprise ; raisons
+  ---
+  duration_ms: 1034.838335
+  type: 'test'
+  ...
+# Subtest: Commotion : HIA et six étapes déduites des dates, retour inchangé ; une seule date partout
+ok 3 - Commotion : HIA et six étapes déduites des dates, retour inchangé ; une seule date partout
+  ---
+  duration_ms: 262.012675
+  type: 'test'
+  ...
+# Subtest: Commotion d’amical : courrier du médecin à l’affichage et type à l’infirmerie, rien d’enregistré
+ok 4 - Commotion d’amical : courrier du médecin à l’affichage et type à l’infirmerie, rien d’enregistré
+  ---
+  duration_ms: 311.280292
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14925.619761
+CD_CPU_PROFILE suite=tests/sante-lisible.cjs user_s=18.18 system_s=1.54 wall_s=15.32 cpu_pct=128% max_rss_kb=2406444
+PASS tests/sante-lisible.cjs (15 s)
+::endgroup::
+::group::tests/programme-entrainement.cjs
+Programme d’entraînement : semaine de référence neutre, effets par séance (risque et moral compris) bornés et appliqués au club, séance remplacée.
+CD_CPU_PROFILE suite=tests/programme-entrainement.cjs user_s=106.92 system_s=6.37 wall_s=97.52 cpu_pct=116% max_rss_kb=2779944
+PASS tests/programme-entrainement.cjs (98 s)
+::endgroup::
+::group::tests/point-de-crise.cjs
+série {
+  n: 3,
+  plaq: 27,
+  pen: 13.666666666666666,
+  penEux: 6,
+  touche: 47,
+  toucheEux: 91,
+  melee: 48,
+  meleeEux: 61,
+  bilan: '2026-09-21',
+  date: '2026-09-19'
+} [{"id":"touche","label":"Touches gagnées","affiche":"47 %","eux":"91 %","ratio":0.47,"repere":0.91,"etat":"rouge"},{"id":"penalites","label":"Pénalités concédées","affiche":"13,7","eux":"6","ratio":0.976,"repere":0.429,"etat":"rouge"},{"id":"melee","label":"Mêlées gagnées","affiche":"48 %","eux":"61 %","ratio":0.48,"repere":0.61,"etat":"rouge"},{"id":"plaquages","label":"Plaquages manqués","affiche":"27","eux":null,"ratio":0.667,"repere":null,"etat":"orange"}] Les jambes et la tête vont bien. C’est la conquête qui lâche, mêlée et touche. [["entrainement","Conquête · fatigue +4","libre",""],["plan","Glissée prudente · moins de pénalités","libre",""],["vestiaire","Moral 76 · effet léger","libre",""]]
+TAP version 13
+# Subtest: Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+ok 1 - Données : le point de crise est un courrier d’information de Gabi, sans réponse, avec ses répliques
+  ---
+  duration_ms: 1.537418
+  type: 'test'
+  ...
+# Subtest: Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+ok 2 - Déclenchement à la 3e défaite (pas avant), une seule fois par série, débrief remplacé, chiffres de la série
+  ---
+  duration_ms: 19153.104117
+  type: 'test'
+  ...
+# Subtest: Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+ok 3 - Le XV : échange proposé seulement si l’entrant est au moins du niveau du titulaire ; sinon aucun
+  ---
+  duration_ms: 17376.289853
+  type: 'test'
+  ...
+# Subtest: Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+ok 4 - Le XV : aucun remplaçant de niveau (tous indisponibles) : pas d’échange
+  ---
+  duration_ms: 17175.66082
+  type: 'test'
+  ...
+# Subtest: Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+ok 5 - Vraie carrière : point de crise après la 3e défaite jouée, chiffres de l’historique, leviers libres puis faits par les vraies commandes, sauvegarde valide
+  ---
+  duration_ms: 132566.108317
+  type: 'test'
+  ...
+# Subtest: Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+ok 6 - Sans le marqueur pointCrise (ancien journal) : débrief comme avant, rien d’écrit ; la marque entre dans le journal
+  ---
+  duration_ms: 17499.685543
+  type: 'test'
+  ...
+# Subtest: Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+ok 7 - Jour d’un point de crise : la tournée ordinaire s’arrête au plafond, le point de crise arrive en plus
+  ---
+  duration_ms: 15880.976135
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 219661.369044
+CD_CPU_PROFILE suite=tests/point-de-crise.cjs user_s=258.40 system_s=17.16 wall_s=220.09 cpu_pct=125% max_rss_kb=3244808
+PASS tests/point-de-crise.cjs (220 s)
+::endgroup::
+::group::tests/delegue-composition-staff.cjs
+feuille confiée au staff : condition au coup d'envoi par journée : 97 96 98 93 96 97 96 95 95 97 ; moyenne 95.9 %
+alerte de fatigue à la journée 5 : 10 titulaire(s) sous 70 %, 10 conseil(s), 0 sans solution
+TAP version 13
+# Subtest: Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+ok 1 - Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+  ---
+  duration_ms: 252825.874367
+  type: 'test'
+  ...
+# Subtest: Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+ok 2 - Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+  ---
+  duration_ms: 85821.954112
+  type: 'test'
+  ...
+# Subtest: Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+ok 3 - Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+  ---
+  duration_ms: 51672.090779
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 390328.870644
+CD_CPU_PROFILE suite=tests/delegue-composition-staff.cjs user_s=452.15 system_s=25.56 wall_s=390.74 cpu_pct=122% max_rss_kb=3194688
+PASS tests/delegue-composition-staff.cjs (391 s)
+::endgroup::
+::group::tests/infirmerie-reprise-sans-decision.cjs
+reprise, rendez-vous lu sans décision (23 s)
+semaine suivante : reprise progressive (31 s)
+retour immédiat gardé ; référence de l’ancien moteur (61 s)
+journal rejoué identique (75 s)
+carrière d’avant le correctif rejouée identique (90 s)
+TAP version 13
+# Subtest: Reprise sans décision : le médecin tranche à la séance suivante ; décision du manager prioritaire ; anciennes carrières identiques
+ok 1 - Reprise sans décision : le médecin tranche à la séance suivante ; décision du manager prioritaire ; anciennes carrières identiques
+  ---
+  duration_ms: 90918.436588
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90934.853453
+CD_CPU_PROFILE suite=tests/infirmerie-reprise-sans-decision.cjs user_s=112.10 system_s=6.28 wall_s=91.36 cpu_pct=129% max_rss_kb=3032664
+PASS tests/infirmerie-reprise-sans-decision.cjs (91 s)
+::endgroup::
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 54.233428
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 115442.285628
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 16737.39612
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 20597.880257
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 25324.408123
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 39792.412483
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 59751.947163
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 14774.977093
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 10863.024703
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 303380.597858
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=363.97 system_s=25.81 wall_s=303.86 cpu_pct=128% max_rss_kb=3715680
+PASS tests/selection-direct.cjs (304 s)
+::endgroup::
+::group::tests/selections-effets-simules.cjs

@@ -1,0 +1,10 @@
+g4242 c29 s3 sem. 5, 226 s
+g4242 c29 s3 sem. 10, 413 s
+g4242 c29 s3 sem. 15, 623 s
+g4242 c29 s3 sem. 20, 824 s
+g4242 c29 s3 sem. 25, 1009 s
+g4242 c29 s3 sem. 30, 1224 s
+g4242 c29 s3 sem. 35, 1407 s
+g4242 c29 s3 sem. 40, 1601 s
+g4242 c29 s3 sem. 45, 1769 s
+graine 4242 club 29 saison 3 : 31 min, confiance 90, renvois 0

@@ -1,0 +1,90 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 35627.776159
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    ENVELOPPE {"checks":15,"failures":["Lettre de l'ancien coach reçue le premier jour"]}
+    FAIL: Lettre de l'ancien coach reçue le premier jour
+    
+    + actual - expected
+    
+    + [
+    +   "Lettre de l'ancien coach reçue le premier jour"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "Lettre de l'ancien coach reçue le premier jour"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35636.053801
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=40.71 system_s=2.84 wall_s=35.67 cpu_pct=122% max_rss_kb=1722304
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 35 s, limite 900s
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 12480.927452
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12487.795587
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=11.77 system_s=0.73 wall_s=12.52 cpu_pct=99% max_rss_kb=832760
+PASS tests/godot-arrivee-groupe.cjs (13 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 737 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 83768.080215
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83775.609423
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=75.38 system_s=2.93 wall_s=83.81 cpu_pct=93% max_rss_kb=1598864
+PASS tests/godot-courrier-arrivee.cjs (84 s)
+::endgroup::

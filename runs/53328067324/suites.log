@@ -1,0 +1,289 @@
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 86300.910267
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86306.880322
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=102.86 system_s=4.16 wall_s=86.33 cpu_pct=123% max_rss_kb=2058756
+PASS tests/godot-courrier-club.cjs (86 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 43504.516352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43510.834014
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=52.25 system_s=2.30 wall_s=43.54 cpu_pct=125% max_rss_kb=1838508
+PASS tests/godot-reception-da.cjs (44 s)
+::endgroup::
+::group::tests/godot-reception-tout-lu.cjs
+TAP version 13
+# Subtest: Réception : Tout marquer comme lu ne touche que les informations
+ok 1 - Réception : Tout marquer comme lu ne touche que les informations
+  ---
+  duration_ms: 42573.142826
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42579.531348
+CD_CPU_PROFILE suite=tests/godot-reception-tout-lu.cjs user_s=51.13 system_s=2.20 wall_s=42.60 cpu_pct=125% max_rss_kb=1846116
+PASS tests/godot-reception-tout-lu.cjs (42 s)
+::endgroup::
+::group::tests/godot-reception-liste-a.cjs
+TAP version 13
+# Subtest: Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+ok 1 - Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+  ---
+  duration_ms: 60506.359453
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60512.427679
+CD_CPU_PROFILE suite=tests/godot-reception-liste-a.cjs user_s=74.59 system_s=3.42 wall_s=60.54 cpu_pct=128% max_rss_kb=1854140
+PASS tests/godot-reception-liste-a.cjs (61 s)
+::endgroup::
+::group::tests/godot-reception-lettre-a.cjs
+TAP version 13
+# Subtest: Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+ok 1 - Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+  ---
+  duration_ms: 40329.723636
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40336.002772
+CD_CPU_PROFILE suite=tests/godot-reception-lettre-a.cjs user_s=48.63 system_s=2.12 wall_s=40.36 cpu_pct=125% max_rss_kb=1841824
+PASS tests/godot-reception-lettre-a.cjs (40 s)
+::endgroup::
+::group::tests/godot-courrier-adieux.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER ADIEUX : 24 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+ok 1 - Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+  ---
+  duration_ms: 110109.269172
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110116.55348
+CD_CPU_PROFILE suite=tests/godot-courrier-adieux.cjs user_s=127.60 system_s=5.77 wall_s=110.26 cpu_pct=120% max_rss_kb=3080272
+PASS tests/godot-courrier-adieux.cjs (110 s)
+::endgroup::
+::group::tests/godot-memoire-longue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MÉMOIRE LONGUE : 731 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+ok 1 - Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+  ---
+  duration_ms: 63388.300479
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63393.967739
+CD_CPU_PROFILE suite=tests/godot-memoire-longue.cjs user_s=68.59 system_s=3.18 wall_s=63.51 cpu_pct=113% max_rss_kb=1877464
+PASS tests/godot-memoire-longue.cjs (64 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1026 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 82534 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2152 ms
+ERROR: The process 84969 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1313 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 116 arrivées, Bureau 38 %, Réception 4 % des occasionnelles, ailleurs 59 %, 7 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1062226.434188
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 778997.058129
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 2118.601218
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 41198.883475
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 31578.827635
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 63144.874184
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 85553.607533
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    not ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 59630.2829
+      type: 'test'
+      location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-continuer.cjs:87:3'
+      failureType: 'testCodeFailure'
+      error: 'Bureau : 38 % des 116 arrivées ordinaires (entre 40 % et 60 %)'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-continuer.cjs:93:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..8
+not ok 1 - Continuer
+  ---
+  duration_ms: 1062227.244847
+  type: 'suite'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-continuer.cjs:56:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1062232.959131
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2489.42 system_s=126.70 wall_s=1062.26 cpu_pct=246% max_rss_kb=2347400
+::error file=tests/godot-continuer.cjs::Godot : ECHEC (1), durée 1062 s, limite 3248s
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 9 prévus, 3 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites.
+MATIN arrivee · NOTE D’ARRIVÉE | Pose ton sac : voilà où on en est. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs. | Staff technique | Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés
+MATIN premier jour : 13 lettres
+MATIN 478 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 140181.709902
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140191.224964
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=163.14 system_s=9.33 wall_s=140.67 cpu_pct=122% max_rss_kb=2993164
+PASS tests/godot-courrier-matin.cjs (141 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 169 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 167117.965845
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167123.897949
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=350.25 system_s=15.13 wall_s=167.15 cpu_pct=218% max_rss_kb=2092416
+PASS tests/godot-bouton-rouge-courrier.cjs (167 s)
+::endgroup::

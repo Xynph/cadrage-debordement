@@ -1,0 +1,4 @@
+tests/godot-gabi-guidage.cjs
+tests/godot-amicaux-choix.cjs
+tests/godot-preparation-tabs.cjs
+tests/godot-amicaux-calendrier.cjs

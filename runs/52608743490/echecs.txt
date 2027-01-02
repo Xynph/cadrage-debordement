@@ -1,0 +1,4 @@
+== suites (10) (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+::error file=tests/marche-ia-renouvellement-sans-pret.cjs::Godot : ECHEC (1), durée 12 s, limite 900s

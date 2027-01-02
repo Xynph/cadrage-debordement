@@ -1,0 +1,384 @@
+::group::tests/godot-courrier-adieux.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER ADIEUX : 24 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+ok 1 - Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+  ---
+  duration_ms: 140264.655569
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140273.902619
+CD_CPU_PROFILE suite=tests/godot-courrier-adieux.cjs user_s=158.68 system_s=8.19 wall_s=140.56 cpu_pct=118% max_rss_kb=3079344
+PASS tests/godot-courrier-adieux.cjs (140 s)
+::endgroup::
+::group::tests/godot-courrier-arbitre.cjs
+COURRIER_ARBITRE 461 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+ok 1 - Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+  ---
+  duration_ms: 105464.231075
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105471.497189
+CD_CPU_PROFILE suite=tests/godot-courrier-arbitre.cjs user_s=128.63 system_s=7.00 wall_s=105.50 cpu_pct=128% max_rss_kb=1940480
+PASS tests/godot-courrier-arbitre.cjs (106 s)
+::endgroup::
+::group::tests/godot-courrier-bilan.cjs
+COURRIER_BILAN 75 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier bilan du championnat : fiche à la place de la lettre (carrière Monde)
+ok 1 - Courrier bilan du championnat : fiche à la place de la lettre (carrière Monde)
+  ---
+  duration_ms: 50821.048358
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50828.125606
+CD_CPU_PROFILE suite=tests/godot-courrier-bilan.cjs user_s=59.65 system_s=3.29 wall_s=50.86 cpu_pct=123% max_rss_kb=1833932
+PASS tests/godot-courrier-bilan.cjs (51 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 107173.974986
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107181.359039
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=125.48 system_s=6.08 wall_s=107.21 cpu_pct=122% max_rss_kb=2069692
+PASS tests/godot-courrier-club.cjs (107 s)
+::endgroup::
+::group::tests/godot-courrier-defis.cjs
+COURRIER_DEFIS 132 controles, 0 echec(s)
+TAP version 13
+# Subtest: Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+ok 1 - Lettres du président (défis du conseil) : rien de coupé aux trois tailles (carrière Monde)
+  ---
+  duration_ms: 55036.165779
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55043.383351
+CD_CPU_PROFILE suite=tests/godot-courrier-defis.cjs user_s=62.07 system_s=3.32 wall_s=55.08 cpu_pct=118% max_rss_kb=1835064
+PASS tests/godot-courrier-defis.cjs (55 s)
+::endgroup::
+::group::tests/godot-courrier-depart-suivi.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER DEPART SUIVI : 291 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+ok 1 - Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+  ---
+  duration_ms: 96744.597109
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96752.163849
+CD_CPU_PROFILE suite=tests/godot-courrier-depart-suivi.cjs user_s=109.24 system_s=6.81 wall_s=96.99 cpu_pct=119% max_rss_kb=2786356
+PASS tests/godot-courrier-depart-suivi.cjs (97 s)
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 9 prévus, 3 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites.
+MATIN arrivee · NOTE D’ARRIVÉE | Pose ton sac : voilà où on en est. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs. | Staff technique | Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés
+MATIN premier jour : 13 lettres
+MATIN 478 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 175349.135155
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175358.302355
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=202.53 system_s=12.49 wall_s=175.99 cpu_pct=122% max_rss_kb=2944940
+PASS tests/godot-courrier-matin.cjs (176 s)
+::endgroup::
+::group::tests/godot-courrier-replie.cjs
+TAP version 13
+# Subtest: Réception sobre : Tous, Non lus, À traiter, recherche, étiquettes et états des lignes
+ok 1 - Réception sobre : Tous, Non lus, À traiter, recherche, étiquettes et états des lignes
+  ---
+  duration_ms: 139951.014883
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139958.388423
+CD_CPU_PROFILE suite=tests/godot-courrier-replie.cjs user_s=171.37 system_s=9.23 wall_s=139.99 cpu_pct=129% max_rss_kb=1988388
+PASS tests/godot-courrier-replie.cjs (140 s)
+::endgroup::
+::group::tests/godot-courriers-reponses-apres-match.cjs
+SONDE match 1 trained=true live=false jour=2026-09-19
+SONDE apres-match-1 plan_adverse/rien ok trained=true
+SONDE apres-match-1 rumeur/dementir ok trained=true
+SONDE apres-match-1 arbitre/rien ok trained=true
+SONDE apres-match-1 meteo/rien ok trained=true
+SONDE apres-match-1 analyste/plan ok trained=true
+SONDE apres-match-1 moral_groupe/reunir ok trained=true
+SONDE apres-match-1 seance_adjoint/garder ok trained=true
+SONDE apres-match-1 kine_bilan/programme ok trained=true
+SONDE apres-match-1 pepite/progresser ok trained=true
+SONDE apres-match-1 doublon/rotation ok trained=true
+SONDE match 2 trained=true live=false jour=2026-09-26
+SONDE apres-match-2 arbitre/rien ok trained=true
+SONDE apres-match-2 meteo/rien ok trained=true
+SONDE apres-match-2 entraineur_avants/non ok trained=true
+SONDE apres-match-2 analyste/plan ok trained=true
+SONDE apres-match-2 agent/rapport ok trained=true
+SONDE apres-match-2 seance_adjoint/garder ok trained=true
+SONDE apres-match-2 tour_championnats/vestiaire ok trained=true
+SONDE apres-match-2 bilan_match/plan ok trained=true
+SONDE apres-match-2 article/saluer ok trained=true
+SONDE match 3 trained=true live=false jour=2026-10-02
+SONDE apres-match-3 anniversaire/feter ok trained=true
+SONDE apres-match-3 plan_adverse/rien ok trained=true
+SONDE apres-match-3 arbitre/rien ok trained=true
+SONDE apres-match-3 meteo/rien ok trained=true
+SONDE apres-match-3 anniversaire/feter ok trained=true
+SONDE apres-match-3 moral_groupe/reunir ok trained=true
+SONDE apres-match-3 analyste/plan ok trained=true
+SONDE apres-match-3 tour_championnats/vestiaire ok trained=true
+SONDE apres-match-3 blessure/progressif ok trained=true
+SONDE apres-match-3 bilan_match/plan ok trained=true
+SONDE apres-match-3 surcharge/reposer ok trained=true
+SONDE apres-match-3 commotion_exception/specialiste ok trained=true
+SONDE apres-match-3 affluence/operation ok trained=true
+SONDE apres-match-3 article/saluer ok trained=true
+SONDE match 4 trained=true live=false jour=2026-10-10
+SONDE apres-match-4 plan_adverse/rien ok trained=true
+SONDE apres-match-4 arbitre/rien ok trained=true
+SONDE apres-match-4 sponsor/objectif ok trained=true
+SONDE apres-match-4 meteo/rien ok trained=true
+SONDE apres-match-4 analyste/plan ok trained=true
+SONDE apres-match-4 seance_adjoint/garder ok trained=true
+SONDE apres-match-4 tour_championnats/vestiaire ok trained=true
+SONDE apres-match-4 blessure/progressif ok trained=true
+SONDE apres-match-4 bilan_match/plan ok trained=true
+SONDE apres-match-4 article/saluer ok trained=true
+SONDE apres-match-4 blessure/progressif ok trained=true
+SONDE_FIN 397 controles, 0 echec
+TAP version 13
+# Subtest: Courriers : réponses proposées après un match acceptées par le moteur
+ok 1 - Courriers : réponses proposées après un match acceptées par le moteur
+  ---
+  duration_ms: 397839.797048
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 397846.886698
+CD_CPU_PROFILE suite=tests/godot-courriers-reponses-apres-match.cjs user_s=498.95 system_s=31.40 wall_s=397.88 cpu_pct=133% max_rss_kb=2082312
+PASS tests/godot-courriers-reponses-apres-match.cjs (398 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 54120.328394
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54128.014143
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=63.86 system_s=3.55 wall_s=54.16 cpu_pct=124% max_rss_kb=1843212
+PASS tests/godot-reception-da.cjs (54 s)
+::endgroup::
+::group::tests/godot-reception-lettre-a.cjs
+TAP version 13
+# Subtest: Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+ok 1 - Réception : haut de la lettre (visage, famille, bandeau du joueur, à son poste)
+  ---
+  duration_ms: 49987.833123
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49995.457388
+CD_CPU_PROFILE suite=tests/godot-reception-lettre-a.cjs user_s=58.81 system_s=3.28 wall_s=50.03 cpu_pct=124% max_rss_kb=1843840
+PASS tests/godot-reception-lettre-a.cjs (50 s)
+::endgroup::
+::group::tests/godot-reception-liste-a.cjs
+TAP version 13
+# Subtest: Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+ok 1 - Réception : Sélections en une ligne à drapeaux, couleur de famille par ligne
+  ---
+  duration_ms: 75119.59486
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75127.096781
+CD_CPU_PROFILE suite=tests/godot-reception-liste-a.cjs user_s=91.14 system_s=5.08 wall_s=75.16 cpu_pct=128% max_rss_kb=1970108
+PASS tests/godot-reception-liste-a.cjs (75 s)
+::endgroup::
+::group::tests/godot-reception-lus-ordre.cjs
+TAP version 13
+# Subtest: Réception : lu au clic sous Non lus, plus récent en haut
+ok 1 - Réception : lu au clic sous Non lus, plus récent en haut
+  ---
+  duration_ms: 220563.71359
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220571.087097
+CD_CPU_PROFILE suite=tests/godot-reception-lus-ordre.cjs user_s=262.24 system_s=17.18 wall_s=220.60 cpu_pct=126% max_rss_kb=2203300
+PASS tests/godot-reception-lus-ordre.cjs (221 s)
+::endgroup::
+::group::tests/godot-reception-medicale.cjs
+TAP version 13
+# Subtest: Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure
+ok 1 - Réception médicale : vrai courrier de blessure, tableau et panneau « Concerné » sans coupure # SKIP Recette graphique opt-in : CD_RECEPTION_MEDICALE_OUTPUT=<dossier> (captures « reception-medicale »)
+  ---
+  duration_ms: 0.723133
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 7.840062
+CD_CPU_PROFILE suite=tests/godot-reception-medicale.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=49408
+PASS tests/godot-reception-medicale.cjs (0 s)
+::endgroup::
+::group::tests/godot-reception-tout-lu.cjs
+TAP version 13
+# Subtest: Réception : Tout marquer comme lu ne touche que les informations
+ok 1 - Réception : Tout marquer comme lu ne touche que les informations
+  ---
+  duration_ms: 52793.974132
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52801.686913
+CD_CPU_PROFILE suite=tests/godot-reception-tout-lu.cjs user_s=61.94 system_s=3.32 wall_s=52.84 cpu_pct=123% max_rss_kb=1838880
+PASS tests/godot-reception-tout-lu.cjs (53 s)
+::endgroup::
+::group::tests/godot-fenetres-natives.cjs
+Fenêtres natives (Godot) : {"controles":112,"failures":[]}
+TAP version 13
+# Subtest: Fenêtres natives à l’échelle et prêt du centre sans confirmation
+ok 1 - Fenêtres natives à l’échelle et prêt du centre sans confirmation
+  ---
+  duration_ms: 67958.969871
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67971.137604
+CD_CPU_PROFILE suite=tests/godot-fenetres-natives.cjs user_s=75.08 system_s=5.86 wall_s=68.67 cpu_pct=117% max_rss_kb=2408688
+PASS tests/godot-fenetres-natives.cjs (68 s)
+::endgroup::

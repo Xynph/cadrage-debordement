@@ -1,0 +1,7 @@
+tests/budget-salaires.cjs
+tests/staff-visages-uniques.cjs
+tests/marche-date-selections.cjs
+tests/semaine-rapide-monde.cjs
+tests/devis-renfort-signe-monde.cjs
+tests/salaires-joker-recalage-plafond.cjs
+tests/vitesse-commandes-monde.cjs

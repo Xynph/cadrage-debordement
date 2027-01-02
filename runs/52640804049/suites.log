@@ -1,0 +1,5 @@
+::group::tests/renfort-premiere-ligne-japon.cjs
+ok renfort-premiere-ligne-japon : 68 +20, 69 +1, 70 +4, 71 +1, 72 +1, 73 +1, 74 +3, 75 +1, 76 +8, 77 +1, 78 +1, 79 +1
+CD_CPU_PROFILE suite=tests/renfort-premiere-ligne-japon.cjs user_s=18.74 system_s=0.55 wall_s=16.44 cpu_pct=117% max_rss_kb=662692
+PASS tests/renfort-premiere-ligne-japon.cjs (16 s)
+::endgroup::

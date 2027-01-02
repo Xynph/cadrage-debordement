@@ -1,0 +1,263 @@
+::group::tests/tmp-identite-1.cjs
+TAP version 13
+IDENT graine 7 création : identique (82 sections, hasard)
+IDENT graine 7 4 journées 1 : identique (100 sections, hasard)
+IDENT graine 7 fin 1 : identique (104 sections, hasard)
+IDENT graine 7 ouverture 2 : identique (113 sections, hasard)
+IDENT graine 7 4 journées 2 : identique (113 sections, hasard)
+IDENT graine 7 fin 2 : identique (112 sections, hasard)
+# Subtest: identique à main, graine 7
+ok 1 - identique à main, graine 7
+  ---
+  duration_ms: 311486.788808
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 311490.537351
+CD_CPU_PROFILE suite=tests/tmp-identite-1.cjs user_s=673.18 system_s=11.58 wall_s=311.53 cpu_pct=219% max_rss_kb=2636888
+PASS tests/tmp-identite-1.cjs (311 s)
+::endgroup::
+::group::tests/tmp-identite-2.cjs
+TAP version 13
+IDENT graine 4242 création : identique (82 sections, hasard)
+IDENT graine 4242 4 journées 1 : identique (100 sections, hasard)
+IDENT graine 4242 fin 1 : identique (104 sections, hasard)
+IDENT graine 4242 ouverture 2 : identique (113 sections, hasard)
+IDENT graine 4242 4 journées 2 : identique (114 sections, hasard)
+IDENT graine 4242 fin 2 : identique (112 sections, hasard)
+# Subtest: identique à main, graine 4242
+ok 1 - identique à main, graine 4242
+  ---
+  duration_ms: 343588.681668
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343592.29764
+CD_CPU_PROFILE suite=tests/tmp-identite-2.cjs user_s=746.21 system_s=12.64 wall_s=343.61 cpu_pct=220% max_rss_kb=2935448
+PASS tests/tmp-identite-2.cjs (344 s)
+::endgroup::
+::group::tests/attributs-manager.cjs
+TAP version 13
+# Subtest: réglages : la grille commune, dix-sept attributs avec un effet et une raison, deux sans ; copie de l’écran identique
+ok 1 - réglages : la grille commune, dix-sept attributs avec un effet et une raison, deux sans ; copie de l’écran identique
+  ---
+  duration_ms: 0.904388
+  type: 'test'
+  ...
+# Subtest: départ : même total pour tous les passés, postes, rugbys et caractères ; seul le diplôme le change ; rien du genre
+ok 2 - départ : même total pour tous les passés, postes, rugbys et caractères ; seul le diplôme le change ; rien du genre
+  ---
+  duration_ms: 71.215459
+  type: 'test'
+  ...
+# Subtest: chaque attribut agit dans les deux sens, borné ; à dix, exactement comme sans la règle
+ok 3 - chaque attribut agit dans les deux sens, borné ; à dix, exactement comme sans la règle
+  ---
+  duration_ms: 5328.270235
+  type: 'test'
+  ...
+# Subtest: à dix partout : agents, avis, fourchettes, réactions identiques à une carrière sans attributs
+ok 4 - à dix partout : agents, avis, fourchettes, réactions identiques à une carrière sans attributs
+  ---
+  duration_ms: 275.528875
+  type: 'test'
+  ...
+# Subtest: progression : des actes vrais, une raison, trois hausses par saison, plafond du diplôme, jamais de baisse
+ok 5 - progression : des actes vrais, une raison, trois hausses par saison, plafond du diplôme, jamais de baisse
+  ---
+  duration_ms: 150.344092
+  type: 'test'
+  ...
+# Subtest: diplôme obtenu : sept points, une lettre, plafond relevé ; le bonus d’entraînement ne compte pas deux fois
+ok 6 - diplôme obtenu : sept points, une lettre, plafond relevé ; le bonus d’entraînement ne compte pas deux fois
+  ---
+  duration_ms: 70.340899
+  type: 'test'
+  ...
+# Subtest: fiche : l’effet écrit suit la valeur, 19 valeurs montrées ; sans la règle, rien
+ok 7 - fiche : l’effet écrit suit la valeur, 19 valeurs montrées ; sans la règle, rien
+  ---
+  duration_ms: 141.411316
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6166.033994
+CD_CPU_PROFILE suite=tests/attributs-manager.cjs user_s=21.05 system_s=1.85 wall_s=16.46 cpu_pct=139% max_rss_kb=2631996
+PASS tests/attributs-manager.cjs (16 s)
+::endgroup::
+::group::tests/attributs-staff.cjs
+TAP version 13
+# Subtest: grille : 19 attributs, une importance par fonction, quatre groupes
+ok 1 - grille : 19 attributs, une importance par fonction, quatre groupes
+  ---
+  duration_ms: 1.460663
+  type: 'test'
+  ...
+# Subtest: écran et moteur : même grille, même ordre, même importance
+ok 2 - écran et moteur : même grille, même ordre, même importance
+  ---
+  duration_ms: 0.586971
+  type: 'test'
+  ...
+# Subtest: valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques
+ok 3 - valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques
+  ---
+  duration_ms: 6.460305
+  type: 'test'
+  ...
+# Subtest: effets existants : un staff moyen rend son niveau, écart borné à 4
+ok 4 - effets existants : un staff moyen rend son niveau, écart borné à 4
+  ---
+  duration_ms: 3.294794
+  type: 'test'
+  ...
+# Subtest: l'âge change le profil, jamais la moyenne du métier
+ok 5 - l'âge change le profil, jamais la moyenne du métier
+  ---
+  duration_ms: 1.363857
+  type: 'test'
+  ...
+# Subtest: entraîneurs en place : ±3 % au plus, neutre en moyenne dans le Monde, sans avantage de grandeur
+ok 6 - entraîneurs en place : ±3 % au plus, neutre en moyenne dans le Monde, sans avantage de grandeur
+  ---
+  duration_ms: 22.734909
+  type: 'test'
+  ...
+# Subtest: un meilleur entraîneur des avants fait mieux travailler les avants, pas les arrières autant
+ok 7 - un meilleur entraîneur des avants fait mieux travailler les avants, pas les arrières autant
+  ---
+  duration_ms: 141.261222
+  type: 'test'
+  ...
+# Subtest: séance : la progression suit le facteur, club par club
+ok 8 - séance : la progression suit le facteur, club par club
+  ---
+  duration_ms: 1.666872
+  type: 'test'
+  ...
+# Subtest: nouveau venu : son écart compte à moitié, de 2 à 8 semaines
+ok 9 - nouveau venu : son écart compte à moitié, de 2 à 8 semaines
+  ---
+  duration_ms: 0.694332
+  type: 'test'
+  ...
+# Subtest: écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs
+ok 10 - écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs
+  ---
+  duration_ms: 416.024196
+  type: 'test'
+  ...
+# Subtest: sans la règle : niveau et facteurs d’avant, rien à l’écran
+ok 11 - sans la règle : niveau et facteurs d’avant, rien à l’écran
+  ---
+  duration_ms: 87.561548
+  type: 'test'
+  ...
+# Subtest: centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant
+ok 12 - centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant
+  ---
+  duration_ms: 90.842231
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 954.836592
+CD_CPU_PROFILE suite=tests/attributs-staff.cjs user_s=14.00 system_s=0.82 wall_s=11.37 cpu_pct=130% max_rss_kb=1089104
+PASS tests/attributs-staff.cjs (12 s)
+::endgroup::
+::group::tests/attributs-reprise.cjs
+TAP version 13
+# Subtest: attributs : réouverture, rejeu et carrière d’avant
+ok 1 - attributs : réouverture, rejeu et carrière d’avant
+  ---
+  duration_ms: 46304.848891
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46309.906679
+CD_CPU_PROFILE suite=tests/attributs-reprise.cjs user_s=55.22 system_s=4.39 wall_s=46.85 cpu_pct=127% max_rss_kb=3171480
+PASS tests/attributs-reprise.cjs (46 s)
+::endgroup::
+::group::tests/godot-attributs-staff.cjs
+ATTRIBUTS {"failures":["personnes à montrer : [\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"] / [\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"]","staff d'un autre club noté"]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+not ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 33287.490065
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-attributs-staff.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    2 échecs :
+    personnes à montrer : ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""] / ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+    staff d'un autre club noté
+    + actual - expected
+    
+    + [
+    +   'personnes à montrer : ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""] / ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]',
+    +   "staff d'un autre club noté"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'personnes à montrer : ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""] / ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]'
+    1: "staff d'un autre club noté"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-attributs-staff.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33292.491252
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-attributs-staff.cjs user_s=61.42 system_s=3.46 wall_s=33.32 cpu_pct=194% max_rss_kb=1855436
+::error file=tests/godot-attributs-staff.cjs::Godot : ECHEC (1), durée 34 s, limite 900s
+::endgroup::

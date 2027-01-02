@@ -1,0 +1,156 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 397 vérifications
+
+Preuves Finances : /tmp/tmp.8ZngKyf9Kv/suite.3vKdsq/cd-finances-ecran-Am6e9b
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=211.81 system_s=9.82 wall_s=220.48 cpu_pct=100% max_rss_kb=3038136
+PASS tests/godot-finances-ecran.cjs (221 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.8ZngKyf9Kv/suite.2OrB9R/rl27-nego-donnant-captures-G2ngBi
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 73050.363031
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73057.089126
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=81.87 system_s=4.11 wall_s=73.64 cpu_pct=116% max_rss_kb=2346556
+PASS tests/godot-nego-donnant.cjs (74 s)
+::endgroup::
+::group::tests/godot-boutons-fermes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOUTONS FERMÉS : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+ok 1 - Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+  ---
+  duration_ms: 355.856173
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 362.645498
+CD_CPU_PROFILE suite=tests/godot-boutons-fermes.cjs user_s=0.33 system_s=0.05 wall_s=0.40 cpu_pct=97% max_rss_kb=126896
+PASS tests/godot-boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 169162.016759
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169168.090241
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=161.82 system_s=2.85 wall_s=169.20 cpu_pct=97% max_rss_kb=1416080
+PASS tests/godot-plancher-tous-ecrans-720.cjs (169 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16156 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.8ZngKyf9Kv/suite.buObZZ/cd-libelles-fin-KAzy2S
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=255.69 system_s=16.85 wall_s=241.52 cpu_pct=112% max_rss_kb=3140008
+PASS tests/godot-libelles-financiers.cjs (242 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.8ZngKyf9Kv/suite.nOBCof/rl27-budget-captures-IAZCqD
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 54351.679862
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54362.550133
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=62.77 system_s=3.67 wall_s=54.93 cpu_pct=120% max_rss_kb=2183448
+PASS tests/godot-budget-transferts.cjs (55 s)
+::endgroup::
+::group::tests/godot-salaires-affichage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SALAIRES_AFFICHAGE 206 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+ok 1 - Les écrans natifs suivent les trois périodes de salaire et le moteur reçoit des euros hebdomadaires
+  ---
+  duration_ms: 67064.010905
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67071.977478
+CD_CPU_PROFILE suite=tests/godot-salaires-affichage.cjs user_s=78.76 system_s=3.93 wall_s=67.60 cpu_pct=122% max_rss_kb=1774600
+PASS tests/godot-salaires-affichage.cjs (67 s)
+::endgroup::
+::group::tests/godot-finances-classement.cjs
+FINANCES_CLASSEMENT 231 controles, 0 echec
+TAP version 13
+# Subtest: Finances > Classement : liste, carte des puissances et fiche (carrière Monde)
+ok 1 - Finances > Classement : liste, carte des puissances et fiche (carrière Monde)
+  ---
+  duration_ms: 50893.490921
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50900.007815
+CD_CPU_PROFILE suite=tests/godot-finances-classement.cjs user_s=55.70 system_s=2.99 wall_s=51.45 cpu_pct=114% max_rss_kb=2149364
+PASS tests/godot-finances-classement.cjs (52 s)
+::endgroup::

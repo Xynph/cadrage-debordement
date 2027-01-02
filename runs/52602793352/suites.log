@@ -1,0 +1,285 @@
+::group::tests/ai-roster-cycle.cjs
+{"passed":true,"realSeasons":12,"recruited":78,"promoted":267,"released":304,"retired":24,"minimumCash":5448619,"maximumCash":125038743,"checks":["contracts and fees","market windows","debts and wage limits","academy cohorts","rugby lineup","old save opt-in","live lock","corrupt saves","actual rugby fixtures","twelve seasons","real league hierarchy","financial and player invariants"]}
+CD_CPU_PROFILE suite=tests/ai-roster-cycle.cjs user_s=137.92 system_s=0.94 wall_s=129.71 cpu_pct=107% max_rss_kb=298284
+PASS tests/ai-roster-cycle.cjs (129 s)
+::endgroup::
+::group::tests/calendrier-mutations.cjs
+clôture de semaine : sans approche 11388 ms, avec approches 11980 ms (3 approches ; surcoûts des 3 mesures : 592 / 702 / 763 ms)
+TAP version 13
+# Subtest: Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+ok 1 - Dates limites : joueurs sans club, joueurs supplémentaires, mutations, jokers, pré-contrats, tirage
+  ---
+  duration_ms: 3.448324
+  type: 'test'
+  ...
+# Subtest: Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+ok 2 - Budget de transferts (R4) : la part d’une vente choisie n’est plus plafonnée par les recettes
+  ---
+  duration_ms: 0.260084
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+ok 3 - Moteur Monde : recrutement libre, joueurs supplémentaires, achat différé, pré-contrats, approche, président, budget
+  ---
+  duration_ms: 146586.087253
+  type: 'test'
+  ...
+# Subtest: Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+ok 4 - Pré-contrats du club joué : trois par saison au plus, le quatrième est refusé avec sa raison
+  ---
+  duration_ms: 39743.021811
+  type: 'test'
+  ...
+# Subtest: Performance : clôture de semaine avec approches de pré-contrat
+ok 5 - Performance : clôture de semaine avec approches de pré-contrat
+  ---
+  duration_ms: 362911.443197
+  type: 'test'
+  ...
+# Subtest: Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+ok 6 - Bascule : part d’une vente rendue à l’accord, achat tombé rendu à la nouvelle saison
+  ---
+  duration_ms: 40002.835486
+  type: 'test'
+  ...
+# Subtest: Accords payés en attente : jamais écartés par la borne de la liste
+ok 7 - Accords payés en attente : jamais écartés par la borne de la liste
+  ---
+  duration_ms: 24445.841665
+  type: 'test'
+  ...
+# Subtest: Encaissement à l’accord, place réservée, retraite annoncée
+ok 8 - Encaissement à l’accord, place réservée, retraite annoncée
+  ---
+  duration_ms: 265298.108789
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 879007.175707
+CD_CPU_PROFILE suite=tests/calendrier-mutations.cjs user_s=1013.33 system_s=55.25 wall_s=879.66 cpu_pct=121% max_rss_kb=3539052
+PASS tests/calendrier-mutations.cjs (880 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.22 system_s=0.02 wall_s=0.19 cpu_pct=124% max_rss_kb=69508
+PASS tests/club-directions.cjs (0 s)
+::endgroup::
+::group::tests/club-transfers.cjs
+PASS transferts entre clubs gérés : stratégies, valeur, fenêtre bornée, indemnités conservées, aucun doublon
+CD_CPU_PROFILE suite=tests/club-transfers.cjs user_s=0.05 system_s=0.01 wall_s=0.06 cpu_pct=111% max_rss_kb=58620
+PASS tests/club-transfers.cjs (0 s)
+::endgroup::
+::group::tests/clubs-geres-mutations.cjs
+clubs-geres-mutations : 17 accords, 2 pré-contrats, 233 s
+clubs-geres-mutations (rumeurs) : 2 fausses, 2 démenties, 2 vraies, 2 suivies, 263 s
+TAP version 13
+# Subtest: Calendrier des tours, indemnité plafonnée, réglage de mesure
+ok 1 - Calendrier des tours, indemnité plafonnée, réglage de mesure
+  ---
+  duration_ms: 2.661499
+  type: 'test'
+  ...
+# Subtest: Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+ok 2 - Monde : accord entre clubs gérés payé à l’accord, président à la conclusion, acheteur au-dessus de sa capacité à la bascule
+  ---
+  duration_ms: 20707.756132
+  type: 'test'
+  ...
+# Subtest: Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+ok 3 - Monde : tours des clubs gérés, accords différés, pré-contrats, rumeurs, temps forts, bascule
+  ---
+  duration_ms: 232931.117741
+  type: 'test'
+  ...
+# Subtest: Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+ok 4 - Monde : rumeurs fausses démenties (taux 0), rumeurs vraies suivies d’un pré-contrat (taux 1)
+  ---
+  duration_ms: 263329.682861
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 516985.777986
+CD_CPU_PROFILE suite=tests/clubs-geres-mutations.cjs user_s=580.43 system_s=30.33 wall_s=517.60 cpu_pct=118% max_rss_kb=3197904
+PASS tests/clubs-geres-mutations.cjs (518 s)
+::endgroup::
+::group::tests/fins-de-contrat-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+ok 1 - Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+  ---
+  duration_ms: 174404.755487
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+ok 2 - Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+  ---
+  duration_ms: 72274.878246
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 246689.868005
+CD_CPU_PROFILE suite=tests/fins-de-contrat-1er-juillet.cjs user_s=286.56 system_s=17.66 wall_s=247.40 cpu_pct=122% max_rss_kb=3229984
+PASS tests/fins-de-contrat-1er-juillet.cjs (247 s)
+::endgroup::
+::group::tests/league-economy.cjs
+TAP version 13
+# Subtest: Table : dix championnats, la première division française en référence, parts de recettes à 100 %
+ok 1 - Table : dix championnats, la première division française en référence, parts de recettes à 100 %
+  ---
+  duration_ms: 1.690765
+  type: 'test'
+  ...
+# Subtest: Salaires : la même règle partout, calée sur la masse moyenne de chaque championnat
+ok 2 - Salaires : la même règle partout, calée sur la masse moyenne de chaque championnat
+  ---
+  duration_ms: 10.637934
+  type: 'test'
+  ...
+# Subtest: Salaires : sans table, les deux championnats de référence donnent exactement le résultat d’avant
+ok 3 - Salaires : sans table, les deux championnats de référence donnent exactement le résultat d’avant
+  ---
+  duration_ms: 2.699701
+  type: 'test'
+  ...
+# Subtest: Intersaison : les clubs gérés reviennent au niveau du marché, le club joué garde ses contrats
+ok 4 - Intersaison : les clubs gérés reviennent au niveau du marché, le club joué garde ses contrats
+  ---
+  duration_ms: 9.658042
+  type: 'test'
+  ...
+# Subtest: Intersaison : le niveau des joueurs monte, la masse du championnat reste à sa cible
+ok 5 - Intersaison : le niveau des joueurs monte, la masse du championnat reste à sa cible
+  ---
+  duration_ms: 13.303801
+  type: 'test'
+  ...
+# Subtest: Montée et descente : clauses de contrat variées, jamais uniformes
+ok 6 - Montée et descente : clauses de contrat variées, jamais uniformes
+  ---
+  duration_ms: 13.920349
+  type: 'test'
+  ...
+# Subtest: Limites : personne au-dessus à la création, marge propre à chaque club, dépassement voulu rare
+ok 7 - Limites : personne au-dessus à la création, marge propre à chaque club, dépassement voulu rare
+  ---
+  duration_ms: 43.671578
+  type: 'test'
+  ...
+# Subtest: Demande salariale : selon le niveau et le championnat du club qui recrute
+ok 8 - Demande salariale : selon le niveau et le championnat du club qui recrute
+  ---
+  duration_ms: 2.821617
+  type: 'test'
+  ...
+# Subtest: Attrait : monter coûte moins cher au club, descendre coûte une prime lisible
+ok 9 - Attrait : monter coûte moins cher au club, descendre coûte une prime lisible
+  ---
+  duration_ms: 76.692718
+  type: 'test'
+  ...
+# Subtest: Attrait : pas de règle uniforme — casaniers, voyageurs, ambitieux, pragmatiques
+ok 10 - Attrait : pas de règle uniforme — casaniers, voyageurs, ambitieux, pragmatiques
+  ---
+  duration_ms: 16.473835
+  type: 'test'
+  ...
+# Subtest: Attrait : le Japon, prime nette avant 30 ans, attrait fort après 31 ans
+ok 11 - Attrait : le Japon, prime nette avant 30 ans, attrait fort après 31 ans
+  ---
+  duration_ms: 59.476973
+  type: 'test'
+  ...
+# Subtest: Attrait : d’autres leviers que le salaire — peu utilisé, sans club, retour dans un club connu
+ok 12 - Attrait : d’autres leviers que le salaire — peu utilisé, sans club, retour dans un club connu
+  ---
+  duration_ms: 34.216924
+  type: 'test'
+  ...
+# Subtest: Attrait : rien ne dépend du niveau du joueur
+ok 13 - Attrait : rien ne dépend du niveau du joueur
+  ---
+  duration_ms: 0.392159
+  type: 'test'
+  ...
+# Subtest: Origine d’un joueur du marché : dernier club connu, sinon identifiant de la base, sinon inconnue
+ok 14 - Origine d’un joueur du marché : dernier club connu, sinon identifiant de la base, sinon inconnue
+  ---
+  duration_ms: 0.332258
+  type: 'test'
+  ...
+# Subtest: Budget : chaque championnat a ses recettes, son plafond s’il existe, et la règle des 52 % seulement en France
+ok 15 - Budget : chaque championnat a ses recettes, son plafond s’il existe, et la règle des 52 % seulement en France
+  ---
+  duration_ms: 10.478528
+  type: 'test'
+  ...
+# Subtest: D2 japonaise : effectif de départ plafonné, prudence dès la saison 2, soutien du propriétaire hors budget voté
+ok 16 - D2 japonaise : effectif de départ plafonné, prudence dès la saison 2, soutien du propriétaire hors budget voté
+  ---
+  duration_ms: 0.516591
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 316.214383
+CD_CPU_PROFILE suite=tests/league-economy.cjs user_s=0.51 system_s=0.03 wall_s=0.36 cpu_pct=150% max_rss_kb=82752
+PASS tests/league-economy.cjs (1 s)
+::endgroup::
+::group::tests/ligues-modestes-equilibre.cjs
+champ, saison 1 projetée : [[102,"mecene",0.93,0],[103,"association",0.69,0],[104,"mecene",0.88,0],[105,"mecene",0.79,0],[106,"association",0.75,0],[107,"mecene",0.81,0],[108,"mecene",0.54,0],[109,"mecene",0.39,0],[110,"entreprise",0.63,0],[111,"mecene",0.85,0],[112,"mecene",0.65,0],[113,"entreprise",0.5,0],[114,"association",0.48,0],[115,"entreprise",0.52,0]]
+champ, saison 2 projetée : [[102,"mecene",0.79,0.15],[103,"association",0.68,0.01],[104,"mecene",0.5,0.39],[105,"mecene",0.78,0],[106,"association",0.73,0.02],[107,"mecene",0.57,0.23],[108,"mecene",0.55,0],[109,"mecene",0.4,0],[110,"entreprise",0.65,0],[111,"mecene",0.68,0.18],[112,"mecene",0.45,0.21],[113,"entreprise",0.5,0],[114,"association",0.48,0],[115,"entreprise",0.51,0]]
+srp, saison 1 projetée : [[58,"mecene",2.77,0],[59,"mecene",0.83,0],[60,"entreprise",3.56,0],[61,"entreprise",3.13,0],[62,"entreprise",1.48,0],[63,"association",2.91,0],[64,"association",2.5,0],[65,"mecene",-0.09,0],[66,"entreprise",0.61,0],[67,"association",1.19,0]]
+srp, saison 2 projetée : [[58,"mecene",1.4,1.38],[59,"mecene",0.84,0],[60,"entreprise",3.18,0.36],[61,"entreprise",2.51,0.64],[62,"entreprise",1.5,0],[63,"association",2.08,0.78],[64,"association",1.99,0.46],[65,"mecene",-0.1,0],[66,"entreprise",0.43,0.16],[67,"association",1.2,0]]
+jlo-d2, saison 1 projetée : [[80,"association",1.07,0],[81,"mecene",1.89,0],[82,"entreprise",0.87,0],[83,"entreprise",1.85,0],[84,"entreprise",1.89,0],[85,"entreprise",1.49,0],[86,"entreprise",2.52,0],[87,"mecene",1.66,0]]
+jlo-d2, saison 2 projetée : [[80,"association",1.07,0],[81,"mecene",1.85,0],[82,"entreprise",0.88,0],[83,"entreprise",1.19,0.65],[84,"entreprise",1.39,0.53],[85,"entreprise",1.51,0.01],[86,"entreprise",2.15,0.41],[87,"mecene",0.6,1.05]]
+TAP version 13
+# Subtest: Moteur Monde : Championship, Super Rugby et D2 japonaise, saisons 1 et 2 d’un club bien géré dans le vert ou à l’équilibre
+ok 1 - Moteur Monde : Championship, Super Rugby et D2 japonaise, saisons 1 et 2 d’un club bien géré dans le vert ou à l’équilibre
+  ---
+  duration_ms: 21319.36114
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21325.941497
+CD_CPU_PROFILE suite=tests/ligues-modestes-equilibre.cjs user_s=25.41 system_s=1.62 wall_s=21.94 cpu_pct=123% max_rss_kb=1906704
+PASS tests/ligues-modestes-equilibre.cjs (22 s)
+::endgroup::
+::group::tests/limite-masse-saison.cjs
+limite de masse votée avec le budget de la saison : OK
+CD_CPU_PROFILE suite=tests/limite-masse-saison.cjs user_s=24.64 system_s=1.60 wall_s=21.13 cpu_pct=124% max_rss_kb=1834300
+PASS tests/limite-masse-saison.cjs (21 s)
+::endgroup::

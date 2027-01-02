@@ -1,0 +1,137 @@
+::group::tests/world-finance-flow-audit-intersaison.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro over a whole season and the start of the next
+ok 1 - Every managed club reconciles to the euro over a whole season and the start of the next
+  ---
+  duration_ms: 5.05976
+  type: 'test'
+  ...
+# Subtest: The season change reconciles every managed club: closing, loans, facilities, dividends, contracts, formation fees, JIFF
+ok 2 - The season change reconciles every managed club: closing, loans, facilities, dividends, contracts, formation fees, JIFF
+  ---
+  duration_ms: 0.263837
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16.979368
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit-intersaison.cjs user_s=533.16 system_s=18.35 wall_s=491.94 cpu_pct=112% max_rss_kb=2857928
+PASS tests/world-finance-flow-audit-intersaison.cjs (492 s)
+::endgroup::
+::group::tests/world-mutations-promus.cjs
+PASS mutations des promus : 6 achats, niveau des 23 77.9 → 81.3, rang de force 13 → 13.
+CD_CPU_PROFILE suite=tests/world-mutations-promus.cjs user_s=42.58 system_s=1.80 wall_s=36.38 cpu_pct=122% max_rss_kb=2553296
+PASS tests/world-mutations-promus.cjs (36 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 49518.294517
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49535.927335
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=58.04 system_s=5.42 wall_s=50.33 cpu_pct=126% max_rss_kb=3284720
+PASS tests/effets-simules-rejeu-main.cjs (50 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 52068.979404
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52074.439345
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=62.17 system_s=3.91 wall_s=52.82 cpu_pct=125% max_rss_kb=2867448
+PASS tests/reprise-base-dettes-monde.cjs (53 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 39445.55799
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39450.428726
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=46.83 system_s=2.96 wall_s=40.14 cpu_pct=124% max_rss_kb=2725588
+PASS tests/banc-ancienne-carriere-calendrier.cjs (40 s)
+::endgroup::
+::group::tests/quota-feuille.cjs
+TAP version 13
+# Subtest: Objectif du staff : retard rattrapé, avance utilisable, rien pour un autre club ni une ligne d’avant
+ok 1 - Objectif du staff : retard rattrapé, avance utilisable, rien pour un autre club ni une ligne d’avant
+  ---
+  duration_ms: 54140.622603
+  type: 'test'
+  ...
+# Subtest: Feuille : le retard est rattrapé quand l’effectif le permet ; avant, le staff s’arrêtait à l’exigé
+ok 2 - Feuille : le retard est rattrapé quand l’effectif le permet ; avant, le staff s’arrêtait à l’exigé
+  ---
+  duration_ms: 183.700099
+  type: 'test'
+  ...
+# Subtest: Internationaux à faire souffler : leur relais ne fait plus passer la feuille sous le nombre visé
+ok 3 - Internationaux à faire souffler : leur relais ne fait plus passer la feuille sous le nombre visé
+  ---
+  duration_ms: 182.267689
+  type: 'test'
+  ...
+# Subtest: Feuille : le XV ne perd jamais plus que le niveau accepté pour le quota
+ok 4 - Feuille : le XV ne perd jamais plus que le niveau accepté pour le quota
+  ---
+  duration_ms: 726.911648
+  type: 'test'
+  ...
+# Subtest: Veille du match : Gabi prévient quand l’effectif ne suffit pas, et seulement alors
+ok 5 - Veille du match : Gabi prévient quand l’effectif ne suffit pas, et seulement alors
+  ---
+  duration_ms: 655.178923
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55900.202012
+CD_CPU_PROFILE suite=tests/quota-feuille.cjs user_s=66.32 system_s=1.90 wall_s=56.31 cpu_pct=121% max_rss_kb=2631864
+PASS tests/quota-feuille.cjs (57 s)
+::endgroup::

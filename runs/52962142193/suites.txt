@@ -1,0 +1,10 @@
+tests/jeunes-avant-renforts.cjs
+tests/godot-jeunes-feuille.cjs
+tests/godot-feuille-espoir.cjs
+tests/godot-renforts-texte.cjs
+tests/godot-composition.cjs
+tests/world-composition-staff.cjs
+tests/vraies-decisions.cjs
+tests/jiff.cjs
+tests/continuer-arrets-saison.cjs
+tests/godot-continuer.cjs

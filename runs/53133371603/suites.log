@@ -1,0 +1,216 @@
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":951,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 37608.309281
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37614.060314
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=19.13 system_s=0.92 wall_s=37.65 cpu_pct=53% max_rss_kb=1037552
+PASS tests/godot-recap-saison.cjs (38 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 48966.13031
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48971.440688
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=50.69 system_s=2.66 wall_s=49.00 cpu_pct=108% max_rss_kb=1934724
+PASS tests/godot-accueil-da.cjs (49 s)
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 16 contrôles, 0 échecs, 3 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 41298.609247
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41304.289762
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=41.74 system_s=3.49 wall_s=41.33 cpu_pct=109% max_rss_kb=1880936
+PASS tests/godot-accueil-carrieres-sans-club.cjs (41 s)
+::endgroup::
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+ERROR: Condition "!is_inside_tree()" is true.
+   at: grab_focus (scene/gui/control.cpp:3001)
+ERROR: Condition "!is_inside_tree()" is true.
+   at: grab_focus (scene/gui/control.cpp:3001)
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 81786.351779
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81792.023789
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=81.04 system_s=7.44 wall_s=81.82 cpu_pct=108% max_rss_kb=2175764
+PASS tests/godot-career-slots.cjs (82 s)
+::endgroup::
+::group::tests/godot-menu-pause.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+menu pause godot : 326 contrôles, 0 échecs
+TAP version 13
+# Subtest: Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+ok 1 - Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+  ---
+  duration_ms: 36735.61139
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36741.212445
+CD_CPU_PROFILE suite=tests/godot-menu-pause.cjs user_s=34.83 system_s=2.62 wall_s=36.77 cpu_pct=101% max_rss_kb=1599556
+PASS tests/godot-menu-pause.cjs (37 s)
+::endgroup::
+::group::tests/godot-sauvegarde-precedente.cjs
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 01/01 à 11 h 47
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":19,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIEN Reprendre la sauvegarde du 01/01 à 11 h 47
+CLUB Alder Fen XV
+RESTE true false
+ROUTE Réception
+{"checks":19,"error_messages":[],"failures":[],"passed":true}
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RETOUR Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée.  En cause : Alasdair MCCULLOCH (Alder Fen XV), forme à 250.  La journée du 14 juillet bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 13 juillet 2026.
+CONFIRMATION Tu reprends ta partie au 13 juillet 2026.  Ta partie actuelle, au 14 juillet 2026, est rangée dans « Mes carrières ». Tu pourras la rouvrir : rien n’est effacé.
+NOM 1280 AVANT RETOUR · ALDER FEN XV
+NOM 1920 AVANT RETOUR · ALDER FEN XV
+NOM 1280 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+NOM 1920 AVANT RETOUR · UNION SPORTIVE DE SAINT-BARTHÉLEMY-LES-DEUX-RIVIÈRES RUGBY
+{"checks":30,"error_messages":[],"failures":[],"passed":true}
+TAP version 13
+# Subtest: Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+ok 1 - Godot : sauvegarde abîmée, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 33420.995786
+  type: 'test'
+  ...
+# Subtest: Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+ok 2 - Godot : sauvegarde disparue, la précédente est proposée à l’accueil puis reprise
+  ---
+  duration_ms: 33049.556347
+  type: 'test'
+  ...
+# Subtest: Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+ok 3 - Godot : journée toujours refusée, retour à la sauvegarde précédente depuis la fenêtre
+  ---
+  duration_ms: 56712.06669
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123190.085544
+CD_CPU_PROFILE suite=tests/godot-sauvegarde-precedente.cjs user_s=136.25 system_s=11.78 wall_s=123.76 cpu_pct=119% max_rss_kb=2653708
+PASS tests/godot-sauvegarde-precedente.cjs (124 s)
+::endgroup::
+::group::tests/godot-suivi-fiche-720.cjs
+Suivi 720 (Godot) : {"controles":870,"failures":[],"mesures":{"bureau-1920x1080":{"coupes":0,"petits":0},"bureau-2560x1440":{"coupes":0,"petits":0},"fiche-autre-1280x720":{"coupes":0,"petits":0},"fiche-autre-1920x1080":{"coupes":0,"petits":0},"fiche-autre-2560x1440":{"coupes":0,"petits":0},"fiche-marche-1280x720":{"coupes":0,"petits":0},"fiche-marche-1920x1080":{"coupes":0,"petits":0},"fiche-marche-2560x1440":{"coupes":0,"petits":0},"fiche-nous-1280x720":{"coupes":0,"petits":0},"fiche-nous-1920x1080":{"coupes":0,"petits":0},"fiche-nous-2560x1440":{"coupes":0,"petits":0},"suivi-1280x720":{"coupes":0,"petits":0},"suivi-1920x1080":{"coupes":0,"petits":0},"suivi-2560x1440":{"coupes":0,"petits":0}}}
+Captures : /tmp/tmp.CE3G5yML57/suite.q0u2HZ/rl27-suivi720-captures-C8eHqf
+TAP version 13
+# Subtest: Suivi et fiches joueur en 720p, 1080p et 1440p : lisibles, sans texte coupé, retour au Suivi
+ok 1 - Suivi et fiches joueur en 720p, 1080p et 1440p : lisibles, sans texte coupé, retour au Suivi
+  ---
+  duration_ms: 58604.639504
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58609.878605
+CD_CPU_PROFILE suite=tests/godot-suivi-fiche-720.cjs user_s=50.07 system_s=4.00 wall_s=59.13 cpu_pct=91% max_rss_kb=2112712
+PASS tests/godot-suivi-fiche-720.cjs (59 s)
+::endgroup::
+::group::tests/godot-credits.cjs
+TAP version 13
+# Subtest: Crédits : générique complet, sans coupe, commandes actives
+ok 1 - Crédits : générique complet, sans coupe, commandes actives
+  ---
+  duration_ms: 15179.660537
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15185.434956
+CD_CPU_PROFILE suite=tests/godot-credits.cjs user_s=11.18 system_s=1.09 wall_s=15.21 cpu_pct=80% max_rss_kb=648980
+PASS tests/godot-credits.cjs (15 s)
+::endgroup::

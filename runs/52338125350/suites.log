@@ -1,0 +1,149 @@
+CD_PREPARATION groupe=direct-2026 wall_s=75
+Carrières partagées du lot : 75 s
+::group::tests/conquete-penalite.cjs
+conquête, 60 matchs : mêlée 56.9 % → 75.2 %, touche 73.5 % → 80.2 % (7 s)
+CD_CPU_PROFILE suite=tests/conquete-penalite.cjs user_s=20.35 system_s=0.71 wall_s=16.51 cpu_pct=127% max_rss_kb=1070120
+PASS tests/conquete-penalite.cjs (17 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 89 marques, 1883 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.59 system_s=0.09 wall_s=0.62 cpu_pct=112% max_rss_kb=160360
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/match-conquete.cjs
+conquête gardée : mêlée 90.9 % (9378), touche 84.7 % (18568)
+conquête gardée, gros pack / pack faible : mêlée 98.3 / 80.4 %, touche 95.5 / 71.1 %
+TAP version 13
+# Subtest: Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+ok 1 - Mêlée et touche gardées sur son lancer comme au réel (hors pénalités)
+  ---
+  duration_ms: 13.509412
+  type: 'test'
+  ...
+# Subtest: Gros pack contre pack faible : écart net, sans écraser le plus faible
+ok 2 - Gros pack contre pack faible : écart net, sans écraser le plus faible
+  ---
+  duration_ms: 4.398875
+  type: 'test'
+  ...
+# Subtest: Pénalités de mêlée inchangées : environ un quart des mêlées
+ok 3 - Pénalités de mêlée inchangées : environ un quart des mêlées
+  ---
+  duration_ms: 2.897999
+  type: 'test'
+  ...
+# Subtest: Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+ok 4 - Pluie : touche et mêlée moins sûres, à packs égaux ; plafond et consignes conservés
+  ---
+  duration_ms: 58.804205
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86.390505
+CD_CPU_PROFILE suite=tests/match-conquete.cjs user_s=123.76 system_s=1.99 wall_s=113.51 cpu_pct=110% max_rss_kb=1855648
+PASS tests/match-conquete.cjs (113 s)
+::endgroup::
+::group::tests/godot-cote-terrain.cjs
+Côté du terrain Godot · 31 contrôles réussis
+TAP version 13
+# Subtest: Terrain 2D : l’équipe qui reçoit à gauche au coup d’envoi, changement de camp à la mi-temps
+ok 1 - Terrain 2D : l’équipe qui reçoit à gauche au coup d’envoi, changement de camp à la mi-temps
+  ---
+  duration_ms: 6914.19001
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6921.043435
+CD_CPU_PROFILE suite=tests/godot-cote-terrain.cjs user_s=6.39 system_s=0.48 wall_s=6.94 cpu_pct=99% max_rss_kb=596204
+PASS tests/godot-cote-terrain.cjs (7 s)
+::endgroup::
+::group::tests/godot-match-stats-capture.cjs
+SKIP godot-match-stats-capture : outil manuel (CD_STATS_PNG_ENTRACTE et CD_STATS_PNG_FIN absents).
+CD_CPU_PROFILE suite=tests/godot-match-stats-capture.cjs user_s=0.01 system_s=0.00 wall_s=0.02 cpu_pct=100% max_rss_kb=46464
+PASS tests/godot-match-stats-capture.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=23 en_avance=11 redessins=6 pastilles=0 attributions=12 minute=37
+MATCH_STATS_DIRECT checks=195 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=309.06 system_s=13.70 wall_s=127.45 cpu_pct=253% max_rss_kb=2395092
+PASS tests/godot-match-stats-direct.cjs (128 s)
+::endgroup::
+::group::tests/match-direct.cjs
+TAP version 13
+# Subtest: Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+ok 1 - Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+  ---
+  duration_ms: 34811.898109
+  type: 'test'
+  ...
+# Subtest: Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+ok 2 - Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+  ---
+  duration_ms: 84615.917121
+  type: 'test'
+  ...
+# Subtest: Le pas « minute » et la sélection ne changent ni le match ni le tirage
+ok 3 - Le pas « minute » et la sélection ne changent ni le match ni le tirage
+  ---
+  duration_ms: 59326.244666
+  type: 'test'
+  ...
+# Subtest: Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+ok 4 - Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+  ---
+  duration_ms: 79773.202394
+  type: 'test'
+  ...
+# Subtest: Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+ok 5 - Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+  ---
+  duration_ms: 86993.216497
+  type: 'test'
+  ...
+# Subtest: Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+ok 6 - Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+  ---
+  duration_ms: 0.620494
+  type: 'test'
+  ...
+# Subtest: Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+ok 7 - Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+  ---
+  duration_ms: 0.249582
+  type: 'test'
+  ...
+# Subtest: Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+ok 8 - Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+  ---
+  duration_ms: 82841.44715
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 428596.988271
+CD_CPU_PROFILE suite=tests/match-direct.cjs user_s=479.64 system_s=47.05 wall_s=429.05 cpu_pct=122% max_rss_kb=3542240
+PASS tests/match-direct.cjs (429 s)
+::endgroup::
+::group::tests/match-notes.cjs

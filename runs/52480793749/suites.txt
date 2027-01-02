@@ -1,0 +1,6 @@
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/godot-continuer.cjs
+tests/godot-recap-saison.cjs
+tests/godot-recrutement-base.cjs

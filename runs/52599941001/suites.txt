@@ -1,0 +1,10 @@
+tests/jiff.cjs
+tests/world-composition-staff.cjs
+tests/jugement-staff-lot2.cjs
+tests/feuille-fm-2.cjs
+tests/feuille-fm-3.cjs
+tests/feuille-fm-4.cjs
+tests/feuille-fm-5.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/blocages-carriere.cjs
+tests/doublons-liste-elite.cjs

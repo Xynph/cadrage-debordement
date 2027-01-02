@@ -1,0 +1,119 @@
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 9835.342039
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 9145.418142
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 45550.532481
+  type: 'test'
+  ...
+# Subtest: conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+ok 4 - conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+  ---
+  duration_ms: 1415.555902
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 5 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 6910.996897
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 6 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 5835.285959
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 7 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 13618.586883
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 8 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 13225.191991
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 9 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 8087.445479
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 10 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 6329.703614
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 11 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 234.175237
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 12 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 4858.227403
+  type: 'test'
+  ...
+# Subtest: conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+ok 13 - conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+  ---
+  duration_ms: 6223.463668
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 14 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 73500.950539
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 206099.160219
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=279.30 system_s=13.39 wall_s=216.51 cpu_pct=135% max_rss_kb=4320944
+PASS tests/courrier-changement-club.cjs (216 s)
+::endgroup::
+::group::tests/courrier-bilan-championnat.cjs
+TAP version 13
+# Subtest: Courrier de fin de championnat : une fois, jamais après coup, rien pour un ancien journal
+ok 1 - Courrier de fin de championnat : une fois, jamais après coup, rien pour un ancien journal
+  ---
+  duration_ms: 27950.763239
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27958.252633
+CD_CPU_PROFILE suite=tests/courrier-bilan-championnat.cjs user_s=35.23 system_s=1.58 wall_s=28.40 cpu_pct=129% max_rss_kb=2602696
+PASS tests/courrier-bilan-championnat.cjs (29 s)
+::endgroup::
+::group::tests/courrier-sans-limite-decisions.cjs

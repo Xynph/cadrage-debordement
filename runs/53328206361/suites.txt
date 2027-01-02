@@ -1,0 +1,5 @@
+tests/godot-apres-match-jeu.cjs
+tests/godot-apres-match-bilan.cjs
+tests/continuer-rythmes.cjs
+tests/godot-continuer.cjs
+tests/godot-regle-courrier.cjs

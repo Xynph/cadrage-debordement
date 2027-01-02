@@ -1,0 +1,3 @@
+tests/godot-rythme-avancee.cjs
+tests/godot-continuer.cjs
+tests/godot-regle-courrier.cjs

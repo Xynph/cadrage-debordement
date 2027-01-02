@@ -1,0 +1,16 @@
+tests/godot-vente-joueurs.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-transfert-vente-plafond.cjs
+tests/godot-transfert-bilan.cjs
+tests/godot-argent-proprietaire.cjs
+tests/godot-finances-ecran.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-recap-saison.cjs
+tests/godot-bassin-recrutement.cjs
+tests/godot-coherence-recette.cjs
+tests/godot-coherence-chiffres.cjs
+tests/godot-tris-lettre-bilan.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-budget-transferts.cjs
+tests/godot-sante-financiere.cjs
+tests/godot-nego-donnant.cjs

@@ -1,0 +1,12 @@
+== suites (1) (code 1)
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+    FAIL: Juste après le mot du président : ["", "", "", "", "", "", "", "", "", "", "arrivee_predecesseur", "arrivee_club"]
+    FAIL: rouverte 720 : plus rien ne bouge ni ne retient les clics
+    FAIL: rouverte 900 : plus rien ne bouge ni ne retient les clics
+    FAIL: rouverte 1080 : plus rien ne bouge ni ne retient les clics
+    FAIL: rouverte 1440 : plus rien ne bouge ni ne retient les clics
+    FAIL: Space : ouverte, elle ne retient plus
+    FAIL: Enter : ouverte, elle ne retient plus
+    FAIL: retour après sortie : plus rien ne bouge ni ne retient les clics
+  name: 'AssertionError'
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 32 s, limite 900s

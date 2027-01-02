@@ -1,0 +1,371 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=58
+Carrières partagées du lot : 58 s
+::group::tests/godot-liste-suivi.cjs
+suivi 537 contrôles
+TAP version 13
+# Subtest: Liste de suivi : entrée du rail, épinglage, onglets, tri, retrait, ancienne étoile du Recrutement
+not ok 1 - Liste de suivi : entrée du rail, épinglage, onglets, tri, retrait, ancienne étoile du Recrutement
+  ---
+  duration_ms: 56585.036204
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-liste-suivi.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SUIVI {"checks":537,"failures":["« Suivre » : joueur rangé dans « À vendre »"]}
+    FAIL: « Suivre » : joueur rangé dans « À vendre »
+    
+    + actual - expected
+    
+    + [
+    +   '« Suivre » : joueur rangé dans « À vendre »'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '« Suivre » : joueur rangé dans « À vendre »'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-liste-suivi.cjs:29:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56590.971821
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-liste-suivi.cjs user_s=65.75 system_s=4.01 wall_s=56.62 cpu_pct=123% max_rss_kb=1854084
+::error file=tests/godot-liste-suivi.cjs::Godot : ECHEC (1), durée 56 s, limite 900s
+::endgroup::
+::group::tests/godot-suivi-fiche-720.cjs
+Suivi 720 (Godot) : {"controles":1311,"failures":[],"mesures":{"bureau-1920x1080":{"coupes":0,"petits":0},"bureau-2560x1440":{"coupes":0,"petits":0},"fiche-autre-1280x720":{"coupes":0,"petits":0},"fiche-autre-1920x1080":{"coupes":0,"petits":0},"fiche-autre-2560x1440":{"coupes":0,"petits":0},"fiche-marche-1280x720":{"coupes":0,"petits":0},"fiche-marche-1920x1080":{"coupes":0,"petits":0},"fiche-marche-2560x1440":{"coupes":0,"petits":0},"fiche-nous-1280x720":{"coupes":0,"petits":0},"fiche-nous-1920x1080":{"coupes":0,"petits":0},"fiche-nous-2560x1440":{"coupes":0,"petits":0},"suivi-1280x720":{"coupes":0,"petits":0},"suivi-1920x1080":{"coupes":0,"petits":0},"suivi-2560x1440":{"coupes":0,"petits":0}}}
+Captures : /tmp/tmp.WYaVyJazEt/suite.NfxD7t/rl27-suivi720-captures-i1bhGM
+TAP version 13
+# Subtest: Suivi et fiches joueur en 720p, 1080p et 1440p : lisibles, sans texte coupé, retour au Suivi
+ok 1 - Suivi et fiches joueur en 720p, 1080p et 1440p : lisibles, sans texte coupé, retour au Suivi
+  ---
+  duration_ms: 59679.352247
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59684.481995
+CD_CPU_PROFILE suite=tests/godot-suivi-fiche-720.cjs user_s=51.47 system_s=3.94 wall_s=60.21 cpu_pct=92% max_rss_kb=2110608
+PASS tests/godot-suivi-fiche-720.cjs (61 s)
+::endgroup::
+::group::tests/godot-suivi-etoiles.cjs
+suivi 275 contrôles
+TAP version 13
+# Subtest: Liste de suivi : touche Y à l'Effectif, étoile des Statistiques, pastille de la fiche d'un autre joueur
+ok 1 - Liste de suivi : touche Y à l'Effectif, étoile des Statistiques, pastille de la fiche d'un autre joueur
+  ---
+  duration_ms: 201879.924979
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 201885.581423
+CD_CPU_PROFILE suite=tests/godot-suivi-etoiles.cjs user_s=244.26 system_s=15.92 wall_s=201.91 cpu_pct=128% max_rss_kb=1982048
+PASS tests/godot-suivi-etoiles.cjs (202 s)
+::endgroup::
+::group::tests/godot-suivi-touche.cjs
+TOUCHE MATCH {"graine":65,"date":"2026-09-06","camp":1,"score":[17,19],"clubs":["La Rochelle Océan XV","Toulouse Capitole XV"],"lancers":[[4,7,7],[5,8,9]]}
+TOUCHE ANCIENNE CARRIÈRE IMPORTÉE
+TOUCHE MATCH 5/8 phases 9.0 adversaire 7.0
+TOUCHE OK
+TAP version 13
+# Subtest: Débrief de la touche et atelier choisi dans une carrière Monde
+ok 1 - Débrief de la touche et atelier choisi dans une carrière Monde
+  ---
+  duration_ms: 172675.502773
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172682.209043
+CD_CPU_PROFILE suite=tests/godot-suivi-touche.cjs user_s=195.92 system_s=13.88 wall_s=173.24 cpu_pct=121% max_rss_kb=2442448
+PASS tests/godot-suivi-touche.cjs (173 s)
+::endgroup::
+::group::tests/godot-vestiaire-carnet.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CARNET checks=1848 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-carnet.cjs user_s=2.32 system_s=0.23 wall_s=2.88 cpu_pct=88% max_rss_kb=334912
+PASS tests/godot-vestiaire-carnet.cjs (3 s)
+::endgroup::
+::group::tests/godot-vestiaire-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_LIENS checks=1629 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-liens.cjs user_s=1.83 system_s=0.11 wall_s=2.41 cpu_pct=80% max_rss_kb=186924
+PASS tests/godot-vestiaire-liens.cjs (2 s)
+::endgroup::
+::group::tests/godot-vestiaire-entretiens-clics.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VESTIAIRE_CLICS checks=194 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-vestiaire-entretiens-clics.cjs user_s=0.93 system_s=0.10 wall_s=1.39 cpu_pct=74% max_rss_kb=173144
+PASS tests/godot-vestiaire-entretiens-clics.cjs (2 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1568 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=280.44 system_s=25.47 wall_s=269.94 cpu_pct=113% max_rss_kb=2889236
+PASS tests/godot-vestiaire-semaine.cjs (269 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 36 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=53.88 system_s=4.53 wall_s=56.48 cpu_pct=103% max_rss_kb=1710684
+PASS tests/godot-gabi-vestiaire.cjs (57 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 61046.210973
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61051.905016
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=63.56 system_s=3.94 wall_s=61.08 cpu_pct=110% max_rss_kb=1769120
+PASS tests/godot-composition.cjs (61 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 30382.779892
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30388.644002
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=34.67 system_s=3.02 wall_s=30.41 cpu_pct=123% max_rss_kb=1744456
+PASS tests/godot-composition-designations.cjs (30 s)
+::endgroup::
+::group::tests/godot-consignes-individuelles.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONSIGNES INDIVIDUELLES : 19 contrôles ; 0 échecs
+TAP version 13
+# Subtest: Tireurs et lanceur : listes par rôle, set_tactics et mise en garde de Gabi
+ok 1 - Tireurs et lanceur : listes par rôle, set_tactics et mise en garde de Gabi
+  ---
+  duration_ms: 6411.952451
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6417.561967
+CD_CPU_PROFILE suite=tests/godot-consignes-individuelles.cjs user_s=5.90 system_s=0.53 wall_s=6.44 cpu_pct=99% max_rss_kb=555864
+PASS tests/godot-consignes-individuelles.cjs (7 s)
+::endgroup::
+::group::tests/godot-rotation-premiere-ligne.cjs
+ROTATION 30 contrôles, 0 échec
+TAP version 13
+# Subtest: Monde : Composition ouvre la couverture et retourne aux candidats sans changer la feuille
+ok 1 - Monde : Composition ouvre la couverture et retourne aux candidats sans changer la feuille
+  ---
+  duration_ms: 40220.695506
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40227.7597
+CD_CPU_PROFILE suite=tests/godot-rotation-premiere-ligne.cjs user_s=42.97 system_s=4.23 wall_s=40.71 cpu_pct=115% max_rss_kb=1630948
+PASS tests/godot-rotation-premiere-ligne.cjs (41 s)
+::endgroup::
+::group::tests/godot-coque-commune.cjs
+COQUE_RELEVE vrais 1920x1080 Bureau | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 1920x1080 Effectif | ImmersiveSearch=825.8,7.8,298.6,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge Rovers ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,113.5 | ImmersiveClubName=71.7,29.9,143.3,23.9 « ALDER FEN XV » | ImmersiveClubContext=71.7,55.2,143.3,38.8 « Division d’accession anglaise » | ImmersiveClubStripe=20.2,100.8,194.8,3.0 | ImmersiveSidebarSections=0.0,126.1,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE vrais 2560x1440 Bureau | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE vrais 2560x1440 Effectif | ImmersiveSearch=1143.0,10.5,400.0,43.0 | ImmersiveCalendarDate=1570.0,10.5,362.0,43.0 | BarreJour=1570.0,11.0,266.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1550.0,34.0,223.0,19.0 « Meadowbridge Rovers ·  » | BarreDelai=1773.0,34.0,65.0,19.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,152.0 | ImmersiveClubName=96.0,40.0,192.0,33.0 « ALDER FEN XV » | ImmersiveClubContext=96.0,75.0,192.0,45.0 « Division d’accession anglaise » | ImmersiveClubStripe=27.0,135.0,261.0,4.0 | ImmersiveSidebarSections=0.0,169.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 1920x1080 Bureau | ImmersiveSearch=873.3,7.8,251.0,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 1920x1080 Effectif | ImmersiveSearch=905.7,7.8,218.7,32.1 | ImmersiveCalendarDate=1144.5,7.8,296.1,32.1 | BarreJour=1144.5,6.5,223.9,16.9 « LUN. 13 JUIL. 2026 » | BarreProchain=1129.6,23.4,180.6,17.9 « Meadowbridge-sur-Tamise ·  » | BarreDelai=1310.2,23.4,59.7,17.9 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,230.6,139.8 | ImmersiveClubName=71.7,22.4,143.3,42.8 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=71.7,63.7,143.3,59.7 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=20.2,127.1,194.8,3.0 | ImmersiveSidebarSections=0.0,152.5,230.6,502.3 | LecteurMusique=9.0,813.1,213.0,73.6 | LecteurVolume=122.4,849.9,91.6,27.9 | ImmersiveSidebarDock=0.0,891.7,230.9,188.1
+COQUE_RELEVE longs 2560x1440 Bureau | ImmersiveSearch=1155.0,10.5,354.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE_RELEVE longs 2560x1440 Effectif | ImmersiveSearch=1216.0,10.5,293.0,43.0 | ImmersiveCalendarDate=1536.0,10.5,396.0,43.0 | BarreJour=1536.0,12.5,300.0,23.0 « LUN. 13 JUIL. 2026 » | BarreProchain=1516.0,35.5,266.0,16.0 « Meadowbridge-sur-Tamise United Rugby ·  » | BarreDelai=1782.0,35.5,56.0,16.0 « Dans 68 j » | ImmersiveClubHeader=0.0,0.0,309.0,156.0 | ImmersiveClubName=96.0,30.0,192.0,55.0 « OLYMPIQUE MONTFERRANDAIS MÉTROPOLE RUGBY » | ImmersiveClubContext=96.0,84.0,192.0,42.0 « Division d’accession du grand sud-ouest atlantique · 12e » | ImmersiveClubStripe=27.0,139.0,261.0,4.0 | ImmersiveSidebarSections=0.0,173.0,309.0,673.0 | LecteurMusique=12.0,1084.3,285.0,97.7 | LecteurVolume=162.7,1137.0,123.0,28.0 | ImmersiveSidebarDock=0.0,1188.0,309.0,252.0
+COQUE COMMUNE : 3829 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Coque commune de la carrière Monde
+ok 1 - Coque commune de la carrière Monde
+  ---
+  duration_ms: 49292.729254
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49298.320102
+CD_CPU_PROFILE suite=tests/godot-coque-commune.cjs user_s=48.70 system_s=2.67 wall_s=49.32 cpu_pct=104% max_rss_kb=1479172
+PASS tests/godot-coque-commune.cjs (49 s)
+::endgroup::
+::group::tests/godot-boutons-fermes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOUTONS FERMÉS : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+ok 1 - Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+  ---
+  duration_ms: 343.191315
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 348.853621
+CD_CPU_PROFILE suite=tests/godot-boutons-fermes.cjs user_s=0.22 system_s=0.06 wall_s=0.37 cpu_pct=76% max_rss_kb=126900
+PASS tests/godot-boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 442.4, contrat 451.2 ; bases 166.0 / 166.0 ; bas lettres 170.9 / coupe 170.9 px
+DEFAUTS_1280 Attributs 1296 noms, 0 coupés ; SON RÔLE 0/36 hors pastille ; 0/162 lignes de rôle trop courtes
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+DEFAUTS_1280 Lecteur : « Autoroute de nuit » 108 / 110 px, police 13
+DEFAUTS_1280 Staff : 18 lignes, 0 coupés
+Défauts 1280 (Godot) : 36 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 167063.623191
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167070.894517
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=169.20 system_s=17.95 wall_s=167.62 cpu_pct=111% max_rss_kb=2870740
+PASS tests/godot-defauts-1280.cjs (168 s)
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+MIEUX : renfort trouvé sans rien changer aux libres
+[[22,"Demi d’ouverture",77,"Bruno Faure"]]
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 102491.11263
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102497.418967
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=110.64 system_s=10.13 wall_s=102.99 cpu_pct=117% max_rss_kb=2791572
+PASS tests/godot-jeunes-feuille.cjs (103 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 43 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=59.18 system_s=4.99 wall_s=54.02 cpu_pct=118% max_rss_kb=1874016
+PASS tests/godot-feuille-espoir.cjs (54 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 103250.266093
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103256.463175
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=105.37 system_s=11.30 wall_s=103.72 cpu_pct=112% max_rss_kb=2675104
+PASS tests/godot-renforts-texte.cjs (104 s)
+::endgroup::

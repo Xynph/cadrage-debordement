@@ -1,0 +1,1067 @@
+[
+ {
+  "id": "mail-900000012",
+  "type": "arrivee_legende",
+  "date": "2026-09-06",
+  "categorie": "moments",
+  "categorieLabel": "Club",
+  "expediteur": "Aurélien Chauvin, intendant",
+  "sujet": "Celui dont on parle encore",
+  "corps": "On le voit encore sur les photos du couloir. Arrête-toi devant, un jour.\n\nArthur Faure. D’autres noms à connaître : Arthur Puech, Cédric Mounier, Pierre Pons.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "histoire",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "legende": {
+    "nom": "Arthur FAURE",
+    "matchs": null,
+    "periode": null,
+    "poste": null,
+    "ancienJoueur": false
+   },
+   "autres": [
+    {
+     "nom": "Arthur PUECH",
+     "matchs": null,
+     "periode": null,
+     "poste": null
+    },
+    {
+     "nom": "Cédric MOUNIER",
+     "matchs": null,
+     "periode": null,
+     "poste": null
+    },
+    {
+     "nom": "Pierre PONS",
+     "matchs": null,
+     "periode": null,
+     "poste": null
+    }
+   ],
+   "raconte": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:equipment:1",
+    "name": "Aurélien Chauvin",
+    "age": 41,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:equipment:1"
+   },
+   "mot": "On le voit encore sur les photos du couloir. Arrête-toi devant, un jour."
+  }
+ },
+ {
+  "id": "mail-900000011",
+  "type": "arrivee_saison",
+  "date": "2026-09-05",
+  "categorie": "competition",
+  "categorieLabel": "Compétitions",
+  "expediteur": "Rémi Massot, analyste",
+  "sujet": "Les trois prochains",
+  "corps": "Trop tôt pour juger. Les trois prochains diront mieux qui on est.\n\nLa saison passée : 5e (Division d’accession française). Aujourd’hui : 8e sur 16, 5 points. Les prochains : Dax Adour XV le 11/09 là-bas, Aix Provence XV le 18/09 chez nous, Grenoble Alpes XV le 25/09 là-bas.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Classements",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "analyste": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:analyst:1",
+    "name": "Rémi Massot",
+    "age": 51,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:analyst:1"
+   },
+   "passee": {
+    "saison": "2025-26",
+    "ligue": "accession",
+    "nom": "Division d’accession française",
+    "rang": 5,
+    "clubs": null,
+    "titre": false
+   },
+   "rang": 8,
+   "clubs": 16,
+   "points": 5,
+   "prochains": [
+    {
+     "date": "2026-09-11",
+     "domicile": false,
+     "club": 26,
+     "nom": "Dax Adour XV",
+     "rang": 16
+    },
+    {
+     "date": "2026-09-18",
+     "domicile": true,
+     "club": 21,
+     "nom": "Aix Provence XV",
+     "rang": 9
+    },
+    {
+     "date": "2026-09-25",
+     "domicile": false,
+     "club": 18,
+     "nom": "Grenoble Alpes XV",
+     "rang": 10
+    }
+   ],
+   "voisins": [
+    {
+     "club": 28,
+     "nom": "Nevers Loire XV",
+     "rang": 7,
+     "points": 5
+    },
+    {
+     "club": 21,
+     "nom": "Aix Provence XV",
+     "rang": 9,
+     "points": 4
+    }
+   ],
+   "mot": "Trop tôt pour juger. Les trois prochains diront mieux qui on est."
+  }
+ },
+ {
+  "id": "mail-900000010",
+  "type": "arrivee_centre",
+  "date": "2026-09-05",
+  "categorie": "formation",
+  "categorieLabel": "Formation",
+  "expediteur": "Axel Lefort, centre de formation",
+  "sujet": "Trois jeunes à voir",
+  "corps": "Je ne te demande pas de les lancer demain. Juste de retenir leurs noms.\n\nTrois noms : Raphaël Lagarde (centre, 19 ans), Yohan Ramassamy (pilier droit, 19 ans), Bruno Faure (demi d’ouverture, 19 ans).",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Formation",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "responsable": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:formation:1",
+    "name": "Axel Lefort",
+    "age": 55,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:formation:1"
+   },
+   "total": 60,
+   "pepites": [
+    {
+     "joueur": "youth-29-1-9",
+     "nom": "Raphaël Lagarde",
+     "poste": "Centre",
+     "age": 19
+    },
+    {
+     "joueur": "youth-29-1-14",
+     "nom": "Yohan Ramassamy",
+     "poste": "Pilier droit",
+     "age": 19
+    },
+    {
+     "joueur": "youth-29-1-60025",
+     "nom": "Bruno Faure",
+     "poste": "Demi d’ouverture",
+     "age": 19
+    }
+   ],
+   "installations": 2,
+   "mot": "Je ne te demande pas de les lancer demain. Juste de retenir leurs noms."
+  }
+ },
+ {
+  "id": "mail-900000009",
+  "type": "arrivee_sante",
+  "date": "2026-09-02",
+  "categorie": "infirmerie",
+  "categorieLabel": "Médical",
+  "expediteur": "Lionel Puech, médecin",
+  "sujet": "Dans quel état on est",
+  "corps": "Les voyants sont bons. Les anciens, eux, récupèrent moins vite : penses-y.\n\nCondition moyenne : 95 %. À l’infirmerie : Nathan Landry (1 sem.). À ménager : Pacôme Meunier, Florian Le Gall, Emmanuel Desjardins.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "infirmerie",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "medecin": {
+    "id": "staff-career:reference:staff:29:00feb6a52876d52f",
+    "name": "Lionel Puech",
+    "age": 52,
+    "appearanceId": "staff:29:00feb6a52876d52f"
+   },
+   "preparateur": {
+    "id": "staff-career:reference:staff:29:66bfd8c803e218fb",
+    "name": "Éric Puig",
+    "age": 49,
+    "appearanceId": "staff:29:66bfd8c803e218fb"
+   },
+   "condition": 95,
+   "blesses": [
+    {
+     "joueur": "lnr:12929",
+     "nom": "Nathan LANDRY",
+     "poste": "Ailier",
+     "age": 25,
+     "semaines": 1
+    }
+   ],
+   "fragiles": [
+    {
+     "joueur": "lnr:1441",
+     "nom": "Pacôme MEUNIER",
+     "poste": "Troisième ligne",
+     "age": 33,
+     "fragilite": 100
+    },
+    {
+     "joueur": "lnr:2807",
+     "nom": "Florian LE GALL",
+     "poste": "Pilier gauche",
+     "age": 23,
+     "fragilite": 100
+    },
+    {
+     "joueur": "lnr:9158",
+     "nom": "Emmanuel DESJARDINS",
+     "poste": "Demi d’ouverture",
+     "age": 31,
+     "fragilite": 100
+    }
+   ],
+   "anciens": [
+    "lnr:11923",
+    "lnr:8242",
+    "lnr:12405",
+    "lnr:11182",
+    "lnr:1714",
+    "lnr:3123",
+    "lnr:1164",
+    "lnr:1441",
+    "lnr:2079"
+   ],
+   "anciensFiches": [
+    {
+     "joueur": "lnr:11923",
+     "nom": "Zander ERASMUS",
+     "poste": "Troisième ligne",
+     "age": 36
+    },
+    {
+     "joueur": "lnr:8242",
+     "nom": "Léo HAMIDI",
+     "poste": "Deuxième ligne",
+     "age": 36
+    },
+    {
+     "joueur": "lnr:12405",
+     "nom": "Tanguy THIERRY",
+     "poste": "Troisième ligne",
+     "age": 35
+    },
+    {
+     "joueur": "lnr:11182",
+     "nom": "Firmin BRAHIMI",
+     "poste": "Pilier gauche",
+     "age": 34
+    },
+    {
+     "joueur": "lnr:1714",
+     "nom": "Pierre-Alexandre LE BORGNE",
+     "poste": "Deuxième ligne",
+     "age": 34
+    },
+    {
+     "joueur": "lnr:3123",
+     "nom": "Ronan MURPHY",
+     "poste": "Pilier droit",
+     "age": 34
+    }
+   ],
+   "mot": "Les voyants sont bons. Les anciens, eux, récupèrent moins vite : penses-y."
+  }
+ },
+ {
+  "id": "mail-900000008",
+  "type": "arrivee_contrats",
+  "date": "2026-09-01",
+  "categorie": "recrutement",
+  "categorieLabel": "Transferts",
+  "expediteur": "Julien Chauvin, directeur sportif",
+  "sujet": "Le point sur les salaires",
+  "corps": "On a du temps, pas trop. Dis-moi lesquels tu veux garder.\n\nSalaires : 42 830 € par semaine pour 40 joueurs. À trancher en premier : Nathan Landry, Taniela Ravouvou, Melvin Cabrol, Léo Hamidi. À renforcer : les piliers et le talonneur. Libres à regarder : Franco Galván, Rob Barrowcliffe.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Recrutement",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "directeur": {
+    "id": "ds-29",
+    "nom": "Julien Chauvin"
+   },
+   "masse": 42830,
+   "effectif": {
+    "occupees": 40,
+    "max": 46
+   },
+   "fins": {
+    "n": 7,
+    "joueurs": [
+     {
+      "joueur": "lnr:12929",
+      "nom": "Nathan LANDRY",
+      "poste": "Ailier",
+      "age": 25,
+      "salaire": 1080
+     },
+     {
+      "joueur": "lnr:551",
+      "nom": "Taniela RAVOUVOU",
+      "poste": "Demi de mêlée",
+      "age": 26,
+      "salaire": 1290
+     },
+     {
+      "joueur": "lnr:11291",
+      "nom": "Melvin CABROL",
+      "poste": "Demi d’ouverture",
+      "age": 25,
+      "salaire": 910
+     },
+     {
+      "joueur": "lnr:8242",
+      "nom": "Léo HAMIDI",
+      "poste": "Deuxième ligne",
+      "age": 36,
+      "salaire": 800
+     }
+    ]
+   },
+   "salaires": [
+    {
+     "joueur": "lnr:12522",
+     "nom": "Luka CHKHEIDZE",
+     "poste": "Troisième ligne",
+     "age": 29,
+     "salaire": 3570
+    },
+    {
+     "joueur": "lnr:1441",
+     "nom": "Pacôme MEUNIER",
+     "poste": "Troisième ligne",
+     "age": 33,
+     "salaire": 3350
+    },
+    {
+     "joueur": "lnr:11925",
+     "nom": "Ropati SALANOA",
+     "poste": "Deuxième ligne",
+     "age": 29,
+     "salaire": 2910
+    }
+   ],
+   "besoins": [
+    "Piliers",
+    "Talonneur"
+   ],
+   "libres": [
+    {
+     "joueur": "small-1-0-8",
+     "nom": "Franco Galván",
+     "poste": "Pilier gauche",
+     "age": 20
+    },
+    {
+     "joueur": "small-1-2-4",
+     "nom": "Rob Barrowcliffe",
+     "poste": "Pilier droit",
+     "age": 22
+    }
+   ],
+   "mot": "On a du temps, pas trop. Dis-moi lesquels tu veux garder."
+  }
+ },
+ {
+  "id": "mail-900000007",
+  "type": "arrivee_visite",
+  "date": "2026-08-31",
+  "categorie": "moments",
+  "categorieLabel": "Club",
+  "expediteur": "Aurélien Chauvin, intendant",
+  "sujet": "Ta clé et le reste",
+  "corps": "Voilà la maison, du vestiaire à l’infirmerie. Le reste s’apprend en marchant.\n\nStade des Bottiers, Valence : 14 570 places. Installations : niveau 2. À l’infirmerie : 1 joueur. Au centre, ton interlocuteur : Axel Lefort.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "stade": {
+    "nom": "Stade des Bottiers",
+    "places": 14570
+   },
+   "ville": "Valence",
+   "installations": 2,
+   "blesses": 1,
+   "jeunes": 60,
+   "responsableCentre": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:formation:1",
+    "name": "Axel Lefort",
+    "age": 55,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:formation:1"
+   },
+   "guide": {
+    "id": "staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:equipment:1",
+    "name": "Aurélien Chauvin",
+    "age": 41,
+    "appearanceId": "staff-completion:v1:rugby-world-2026-11-09-champ-v5:29:equipment:1"
+   },
+   "changement": null,
+   "mot": "Voilà la maison, du vestiaire à l’infirmerie. Le reste s’apprend en marchant."
+  }
+ },
+ {
+  "id": "mail-900000006",
+  "type": "arrivee_predecesseur",
+  "date": "2026-08-30",
+  "categorie": "moments",
+  "categorieLabel": "Club",
+  "expediteur": "Lettre non signée",
+  "sujet": "Un mot laissé là",
+  "corps": "Pas de signature, pas de rancune. Juste trois choses que j’aurais aimé savoir en arrivant.\n\n— Si tu doutes du groupe, va voir Luka Chkheidze avant les autres. — Chez Dax Adour XV, commence simple. Les vingt premières minutes sont longues. — Ne laisse pas traîner le talonneur : c’est là qu’on souffre en fin de match.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Calendrier",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "auteur": null,
+   "mot": "Pas de signature, pas de rancune. Juste trois choses que j’aurais aimé savoir en arrivant.",
+   "conseils": [
+    {
+     "genre": "joueur",
+     "joueur": "lnr:12522",
+     "nom": "Luka CHKHEIDZE",
+     "poste": "Troisième ligne",
+     "age": 29,
+     "texte": "Si tu doutes du groupe, va voir Luka Chkheidze avant les autres."
+    },
+    {
+     "genre": "match",
+     "club": 26,
+     "nom": "Dax Adour XV",
+     "date": "2026-09-11",
+     "domicile": false,
+     "derby": false,
+     "texte": "Chez Dax Adour XV, commence simple. Les vingt premières minutes sont longues."
+    },
+    {
+     "genre": "ligne",
+     "nom": "Talonneur",
+     "rang": 13,
+     "clubs": 16,
+     "texte": "Ne laisse pas traîner le talonneur : c’est là qu’on souffre en fin de match."
+    }
+   ]
+  }
+ },
+ {
+  "id": "mail-900000005",
+  "type": "arrivee_promesse",
+  "date": "2026-08-30",
+  "categorie": "direction",
+  "categorieLabel": "Conseil",
+  "expediteur": "Tanguy Teulière",
+  "sujet": "Une parole, une seule",
+  "corps": "Un coach se juge à ce qu’il fait de sa première parole. Quelle sera la tienne ?\n\nJe te laisse choisir. On en reparle dans trente jours. Sans réponse d’ici une semaine, on n’en parle plus.",
+  "arret": true,
+  "nature": "action",
+  "classe": "savoir",
+  "importance": 2997,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "classe",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "president": {
+    "id": "pres-29",
+    "nom": "Tanguy Teulière"
+   },
+   "mot": "Un coach se juge à ce qu’il fait de sa première parole. Quelle sera la tienne ?",
+   "jours": 30,
+   "options": [
+    {
+     "id": "ecoute",
+     "titre": "Voir les cadres",
+     "mesure": "Un tête-à-tête avec chacun",
+     "joueurs": [
+      "lnr:1441",
+      "lnr:12522",
+      "lnr:11363"
+     ],
+     "fiches": [
+      {
+       "joueur": "lnr:1441",
+       "nom": "Pacôme MEUNIER",
+       "poste": "Troisième ligne",
+       "age": 33
+      },
+      {
+       "joueur": "lnr:12522",
+       "nom": "Luka CHKHEIDZE",
+       "poste": "Troisième ligne",
+       "age": 29
+      },
+      {
+       "joueur": "lnr:11363",
+       "nom": "Simon ARNAUD",
+       "poste": "Arrière",
+       "age": 26
+      }
+     ],
+     "tenue": "moral +2",
+     "rompue": "−2"
+    },
+    {
+     "id": "jeunes",
+     "titre": "Lancer un jeune",
+     "mesure": "Un joueur du centre sur le terrain",
+     "joueurs": [
+      "youth-29-1-9",
+      "youth-29-1-8",
+      "youth-29-1-14"
+     ],
+     "fiches": [
+      {
+       "joueur": "youth-29-1-9",
+       "nom": "Raphaël Lagarde",
+       "poste": "Centre",
+       "age": 19
+      },
+      {
+       "joueur": "youth-29-1-8",
+       "nom": "Samuel Mounier",
+       "poste": "Centre",
+       "age": 18
+      },
+      {
+       "joueur": "youth-29-1-14",
+       "nom": "Yohan Ramassamy",
+       "poste": "Pilier droit",
+       "age": 19
+      }
+     ],
+     "tenue": "supporters +2",
+     "rompue": "−2"
+    },
+    {
+     "id": "domicile",
+     "titre": "Gagner à la maison",
+     "mesure": "Le prochain match officiel chez nous",
+     "joueurs": [],
+     "fiches": [],
+     "tenue": "confiance +2",
+     "rompue": "−2",
+     "match": {
+      "club": 24,
+      "nom": "Angoulême Charente XV",
+      "date": "2026-09-04"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "mail-900000004",
+  "type": "arrivee_accueil",
+  "date": "2026-08-29",
+  "categorie": "presse",
+  "categorieLabel": "Presse",
+  "expediteur": "Service de presse",
+  "sujet": "L’accueil du public",
+  "corps": "On parle de toi en ville, sans s’emballer. Une belle soirée à domicile changerait tout.\n\nCe qu’ils attendent : gagner à domicile ; finir dans les 12 premiers ; des billets abordables. 6 041 abonnés.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 981,
+  "ecran": "Presse",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "humeur": 58,
+   "attentes": [
+    "Gagner à domicile",
+    "Finir dans les 12 premiers",
+    "Des billets abordables"
+   ],
+   "abonnes": 6041,
+   "reputation": null,
+   "journal": null,
+   "mot": "On parle de toi en ville, sans s’emballer. Une belle soirée à domicile changerait tout."
+  }
+ },
+ {
+  "id": "mail-900000003",
+  "type": "arrivee_vestiaire",
+  "date": "2026-08-29",
+  "categorie": "vestiaire",
+  "categorieLabel": "Vestiaire",
+  "expediteur": "Pacôme Meunier, capitaine",
+  "sujet": "Ce que le groupe attend",
+  "corps": "Si quelque chose coince, viens me voir. Je te dirai les choses comme elles sont.\n\nLes cadres : Pacôme Meunier, Luka Chkheidze, Simon Arnaud, Charles Benaissa, Xan Caillaud. Ceux qui poussent : Peio Collin, Nolan Boulay, Florian Le Gall, Olivier Zimmermann, Corentin Garreau. Moral du groupe : 79 sur 100.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 982,
+  "ecran": "Vestiaire",
+  "joueur": "lnr:1441",
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "capitaine": "lnr:1441",
+   "capitaineFiche": {
+    "joueur": "lnr:1441",
+    "nom": "Pacôme MEUNIER",
+    "poste": "Troisième ligne",
+    "age": 33
+   },
+   "mot": "Si quelque chose coince, viens me voir. Je te dirai les choses comme elles sont.",
+   "cadres": [
+    {
+     "joueur": "lnr:1441",
+     "nom": "Pacôme MEUNIER",
+     "poste": "Troisième ligne",
+     "age": 33,
+     "detail": "33 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:12522",
+     "nom": "Luka CHKHEIDZE",
+     "poste": "Troisième ligne",
+     "age": 29,
+     "detail": "29 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:11363",
+     "nom": "Simon ARNAUD",
+     "poste": "Arrière",
+     "age": 26,
+     "detail": "26 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:1164",
+     "nom": "Charles BENAISSA",
+     "poste": "Centre",
+     "age": 33,
+     "detail": "33 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:1977",
+     "nom": "Xan CAILLAUD",
+     "poste": "Demi de mêlée",
+     "age": 27,
+     "detail": "27 ans",
+     "alerte": false
+    }
+   ],
+   "relais": [
+    {
+     "joueur": "lnr:2402",
+     "nom": "Peio COLLIN",
+     "poste": "Deuxième ligne",
+     "age": 22,
+     "detail": "22 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:11779",
+     "nom": "Nolan BOULAY",
+     "poste": "Centre",
+     "age": 23,
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "lnr:2807",
+     "nom": "Florian LE GALL",
+     "poste": "Pilier gauche",
+     "age": 23,
+     "detail": "23 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:11934",
+     "nom": "Olivier ZIMMERMANN",
+     "poste": "Demi d’ouverture",
+     "age": 21,
+     "detail": "21 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "lnr:1069",
+     "nom": "Corentin GARREAU",
+     "poste": "Demi de mêlée",
+     "age": 22,
+     "detail": "22 ans",
+     "alerte": false
+    }
+   ],
+   "moral": 79,
+   "moralCause": "La saison n’a pas encore parlé : le groupe vit sur sa préparation.",
+   "mecontents": 0,
+   "mecontentsDetail": "Personne ne se plaint",
+   "cadresFin": 0,
+   "cadresFinDetail": "Rien ne presse"
+  }
+ },
+ {
+  "id": "mail-900000002",
+  "type": "arrivee_effectif",
+  "date": "2026-08-27",
+  "categorie": "staff",
+  "categorieLabel": "Staff",
+  "expediteur": "Gabi, ton adjoint",
+  "sujet": "L’équipe, ligne par ligne",
+  "corps": "Notre force : la troisième ligne. Le chantier : les piliers. Un nom à retenir : Simon Arnaud.\n\nNos lignes, comparées aux autres : piliers 14e, talonneur 13e, deuxième ligne 9e, troisième ligne 3e, mêlée 8e, ouverture 8e, centres 11e, trois du fond 9e. Le patron : Simon Arnaud. Le jeune à suivre : Olivier Zimmermann.",
+  "arret": false,
+  "nature": "info",
+  "classe": "savoir",
+  "importance": 1983,
+  "ecran": "Effectif",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "mot": "Notre force : la troisième ligne. Le chantier : les piliers. Un nom à retenir : Simon Arnaud.",
+   "lignes": [
+    {
+     "nom": "Piliers",
+     "rang": 14,
+     "clubs": 16
+    },
+    {
+     "nom": "Talonneur",
+     "rang": 13,
+     "clubs": 16
+    },
+    {
+     "nom": "Deuxième ligne",
+     "rang": 9,
+     "clubs": 16
+    },
+    {
+     "nom": "Troisième ligne",
+     "rang": 3,
+     "clubs": 16
+    },
+    {
+     "nom": "Mêlée",
+     "rang": 8,
+     "clubs": 16
+    },
+    {
+     "nom": "Ouverture",
+     "rang": 8,
+     "clubs": 16
+    },
+    {
+     "nom": "Centres",
+     "rang": 11,
+     "clubs": 16
+    },
+    {
+     "nom": "Trois du fond",
+     "rang": 9,
+     "clubs": 16
+    }
+   ],
+   "xv": [
+    {
+     "numero": 1,
+     "joueur": "lnr:2482",
+     "nom": "Simon BRUNEAU",
+     "poste": "Pilier gauche",
+     "age": 26
+    },
+    {
+     "numero": 2,
+     "joueur": "lnr:8724",
+     "nom": "Maxime PREVOST",
+     "poste": "Talonneur",
+     "age": 30
+    },
+    {
+     "numero": 3,
+     "joueur": "lnr:876",
+     "nom": "Loïc MAURY",
+     "poste": "Pilier droit",
+     "age": 32
+    },
+    {
+     "numero": 4,
+     "joueur": "lnr:2402",
+     "nom": "Peio COLLIN",
+     "poste": "Deuxième ligne",
+     "age": 22
+    },
+    {
+     "numero": 5,
+     "joueur": "lnr:11925",
+     "nom": "Ropati SALANOA",
+     "poste": "Deuxième ligne",
+     "age": 29
+    },
+    {
+     "numero": 6,
+     "joueur": "lnr:1441",
+     "nom": "Pacôme MEUNIER",
+     "poste": "Troisième ligne",
+     "age": 33
+    },
+    {
+     "numero": 7,
+     "joueur": "lnr:2718",
+     "nom": "Gauthier SALAUN",
+     "poste": "Troisième ligne",
+     "age": 27
+    },
+    {
+     "numero": 8,
+     "joueur": "lnr:12522",
+     "nom": "Luka CHKHEIDZE",
+     "poste": "Troisième ligne",
+     "age": 29
+    },
+    {
+     "numero": 9,
+     "joueur": "lnr:1977",
+     "nom": "Xan CAILLAUD",
+     "poste": "Demi de mêlée",
+     "age": 27
+    },
+    {
+     "numero": 10,
+     "joueur": "lnr:11291",
+     "nom": "Melvin CABROL",
+     "poste": "Demi d’ouverture",
+     "age": 25
+    },
+    {
+     "numero": 11,
+     "joueur": "lnr:12929",
+     "nom": "Nathan LANDRY",
+     "poste": "Ailier",
+     "age": 25
+    },
+    {
+     "numero": 12,
+     "joueur": "lnr:1164",
+     "nom": "Charles BENAISSA",
+     "poste": "Centre",
+     "age": 33
+    },
+    {
+     "numero": 13,
+     "joueur": "lnr:2079",
+     "nom": "Sébastien SCHNEIDER",
+     "poste": "Centre",
+     "age": 33
+    },
+    {
+     "numero": 14,
+     "joueur": "lnr:5690",
+     "nom": "Tristan FREMONT",
+     "poste": "Ailier",
+     "age": 26
+    },
+    {
+     "numero": 15,
+     "joueur": "lnr:11363",
+     "nom": "Simon ARNAUD",
+     "poste": "Arrière",
+     "age": 26
+    }
+   ],
+   "noms": [
+    {
+     "titre": "Le patron",
+     "joueur": "lnr:11363",
+     "nom": "Simon ARNAUD",
+     "poste": "Arrière",
+     "age": 26,
+     "detail": "Contrat : juin 2029"
+    },
+    {
+     "titre": "Le jeune à suivre",
+     "joueur": "lnr:11934",
+     "nom": "Olivier ZIMMERMANN",
+     "poste": "Demi d’ouverture",
+     "age": 21,
+     "detail": "Contrat : juin 2028"
+    },
+    {
+     "titre": "À renforcer",
+     "joueur": null,
+     "nom": "Piliers",
+     "poste": null,
+     "age": null,
+     "detail": "14e sur 16. C’est là qu’un renfort change tout."
+    }
+   ]
+  }
+ },
+ {
+  "id": "mail-900000001",
+  "type": "arrivee_club",
+  "date": "2026-08-27",
+  "categorie": "direction",
+  "categorieLabel": "Conseil",
+  "expediteur": "Tanguy Teulière",
+  "sujet": "Bienvenue, coach",
+  "corps": "Le club est en ordre, le groupe attend une voix. À toi de donner le ton.\n\nStade des Bottiers, 14 570 places. 1 titre, le dernier en 2023. Objectif de la saison : les 12 premières places. Mon cap : dans les 8 premiers, en 2029. Pour les transferts, il reste 290 000 €.",
+  "arret": false,
+  "nature": "info",
+  "classe": "savoir",
+  "importance": 1984,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "accroche": "La maison t’attendait",
+   "stade": {
+    "nom": "Stade des Bottiers",
+    "places": 14570
+   },
+   "fonde": 2016,
+   "president": {
+    "id": "pres-29",
+    "nom": "Tanguy Teulière"
+   },
+   "mot": "Le club est en ordre, le groupe attend une voix. À toi de donner le ton.",
+   "rang": null,
+   "clubs": 16,
+   "objectif": {
+    "rang": 12
+   },
+   "cap": {
+    "court": "Dans les 8 premiers",
+    "annee": 2029
+   },
+   "palmares": {
+    "texte": "1 titre",
+    "detail": "Le dernier en 2023"
+   },
+   "supporters": {
+    "abonnes": 6041,
+    "detail": "6 510 attendus par match"
+   },
+   "transferts": 290000,
+   "proprietaire": "Groupe actionnaire",
+   "sante": {
+    "etiquette": "saine",
+    "libelle": "Saine",
+    "caisse": 2287600
+   },
+   "situation": "ordinaire"
+  }
+ }
+]

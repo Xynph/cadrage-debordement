@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+FAIL: import : Copie de sécurité : limite atteinte (8 copies ou 512 Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.
+FAIL: poste : lettre reçue
+FAIL: Un lundi : prise de poste immédiate
+FAIL: « Prendre le poste » : le jour est écrit sur le bouton
+SCRIPT ERROR: Invalid access to property or key 'club' on a base object of type 'Dictionary'.
+not ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+::error file=tests/godot-renvoi-parcours.cjs::Godot : ECHEC (1), durée 1339 s, limite 1500s
+== captures manager renvoyé (lettres du conseil, sans club, nouveau poste ; 720p, 1080p, 1440p) (code 1)
+# ERROR: Parameter "synth" is null.
+# FAIL: import : Copie de sécurité : limite atteinte (8 copies ou 512 Mio). Supprime explicitement une copie dans « Copies de sécurité », puis réessaie.
+# FAIL: poste : lettre reçue
+# FAIL: Un lundi : prise de poste immédiate
+# FAIL: « Prendre le poste » : le jour est écrit sur le bouton
+# SCRIPT ERROR: Invalid access to property or key 'club' on a base object of type 'Dictionary'.
+not ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)

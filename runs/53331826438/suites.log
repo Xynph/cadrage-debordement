@@ -1,0 +1,247 @@
+::group::tests/hommage-retraite.cjs
+TAP version 13
+# Subtest: souvenirs : trois au plus, du plus ancien au plus récent
+ok 1 - souvenirs : trois au plus, du plus ancien au plus récent
+  ---
+  duration_ms: 5.935394
+  type: 'test'
+  ...
+# Subtest: moment : jamais avant la fin de la saison du club, ni pour une retraite qui peut encore changer
+ok 2 - moment : jamais avant la fin de la saison du club, ni pour une retraite qui peut encore changer
+  ---
+  duration_ms: 0.606052
+  type: 'test'
+  ...
+# Subtest: fin de saison du club : matchs, tour en cours et barrages possibles
+ok 3 - fin de saison du club : matchs, tour en cours et barrages possibles
+  ---
+  duration_ms: 1.522201
+  type: 'test'
+  ...
+# Subtest: recrue : seulement une première arrivée sous tes ordres
+ok 4 - recrue : seulement une première arrivée sous tes ordres
+  ---
+  duration_ms: 1.043737
+  type: 'test'
+  ...
+# Subtest: capitaine : désigné par toi, et sur le terrain ; jamais celui que le jeu a déduit
+ok 5 - capitaine : désigné par toi, et sur le terrain ; jamais celui que le jeu a déduit
+  ---
+  duration_ms: 0.387957
+  type: 'test'
+  ...
+# Subtest: record : encore à lui aujourd’hui, avec son total du jour
+ok 6 - record : encore à lui aujourd’hui, avec son total du jour
+  ---
+  duration_ms: 1.101626
+  type: 'test'
+  ...
+# Subtest: un titre, une blessure ou une prolongation : seulement s’ils sont à lui
+ok 7 - un titre, une blessure ou une prolongation : seulement s’ils sont à lui
+  ---
+  duration_ms: 0.608614
+  type: 'test'
+  ...
+# Subtest: plaque : ses vraies années si l’arrivée est connue, sinon celles passées avec toi
+ok 8 - plaque : ses vraies années si l’arrivée est connue, sinon celles passées avec toi
+  ---
+  duration_ms: 0.557487
+  type: 'test'
+  ...
+# Subtest: seuil et nombre : les deux plus forts, la même voix à chaque ouverture
+ok 9 - seuil et nombre : les deux plus forts, la même voix à chaque ouverture
+  ---
+  duration_ms: 0.954016
+  type: 'test'
+  ...
+# Subtest: mots : toutes les voix parlent de tout, aucun trou, rien qui contredise la scène
+ok 10 - mots : toutes les voix parlent de tout, aucun trou, rien qui contredise la scène
+  ---
+  duration_ms: 12.884642
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32.914842
+CD_CPU_PROFILE suite=tests/hommage-retraite.cjs user_s=0.05 system_s=0.01 wall_s=0.06 cpu_pct=108% max_rss_kb=58516
+PASS tests/hommage-retraite.cjs (0 s)
+::endgroup::
+::group::tests/godot-hommage-retraite.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HOMMAGE RETRAITE : 1003 contrôles, 0 échec(s)
+ERROR: Condition "!actions.custom_samplers.has(function->arguments[j].tex_builtin)" is true. Continuing.
+   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)
+   GDScript backtrace (most recent call first):
+       [0] _tissu (res://ui/immersive08/hommage_retraite.gd:415)
+       [1] _dessiner_maillot (res://ui/immersive08/hommage_retraite.gd:334)
+       [2] _batir (res://ui/immersive08/hommage_retraite.gd:263)
+       [3] rendre (res://ui/immersive08/hommage_retraite.gd:228)
+       [4] commencer (res://ui/immersive08/hommage_retraite.gd:120)
+       [5] ouvrir (res://ui/immersive08/hommage_retraite.gd:107)
+       [6] ouvrir (res://ui/immersive08/histoire_adieux.gd:47)
+       [7] controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:94)
+       [8] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:25)
+       [9] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-hommage-retraite.gd:19)
+
+TAP version 13
+# Subtest: Retraite marquante : stade vide, maillot accroché, souvenirs et mot, quatre tailles
+ok 1 - Retraite marquante : stade vide, maillot accroché, souvenirs et mot, quatre tailles
+  ---
+  duration_ms: 67410.823092
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67415.786347
+CD_CPU_PROFILE suite=tests/godot-hommage-retraite.cjs user_s=59.04 system_s=2.70 wall_s=67.52 cpu_pct=91% max_rss_kb=2003552
+PASS tests/godot-hommage-retraite.cjs (67 s)
+::endgroup::
+::group::tests/godot-courrier-adieux.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COURRIER ADIEUX : 24 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+ok 1 - Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+  ---
+  duration_ms: 95501.898489
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95508.610513
+CD_CPU_PROFILE suite=tests/godot-courrier-adieux.cjs user_s=110.75 system_s=4.91 wall_s=95.61 cpu_pct=120% max_rss_kb=2839860
+PASS tests/godot-courrier-adieux.cjs (96 s)
+::endgroup::
+::group::tests/courrier-adieux.cjs
+TAP version 13
+# Subtest: Courrier d’adieux : après le dernier match à domicile, une fois, pour les cadres de la scène
+ok 1 - Courrier d’adieux : après le dernier match à domicile, une fois, pour les cadres de la scène
+  ---
+  duration_ms: 47093.946536
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47099.225822
+CD_CPU_PROFILE suite=tests/courrier-adieux.cjs user_s=57.51 system_s=1.89 wall_s=47.54 cpu_pct=124% max_rss_kb=2668252
+PASS tests/courrier-adieux.cjs (47 s)
+::endgroup::
+::group::tests/legendes-club.cjs
+# saison 2026-27 : 40 joueurs, 1 départs (1 retraites), 0 adieux, Panthéon 8
+TAP version 13
+# Subtest: assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null
+ok 1 - assemblage : Panthéon, XV de légende, adieux, scène, inconnues à null
+  ---
+  duration_ms: 4.137456
+  type: 'test'
+  ...
+# Subtest: XV et Panthéon : un joueur de la carrière n’est une légende qu’à partir de 50 matchs pour le club
+ok 2 - XV et Panthéon : un joueur de la carrière n’est une légende qu’à partir de 50 matchs pour le club
+  ---
+  duration_ms: 1.161414
+  type: 'test'
+  ...
+# Subtest: départ en cours de saison : la période se ferme aussitôt ; un prêt ne la ferme pas
+ok 3 - départ en cours de saison : la période se ferme aussitôt ; un prêt ne la ferme pas
+  ---
+  duration_ms: 0.441219
+  type: 'test'
+  ...
+# Subtest: arrivée inconnue : jamais de période « -2029 »
+ok 4 - arrivée inconnue : jamais de période « -2029 »
+  ---
+  duration_ms: 0.221166
+  type: 'test'
+  ...
+# Subtest: scène d’adieux : cadre non aligné au dernier match, pas de « 0′ »
+ok 5 - scène d’adieux : cadre non aligné au dernier match, pas de « 0′ »
+  ---
+  duration_ms: 0.242793
+  type: 'test'
+  ...
+# Subtest: « Les cadres » : les deux joueurs de l’effectif qui ont le plus de matchs pour le club
+ok 6 - « Les cadres » : les deux joueurs de l’effectif qui ont le plus de matchs pour le club
+  ---
+  duration_ms: 0.172944
+  type: 'test'
+  ...
+# Subtest: records-historiques.json : légendes lisibles par l’écran
+ok 7 - records-historiques.json : légendes lisibles par l’écran
+  ---
+  duration_ms: 7.513519
+  type: 'test'
+  ...
+# Subtest: Monde : fin de saison, scène d’adieux, passage de saison gardé ; rien d’inventé
+ok 8 - Monde : fin de saison, scène d’adieux, passage de saison gardé ; rien d’inventé
+  ---
+  duration_ms: 93566.192625
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93595.87936
+CD_CPU_PROFILE suite=tests/legendes-club.cjs user_s=112.26 system_s=4.38 wall_s=93.74 cpu_pct=124% max_rss_kb=2991496
+PASS tests/legendes-club.cjs (94 s)
+::endgroup::
+::group::tests/godot-club-legendes.cjs
+TAP version 13
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB LEGENDES {"captures":0,"checks":1666,"failures":[]}
+CLUB LEGENDES : 1666 contrôles, 0 échec(s)
+Preuves légendes : /tmp/tmp.PjKtCaLJF2/suite.Kdod1S/rl27-legui-club-legendes-b1jx2r
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLUB LEGENDES {"captures":0,"checks":10080,"failures":[]}
+CLUB LEGENDES : 10080 contrôles, 0 échec(s)
+Preuves légendes : /tmp/tmp.PjKtCaLJF2/suite.Kdod1S/rl27-legui-club-legendes-O82JUN
+# Subtest: Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un cadre qui part, trois résolutions
+ok 1 - Club › Histoire › Légendes : XV, Panthéon, adieux et scène d’un cadre qui part, trois résolutions
+  ---
+  duration_ms: 176599.296557
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176603.145746
+CD_CPU_PROFILE suite=tests/godot-club-legendes.cjs user_s=321.59 system_s=15.38 wall_s=176.63 cpu_pct=190% max_rss_kb=2989388
+PASS tests/godot-club-legendes.cjs (177 s)
+::endgroup::

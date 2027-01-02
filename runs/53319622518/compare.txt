@@ -1,0 +1,98 @@
+empreintes 49b9229813113cc9/16255961 49b9229813113cc9/16255961 49b9229813113cc9/16255961 49b9229813113cc9/16255961
+DIFFERENT 0 ["2026-07-13","2026-07-14",323810,"2026-07-13","2026-07-14",323805]
+2026-07-13 2026-07-14 message jour ordinaire avant 1339/1307 après 1104/1059 flush 0 0 interclubMarket:occasions clubSupport:preseason managerCareer:occasions regenScouting:occasions rechercheCiblee:preseason
+DIFFERENT 1 ["2026-07-14","2026-07-15",7870472,"2026-07-14","2026-07-15",7870553]
+2026-07-14 2026-07-15 info jour ordinaire avant 2379/2279 après 1970/1721 flush 0 0 interclubMarket:economy+clubs~others press:clubs~others+clubs~sante clubSupport:preseason+economy+clubs~others+clubs~sante managerCareer:clubs~others+clubs~sante+economy+aiRoster coachNotebook:clubs~others+clubs~sante+economy+aiRoster staffCareer:clubs~others+
+DIFFERENT 2 ["2026-07-15","2026-07-17",8088437,"2026-07-15","2026-07-17",8088520]
+2026-07-15 2026-07-17 a_noter plusieurs jours avant 2213/2360 après 1880/1711 flush 0 0 interclubMarket:economy+clubs~others+market press:clubs~others+clubs~sante clubSupport:preseason+reprise+economy+clubs~others+clubs~sante+manager~.inbox managerCareer:clubs~others+clubs~sante+market+economy+aiRoster coachNotebook:clubs~others+clubs~sante+marke
+DIFFERENT 3 ["2026-07-17","2026-07-25",9053544,"2026-07-17","2026-07-25",9053507]
+2026-07-17 2026-07-25 match veille → match avant 3500/3178 après 2610/2335 flush 984 995 interclubMarket:economy+clubs~others+clubs~roster+market+clubs~p:dev~keys staffMentoring:clubs~roster+clubs~p:dev~keys press:clubs~others+clubs~sante+clubs~roster+clubs~p:condition+clubs~p:dev~keys+clubs~p:dev.xp clubSupport:preseason+clubs~roster+clubs~p:phys
+DIFFERENT 4 ["2026-07-26","2026-08-08",8970432,"2026-07-26","2026-08-08",8970392]
+2026-07-26 2026-08-08 match veille → match avant 2976/3208 après 2535/2492 flush 958 948 interclubMarket:economy+clubs~others+development+market staffMentoring:development press:clubs~others+clubs~sante+clubs~p:condition+clubs~p:dev.xp+clubs~p:physicalLoad+morale clubSupport:preseason+reprise+clubs~p:physicalLoad+clubs~p:condition+economy+clubs~ot
+DIFFERENT 5 ["2026-08-09","2026-08-10",1385518,"2026-08-09","2026-08-10",1385588]
+2026-08-09 2026-08-10 rendez_vous clôture de semaine avant 1565/1551 après 1298/1287 flush 939 922 interclubMarket:clubs~others+clubs~roster+development staffMentoring:clubs~roster+development+clubs~p:injury press:clubs~others+clubs~sante+clubs~roster+clubs~p:condition+clubs~p:injury+clubs~p:dev.xp+clubs~p:physicalLoad+clubs~p:injuryOrigin clubSupport:prese
+DIFFERENT 6 ["2026-08-10","2026-08-15",369298,"2026-08-10","2026-08-15",369151]
+2026-08-10 2026-08-15 match veille → match avant 1627/1607 après 631/651 flush 0 0 clubSupport:preseason rechercheCiblee:preseason
+DIFFERENT 7 ["2026-08-16","2026-08-17",1422282,"2026-08-16","2026-08-17",1422352]
+2026-08-16 2026-08-17 dilemme clôture de semaine avant 1726/1660 après 1309/1436 flush 986 1123 interclubMarket:clubs~others+clubs~roster+development staffMentoring:clubs~roster+development+clubs~p:injury press:clubs~others+clubs~sante+clubs~roster+clubs~p:condition+clubs~p:injury+clubs~p:dev.xp+clubs~p:physicalLoad+clubs~p:injuryOrigin+clubs~p:medicalV6
+DIFFERENT 8 ["2026-08-17","2026-08-18",1099510,"2026-08-17","2026-08-18",1099412]
+2026-08-17 2026-08-18 info jour ordinaire avant 1466/1568 après 584/765 flush 0 0 press:clubs~p:condition clubSupport:recupSemaine+clubs~p:condition+worldMode~.day regenScouting:clubs~p:condition youthDevelopment:clubs~p:condition rechercheCiblee:worldMode~.day
+DIFFERENT 9 ["2026-08-18","2026-08-19",984415,"2026-08-18","2026-08-19",984306]
+2026-08-18 2026-08-19 message jour ordinaire avant 1492/1485 après 553/555 flush 0 0 press:clubs~p:condition clubSupport:recupSemaine+clubs~p:condition+worldMode~.day regenScouting:clubs~p:condition youthDevelopment:clubs~p:condition rechercheCiblee:worldMode~.day
+DIFFERENT 10 ["2026-08-19","2026-08-20",2071303,"2026-08-19","2026-08-20",2071201]
+2026-08-19 2026-08-20 message jour ordinaire avant 1464/1575 après 1271/1258 flush 0 0 staffEmployment:clubs~own interclubMarket:clubs~own+clubs~roster staffMentoring:clubs~roster+clubs~p:injury press:clubs~sante+clubs~own+clubs~roster+clubs~p:condition+clubs~p:injury+clubs~p:satisfaction+clubs~p:commotion+clubs~p:injuryOrigin+clubs~p:injuryType
+DIFFERENT 11 ["2026-08-20","2026-08-21",992416,"2026-08-20","2026-08-21",992313]
+2026-08-20 2026-08-21 message jour ordinaire avant 1370/1390 après 533/637 flush 0 0 press:clubs~p:condition clubSupport:recupSemaine+clubs~p:condition+worldMode~.day regenScouting:clubs~p:condition youthDevelopment:clubs~p:condition rechercheCiblee:worldMode~.day+jokerMedical
+DIFFERENT 12 ["2026-08-21","2026-08-24",12211606,"2026-08-21","2026-08-24",12211703]
+2026-08-21 2026-08-24 message clôture de semaine avant 4887/5036 après 4461/4180 flush 1209 1162 staffEmployment:worldMode~.week+clubs~own interclubMarket:economy+worldMode~.week+clubBudget+clubs~others+clubs~own+calendrierMutations+clubs~roster+a2r+development+matchNotes+market+clubs~p:skills+clubs~p:dev~keys+round staffMentoring:worldMode~.week+clubs~ro
+DIFFERENT 13 ["2026-08-24","2026-08-25",1186784,"2026-08-24","2026-08-25",1186679]
+2026-08-24 2026-08-25 message jour ordinaire avant 1739/1782 après 692/744 flush 0 0 press:clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day regenScouting:clubs~p:condition youthDevelopment:clubs~p:condition rechercheCiblee:worldMode~.day
+DIFFERENT 14 ["2026-08-25","2026-08-26",411742,"2026-08-25","2026-08-26",411627]
+2026-08-25 2026-08-26 message jour ordinaire avant 1589/1643 après 830/805 flush 0 0 press:clubs~sante clubWorld:clubMail clubSupport:worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante rechercheCiblee:worldMode~.day+clubs~sante
+DIFFERENT 15 ["2026-08-26","2026-08-27",1248674,"2026-08-26","2026-08-27",1248559]
+2026-08-26 2026-08-27 a_noter jour ordinaire avant 1564/1630 après 834/904 flush 0 0 press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+reprise+worldMode~.day+clubs~sante+manager~.inbox managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+clubs~p:co
+DIFFERENT 16 ["2026-08-27","2026-08-28",6920957,"2026-08-27","2026-08-28",6920951]
+2026-08-27 2026-08-28 match veille → match avant 2555/2504 après 2246/2069 flush 0 0 interclubMarket:economy+clubs~others+development+market+clubs~p:skills staffMentoring:trained+development+clubs~p:injury press:clubs~others+clubs~sante+clubs~p:injury+clubs~p:skills+clubs~p:attributesV2+clubs~p:dev.xp+clubs~p:dev.etale+clubs~p:rh+clubs~p:physi
+DIFFERENT 17 ["2026-08-28","2026-08-29",434058,"2026-08-28","2026-08-29",433922]
+2026-08-28 2026-08-29 info jour ordinaire avant 1317/1428 après 646/666 flush 0 0 press:clubs~sante clubWorld:clubMail managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante rechercheCiblee:worldMode~.day+clubs~sante
+DIFFERENT 18 ["2026-08-29","2026-08-31",15190563,"2026-08-29","2026-08-31",15190651]
+2026-08-29 2026-08-31 rendez_vous clôture de semaine avant 4109/4201 après 3518/3666 flush 1229 1203 staffEmployment:worldMode~.week+live+clubs~own interclubMarket:economy+worldMode~.week+clubBudget+clubs~others+clubs~own+calendrierMutations+live+matchNotes+clubs~roster staffMentoring:live+worldMode~.week+clubs~roster+development+clubs~p:injury performanceAna
+DIFFERENT 19 ["2026-08-31","2026-08-31",5010,"2026-08-31","2026-08-31",5009]
+2026-08-31 2026-08-31 info même jour avant 300/312 après 292/288 flush 0 0 
+DIFFERENT 20 ["2026-08-31","2026-09-01",1385828,"2026-08-31","2026-09-01",1385711]
+2026-08-31 2026-09-01 message jour ordinaire avant 1781/1764 après 864/896 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 21 ["2026-09-01","2026-09-02",1273197,"2026-09-01","2026-09-02",1273082]
+2026-09-01 2026-09-02 info jour ordinaire avant 1739/1823 après 1068/1003 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 22 ["2026-09-02","2026-09-03",1401624,"2026-09-02","2026-09-03",1401512]
+2026-09-02 2026-09-03 info jour ordinaire avant 1678/1757 après 926/892 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 23 ["2026-09-03","2026-09-04",7031687,"2026-09-03","2026-09-04",7031700]
+2026-09-03 2026-09-04 match veille → match avant 2396/2467 après 2117/2153 flush 0 0 interclubMarket:economy+clubs~others+clubs~roster+development+market+clubs~p:skills staffMentoring:trained+clubs~roster+development+clubs~p:injury performanceAnalysis:clubs~others+clubs~sante press:clubs~others+clubs~sante+clubs~roster+clubs~p:condition+clubs~
+DIFFERENT 24 ["2026-09-04","2026-09-05",502346,"2026-09-04","2026-09-05",502213]
+2026-09-04 2026-09-05 info jour ordinaire avant 1366/1442 après 682/713 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:satisfaction+morale clubWorld:clubMail clubSupport:morale managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+clubs~p:satisfaction youthDevelopment:club
+DIFFERENT 25 ["2026-09-05","2026-09-07",15324471,"2026-09-05","2026-09-07",15324572]
+2026-09-05 2026-09-07 message clôture de semaine avant 4945/5272 après 4217/4424 flush 1192 1367 staffEmployment:worldMode~.week+live+clubs~own interclubMarket:economy+worldMode~.week+clubBudget+clubs~others+clubs~own+calendrierMutations+live+matchNotes+clubs~roster+national~.career.callups staffMentoring:live+worldMode~.week+clubs~roster+development perf
+DIFFERENT 26 ["2026-09-07","2026-09-08",1440940,"2026-09-07","2026-09-08",1440821]
+2026-09-07 2026-09-08 message jour ordinaire avant 1965/2012 après 1088/1156 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 27 ["2026-09-08","2026-09-09",1442453,"2026-09-08","2026-09-09",1442338]
+2026-09-08 2026-09-09 message jour ordinaire avant 1857/1946 après 1074/971 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 28 ["2026-09-09","2026-09-10",1318899,"2026-09-09","2026-09-10",1318787]
+2026-09-09 2026-09-10 info jour ordinaire avant 1968/1830 après 1021/965 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 29 ["2026-09-10","2026-09-11",7139653,"2026-09-10","2026-09-11",7139661]
+2026-09-10 2026-09-11 match veille → match avant 2444/2690 après 2275/2210 flush 0 0 interclubMarket:economy+clubs~others+development+market+clubs~p:skills staffMentoring:trained+development+clubs~p:injury performanceAnalysis:clubs~others+clubs~sante press:clubs~others+clubs~sante+clubs~p:condition+clubs~p:injury+clubs~p:skills+clubs~p:attribu
+DIFFERENT 30 ["2026-09-11","2026-09-12",468516,"2026-09-11","2026-09-12",468394]
+2026-09-11 2026-09-12 info jour ordinaire avant 1532/1580 après 753/799 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante clubWorld:clubMail managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante rechercheCiblee:worldMode~.day+clubs~sante
+DIFFERENT 31 ["2026-09-12","2026-09-14",15445330,"2026-09-12","2026-09-14",15445433]
+2026-09-12 2026-09-14 rendez_vous clôture de semaine avant 5091/5297 après 4517/4618 flush 1307 1339 staffEmployment:worldMode~.week+live+clubs~own interclubMarket:economy+worldMode~.week+clubBudget+clubs~others+clubs~own+calendrierMutations+live+matchNotes+clubs~roster+national~.career.callups staffMentoring:live+worldMode~.week+clubs~roster+development+club
+DIFFERENT 32 ["2026-09-14","2026-09-15",1470481,"2026-09-14","2026-09-15",1470364]
+2026-09-14 2026-09-15 message jour ordinaire avant 2075/2110 après 1070/1145 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 33 ["2026-09-15","2026-09-16",1360378,"2026-09-15","2026-09-16",1360264]
+2026-09-15 2026-09-16 rendez_vous jour ordinaire avant 2028/2043 après 1065/1129 flush 0 0 staffMentoring:clubs~p:injury performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition+clubs~p:injury+pressInvitations clubWorld:clubMail clubSupport:clubs~p:injury+recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~p:inju
+DIFFERENT 34 ["2026-09-16","2026-09-17",1352028,"2026-09-16","2026-09-17",1351918]
+2026-09-16 2026-09-17 info jour ordinaire avant 1894/1907 après 1153/1095 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 35 ["2026-09-17","2026-09-18",7164491,"2026-09-17","2026-09-18",7164505]
+2026-09-17 2026-09-18 match veille → match avant 2610/2884 après 2231/2441 flush 0 0 interclubMarket:economy+clubs~others+clubs~roster+development+market+clubs~p:skills staffMentoring:trained+clubs~roster+development+clubs~p:injury performanceAnalysis:clubs~others+clubs~sante press:clubs~others+clubs~sante+clubs~roster+clubs~p:condition+clubs~
+DIFFERENT 36 ["2026-09-18","2026-09-19",1043265,"2026-09-18","2026-09-19",1043161]
+2026-09-18 2026-09-19 info jour ordinaire avant 1437/1660 après 1211/1233 flush 0 0 staffEmployment:clubs~own interclubMarket:clubs~own performanceAnalysis:clubs~sante press:clubs~sante+clubs~own+pressRelations clubWorld:clubMail clubSupport:worldMode~.day managerCareer:clubs~sante+clubs~own coachNotebook:clubs~sante staffCareer:clubs~sante+c
+DIFFERENT 37 ["2026-09-19","2026-09-21",15555427,"2026-09-19","2026-09-21",15555547]
+2026-09-19 2026-09-21 rendez_vous clôture de semaine avant 4449/5004 après 3749/4018 flush 1267 1274 staffEmployment:worldMode~.week+live+clubs~own interclubMarket:economy+worldMode~.week+clubBudget+clubs~others+clubs~own+calendrierMutations+live+matchNotes+clubs~roster staffMentoring:live+worldMode~.week+clubs~roster+development+clubs~p:injury performanceAna
+DIFFERENT 38 ["2026-09-21","2026-09-21",5007,"2026-09-21","2026-09-21",5006]
+2026-09-21 2026-09-21 info même jour avant 341/394 après 332/339 flush 0 0 
+DIFFERENT 39 ["2026-09-21","2026-09-22",1503193,"2026-09-21","2026-09-22",1503078]
+2026-09-21 2026-09-22 message jour ordinaire avant 1826/1903 après 975/1078 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 40 ["2026-09-22","2026-09-23",1549254,"2026-09-22","2026-09-23",1549153]
+2026-09-22 2026-09-23 info jour ordinaire avant 1840/2019 après 1534/1627 flush 0 0 interclubMarket:clubs~roster staffMentoring:clubs~roster+clubs~p:injury performanceAnalysis:clubs~sante press:clubs~sante+clubs~roster+clubs~p:condition+clubs~p:injury+clubs~p:injuryOrigin+clubs~p:injuryType+clubs~p:injuryDate+clubs~p:injuryCause+clubs~p:commo
+DIFFERENT 41 ["2026-09-23","2026-09-24",1378000,"2026-09-23","2026-09-24",1377888]
+2026-09-23 2026-09-24 info jour ordinaire avant 1933/1896 après 1066/1126 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante+clubs~p:condition clubWorld:clubMail clubSupport:recupSemaine+clubs~p:condition+worldMode~.day+clubs~sante managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante+c
+DIFFERENT 42 ["2026-09-24","2026-09-25",7364500,"2026-09-24","2026-09-25",7364510]
+2026-09-24 2026-09-25 match veille → match avant 2727/2726 après 2206/2417 flush 0 0 interclubMarket:economy+clubs~others+clubs~roster+development+market+clubs~p:skills staffMentoring:trained+clubs~roster+development+clubs~p:injury performanceAnalysis:clubs~others+clubs~sante press:clubs~others+clubs~sante+clubs~roster+clubs~p:condition+clubs~
+DIFFERENT 43 ["2026-09-25","2026-09-26",510117,"2026-09-25","2026-09-26",509986]
+2026-09-25 2026-09-26 info jour ordinaire avant 1503/1639 après 983/874 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante clubWorld:clubMail managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante rechercheCiblee:worldMode~.day+clubs~sante
+DIFFERENT 44 ["2026-09-26","2026-09-27",456608,"2026-09-26","2026-09-27",456478]
+2026-09-26 2026-09-27 info jour ordinaire avant 1441/1662 après 852/774 flush 0 0 performanceAnalysis:clubs~sante press:clubs~sante clubWorld:clubMail managerCareer:clubs~sante coachNotebook:clubs~sante staffCareer:clubs~sante regenScouting:clubs~sante rechercheCiblee:worldMode~.day+clubs~sante
+DIFFERENT 45 ["2026-09-27","2026-09-28",15747590,"2026-09-27","2026-09-28",15747684]
+2026-09-27 2026-09-28 conversation clôture de semaine avant 5306/5282 après 4542/4803 flush 1409 1316 staffEmployment:worldMode~.week+live+clubs~own interclubMarket:economy+worldMode~.week+clubBudget+clubs~others+clubs~own+calendrierMutations+live+matchNotes+clubs~roster+market staffMentoring:live+worldMode~.week+clubs~roster+development+clubs~p:injury perform
+BILAN jour ordinaire 27 avant 1678 après 965 -42 % max 2279 1721
+BILAN plusieurs jours 1 avant 2213 après 1711 -23 % max 2213 1711
+BILAN veille → match 8 avant 2610 après 2210 -15 % max 3178 2492
+BILAN clôture de semaine 8 avant 4887 après 4180 -14 % max 5282 4542
+BILAN même jour 2 avant 341 après 332 -3 % max 341 332

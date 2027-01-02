@@ -1,0 +1,121 @@
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 52306.026042
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 17772.17259
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+not ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 11728.606968
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jeunes-avant-renforts.cjs:69:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    à la place du jeune nommé
+    + actual - expected
+    
+      [
+    +   undefined,
+    +   undefined
+    -   'youth-29-1-60025',
+    -   'Bruno Faure'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'youth-29-1-60025'
+    1: 'Bruno Faure'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/jeunes-avant-renforts.cjs:90:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 4 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 19951.853526
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 5 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 30755.940868
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132522.709192
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=152.15 system_s=9.51 wall_s=133.36 cpu_pct=121% max_rss_kb=3307120
+::error file=tests/jeunes-avant-renforts.cjs::Godot : ECHEC (1), durée 133 s, limite 900s
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+not ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 86990.525314
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-jeunes-feuille.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    JEUNES_FEUILLE 32 controles, 5 echecs
+    FAIL: seuls : Bruno Faure à sa place n° 22
+    FAIL: seuls : Samuel Mounier à sa place n° 23
+    FAIL: mieux : Bruno Faure à sa place n° 22
+    FAIL: mieux : le renfort dit qui il remplace (En second choix, payés jusqu’à la fin de la saison :
+    n° 22 · Manasa Vosailagi, 1 000 € /sem. · nettement meilleur que notre jeune)
+    FAIL: mieux : Samuel Mounier à sa place n° 23
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-jeunes-feuille.cjs:52:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87026.92352
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=97.26 system_s=8.71 wall_s=87.50 cpu_pct=121% max_rss_kb=2853540
+::error file=tests/godot-jeunes-feuille.cjs::Godot : ECHEC (1), durée 88 s, limite 900s
+::endgroup::

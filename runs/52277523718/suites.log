@@ -1,0 +1,348 @@
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":122,"failures":[]}
+Captures : /tmp/tmp.gAhMUNacLo/suite.Pv3Cfi/rl27-calendrier-captures-98qtAs
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 129844.759887
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129852.762833
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=139.64 system_s=13.31 wall_s=130.60 cpu_pct=117% max_rss_kb=2847184
+PASS tests/godot-calendrier-mutations.cjs (130 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 34012.450405
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34019.481059
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=40.52 system_s=2.59 wall_s=34.05 cpu_pct=126% max_rss_kb=1642928
+PASS tests/godot-composition-designations.cjs (34 s)
+::endgroup::
+::group::tests/godot-entre-clubs-accord.cjs
+TAP version 13
+# Subtest: Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+ok 1 - Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+  ---
+  duration_ms: 51542.202606
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51549.303129
+CD_CPU_PROFILE suite=tests/godot-entre-clubs-accord.cjs user_s=63.63 system_s=2.67 wall_s=51.58 cpu_pct=128% max_rss_kb=1799148
+PASS tests/godot-entre-clubs-accord.cjs (52 s)
+::endgroup::
+::group::tests/godot-management-reading-links.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MANAGEMENT READING LINKS : 43 contrôles ; 0 échec(s)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+Preuves liens de gestion : /tmp/tmp.gAhMUNacLo/suite.YNzaXr/rg27-management-reading-2E6Aqv
+CD_CPU_PROFILE suite=tests/godot-management-reading-links.cjs user_s=0.88 system_s=0.08 wall_s=1.31 cpu_pct=73% max_rss_kb=158260
+PASS tests/godot-management-reading-links.cjs (1 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.gAhMUNacLo/suite.li17Cp/rl27-nego-donnant-captures-HOTn0w
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 65776.019051
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65782.436374
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=71.91 system_s=4.39 wall_s=66.34 cpu_pct=115% max_rss_kb=2351904
+PASS tests/godot-nego-donnant.cjs (67 s)
+::endgroup::
+::group::tests/godot-planificateur-juillet.cjs
+PLANIFICATEUR JUILLET : 1487 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+ok 1 - Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+  ---
+  duration_ms: 66736.230083
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66742.612244
+CD_CPU_PROFILE suite=tests/godot-planificateur-juillet.cjs user_s=75.70 system_s=4.85 wall_s=67.30 cpu_pct=119% max_rss_kb=2353504
+PASS tests/godot-planificateur-juillet.cjs (67 s)
+::endgroup::
+::group::tests/godot-prolongation-attente.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATION ATTENTE MOTEUR · snapshot
+PROLONGATION ATTENTE MOTEUR · new_career
+PROLONGATION ATTENTE MOTEUR · set_delegation
+PROLONGATION ATTENTE MOTEUR · extend_contract
+PROLONGATION_ATTENTE : 0 échec(s)
+Journal Godot : /tmp/tmp.gAhMUNacLo/suite.hIvntG/cd-prolongation-attente-fcR9cs/godot.log
+TAP version 13
+# Subtest: Effectif : prolongation utilisable après la réponse de délégation
+ok 1 - Effectif : prolongation utilisable après la réponse de délégation
+  ---
+  duration_ms: 42489.2242
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42496.410363
+CD_CPU_PROFILE suite=tests/godot-prolongation-attente.cjs user_s=52.59 system_s=2.76 wall_s=42.53 cpu_pct=130% max_rss_kb=1708644
+PASS tests/godot-prolongation-attente.cjs (43 s)
+::endgroup::
+::group::tests/godot-nuit10-gestion.cjs
+1920x1080 · NUIT10_GESTION {"checks":94,"failures":[]}
+1280x720 · NUIT10_GESTION {"checks":94,"failures":[]}
+TAP version 13
+# Subtest: Gestion : sept gênes d’affichage corrigées
+ok 1 - Gestion : sept gênes d’affichage corrigées
+  ---
+  duration_ms: 94659.528614
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94665.852296
+CD_CPU_PROFILE suite=tests/godot-nuit10-gestion.cjs user_s=105.34 system_s=5.88 wall_s=95.20 cpu_pct=116% max_rss_kb=2777232
+PASS tests/godot-nuit10-gestion.cjs (95 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 144549.161936
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144557.540654
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=164.59 system_s=11.48 wall_s=145.11 cpu_pct=121% max_rss_kb=2948824
+PASS tests/godot-transfert-bilan.cjs (145 s)
+::endgroup::
+::group::tests/godot-planificateur.cjs
+PLANIFICATEUR 179 controles, 0 echec
+TAP version 13
+# Subtest: Planificateur d’effectif (carrière Monde)
+ok 1 - Planificateur d’effectif (carrière Monde)
+  ---
+  duration_ms: 73060.981111
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73067.103998
+CD_CPU_PROFILE suite=tests/godot-planificateur.cjs user_s=73.87 system_s=4.13 wall_s=73.62 cpu_pct=105% max_rss_kb=1856252
+PASS tests/godot-planificateur.cjs (74 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Verdict 0 pour { "weeklyIncome": 10, "weeklyCosts": 4, "baseForecast": 5 }
+ÉCHECS : 1 / 383
+
+Preuves Finances : /tmp/tmp.gAhMUNacLo/suite.MmmE9j/cd-finances-ecran-NAcGwv
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Verdict 0 pour { "weeklyIncome": 10, "weeklyCosts": 4, "baseForecast": 5 }
+ÉCHECS : 1 / 383
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-finances-ecran.cjs:19:43)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=125.28 system_s=6.86 wall_s=147.87 cpu_pct=89% max_rss_kb=2753660
+::error file=tests/godot-finances-ecran.cjs::Godot : ECHEC (1), durée 147 s, limite 900s
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 100954.147544
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100961.361115
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=115.08 system_s=5.21 wall_s=100.99 cpu_pct=119% max_rss_kb=1864652
+PASS tests/godot-recrutement-da.cjs (101 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.gAhMUNacLo/suite.OeG7YP/cd-libelles-fin-QAwguV
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=216.51 system_s=19.10 wall_s=216.02 cpu_pct=109% max_rss_kb=3170828
+PASS tests/godot-libelles-financiers.cjs (217 s)
+::endgroup::
+::group::tests/godot-sante-financiere.cjs
+Santé financière (Godot) : {"clubs":16,"controles":28,"failures":[]} · moteur : [[22,"saine","entreprise",3],[19,"saine","entreprise",3],[29,"saine","entreprise",3],[15,"saine","association",3],[16,"saine","entreprise",3],[21,"correcte","mecene",3],[26,"correcte","mecene",3],[25,"correcte","association",3],[27,"correcte","entreprise",3],[23,"correcte","entreprise",3],[17,"correcte","entreprise",3],[28,"correcte","association",3],[20,"correcte","mecene",3],[24,"correcte","association",3],[14,"correcte","mecene",3],[18,"correcte","mecene",3]]
+Captures : /tmp/tmp.gAhMUNacLo/suite.Q370at/rl27-sante-captures-McGmy8
+TAP version 13
+# Subtest: Santé financière : classement financier et fiche club dans le vrai jeu
+ok 1 - Santé financière : classement financier et fiche club dans le vrai jeu
+  ---
+  duration_ms: 42670.2006
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42677.167761
+CD_CPU_PROFILE suite=tests/godot-sante-financiere.cjs user_s=48.45 system_s=3.24 wall_s=43.23 cpu_pct=119% max_rss_kb=2145592
+PASS tests/godot-sante-financiere.cjs (43 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2956300.0 caisse=2300000.0
+PREVISION après signature : saison fin=3371800.0 caisse=2420000.0
+Captures : /tmp/tmp.gAhMUNacLo/suite.twI99H/rl27-bureau-financier-captures-PaHI1o
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 56100.022928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56106.096167
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=59.09 system_s=3.49 wall_s=56.65 cpu_pct=110% max_rss_kb=2107388
+PASS tests/godot-strategie-finances.cjs (56 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.gAhMUNacLo/suite.glQ7co/rl27-budget-captures-QanjRq
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 48454.0045
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48460.090246
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=54.85 system_s=3.91 wall_s=49.01 cpu_pct=119% max_rss_kb=2181188
+PASS tests/godot-budget-transferts.cjs (49 s)
+::endgroup::

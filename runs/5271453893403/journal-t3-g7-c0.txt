@@ -1,0 +1,20 @@
+g7 c0 s5 sem. 5, 262 s
+g7 c0 s5 sem. 10, 525 s
+g7 c0 s5 sem. 15, 809 s
+g7 c0 s5 sem. 20, 1115 s
+g7 c0 s5 sem. 25, 1440 s
+g7 c0 s5 sem. 30, 1786 s
+g7 c0 s5 sem. 35, 2139 s
+g7 c0 s5 sem. 40, 2461 s
+g7 c0 s5 sem. 45, 2775 s
+graine 7 club 0 saison 5 : 49 min, confiance 63, renvois 0
+g7 c0 s6 sem. 5, 3314 s
+g7 c0 s6 sem. 10, 3660 s
+g7 c0 s6 sem. 15, 4028 s
+g7 c0 s6 sem. 20, 4364 s
+g7 c0 s6 sem. 25, 4763 s
+g7 c0 s6 sem. 30, 5130 s
+g7 c0 s6 sem. 35, 5471 s
+g7 c0 s6 sem. 40, 5837 s
+g7 c0 s6 sem. 45, 6134 s
+graine 7 club 0 saison 6 : 105 min, confiance 47, renvois 0

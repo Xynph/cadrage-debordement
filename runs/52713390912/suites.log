@@ -1,0 +1,183 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 115150.801229
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115155.25718
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=101.89 system_s=2.25 wall_s=115.18 cpu_pct=90% max_rss_kb=1418332
+PASS tests/godot-plancher-tous-ecrans-720.cjs (115 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 97204.094062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97209.600875
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=112.66 system_s=5.12 wall_s=97.23 cpu_pct=121% max_rss_kb=2009684
+PASS tests/godot-recrutement-da.cjs (97 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 51183.789045
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51197.205823
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=62.54 system_s=4.77 wall_s=51.86 cpu_pct=129% max_rss_kb=3278244
+PASS tests/effets-simules-rejeu-main.cjs (52 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 54693.307641
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54699.050589
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=68.40 system_s=3.41 wall_s=55.38 cpu_pct=129% max_rss_kb=2964100
+PASS tests/reprise-base-dettes-monde.cjs (55 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 43526.090402
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43531.70109
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=52.85 system_s=2.67 wall_s=44.19 cpu_pct=125% max_rss_kb=2767564
+PASS tests/banc-ancienne-carriere-calendrier.cjs (45 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 23110.678011
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 33380.389016
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56501.608845
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=70.09 system_s=3.57 wall_s=57.20 cpu_pct=128% max_rss_kb=3274788
+PASS tests/rejeu-ancien-journal-juillet.cjs (57 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 0.866668
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 31762.897677
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 12884.759271
+  type: 'test'
+  ...
+# Subtest: Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+ok 4 - Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+  ---
+  duration_ms: 0.241891
+  type: 'test'
+  ...
+# Subtest: Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+ok 5 - Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+  ---
+  duration_ms: 49887.892276
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94543.744868
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=119.74 system_s=6.34 wall_s=94.97 cpu_pct=132% max_rss_kb=3567988
+PASS tests/budget-salaires.cjs (95 s)
+::endgroup::
+::group::tests/vente-joueurs.cjs
+clôture de semaine : sans liste 7591 ms, avec 5 joueurs proposés 8343 ms (7 offres, 2 spontanée ; surcoûts des 3 mesures : 1018 / 752 / 956 ms)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

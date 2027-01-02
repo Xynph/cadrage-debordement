@@ -1,0 +1,2 @@
+Suite inconnue : godot-plancher-tous-ecrans
+Suite godot-carnet-ui EXCLUE, non exécutée (ancien mode de carrière)

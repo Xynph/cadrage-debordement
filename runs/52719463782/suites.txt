@@ -1,0 +1,5 @@
+tests/fenetre-promu.cjs
+tests/world-mutations-promus.cjs
+tests/godot-nego-donnant.cjs
+tests/transferts-1er-juillet.cjs
+tests/vente-joueurs.cjs

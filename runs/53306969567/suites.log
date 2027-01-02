@@ -1,0 +1,220 @@
+::group::tests/reprise-ancien-journal-journee.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, journée d’intersaison internationale sans décision de reprise
+ok 1 - Monde : ancien journal, journée d’intersaison internationale sans décision de reprise
+  ---
+  duration_ms: 29509.865672
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, la journée d’intersaison de la veille de la reprise se rejoue sans date figée
+ok 2 - Monde : journal actuel, la journée d’intersaison de la veille de la reprise se rejoue sans date figée
+  ---
+  duration_ms: 29770.723076
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59286.376181
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-journee.cjs user_s=71.77 system_s=4.90 wall_s=60.01 cpu_pct=127% max_rss_kb=3156580
+PASS tests/reprise-ancien-journal-journee.cjs (60 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-semaine.cjs
+# avance de 14 jours jusqu’au 2027-01-04, 7 avec les séances d’une semaine passée
+TAP version 13
+# Subtest: Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique
+ok 1 - Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique
+  ---
+  duration_ms: 447354.887177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 447546.92029
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-semaine.cjs user_s=545.34 system_s=30.88 wall_s=448.01 cpu_pct=128% max_rss_kb=2279300
+PASS tests/reprise-ancien-journal-semaine.cjs (448 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-decisions.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+ok 1 - Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 50884.349102
+  type: 'test'
+  ...
+# Subtest: Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+ok 2 - Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 51662.394712
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+ok 3 - Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+  ---
+  duration_ms: 26493.256758
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129076.002213
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-decisions.cjs user_s=156.97 system_s=7.58 wall_s=129.59 cpu_pct=126% max_rss_kb=3593156
+PASS tests/reprise-ancien-journal-decisions.cjs (129 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 131 marques, 2765 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.31 system_s=0.09 wall_s=1.29 cpu_pct=108% max_rss_kb=167296
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.63854
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 8212.125017
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 8013.771827
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 28241.536514
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55394.064055
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=70.59 system_s=5.81 wall_s=55.85 cpu_pct=136% max_rss_kb=2352644
+PASS tests/sauvegarde-journal-monde.cjs (56 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 82664.239205
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106394.554614
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=141.64 system_s=8.38 wall_s=106.91 cpu_pct=140% max_rss_kb=2268056
+PASS tests/sauvegarde-journal-plantage-monde.cjs (107 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 22642.561822
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 32043.817944
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54697.412582
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=65.52 system_s=4.14 wall_s=55.48 cpu_pct=125% max_rss_kb=3279172
+PASS tests/rejeu-ancien-journal-juillet.cjs (55 s)
+::endgroup::
+::group::tests/reprise-journal-main-dettes.cjs
+TAP version 13
+# Subtest: Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+ok 1 - Monde : après un retour sur main, l’échéance notée sans marque est rejouée selon main
+  ---
+  duration_ms: 10182.144223
+  type: 'test'
+  ...
+# Subtest: Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+ok 2 - Monde : la vente pour rembourser le prêt décidée sur main garde sa réponse au rejeu
+  ---
+  duration_ms: 5510.189856
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15698.525224
+CD_CPU_PROFILE suite=tests/reprise-journal-main-dettes.cjs user_s=20.45 system_s=1.94 wall_s=16.47 cpu_pct=135% max_rss_kb=1983732
+PASS tests/reprise-journal-main-dettes.cjs (16 s)
+::endgroup::
+::group::tests/match-renvoi-rejeu.cjs
+TAP version 13
+# Subtest: Une ancienne rencontre Monde reprend le même renvoi après import
+ok 1 - Une ancienne rencontre Monde reprend le même renvoi après import
+  ---
+  duration_ms: 21357.282988
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21361.557938
+CD_CPU_PROFILE suite=tests/match-renvoi-rejeu.cjs user_s=25.92 system_s=1.78 wall_s=21.78 cpu_pct=127% max_rss_kb=1569608
+PASS tests/match-renvoi-rejeu.cjs (22 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=15.87 system_s=1.23 wall_s=12.82 cpu_pct=133% max_rss_kb=1740256
+PASS tests/marche-ia-journal-main.cjs (13 s)
+::endgroup::

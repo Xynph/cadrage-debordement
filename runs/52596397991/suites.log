@@ -1,0 +1,193 @@
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 1.2606
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 50418.245955
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 20278.852765
+  type: 'test'
+  ...
+# Subtest: Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+ok 4 - Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+  ---
+  duration_ms: 0.35017
+  type: 'test'
+  ...
+# Subtest: Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+ok 5 - Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+  ---
+  duration_ms: 78811.987873
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149525.114799
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=179.86 system_s=9.18 wall_s=150.50 cpu_pct=125% max_rss_kb=3437284
+PASS tests/budget-salaires.cjs (151 s)
+::endgroup::
+::group::tests/player-population-worker.cjs
+TAP version 13
+# Subtest: native population state survives import/reopen and rejects corruption or failed persistence atomically
+ok 1 - native population state survives import/reopen and rejects corruption or failed persistence atomically
+  ---
+  duration_ms: 100259.191554
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100267.4687
+CD_CPU_PROFILE suite=tests/player-population-worker.cjs user_s=114.77 system_s=9.18 wall_s=100.91 cpu_pct=122% max_rss_kb=3150252
+PASS tests/player-population-worker.cjs (101 s)
+::endgroup::
+::group::tests/world-nouvelle-saison-rapide.cjs
+{"saison1Ms":348109,"nextSeasonMs":21319,"snapshotMs":871,"limiteMs":20000,"notes":131040,"vivier":68}
+CD_CPU_PROFILE suite=tests/world-nouvelle-saison-rapide.cjs user_s=414.45 system_s=6.40 wall_s=386.80 cpu_pct=108% max_rss_kb=2852892
+PASS tests/world-nouvelle-saison-rapide.cjs (386 s)
+::endgroup::
+::group::tests/world-objectif-effectif.cjs
+avant {"grand":1,"joue":4,"n":14}, après {"grand":7,"joue":9,"n":14}
+PASS objectif selon l’effectif : grand club 1 → 7, club joué 4 → 9.
+CD_CPU_PROFILE suite=tests/world-objectif-effectif.cjs user_s=60.17 system_s=1.65 wall_s=52.16 cpu_pct=118% max_rss_kb=1753596
+PASS tests/world-objectif-effectif.cjs (53 s)
+::endgroup::
+::group::tests/transfert-journal-ancien.cjs
+TAP version 13
+# Subtest: Reprise des offres de transfert enregistrées avant le plafond
+    # Subtest: l’offre d’achat retrouve son montant et son accord du vendeur
+    ok 1 - l’offre d’achat retrouve son montant et son accord du vendeur
+      ---
+      duration_ms: 12064.053071
+      type: 'test'
+      ...
+    # Subtest: la relance acceptée par l’acheteur conserve son montant relevé
+    ok 2 - la relance acceptée par l’acheteur conserve son montant relevé
+      ---
+      duration_ms: 12084.919764
+      type: 'test'
+      ...
+    1..2
+ok 1 - Reprise des offres de transfert enregistrées avant le plafond
+  ---
+  duration_ms: 46354.247023
+  type: 'test'
+  ...
+1..1
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46363.038194
+CD_CPU_PROFILE suite=tests/transfert-journal-ancien.cjs user_s=53.99 system_s=4.23 wall_s=47.02 cpu_pct=123% max_rss_kb=3028212
+PASS tests/transfert-journal-ancien.cjs (47 s)
+::endgroup::
+::group::tests/world-direction-journal-main.cjs
+TAP version 13
+# Subtest: Monde : un journal de main se rejoue avec les règles de direction de main
+ok 1 - Monde : un journal de main se rejoue avec les règles de direction de main
+  ---
+  duration_ms: 22217.511614
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22224.612568
+CD_CPU_PROFILE suite=tests/world-direction-journal-main.cjs user_s=28.06 system_s=1.51 wall_s=22.81 cpu_pct=129% max_rss_kb=1619612
+PASS tests/world-direction-journal-main.cjs (23 s)
+::endgroup::
+::group::tests/lifecycle-native.cjs
+TAP version 13
+# Subtest: New careers expose population v2 and a dynamic staff without mutating reference sources
+ok 1 - New careers expose population v2 and a dynamic staff without mutating reference sources
+  ---
+  duration_ms: 21766.573527
+  type: 'test'
+  ...
+# Subtest: Old-save reading stays inactive; either lifecycle can be enabled independently with exact context
+ok 2 - Old-save reading stays inactive; either lifecycle can be enabled independently with exact context
+  ---
+  duration_ms: 79011.020369
+  type: 'test'
+  ...
+# Subtest: Staff hires, renewals and release return stable command IDs, cost no cash and consume no RNG
+ok 3 - Staff hires, renewals and release return stable command IDs, cost no cash and consume no RNG
+  ---
+  duration_ms: 34761.263513
+  type: 'test'
+  ...
+# Subtest: Refused stale, foreign and invalid staff commands preserve state and disk
+ok 4 - Refused stale, foreign and invalid staff commands preserve state and disk
+  ---
+  duration_ms: 40928.529211
+  type: 'test'
+  ...
+# Subtest: A real disk refusal rolls back a staff hire and permits the exact retry
+ok 5 - A real disk refusal rolls back a staff hire and permits the exact retry
+  ---
+  duration_ms: 33864.156503
+  type: 'test'
+  ...
+# Subtest: Staff import validation rejects forged clocks and qualification references atomically
+ok 6 - Staff import validation rejects forged clocks and qualification references atomically
+  ---
+  duration_ms: 39868.969229
+  type: 'test'
+  ...
+# Subtest: Voluntary retirement uses an eligible real staff member and preserves player data
+ok 7 - Voluntary retirement uses an eligible real staff member and preserves player data
+  ---
+  duration_ms: 48678.142905
+  type: 'test'
+  ...
+# Subtest: Presented identity wins over sanitized reference labels while command IDs remain stable
+ok 8 - Presented identity wins over sanitized reference labels while command IDs remain stable
+  ---
+  duration_ms: 0.424939
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 298892.516569
+CD_CPU_PROFILE suite=tests/lifecycle-native.cjs user_s=338.33 system_s=24.24 wall_s=299.64 cpu_pct=121% max_rss_kb=3630560
+PASS tests/lifecycle-native.cjs (299 s)
+::endgroup::
+::group::tests/world-finance-flow-audit-intersaison.cjs
+::error file=tests/world-finance-flow-audit-intersaison.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

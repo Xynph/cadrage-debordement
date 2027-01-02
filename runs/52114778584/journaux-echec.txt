@@ -1,0 +1,2 @@
+ci/run-godot-suites.sh
+scripts/match-filme.sh

@@ -1,0 +1,10 @@
+tests/elite-stable.cjs
+tests/pyramide-stable.cjs
+tests/releve-qualites.cjs
+tests/bilan-declin-monde.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/rejeu-journal-accord.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/rejeu-integral-barrage-japon.cjs
+tests/native-academy-potential.cjs
+tests/jeunes-centre-progression-etalee.cjs

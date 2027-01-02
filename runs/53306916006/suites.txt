@@ -1,0 +1,8 @@
+tests/arrivee-club-boite-pleine.cjs
+tests/arrivee-club-saison-entiere.cjs
+tests/arrivee-club-saison-entiere-2.cjs
+tests/arrivee-club.cjs
+tests/continuer-courrier.cjs
+tests/ci-poids-complets.cjs
+tests/ci-shard-replay.cjs
+tests/courrier-sans-limite-decisions.cjs

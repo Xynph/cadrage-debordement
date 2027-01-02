@@ -1,0 +1,15 @@
+tests/match-renvoi-multiplex-ancien.cjs
+tests/match-renvoi-journal-main-direct.cjs
+tests/match-renvoi-multiplex-sifflet.cjs
+tests/recit-saison.cjs
+tests/frise-saison.cjs
+tests/supporters-humeur.cjs
+tests/histoire-club-faits-saison.cjs
+tests/bilan-declin-monde.cjs
+tests/blessures-reelles.cjs
+tests/feuille-attribution.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-temps-forts.cjs
+tests/presse-promesses-saison.cjs
+tests/match-consignes-direct.cjs
+tests/match-conquete.cjs

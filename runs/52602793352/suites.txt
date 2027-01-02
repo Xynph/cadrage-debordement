@@ -1,0 +1,9 @@
+tests/ai-roster-cycle.cjs
+tests/calendrier-mutations.cjs
+tests/club-directions.cjs
+tests/club-transfers.cjs
+tests/clubs-geres-mutations.cjs
+tests/fins-de-contrat-1er-juillet.cjs
+tests/league-economy.cjs
+tests/ligues-modestes-equilibre.cjs
+tests/limite-masse-saison.cjs

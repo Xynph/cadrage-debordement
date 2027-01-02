@@ -1,0 +1,205 @@
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 0.90405
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 33051.914491
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 13380.021862
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46439.292186
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=57.69 system_s=3.58 wall_s=46.92 cpu_pct=130% max_rss_kb=2953244
+PASS tests/budget-salaires.cjs (47 s)
+::endgroup::
+::group::tests/marche-libres-credibles.cjs
+Demande d’un joueur sans club bornée et dégressive : OK
+Marché libre borné par club : OK
+Pas de remplaçants tirés au sort pour les départs : OK
+CD_CPU_PROFILE suite=tests/marche-libres-credibles.cjs user_s=16.92 system_s=0.57 wall_s=14.15 cpu_pct=123% max_rss_kb=718752
+PASS tests/marche-libres-credibles.cjs (14 s)
+::endgroup::
+::group::tests/marche-libres-debut-saison.cjs
+Libres de valeur au début de la première saison : OK (7 → 4 → 0 sur 10)
+Place de titulaire exigée, donnée en négociation : OK
+CD_CPU_PROFILE suite=tests/marche-libres-debut-saison.cjs user_s=106.39 system_s=8.33 wall_s=89.13 cpu_pct=128% max_rss_kb=3317228
+PASS tests/marche-libres-debut-saison.cjs (89 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=18.44 system_s=1.14 wall_s=14.33 cpu_pct=136% max_rss_kb=1738668
+PASS tests/marche-ia-journal-main.cjs (15 s)
+::endgroup::
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 9567.627723
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 9090.100596
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18663.161127
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=24.99 system_s=0.82 wall_s=19.04 cpu_pct=135% max_rss_kb=1097800
+PASS tests/marche-ia-arbitrage.cjs (19 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.15 system_s=0.01 wall_s=0.13 cpu_pct=129% max_rss_kb=70004
+PASS tests/club-directions.cjs (0 s)
+::endgroup::
+::group::tests/salaires-credibles.cjs
+TAP version 13
+# Subtest: À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+ok 1 - À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+  ---
+  duration_ms: 2.392812
+  type: 'test'
+  ...
+# Subtest: Plancher de championnat : posé sur les nouvelles carrières seulement
+ok 2 - Plancher de championnat : posé sur les nouvelles carrières seulement
+  ---
+  duration_ms: 1.132532
+  type: 'test'
+  ...
+# Subtest: Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+ok 3 - Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+  ---
+  duration_ms: 0.700068
+  type: 'test'
+  ...
+# Subtest: Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+ok 4 - Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+  ---
+  duration_ms: 0.630073
+  type: 'test'
+  ...
+# Subtest: Vrai moteur : nouvelle carrière, promotion et reprise identiques
+ok 5 - Vrai moteur : nouvelle carrière, promotion et reprise identiques
+  ---
+  duration_ms: 19099.202546
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19110.094174
+CD_CPU_PROFILE suite=tests/salaires-credibles.cjs user_s=24.37 system_s=1.49 wall_s=19.52 cpu_pct=132% max_rss_kb=2266520
+PASS tests/salaires-credibles.cjs (19 s)
+::endgroup::
+::group::tests/vedettes-petits-clubs.cjs
+vedettes-petits-clubs : OK
+CD_CPU_PROFILE suite=tests/vedettes-petits-clubs.cjs user_s=19.70 system_s=1.13 wall_s=16.11 cpu_pct=129% max_rss_kb=1920848
+PASS tests/vedettes-petits-clubs.cjs (17 s)
+::endgroup::
+::group::tests/budget-rechargement-7.cjs
+TAP version 13
+::error file=tests/budget-rechargement-7.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 18605.964897
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18610.679733
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=22.48 system_s=0.68 wall_s=18.97 cpu_pct=122% max_rss_kb=986812
+PASS tests/semaine-rapide-monde.cjs (19 s)
+::endgroup::
+::group::tests/marche-date-selections.cjs
+TAP version 13
+# Subtest: date des sélections : listes du marché reprises ; convocation changée : listes refaites
+ok 1 - date des sélections : listes du marché reprises ; convocation changée : listes refaites
+  ---
+  duration_ms: 32317.747844
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32322.581285
+CD_CPU_PROFILE suite=tests/marche-date-selections.cjs user_s=38.65 system_s=2.06 wall_s=32.72 cpu_pct=124% max_rss_kb=2610504
+PASS tests/marche-date-selections.cjs (32 s)
+::endgroup::
+::group::tests/interclub-market-monde.cjs
+TAP version 13
+# Subtest: vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+ok 1 - vrai worker: refus disque atomique, achat persistant et import/reprise exacts
+  ---
+  duration_ms: 42976.553826
+  type: 'test'
+  ...
+# Subtest: vrai worker: suivre un joueur sous contrat ailleurs, sans toucher aux agents libres suivis
+ok 2 - vrai worker: suivre un joueur sous contrat ailleurs, sans toucher aux agents libres suivis
+  ---
+  duration_ms: 35959.116434
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78942.124879
+CD_CPU_PROFILE suite=tests/interclub-market-monde.cjs user_s=94.67 system_s=6.69 wall_s=79.10 cpu_pct=128% max_rss_kb=3481632
+PASS tests/interclub-market-monde.cjs (79 s)
+::endgroup::
+::group::tests/joker-medical.cjs
+PASS joker médical
+CD_CPU_PROFILE suite=tests/joker-medical.cjs user_s=84.01 system_s=6.39 wall_s=73.76 cpu_pct=122% max_rss_kb=2813744
+PASS tests/joker-medical.cjs (74 s)
+::endgroup::

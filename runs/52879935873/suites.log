@@ -1,0 +1,83 @@
+::group::tests/godot-ce-soir.cjs
+Ce soir jeu Godot · 320 contrôles réussis
+TAP version 13
+# Subtest: Ce soir dans le jeu : match validé, écran du soir, tailles, arrêt doux
+ok 1 - Ce soir dans le jeu : match validé, écran du soir, tailles, arrêt doux
+  ---
+  duration_ms: 163867.620581
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163872.450148
+CD_CPU_PROFILE suite=tests/godot-ce-soir.cjs user_s=203.70 system_s=14.50 wall_s=163.89 cpu_pct=133% max_rss_kb=2096540
+PASS tests/godot-ce-soir.cjs (164 s)
+::endgroup::
+::group::tests/match-direct.cjs
+TAP version 13
+# Subtest: Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+ok 1 - Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+  ---
+  duration_ms: 37120.338225
+  type: 'test'
+  ...
+# Subtest: Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+ok 2 - Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+  ---
+  duration_ms: 88490.487713
+  type: 'test'
+  ...
+# Subtest: Le pas « minute » et la sélection ne changent ni le match ni le tirage
+ok 3 - Le pas « minute » et la sélection ne changent ni le match ni le tirage
+  ---
+  duration_ms: 60182.802577
+  type: 'test'
+  ...
+# Subtest: Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+ok 4 - Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+  ---
+  duration_ms: 79265.047864
+  type: 'test'
+  ...
+# Subtest: Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+ok 5 - Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+  ---
+  duration_ms: 79788.738879
+  type: 'test'
+  ...
+# Subtest: Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+ok 6 - Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+  ---
+  duration_ms: 0.568646
+  type: 'test'
+  ...
+# Subtest: Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+ok 7 - Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+  ---
+  duration_ms: 0.281189
+  type: 'test'
+  ...
+# Subtest: Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+ok 8 - Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+  ---
+  duration_ms: 76815.234411
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 421672.786908
+CD_CPU_PROFILE suite=tests/match-direct.cjs user_s=473.06 system_s=46.42 wall_s=422.20 cpu_pct=123% max_rss_kb=3569980
+PASS tests/match-direct.cjs (422 s)
+::endgroup::

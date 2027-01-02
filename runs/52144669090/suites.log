@@ -1,0 +1,636 @@
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 122 controles, 0 echec
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 74442.622215
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74447.607522
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=83.34 system_s=5.48 wall_s=75.15 cpu_pct=118% max_rss_kb=2753300
+PASS tests/godot-prets.cjs (75 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+not ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 150068.019943
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-pourquoi.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: 'spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT'
+  code: 'ETIMEDOUT'
+  stack: |-
+    Object.spawnSync (node:internal/child_process:1120:20)
+    spawnSync (node:child_process:902:24)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-pourquoi.cjs:11:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150074.009378
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=11.36 system_s=0.44 wall_s=150.10 cpu_pct=7% max_rss_kb=587508
+::error file=tests/godot-match-pourquoi.cjs::Godot : ECHEC (1), durée 151 s, limite 900s
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 11139.017973
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11144.336837
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=8.22 system_s=0.27 wall_s=11.17 cpu_pct=76% max_rss_kb=605384
+PASS tests/godot-match-entracte-da.cjs (11 s)
+::endgroup::
+::group::tests/godot-match-echantillon.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ECHANTILLON 31 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-echantillon.cjs user_s=7.10 system_s=0.26 wall_s=7.43 cpu_pct=99% max_rss_kb=626836
+PASS tests/godot-match-echantillon.cjs (7 s)
+::endgroup::
+::group::tests/vraies-decisions.cjs
+TAP version 13
+# Subtest: arrivée : amicaux et stage restent à décider le 13 juillet
+ok 1 - arrivée : amicaux et stage restent à décider le 13 juillet
+  ---
+  duration_ms: 13180.633925
+  type: 'test'
+  ...
+# Subtest: la feuille se compose pendant que la conférence de presse attend
+ok 2 - la feuille se compose pendant que la conférence de presse attend
+  ---
+  duration_ms: 6139.151885
+  type: 'test'
+  ...
+# Subtest: matin du match : la séance est faite avant la feuille, une seule fois
+ok 3 - matin du match : la séance est faite avant la feuille, une seule fois
+  ---
+  duration_ms: 36957.788797
+  type: 'test'
+  ...
+# Subtest: vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+ok 4 - vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+  ---
+  duration_ms: 1.269926
+  type: 'test'
+  ...
+# Subtest: rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+ok 5 - rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+  ---
+  duration_ms: 1023.258284
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58038.08532
+CD_CPU_PROFILE suite=tests/vraies-decisions.cjs user_s=68.12 system_s=3.58 wall_s=59.30 cpu_pct=120% max_rss_kb=2494120
+PASS tests/vraies-decisions.cjs (60 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-decisions.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+ok 1 - Monde : ancien journal, amicaux confiés à Gabi avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 52373.666785
+  type: 'test'
+  ...
+# Subtest: Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+ok 2 - Monde : ancien journal, jeunes convoqués avant la date, reprise habituelle de la base
+  ---
+  duration_ms: 52570.70227
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+ok 3 - Monde : journal actuel, amicaux confiés à Gabi, premier lundi encore possible
+  ---
+  duration_ms: 27114.954773
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132082.942949
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-decisions.cjs user_s=163.53 system_s=6.42 wall_s=132.47 cpu_pct=128% max_rss_kb=3569392
+PASS tests/reprise-ancien-journal-decisions.cjs (132 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-journee.cjs
+TAP version 13
+# Subtest: Monde : ancien journal, journée d’intersaison internationale sans décision de reprise
+ok 1 - Monde : ancien journal, journée d’intersaison internationale sans décision de reprise
+  ---
+  duration_ms: 31032.468594
+  type: 'test'
+  ...
+# Subtest: Monde : journal actuel, la journée d’intersaison de la veille de la reprise se rejoue sans date figée
+ok 2 - Monde : journal actuel, la journée d’intersaison de la veille de la reprise se rejoue sans date figée
+  ---
+  duration_ms: 29948.441508
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60987.039105
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-journee.cjs user_s=76.69 system_s=4.23 wall_s=61.36 cpu_pct=131% max_rss_kb=2915272
+PASS tests/reprise-ancien-journal-journee.cjs (61 s)
+::endgroup::
+::group::tests/world-composition-staff.cjs
+TAP version 13
+# Subtest: Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+ok 1 - Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+  ---
+  duration_ms: 9284.604081
+  type: 'test'
+  ...
+# Subtest: Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+ok 2 - Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+  ---
+  duration_ms: 34212.135077
+  type: 'test'
+  ...
+# Subtest: Monde : la composition du staff est déterministe
+ok 3 - Monde : la composition du staff est déterministe
+  ---
+  duration_ms: 18567.794208
+  type: 'test'
+  ...
+# Subtest: Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+ok 4 - Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+  ---
+  duration_ms: 14013.191206
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76084.543119
+CD_CPU_PROFILE suite=tests/world-composition-staff.cjs user_s=97.85 system_s=2.88 wall_s=76.51 cpu_pct=131% max_rss_kb=3402108
+PASS tests/world-composition-staff.cjs (77 s)
+::endgroup::
+::group::tests/meme-semaine.cjs
+meme-semaine : ok
+CD_CPU_PROFILE suite=tests/meme-semaine.cjs user_s=195.10 system_s=16.70 wall_s=170.90 cpu_pct=123% max_rss_kb=3085452
+PASS tests/meme-semaine.cjs (171 s)
+::endgroup::
+::group::tests/world-semaine-quotidienne.cjs
+world-semaine-quotidienne : journalier OK (3 semaines)
+world-semaine-quotidienne : hebdomadaire OK (2 semaines)
+CD_CPU_PROFILE suite=tests/world-semaine-quotidienne.cjs user_s=157.75 system_s=12.94 wall_s=136.15 cpu_pct=125% max_rss_kb=2965376
+PASS tests/world-semaine-quotidienne.cjs (136 s)
+::endgroup::
+::group::tests/intensite-auto.cjs
+Espoir appelé au coup d’envoi : Pilier gauche, Pilier gauche
+TAP version 13
+# Subtest: Carrière Monde : règle Auto par forme, commande, séance, sauvegarde
+ok 1 - Carrière Monde : règle Auto par forme, commande, séance, sauvegarde
+  ---
+  duration_ms: 22542.329985
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : blessure à la séance du jour, un espoir complète la feuille ; sinon refus clair
+ok 2 - Coup d’envoi : blessure à la séance du jour, un espoir complète la feuille ; sinon refus clair
+  ---
+  duration_ms: 42651.402816
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : sans jeune au centre, le refus nomme les blessés de la séance du jour
+ok 3 - Coup d’envoi : sans jeune au centre, le refus nomme les blessés de la séance du jour
+  ---
+  duration_ms: 40997.489709
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106198.015581
+CD_CPU_PROFILE suite=tests/intensite-auto.cjs user_s=130.71 system_s=5.26 wall_s=106.60 cpu_pct=127% max_rss_kb=3131592
+PASS tests/intensite-auto.cjs (107 s)
+::endgroup::
+::group::tests/staff-cible-apres-seance.cjs
+# premier réglage après la séance : staff ordinaire 76500 € (témoin 76500 €)
+# semaine rejouée : caisse ancienne 7349300 €, nouvelle 7348300 €
+TAP version 13
+# Subtest: Première cible réglée après la séance : le renfort, que la séance n’a pas payé, reste payé en ordinaire
+ok 1 - Première cible réglée après la séance : le renfort, que la séance n’a pas payé, reste payé en ordinaire
+  ---
+  duration_ms: 16933.744483
+  type: 'test'
+  ...
+# Subtest: Semaine suivante : la séance paie le renfort au forfait et la clôture le retire de la paie ordinaire
+ok 2 - Semaine suivante : la séance paie le renfort au forfait et la clôture le retire de la paie ordinaire
+  ---
+  duration_ms: 22688.48414
+  type: 'test'
+  ...
+# Subtest: Journal d’avant staffSansRecu : la première cible réglée après la séance se rejoue avec l’ancienne paie
+ok 3 - Journal d’avant staffSansRecu : la première cible réglée après la séance se rejoue avec l’ancienne paie
+  ---
+  duration_ms: 42112.055508
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81740.76008
+CD_CPU_PROFILE suite=tests/staff-cible-apres-seance.cjs user_s=106.82 system_s=4.72 wall_s=82.16 cpu_pct=135% max_rss_kb=3310612
+PASS tests/staff-cible-apres-seance.cjs (82 s)
+::endgroup::
+::group::tests/programme-entrainement.cjs
+Programme d’entraînement : semaine de référence neutre, effets par séance (risque et moral compris) bornés et appliqués au club, séance remplacée.
+CD_CPU_PROFILE suite=tests/programme-entrainement.cjs user_s=109.80 system_s=6.67 wall_s=100.06 cpu_pct=116% max_rss_kb=2783836
+PASS tests/programme-entrainement.cjs (100 s)
+::endgroup::
+::group::tests/world-direction-jalon-ecrans.cjs
+TAP version 13
+# Subtest: Monde : le courrier du président reprend le jalon et le verdict du Bureau
+ok 1 - Monde : le courrier du président reprend le jalon et le verdict du Bureau
+  ---
+  duration_ms: 1.841298
+  type: 'test'
+  ...
+# Subtest: Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+ok 2 - Monde : la tendance du courrier suit les seuils de la tuile du Bureau
+  ---
+  duration_ms: 0.429775
+  type: 'test'
+  ...
+# Subtest: Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+ok 3 - Monde : le libellé de la tuile Saison affiche tout verdict définitif, comme son infobulle
+  ---
+  duration_ms: 0.958696
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+ok 4 - Monde : la carte de « Saison suivante » ne montre pas la cible de la saison achevée
+  ---
+  duration_ms: 0.234386
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9.085483
+CD_CPU_PROFILE suite=tests/world-direction-jalon-ecrans.cjs user_s=0.02 system_s=0.01 wall_s=0.03 cpu_pct=103% max_rss_kb=51060
+PASS tests/world-direction-jalon-ecrans.cjs (0 s)
+::endgroup::
+::group::tests/world-direction-publication-refusee.cjs
+avant coupure ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12
+avant coupure ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12 
+après relance ["2027-10-11","Les derniers résultats m’inquiètent. Il faut relever la tête. Objectif du conseil : Top 12 · à portée."] 12
+TAP version 13
+# Subtest: Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+ok 1 - Monde : publication refusée à l’ouverture, Continuer, coupure : le courrier garde l’objectif du Bureau
+  ---
+  duration_ms: 39868.657642
+  type: 'test'
+  ...
+# Subtest: Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+ok 2 - Monde : écriture encore refusée au premier Continuer : refus visible, rien noté, l’appui suivant publie
+  ---
+  duration_ms: 43294.373892
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83792.651416
+CD_CPU_PROFILE suite=tests/world-direction-publication-refusee.cjs user_s=105.02 system_s=7.19 wall_s=84.20 cpu_pct=133% max_rss_kb=3185056
+PASS tests/world-direction-publication-refusee.cjs (84 s)
+::endgroup::
+::group::tests/feuille-fm.cjs
+TAP version 13
+# Subtest: Manuel : création vide et validateur de sauvegarde
+ok 1 - Manuel : création vide et validateur de sauvegarde
+  ---
+  duration_ms: 15099.294016
+  type: 'test'
+  ...
+# Subtest: Manuel : la séance, la clôture et la vente laissent seulement les places touchées vides
+ok 2 - Manuel : la séance, la clôture et la vente laissent seulement les places touchées vides
+  ---
+  duration_ms: 24288.169676
+  type: 'test'
+  ...
+# Subtest: Manuel : Continuer et les deux coups d’envoi signalent une feuille incomplète
+ok 3 - Manuel : Continuer et les deux coups d’envoi signalent une feuille incomplète
+  ---
+  duration_ms: 46500.472229
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85894.614655
+CD_CPU_PROFILE suite=tests/feuille-fm.cjs user_s=105.21 system_s=6.46 wall_s=86.28 cpu_pct=129% max_rss_kb=2999076
+PASS tests/feuille-fm.cjs (86 s)
+::endgroup::
+::group::tests/feuille-fm-6.cjs
+TAP version 13
+# Subtest: Staff : impasse née de la séance d’avant-match, le staff appelle un jeune et le match part
+ok 1 - Staff : impasse née de la séance d’avant-match, le staff appelle un jeune et le match part
+  ---
+  duration_ms: 31838.130904
+  type: 'test'
+  ...
+# Subtest: Vides : le moteur utilise le comblement dès qu’il est disponible
+ok 2 - Vides : le moteur utilise le comblement dès qu’il est disponible
+  ---
+  duration_ms: 15442.930441
+  type: 'test'
+  ...
+# Subtest: Partie reprise par le joueur : sans réglage, elle passe en manuel, feuille intacte
+ok 3 - Partie reprise par le joueur : sans réglage, elle passe en manuel, feuille intacte
+  ---
+  duration_ms: 33388.151875
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80675.846102
+CD_CPU_PROFILE suite=tests/feuille-fm-6.cjs user_s=101.04 system_s=6.31 wall_s=81.07 cpu_pct=132% max_rss_kb=3326384
+PASS tests/feuille-fm-6.cjs (82 s)
+::endgroup::
+::group::tests/feuille-fm-7.cjs
+Séance du coup d’envoi, blessés de la feuille soignés : []
+TAP version 13
+# Subtest: Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+ok 1 - Manuel : un match délégué avec la composition confiée laisse la délégation durable fausse et la feuille suivante au manager
+  ---
+  duration_ms: 68174.36484
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68180.16973
+CD_CPU_PROFILE suite=tests/feuille-fm-7.cjs user_s=80.81 system_s=5.35 wall_s=68.57 cpu_pct=125% max_rss_kb=2879928
+PASS tests/feuille-fm-7.cjs (68 s)
+::endgroup::
+::group::tests/feuille-fm-10.cjs
+TAP version 13
+# Subtest: Vides : un blessé à la séance est remplacé et le match part
+ok 1 - Vides : un blessé à la séance est remplacé et le match part
+  ---
+  duration_ms: 48932.232543
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48937.639748
+CD_CPU_PROFILE suite=tests/feuille-fm-10.cjs user_s=59.52 system_s=3.72 wall_s=49.33 cpu_pct=128% max_rss_kb=2785352
+PASS tests/feuille-fm-10.cjs (49 s)
+::endgroup::
+::group::tests/presse-blocages-conference.cjs
+TAP version 13
+# Subtest: Fidji : quatre réponses honnêtes publient un seul bilan de +9 pour deux interventions
+ok 1 - Fidji : quatre réponses honnêtes publient un seul bilan de +9 pour deux interventions
+  ---
+  duration_ms: 11030.992323
+  type: 'test'
+  ...
+# Subtest: Monde : le seuil de 500 conserve la délégation encore archivée et répare le profil ancien
+    # Subtest: éviction de la dernière réponse du créneau
+    ok 1 - éviction de la dernière réponse du créneau
+      ---
+      duration_ms: 643.3387
+      type: 'test'
+      ...
+    # Subtest: réouverture du profil déjà atteint
+    ok 2 - réouverture du profil déjà atteint
+      ---
+      duration_ms: 21235.041261
+      type: 'test'
+      ...
+    1..2
+ok 2 - Monde : le seuil de 500 conserve la délégation encore archivée et répare le profil ancien
+  ---
+  duration_ms: 44949.657523
+  type: 'test'
+  ...
+1..2
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55994.048097
+CD_CPU_PROFILE suite=tests/presse-blocages-conference.cjs user_s=70.02 system_s=4.49 wall_s=56.42 cpu_pct=132% max_rss_kb=3399368
+PASS tests/presse-blocages-conference.cjs (57 s)
+::endgroup::
+::group::tests/blessures-origine.cjs
+TAP version 13
+# Subtest: Le bulletin lit l’origine enregistrée sur la blessure, pas le journal
+ok 1 - Le bulletin lit l’origine enregistrée sur la blessure, pas le journal
+  ---
+  duration_ms: 1.661837
+  type: 'test'
+  ...
+# Subtest: Rencontre : adversaire, lieu et score viennent de l’origine, même sans résultat archivé
+not ok 2 - Rencontre : adversaire, lieu et score viennent de l’origine, même sans résultat archivé
+  ---
+  duration_ms: 0.895683
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blessures-origine.cjs:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Il est sorti touché sur le terrain d’Exeter Devon XV (12-9, le 18/10).'
+    - 'Il est sorti touché sur le terrain de Exeter Devon XV (12-9, le 18/10).'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Il est sorti touché sur le terrain de Exeter Devon XV (12-9, le 18/10).'
+  actual: 'Il est sorti touché sur le terrain d’Exeter Devon XV (12-9, le 18/10).'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blessures-origine.cjs:34:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Rencontre de coupe d’Europe : l’origine prime sur le dernier résultat archivé
+ok 3 - Rencontre de coupe d’Europe : l’origine prime sur le dernier résultat archivé
+  ---
+  duration_ms: 0.211167
+  type: 'test'
+  ...
+# Subtest: Terrain neutre : ni « à domicile » ni « sur le terrain de »
+ok 4 - Terrain neutre : ni « à domicile » ni « sur le terrain de »
+  ---
+  duration_ms: 0.099497
+  type: 'test'
+  ...
+# Subtest: Club hors base : le nom gardé à la blessure remplace « l’adversaire »
+ok 5 - Club hors base : le nom gardé à la blessure remplace « l’adversaire »
+  ---
+  duration_ms: 0.112623
+  type: 'test'
+  ...
+# Subtest: Anciennes sauvegardes : sans origine enregistrée, le journal et le dernier résultat servent encore
+not ok 6 - Anciennes sauvegardes : sans origine enregistrée, le journal et le dernier résultat servent encore
+  ---
+  duration_ms: 0.224497
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blessures-origine.cjs:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /sur le terrain de Exeter Devon XV \(5-6/. Input:
+    
+    'Il est sorti touché sur le terrain d’Exeter Devon XV (5-6, le 18/10).'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Il est sorti touché sur le terrain d’Exeter Devon XV (5-6, le 18/10).'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/blessures-origine.cjs:64:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Rechute : origine posée à la rechute ; guérison : origine effacée
+ok 7 - Rechute : origine posée à la rechute ; guérison : origine effacée
+  ---
+  duration_ms: 0.120046
+  type: 'test'
+  ...
+# Subtest: Crochets : entraînement et rencontre enregistrés sur la blessure qui survient (seulement les nouvelles, seulement le club géré)
+ok 8 - Crochets : entraînement et rencontre enregistrés sur la blessure qui survient (seulement les nouvelles, seulement le club géré)
+  ---
+  duration_ms: 0.62619
+  type: 'test'
+  ...
+# Subtest: Validation : origine invalide refusée
+ok 9 - Validation : origine invalide refusée
+  ---
+  duration_ms: 0.642263
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 7
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11.606937
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/blessures-origine.cjs user_s=0.04 system_s=0.00 wall_s=0.05 cpu_pct=110% max_rss_kb=62544
+::error file=tests/blessures-origine.cjs::Godot : ECHEC (1), durée 0 s, limite 900s
+::endgroup::
+::group::tests/conseil-jeu.cjs
+Avis du conseil sur le jeu PASS : identité Spectacle, note 40, bilan {"season":1,"round":4,"fixtureId":"accession:2026:league:2:0","competitionRound":2,"previous":59,"after":51,"results":42,"finances":70,"youth":50,"supporters":58,"jeu":37,"score":48}, 22 m 23 sur 3 matchs
+CD_CPU_PROFILE suite=tests/conseil-jeu.cjs user_s=122.82 system_s=7.85 wall_s=104.69 cpu_pct=124% max_rss_kb=2988380
+PASS tests/conseil-jeu.cjs (105 s)
+::endgroup::

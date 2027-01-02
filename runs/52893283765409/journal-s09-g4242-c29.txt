@@ -1,0 +1,10 @@
+g4242 c29 s9 sem. 5, 196 s
+g4242 c29 s9 sem. 10, 367 s
+g4242 c29 s9 sem. 15, 544 s
+g4242 c29 s9 sem. 20, 716 s
+g4242 c29 s9 sem. 25, 882 s
+g4242 c29 s9 sem. 30, 1096 s
+g4242 c29 s9 sem. 35, 1273 s
+g4242 c29 s9 sem. 40, 1451 s
+g4242 c29 s9 sem. 45, 1601 s
+graine 4242 club 29 saison 9 : 28 min, confiance 68, renvois 2

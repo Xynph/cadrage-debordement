@@ -1,0 +1,48 @@
+== suites (9) (code 1)
+SCRIPT ERROR: Parse Error: The member "Projection" cannot have the same name as a builtin type.
+SCRIPT ERROR: Parse Error: Cannot find member "fixture_date" in base "Projection".
+SCRIPT ERROR: Parse Error: Function "fixture_date()" not found in base Projection.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-national-reading-links.gd" with error "Compilation failed".
+SCRIPT ERROR: Invalid call. Nonexistent function 'lignes' in base 'GDScript'.
+not ok 1 - Convocations et classements : liens projetés, libellés et identifiants conservés
+::error file=tests/godot-national-reading-links.cjs::Godot : ECHEC (1), durée 30 s, limite 900s
+ERROR: 6 RID allocations of type 'N16RendererViewport8ViewportE' were leaked at exit.
+ERROR: 46 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 108 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+SCRIPT ERROR: Parse Error: The member "Projection" cannot have the same name as a builtin type.
+SCRIPT ERROR: Parse Error: Cannot find member "fixture_date" in base "Projection".
+SCRIPT ERROR: Parse Error: Function "fixture_date()" not found in base Projection.
+== captures écrans oubliés (accueil,nation,club) (code 1)
+SCRIPT ERROR: Parse Error: The member "Projection" cannot have the same name as a builtin type.
+SCRIPT ERROR: Parse Error: Cannot find member "fixture_date" in base "Projection".
+SCRIPT ERROR: Parse Error: Function "fixture_date()" not found in base Projection.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'vue' in base 'GDScript'.
+== captures écrans oubliés (selectionneur,presse) (code 1)
+SCRIPT ERROR: Parse Error: The member "Projection" cannot have the same name as a builtin type.
+SCRIPT ERROR: Parse Error: Cannot find member "fixture_date" in base "Projection".
+SCRIPT ERROR: Parse Error: Function "fixture_date()" not found in base Projection.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'nom_poule' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'iso' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'joue' on a base object of type 'Dictionary'.

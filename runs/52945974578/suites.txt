@@ -1,0 +1,3 @@
+tests/passe-manager.cjs
+tests/identite-manager.cjs
+tests/accord-manager.cjs

@@ -1,0 +1,68 @@
+::group::tests/godot-match-formations.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_FORMATIONS_METRICS {"demi_tunnel_m":1.83,"exit_ball_nearest_m":0.3,"exit_half_bust_overlap_m":0.0,"exit_n8_body_overlap_m":0.005,"exit_n8_bust_overlap_m":0.0,"front_heads_lateral_gap_m":0.31,"front_rows_gap_m":2.4,"intro_ball_demi_m":0.6,"intro_ball_height_m":0.3,"intro_hips_m":0.51,"intro_knees_m":0.23,"scrum_arm_in_body_m":0.019,"scrum_arms_crossed_m":0.02,"scrum_bust_overlap_m":0.0,"scrum_half_bust_overlap_m":0.0,"scrum_half_pressed_overlap_m":0.0,"scrum_head_gap_m":0.315,"scrum_head_height_m":0.96,"scrum_lowest_foot_m":0.03,"scrum_pack_head_max_m":1.2,"scrum_place_error_m":0.0,"tv_scrum_axis_deg":25.0,"tv_scrum_bottom_deg":37.0,"tv_scrum_pack_width":0.49,"tv_scrum_pack_width_max":0.53,"tv_scrum_size_m":7.5}
+MATCH_FORMATIONS_OK
+
+Proof: /tmp/tmp.WUK8wKyOwK/suite.2oGIhY/cd-match-formations-xOhJPV
+TAP version 13
+# Subtest: Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+ok 1 - Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+  ---
+  duration_ms: 49721.38956
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49726.796332
+CD_CPU_PROFILE suite=tests/godot-match-formations.cjs user_s=49.58 system_s=0.10 wall_s=49.75 cpu_pct=99% max_rss_kb=319404
+PASS tests/godot-match-formations.cjs (50 s)
+::endgroup::
+::group::tests/godot-match-bras-lies.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS maul couples=32299 bras_bras=0.043/1 bras_corps=0.102/3 bustes_tetes=0.0/0 jambes=0.159/149
+BANC_CONTACTS touche couples=3414 bras_bras=0.0/0 bras_corps=0.018/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=382 bras_bras=0.076/6 bras_corps=0.039/0 bustes_tetes=0.0/0 jambes=0.128/4
+BANC_CONTACTS_MAINS {"maul":[0.633,3325,0.26,27844]}
+BANC_CONTACTS_FIN images=629 calcul_ms_par_image=10.17 duree_s=11.8
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS melee couples=13172 bras_bras=0.042/1 bras_corps=0.197/1 bustes_tetes=0.0/0 jambes=0.133/12
+BANC_CONTACTS plaquage couples=88 bras_bras=0.089/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=1054 bras_bras=0.111/12 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.122/2
+BANC_CONTACTS_MAINS {"melee":[0.533,331,0.142,5406]}
+BANC_CONTACTS_FIN images=310 calcul_ms_par_image=8.28 duree_s=5.408
+
+TAP version 13
+# Subtest: Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+ok 1 - Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 11971.454355
+  type: 'test'
+  ...
+# Subtest: Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+ok 2 - Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 5644.146714
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17620.917325
+CD_CPU_PROFILE suite=tests/godot-match-bras-lies.cjs user_s=17.34 system_s=0.20 wall_s=17.64 cpu_pct=99% max_rss_kb=310532
+PASS tests/godot-match-bras-lies.cjs (18 s)
+::endgroup::

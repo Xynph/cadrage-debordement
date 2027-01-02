@@ -1,0 +1,206 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+GABI_SIGNE_NATUREL Bureau attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-bureau (1920, 1080)
+GABI_SIGNE_NATUREL Effectif attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-effectif (1920, 1080)
+GABI_SIGNE_NATUREL Recrutement attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-recrutement (1920, 1080)
+GABI_SIGNE_NATUREL Finances attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-finances (1920, 1080)
+GABI_SIGNE_NATUREL Classements attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-classements (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-2560-sans (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-2560-avec (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-2560-ouvert (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-2560-lu (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-sans (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-avec (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-ouvert (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-lu (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-1920-sans (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1920-avec (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1920-ouvert (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1920-lu (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-sans (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-avec (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-ouvert (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-lu (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1280-sans (1280, 720)
+GABI_SIGNE_CAPTURE bureau-1280-avec (1280, 720)
+GABI_SIGNE_CAPTURE bureau-1280-ouvert (1280, 720)
+GABI_SIGNE_CAPTURE bureau-1280-lu (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-sans (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-avec (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-ouvert (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-lu (1280, 720)
+GABI_SIGNE 4817 controles, 0 echec
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:77)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:116)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1143/@VBoxContainer@1144/ImmersiveContentStage/@MarginContainer@1145/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1149/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1494/MatchPrematchTiles/@HBoxContainer@1508/TuileGabi/@VBoxContainer@1590/@HBoxContainer@1610/GabiMedaillon
+GABI_SIGNE_CAPTURE avant-match-2560 (2560, 1440)
+GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1628/@VBoxContainer@1629/ImmersiveContentStage/@MarginContainer@1630/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1634/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1846/MatchPrematchTiles/@HBoxContainer@1860/TuileGabi/@VBoxContainer@1942/@HBoxContainer@1962/GabiMedaillon
+GABI_SIGNE_CAPTURE avant-match-1920 (1920, 1080)
+GABI_SIGNE_AVANT_MATCH (1280, 720) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1980/@VBoxContainer@1981/ImmersiveContentStage/@MarginContainer@1982/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1986/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@2198/MatchPrematchTiles/@HBoxContainer@2213/TuileGabi/@VBoxContainer@2297/@HBoxContainer@2317/GabiMedaillon
+GABI_SIGNE_CAPTURE avant-match-1280 (1280, 720)
+GABI_SIGNE_CAPTURE en-match (1280, 720)
+GABI_SIGNE 43 controles, 0 echec
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:77)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:116)
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+          GDScript backtrace (most recent call first):
+              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)
+              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)
+              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  'OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)\n' +
+  '\n' +
+  'SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }\n' +
+  'GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1143/@VBoxContainer@1144/ImmersiveContentStage/@MarginContainer@1145/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1149/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1494/MatchPrematchTiles/@HBoxContainer@1508/TuileGabi/@VBoxContainer@1590/@HBoxContainer@1610/GabiMedaillon\n' +
+  'GABI_SIGNE_CAPTURE avant-match-2560 (2560, 1440)\n' +
+  'GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1628/@VBoxContainer@1629/ImmersiveContentStage/@MarginContainer@1630/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1634/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1846/MatchPrematchTiles/@HBoxContainer@1860/TuileGabi/@VBoxContainer@1942/@HBoxContainer@1962/GabiMedaillon\n' +
+  'GABI_SIGNE_CAPTURE avant-match-1920 (1920, 1080)\n' +
+  'GABI_SIGNE_AVANT_MATCH (1280, 720) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1980/@VBoxContainer@1981/ImmersiveContentStage/@MarginContainer@1982/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1986/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@2198/MatchPrematchTiles/@HBoxContainer@2213/TuileGabi/@VBoxContainer@2297/@HBoxContainer@2317/GabiMedaillon\n' +
+  'GABI_SIGNE_CAPTURE avant-match-1280 (1280, 720)\n' +
+  'GABI_SIGNE_CAPTURE en-match (1280, 720)\n' +
+  'GABI_SIGNE 43 controles, 0 echec\n' +
+  'libspeechd.so.2: cannot open shared object file: No such file or directory\n' +
+  'WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\n' +
+  '     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)\n' +
+  'ERROR: Parameter "synth" is null.\n' +
+  '   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)\n' +
+  '   GDScript backtrace (most recent call first):\n' +
+  '       [0] setup (res://guide/guide_speech.gd:135)\n' +
+  '       [1] setup (res://guide/coach_guide.gd:77)\n' +
+  '       [2] ready (res://main_demarrage.gd:90)\n' +
+  '       [3] _ready (res://main.gd:158)\n' +
+  '       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:116)\n' +
+  "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+  '          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+  '          GDScript backtrace (most recent call first):\n' +
+  '              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+  '              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)\n' +
+  '              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)\n' +
+  '              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)\n' +
+  "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+  '          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+  '          GDScript backtrace (most recent call first):\n' +
+  '              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+  '              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)\n' +
+  '              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)\n' +
+  '              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)\n' +
+  "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+  '          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+  '          GDScript backtrace (most recent call first):\n' +
+  '              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+  '              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)\n' +
+  '              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)\n' +
+  '              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.cjs:23:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    'OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)\n' +
+    '\n' +
+    'SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }\n' +
+    'GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1143/@VBoxContainer@1144/ImmersiveContentStage/@MarginContainer@1145/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1149/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1494/MatchPrematchTiles/@HBoxContainer@1508/TuileGabi/@VBoxContainer@1590/@HBoxContainer@1610/GabiMedaillon\n' +
+    'GABI_SIGNE_CAPTURE avant-match-2560 (2560, 1440)\n' +
+    'GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1628/@VBoxContainer@1629/ImmersiveContentStage/@MarginContainer@1630/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1634/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1846/MatchPrematchTiles/@HBoxContainer@1860/TuileGabi/@VBoxContainer@1942/@HBoxContainer@1962/GabiMedaillon\n' +
+    'GABI_SIGNE_CAPTURE avant-match-1920 (1920, 1080)\n' +
+    'GABI_SIGNE_AVANT_MATCH (1280, 720) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1980/@VBoxContainer@1981/ImmersiveContentStage/@MarginContainer@1982/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1986/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@2198/MatchPrematchTiles/@HBoxContainer@2213/TuileGabi/@VBoxContainer@2297/@HBoxContainer@2317/GabiMedaillon\n' +
+    'GABI_SIGNE_CAPTURE avant-match-1280 (1280, 720)\n' +
+    'GABI_SIGNE_CAPTURE en-match (1280, 720)\n' +
+    'GABI_SIGNE 43 controles, 0 echec\n' +
+    'libspeechd.so.2: cannot open shared object file: No such file or directory\n' +
+    'WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\n' +
+    '     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)\n' +
+    'ERROR: Parameter "synth" is null.\n' +
+    '   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)\n' +
+    '   GDScript backtrace (most recent call first):\n' +
+    '       [0] setup (res://guide/guide_speech.gd:135)\n' +
+    '       [1] setup (res://guide/coach_guide.gd:77)\n' +
+    '       [2] ready (res://main_demarrage.gd:90)\n' +
+    '       [3] _ready (res://main.gd:158)\n' +
+    '       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:116)\n' +
+    "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+    '          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+    '          GDScript backtrace (most recent call first):\n' +
+    '              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+    '              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)\n' +
+    '              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)\n' +
+    '              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)\n' +
+    "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+    '          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+    '          GDScript backtrace (most recent call first):\n' +
+    '              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+    '              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)\n' +
+    '              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)\n' +
+    '              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)\n' +
+    "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+    '          at: place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+    '          GDScript backtrace (most recent call first):\n' +
+    '              [0] place (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:104)\n' +
+    '              [1] jour_de_match (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:229)\n' +
+    '              [2] mot (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:60)\n' +
+    '              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:31)\n',
+  expected: /SCRIPT ERROR|Parse Error/,
+  operator: 'doesNotMatch',
+  diff: 'simple'
+}
+
+Node.js v22.23.5

@@ -1,0 +1,140 @@
+TAP version 13
+# Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+# OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+# APERÇU DU CLUB : ready
+# REPRISE UI : 363 contrôles ; 34 échecs
+# libspeechd.so.2: cannot open shared object file: No such file or directory
+# WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+#      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+# ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+#    at: connect (core/object/object.cpp:1562)
+#    GDScript backtrace (most recent call first):
+#        [0] _quand_pret (res://ui/signe_decision.gd:24)
+# FAIL: Continuer s’arrête sur la décision des amicaux
+# FAIL: Arrêt le jour de la reprise
+# FAIL: La reprise s’ouvre d’elle-même sur la décision
+# FAIL: Option rodage à domicile disponible
+# FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+# FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+# FAIL: Reprise déjà ouverte : aucune avance, même écran
+# FAIL: Programme retenu par le moteur
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage équilibré »
+# FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage équilibré »
+# FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage équilibré »
+# FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+# FAIL: Stage : confier à Gabi
+# FAIL: Stage confié à Gabi (choix prudent)
+# Preuves reprise : /home/runner/work/_temp/resultats/captures/creation
+# Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+# OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+# SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+# SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+# PROGRAMME DE PRÉ-SAISON : 99 contrôles ; 0 échecs
+# libspeechd.so.2: cannot open shared object file: No such file or directory
+# WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+#      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+not ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 119827.866437
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    APERÇU DU CLUB : ready
+    REPRISE UI : 363 contrôles ; 34 échecs
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+       at: connect (core/object/object.cpp:1562)
+       GDScript backtrace (most recent call first):
+           [0] _quand_pret (res://ui/signe_decision.gd:24)
+    FAIL: Continuer s’arrête sur la décision des amicaux
+    FAIL: Arrêt le jour de la reprise
+    FAIL: La reprise s’ouvre d’elle-même sur la décision
+    FAIL: Option rodage à domicile disponible
+    FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+    FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+    FAIL: Reprise déjà ouverte : aucune avance, même écran
+    FAIL: Programme retenu par le moteur
+    FAIL: Stage : carte « Stage foncier »
+    FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage de cohésion »
+    FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage technico-tactique »
+    FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage équilibré »
+    FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage foncier »
+    FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage de cohésion »
+    FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage technico-tactique »
+    FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage équilibré »
+    FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage foncier »
+    FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage de cohésion »
+    FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage technico-tactique »
+    FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+    FAIL: Stage : carte « Stage équilibré »
+    FAIL: Stage : effets de « Stage équilibré » écrits avant le choix ([])
+    FAIL: Stage : confier à Gabi
+    FAIL: Stage confié à Gabi (choix prudent)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:12:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 119768.545201
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239636.58225

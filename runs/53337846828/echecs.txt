@@ -1,0 +1,7 @@
+== dilemme (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: Assez de personnes vues (3, dont 0 sur plusieurs écrans)
+not ok 1 - Même personne, même visage, du choix du club à tous les écrans
+    ERROR: Parameter "synth" is null.
+    FAIL: Assez de personnes vues (3, dont 0 sur plusieurs écrans)
+  name: 'AssertionError'

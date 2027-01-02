@@ -1,0 +1,24 @@
+BM match 0 defaite
+BM bandeau (1920, 1080) (1440.0, 224.0) valider [P: (1456.0, 1000.0), S: (440.0, 56.0)] lignes 14
+BM prise beau4-apres-defaite (1920, 1080)
+BM bandeau (1440, 900) (1033.0, 178.0) valider [P: (1092.0, 840.0), S: (330.0, 42.0)] lignes 14
+BM prise beau4-apres-defaite (1440, 900)
+BM bandeau (1280, 720) (918.0, 154.0) valider [P: (971.0, 667.0), S: (293.0, 37.0)] lignes 7
+BM prise beau4-apres-defaite (1280, 720)
+BM bandeau (1920, 1080) (1440.0, 224.0) valider [P: (1456.0, 1000.0), S: (440.0, 56.0)] lignes 14
+BM prise beau4-apres-nul (1920, 1080)
+BM bandeau (1440, 900) (1033.0, 178.0) valider [P: (1092.0, 840.0), S: (330.0, 42.0)] lignes 14
+BM prise beau4-apres-nul (1440, 900)
+BM bandeau (1280, 720) (918.0, 154.0) valider [P: (971.0, 667.0), S: (293.0, 37.0)] lignes 7
+BM prise beau4-apres-nul (1280, 720)
+BM match 1 defaite
+BM match 2 victoire
+BM bandeau (1920, 1080) (1440.0, 224.0) valider [P: (1456.0, 1000.0), S: (440.0, 56.0)] lignes 14
+BM prise beau4-apres-victoire (1920, 1080)
+BM bandeau (1440, 900) (1033.0, 178.0) valider [P: (1092.0, 840.0), S: (330.0, 42.0)] lignes 14
+BM prise beau4-apres-victoire (1440, 900)
+BM bandeau (1280, 720) (918.0, 154.0) valider [P: (971.0, 667.0), S: (293.0, 37.0)] lignes 9
+BM prise beau4-apres-victoire (1280, 720)
+BM : 9 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

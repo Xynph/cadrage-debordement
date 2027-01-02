@@ -1,0 +1,7 @@
+tests/godot-club-legendes.cjs
+tests/godot-immersive08.cjs
+tests/godot-courrier-adieux.cjs
+tests/godot-defaite-recit.cjs
+tests/godot-analysis-club-graphics.cjs
+tests/godot-club-devenus.cjs
+tests/godot-club-records.cjs

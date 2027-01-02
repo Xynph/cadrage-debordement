@@ -1,0 +1,344 @@
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.vAiMtp4OuK/suite.8zvh7P/rl27-vente-captures-2NJuFy
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 70727.578513
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70734.693033
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=76.43 system_s=5.09 wall_s=71.39 cpu_pct=114% max_rss_kb=2625896
+PASS tests/godot-vente-joueurs.cjs (71 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 370 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 285844.818709
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 285852.405083
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=323.58 system_s=16.96 wall_s=286.53 cpu_pct=118% max_rss_kb=2709700
+PASS tests/godot-transferts-ecrans.cjs (287 s)
+::endgroup::
+::group::tests/godot-transfert-vente-plafond.cjs
+TAP version 13
+# Subtest: La zone de relance en vente prévoit la pastille « Plafond »
+ok 1 - La zone de relance en vente prévoit la pastille « Plafond »
+  ---
+  duration_ms: 1.06364
+  type: 'test'
+  ...
+# Subtest: Monde : le modèle distingue un palier autorisé, un plafond atteint et une offre déjà relancée
+    # Subtest: Godot : seules les relances bloquées par le plafond portent la pastille
+    ok 1 - Godot : seules les relances bloquées par le plafond portent la pastille
+      ---
+      duration_ms: 7732.749702
+      type: 'test'
+      ...
+    1..1
+ok 2 - Monde : le modèle distingue un palier autorisé, un plafond atteint et une offre déjà relancée
+  ---
+  duration_ms: 25425.331976
+  type: 'test'
+  ...
+1..2
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25435.288151
+CD_CPU_PROFILE suite=tests/godot-transfert-vente-plafond.cjs user_s=29.36 system_s=1.74 wall_s=26.02 cpu_pct=119% max_rss_kb=1331812
+PASS tests/godot-transfert-vente-plafond.cjs (26 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 165083.382702
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165092.728624
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=185.42 system_s=12.59 wall_s=165.70 cpu_pct=119% max_rss_kb=3068732
+PASS tests/godot-transfert-bilan.cjs (165 s)
+::endgroup::
+::group::tests/godot-argent-proprietaire.cjs
+Argent du propriétaire (Godot) : {"controles":10,"failures":[]}
+Captures : /tmp/tmp.vAiMtp4OuK/suite.O9F2fr/rl27-proprio-captures-6GWROi
+TAP version 13
+# Subtest: Argent du propriétaire : courriers du prêt et du changement de propriétaire dans le vrai jeu
+ok 1 - Argent du propriétaire : courriers du prêt et du changement de propriétaire dans le vrai jeu
+  ---
+  duration_ms: 55103.439971
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55112.349108
+CD_CPU_PROFILE suite=tests/godot-argent-proprietaire.cjs user_s=63.08 system_s=4.24 wall_s=55.69 cpu_pct=120% max_rss_kb=2663228
+PASS tests/godot-argent-proprietaire.cjs (56 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.vAiMtp4OuK/suite.GKORRv/cd-finances-ecran-0PnaF0
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=146.80 system_s=7.80 wall_s=167.49 cpu_pct=92% max_rss_kb=2696364
+PASS tests/godot-finances-ecran.cjs (168 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2952800.0 caisse=2300000.0
+PREVISION après signature : saison fin=3371800.0 caisse=2420000.0
+Captures : /tmp/tmp.vAiMtp4OuK/suite.xRPvWn/rl27-bureau-financier-captures-46mm9R
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 62224.021918
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62231.073479
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=65.52 system_s=4.11 wall_s=62.87 cpu_pct=110% max_rss_kb=2103312
+PASS tests/godot-strategie-finances.cjs (62 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":939,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 41777.87757
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41785.444807
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=23.44 system_s=0.96 wall_s=41.82 cpu_pct=58% max_rss_kb=863992
+PASS tests/godot-recap-saison.cjs (42 s)
+::endgroup::
+::group::tests/godot-bassin-recrutement.cjs
+BASSINS finPrevue=9190600.0 parts={ "pays": [0.0, 55.0, 45.0], "autre": [45.0, 25.0, 30.0], "club": [75.0, 0.0, 25.0] } club={ "id": "FRA:toulousain", "nom": "Toulousain-Gascogne", "palier": "club", "cout": 19000.0 } cible={ "id": "FRA:landes", "nom": "Landes-Adour", "palier": "pays", "cout": 38000.0 }
+BASSINS étranger : ENG long=Midlands de l'Est (Leicestershire-Northamptonshire-Lincolnshire) autre=Midlands de l'Ouest (Warwickshire-Staffordshire-Worcestershire)
+BASSINS : 8270 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Bassin de recrutement : la ligne Recruteurs ouvre la fenêtre, un clic choisit
+ok 1 - Bassin de recrutement : la ligne Recruteurs ouvre la fenêtre, un clic choisit
+  ---
+  duration_ms: 95623.205577
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95630.677437
+CD_CPU_PROFILE suite=tests/godot-bassin-recrutement.cjs user_s=106.23 system_s=6.17 wall_s=95.66 cpu_pct=117% max_rss_kb=1856876
+PASS tests/godot-bassin-recrutement.cjs (96 s)
+::endgroup::
+::group::tests/godot-coherence-recette.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE RECETTE : 45 contrôles, 0 échec
+TAP version 13
+# Subtest: Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+ok 1 - Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+  ---
+  duration_ms: 217450.112129
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217461.921612
+CD_CPU_PROFILE suite=tests/godot-coherence-recette.cjs user_s=237.86 system_s=15.15 wall_s=218.13 cpu_pct=115% max_rss_kb=2952796
+PASS tests/godot-coherence-recette.cjs (218 s)
+::endgroup::
+::group::tests/godot-coherence-chiffres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE DES CHIFFRES : 101 contrôles ; 0 échecs
+Preuves cohérence : /tmp/tmp.vAiMtp4OuK/suite.gqLKxI/cd-coherence-t2KzHz
+TAP version 13
+# Subtest: Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+  ---
+  duration_ms: 35063.471077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35071.062857
+CD_CPU_PROFILE suite=tests/godot-coherence-chiffres.cjs user_s=39.08 system_s=2.58 wall_s=35.10 cpu_pct=118% max_rss_kb=1444192
+PASS tests/godot-coherence-chiffres.cjs (35 s)
+::endgroup::
+::group::tests/godot-tris-lettre-bilan.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRIS_BILAN_CHECKS {"checks":391,"failures":[]}
+TAP version 13
+# Subtest: Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  ---
+  duration_ms: 11634.27682
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11641.926577
+CD_CPU_PROFILE suite=tests/godot-tris-lettre-bilan.cjs user_s=10.22 system_s=0.62 wall_s=11.67 cpu_pct=92% max_rss_kb=630560
+PASS tests/godot-tris-lettre-bilan.cjs (12 s)
+::endgroup::
+::group::tests/godot-libelles-financiers.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIBELLES_FINANCIERS 16026 contrôles, 0 échec(s)
+
+Preuves libellés financiers : /tmp/tmp.vAiMtp4OuK/suite.tk2L50/cd-libelles-fin-rD01bV
+CD_CPU_PROFILE suite=tests/godot-libelles-financiers.cjs user_s=250.94 system_s=20.73 wall_s=244.19 cpu_pct=111% max_rss_kb=3191480
+PASS tests/godot-libelles-financiers.cjs (244 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.vAiMtp4OuK/suite.xzHrch/rl27-budget-captures-X1siT5
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 53273.711989
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53280.804098
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=59.75 system_s=4.67 wall_s=53.95 cpu_pct=119% max_rss_kb=2181560
+PASS tests/godot-budget-transferts.cjs (54 s)
+::endgroup::
+::group::tests/godot-sante-financiere.cjs
+Santé financière (Godot) : {"clubs":16,"controles":28,"failures":[]} · moteur : [[22,"saine","entreprise",3],[19,"saine","entreprise",3],[29,"saine","entreprise",3],[15,"saine","association",3],[16,"saine","entreprise",3],[21,"correcte","mecene",3],[26,"correcte","mecene",3],[25,"correcte","association",3],[27,"correcte","entreprise",3],[23,"correcte","entreprise",3],[17,"correcte","entreprise",3],[28,"correcte","association",3],[20,"correcte","mecene",3],[24,"correcte","association",3],[14,"correcte","mecene",3],[18,"correcte","mecene",3]]
+Captures : /tmp/tmp.vAiMtp4OuK/suite.1lnODh/rl27-sante-captures-A9onVO
+TAP version 13
+# Subtest: Santé financière : classement financier et fiche club dans le vrai jeu
+ok 1 - Santé financière : classement financier et fiche club dans le vrai jeu
+  ---
+  duration_ms: 46324.708652
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46331.589587
+CD_CPU_PROFILE suite=tests/godot-sante-financiere.cjs user_s=52.39 system_s=3.74 wall_s=46.95 cpu_pct=119% max_rss_kb=2147688
+PASS tests/godot-sante-financiere.cjs (47 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.vAiMtp4OuK/suite.345BuH/rl27-nego-donnant-captures-5k9Sy3
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 72857.582526
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72864.823965
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=80.17 system_s=5.17 wall_s=73.52 cpu_pct=116% max_rss_kb=2397188
+PASS tests/godot-nego-donnant.cjs (74 s)
+::endgroup::

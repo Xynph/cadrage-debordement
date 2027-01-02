@@ -1,0 +1,399 @@
+::group::tests/jugement-saison.cjs
+TAP version 13
+# Subtest: seuils de la sévérité équilibrée
+ok 1 - seuils de la sévérité équilibrée
+  ---
+  duration_ms: 1.405563
+  type: 'test'
+  ...
+# Subtest: saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 2 - saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 92.657216
+  type: 'test'
+  ...
+# Subtest: saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 3 - saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 98.036582
+  type: 'test'
+  ...
+# Subtest: saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 4 - saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 93.416724
+  type: 'test'
+  ...
+# Subtest: saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 5 - saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 96.256503
+  type: 'test'
+  ...
+# Subtest: saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 6 - saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 115.970455
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 7 - saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 113.286081
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 8 - saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 95.781306
+  type: 'test'
+  ...
+# Subtest: saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 9 - saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 108.313185
+  type: 'test'
+  ...
+# Subtest: saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 10 - saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 123.9147
+  type: 'test'
+  ...
+# Subtest: trois places de retard, confiance de 40, objectif tenu : il reste
+ok 11 - trois places de retard, confiance de 40, objectif tenu : il reste
+  ---
+  duration_ms: 569.044569
+  type: 'test'
+  ...
+# Subtest: champion sans la première place de la saison régulière : objectif tenu, il reste
+ok 12 - champion sans la première place de la saison régulière : objectif tenu, il reste
+  ---
+  duration_ms: 97.278567
+  type: 'test'
+  ...
+# Subtest: arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+ok 13 - arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+  ---
+  duration_ms: 360.323236
+  type: 'test'
+  ...
+# Subtest: club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+ok 14 - club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+  ---
+  duration_ms: 181.08834
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : rien après la dernière journée, même très loin
+ok 15 - carrière créée sans la règle : rien après la dernière journée, même très loin
+  ---
+  duration_ms: 96.754426
+  type: 'test'
+  ...
+# Subtest: dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie
+ok 16 - dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie
+  ---
+  duration_ms: 1651.139141
+  type: 'test'
+  ...
+# Subtest: la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+ok 17 - la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+  ---
+  duration_ms: 104.568654
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4152.417462
+CD_CPU_PROFILE suite=tests/jugement-saison.cjs user_s=20.76 system_s=1.40 wall_s=17.29 cpu_pct=128% max_rss_kb=1690364
+PASS tests/jugement-saison.cjs (17 s)
+::endgroup::
+::group::tests/jugement-saison-suite.cjs
+TAP version 13
+# Subtest: trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+ok 1 - trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+  ---
+  duration_ms: 72042.946064
+  type: 'test'
+  ...
+# Subtest: saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+ok 2 - saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+  ---
+  duration_ms: 38085.481894
+  type: 'test'
+  ...
+# Subtest: poste trouvé pendant l’été : saison suivante jouable au nouveau club
+ok 3 - poste trouvé pendant l’été : saison suivante jouable au nouveau club
+  ---
+  duration_ms: 125920.539704
+  type: 'test'
+  ...
+# Subtest: été sans club : un club écrit à la reprise, poste accepté, saison jouable
+ok 4 - été sans club : un club écrit à la reprise, poste accepté, saison jouable
+  ---
+  duration_ms: 117896.212356
+  type: 'test'
+  ...
+# Subtest: carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal
+ok 5 - carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal
+  ---
+  duration_ms: 72550.296121
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 492377.257302
+CD_CPU_PROFILE suite=tests/jugement-saison-suite.cjs user_s=514.11 system_s=40.68 wall_s=493.01 cpu_pct=112% max_rss_kb=3527536
+PASS tests/jugement-saison-suite.cjs (493 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 104 marques, 2198 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.02 system_s=0.11 wall_s=1.02 cpu_pct=110% max_rss_kb=160252
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/depart-serein.cjs
+TAP version 13
+# Subtest: Premier jour : un club de chaque championnat, confiance « Solide » et finances saines
+ok 1 - Premier jour : un club de chaque championnat, confiance « Solide » et finances saines
+  ---
+  duration_ms: 120365.30425
+  type: 'test'
+  ...
+# Subtest: Tous les clubs de toutes les divisions : confiance « Solide », plus haute chez les favoris
+ok 2 - Tous les clubs de toutes les divisions : confiance « Solide », plus haute chez les favoris
+  ---
+  duration_ms: 11093.381745
+  type: 'test'
+  ...
+# Subtest: Sans la règle, la carrière se crée comme avant (confiance 60, aucune marque)
+ok 3 - Sans la règle, la carrière se crée comme avant (confiance 60, aucune marque)
+  ---
+  duration_ms: 10740.95417
+  type: 'test'
+  ...
+# Subtest: Renvoyé, le poste repris en cours de saison s’ouvre aussi « Solide »
+ok 4 - Renvoyé, le poste repris en cours de saison s’ouvre aussi « Solide »
+  ---
+  duration_ms: 17138.82261
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159346.569175
+CD_CPU_PROFILE suite=tests/depart-serein.cjs user_s=171.25 system_s=8.99 wall_s=159.92 cpu_pct=112% max_rss_kb=2957348
+PASS tests/depart-serein.cjs (160 s)
+::endgroup::
+::group::tests/selectionneur-seul-arrets.cjs
+TAP version 13
+# Subtest: chaque affaire du club arrête le manager du club, jamais le sélectionneur sans club
+ok 1 - chaque affaire du club arrête le manager du club, jamais le sélectionneur sans club
+  ---
+  duration_ms: 4.051417
+  type: 'test'
+  ...
+# Subtest: sa sélection et le calendrier de la saison l’arrêtent toujours
+ok 2 - sa sélection et le calendrier de la saison l’arrêtent toujours
+  ---
+  duration_ms: 0.296968
+  type: 'test'
+  ...
+# Subtest: vraie carrière : de juillet à novembre, aucun arrêt pour le club de fond
+ok 3 - vraie carrière : de juillet à novembre, aucun arrêt pour le club de fond
+  ---
+  duration_ms: 162899.099604
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162911.069207
+CD_CPU_PROFILE suite=tests/selectionneur-seul-arrets.cjs user_s=179.52 system_s=5.51 wall_s=163.47 cpu_pct=113% max_rss_kb=2659044
+PASS tests/selectionneur-seul-arrets.cjs (163 s)
+::endgroup::
+::group::tests/selection-direct-seul-ete.cjs
+TAP version 13
+# Subtest: tournée d’été dirigée en direct, saison des clubs close
+ok 1 - tournée d’été dirigée en direct, saison des clubs close
+  ---
+  duration_ms: 35734.07329
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35742.003523
+CD_CPU_PROFILE suite=tests/selection-direct-seul-ete.cjs user_s=42.42 system_s=2.20 wall_s=36.32 cpu_pct=122% max_rss_kb=2098048
+PASS tests/selection-direct-seul-ete.cjs (37 s)
+::endgroup::
+::group::tests/intersaison-continuer.cjs
+TAP version 13
+# Subtest: intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+ok 1 - intersaison : la date est celle de la sélection et le jour suivant est autorisé avant l’ouverture
+  ---
+  duration_ms: 3.632825
+  type: 'test'
+  ...
+# Subtest: intersaison : à l’ouverture, « Continuer » s’arrête
+ok 2 - intersaison : à l’ouverture, « Continuer » s’arrête
+  ---
+  duration_ms: 1.700547
+  type: 'test'
+  ...
+# Subtest: sans carrière internationale, ou en saison : signaux inchangés
+ok 3 - sans carrière internationale, ou en saison : signaux inchangés
+  ---
+  duration_ms: 1.667157
+  type: 'test'
+  ...
+# Subtest: sélectionneur sans club : aucun récap de saison
+ok 4 - sélectionneur sans club : aucun récap de saison
+  ---
+  duration_ms: 1.105179
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14.439702
+CD_CPU_PROFILE suite=tests/intersaison-continuer.cjs user_s=0.05 system_s=0.01 wall_s=0.06 cpu_pct=105% max_rss_kb=70024
+PASS tests/intersaison-continuer.cjs (0 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 280 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 294 s {"creation":27537,"reponses":21851,"controles":7497,"partie":280436}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.82143
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.098839
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 295807.550725
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296119.392047
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=322.41 system_s=23.42 wall_s=296.66 cpu_pct=116% max_rss_kb=3352976
+PASS tests/club-mail.cjs (296 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.972949
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.905737
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.120051
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.460073
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 186409.101655
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186421.199867
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=202.66 system_s=11.43 wall_s=186.96 cpu_pct=114% max_rss_kb=3050160
+PASS tests/courrier-classe.cjs (187 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 31344.05136
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 43547.876826
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74903.693822
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=87.03 system_s=4.71 wall_s=75.77 cpu_pct=121% max_rss_kb=3264856
+PASS tests/rejeu-ancien-journal-juillet.cjs (76 s)
+::endgroup::

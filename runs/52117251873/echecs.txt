@@ -1,0 +1,6 @@
+== suites (5) (code 1)
+FAIL: Ballon porté : bras liés croisés de 0.116 m au pire (0.04 m au plus)
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+    FAIL: Ballon porté : bras liés croisés de 0.116 m au pire (0.04 m au plus)
+  name: 'AssertionError'
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 32 s, limite 900s

@@ -1,0 +1,486 @@
+::group::tests/un-visage-par-personne.cjs
+TAP version 13
+# Subtest: Effectif de départ : même résultat quel que soit l’ordre, aucun doublon, portraits jeunes laissés au centre
+ok 1 - Effectif de départ : même résultat quel que soit l’ordre, aucun doublon, portraits jeunes laissés au centre
+  ---
+  duration_ms: 16.092939
+  type: 'test'
+  ...
+# Subtest: Dirigeants et staff : pas de sosie dans un club ; celui qui arrive s’adapte, personne d’autre ne change
+ok 2 - Dirigeants et staff : pas de sosie dans un club ; celui qui arrive s’adapte, personne d’autre ne change
+  ---
+  duration_ms: 17.898967
+  type: 'test'
+  ...
+# Subtest: Lecture répétée : le visage gardé se pose une fois, sans s’empiler
+ok 3 - Lecture répétée : le visage gardé se pose une fois, sans s’empiler
+  ---
+  duration_ms: 13.616198
+  type: 'test'
+  ...
+# Subtest: Choix du club : président et effectif ont les visages de la carrière créée ; même carrière hors visages
+not ok 4 - Choix du club : président et effectif ont les visages de la carrière créée ; même carrière hors visages
+  ---
+  duration_ms: 16027.156039
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/un-visage-par-personne.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    new_career : Ta partie ne pourrait plus être enregistrée.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/un-visage-par-personne.cjs:73:22)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Trois clubs, avec et sans la règle des jeunes : les trois visages de l’aperçu sont ceux de l’effectif
+not ok 5 - Trois clubs, avec et sans la règle des jeunes : les trois visages de l’aperçu sont ceux de l’effectif
+  ---
+  duration_ms: 13080.595737
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/un-visage-par-personne.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    new_career : Ta partie ne pourrait plus être enregistrée.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/un-visage-par-personne.cjs:102:101)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Le journal porte la règle ; une carrière d’avant garde les visages qu’elle montrait
+not ok 6 - Le journal porte la règle ; une carrière d’avant garde les visages qu’elle montrait
+  ---
+  duration_ms: 13358.209701
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/un-visage-par-personne.cjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    new_career : Ta partie ne pourrait plus être enregistrée.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/un-visage-par-personne.cjs:113:45)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 3
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42524.159518
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/un-visage-par-personne.cjs user_s=49.36 system_s=1.79 wall_s=43.39 cpu_pct=117% max_rss_kb=1966176
+::error file=tests/un-visage-par-personne.cjs::Godot : ECHEC (1), durée 43 s, limite 900s
+::endgroup::
+::group::tests/godot-un-visage-par-personne.cjs
+UN VISAGE : 2262 portraits, 319 personnes, 290 sur plusieurs écrans, 149 vues ; 956 contrôles ; 8 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+SCRIPT ERROR: Parse Error: Static function "fill_portrait()" not found in base "res://ui/carnet_skin.gd".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: Failed to load script "res://ui/immersive08/creation_club_identite.gd" with error "Compilation failed".
+FAIL: Choix du club, leader : le visage de la carrière
+FAIL: Choix du club, best : le visage de la carrière
+FAIL: Choix du club, prospect : le visage de la carrière
+FAIL: Table du conseil : tres
+FAIL: Table du conseil : com
+FAIL: Table du conseil : form
+FAIL: Sosies dans le club : Rhys Ormerod et Alfie Beckwith
+FAIL: Sosies dans le club : Malo Schwenke et Adam Clegg
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Même personne, même visage, du choix du club à tous les écrans
+not ok 1 - Même personne, même visage, du choix du club à tous les écrans
+  ---
+  duration_ms: 132899.00287
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-un-visage-par-personne.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    e, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: Table du conseil : tres
+    FAIL: Table du conseil : com
+    FAIL: Table du conseil : form
+    FAIL: Sosies dans le club : Rhys Ormerod et Alfie Beckwith
+    FAIL: Sosies dans le club : Malo Schwenke et Adam Clegg
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-un-visage-par-personne.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132906.149678
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-un-visage-par-personne.cjs user_s=123.43 system_s=3.70 wall_s=132.94 cpu_pct=95% max_rss_kb=1467380
+::error file=tests/godot-un-visage-par-personne.cjs::Godot : ECHEC (1), durée 133 s, limite 900s
+::endgroup::
+::group::tests/visages-partout.cjs
+un joueur, un visage : 5962 joueurs comparés, sans et avec pack
+CD_CPU_PROFILE suite=tests/visages-partout.cjs user_s=40.22 system_s=2.21 wall_s=34.61 cpu_pct=122% max_rss_kb=1927536
+PASS tests/visages-partout.cjs (35 s)
+::endgroup::
+::group::tests/visages-jeunes.cjs
+moins de 20 ans : 6444 ; centre du club : 60 jeunes, 53 de moins de 20 ans, 40 visages (41 jeunes, 12 jeunes adultes), 0 partagés avec l’effectif
+TAP version 13
+# Subtest: L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+ok 1 - L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+  ---
+  duration_ms: 1.634852
+  type: 'test'
+  ...
+# Subtest: Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+ok 2 - Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+  ---
+  duration_ms: 13.743009
+  type: 'test'
+  ...
+# Subtest: Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+ok 3 - Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+  ---
+  duration_ms: 1.20039
+  type: 'test'
+  ...
+# Subtest: Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+ok 4 - Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+  ---
+  duration_ms: 5.784045
+  type: 'test'
+  ...
+# Subtest: Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+ok 5 - Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+  ---
+  duration_ms: 0.371653
+  type: 'test'
+  ...
+# Subtest: Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+ok 6 - Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+  ---
+  duration_ms: 105445.22003
+  type: 'test'
+  ...
+# Subtest: Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+ok 7 - Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+  ---
+  duration_ms: 75518.348578
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180997.909801
+CD_CPU_PROFILE suite=tests/visages-jeunes.cjs user_s=222.84 system_s=8.26 wall_s=181.84 cpu_pct=127% max_rss_kb=3887096
+PASS tests/visages-jeunes.cjs (182 s)
+::endgroup::
+::group::tests/visages-clubs.cjs
+TAP version 13
+# Subtest: Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+ok 1 - Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+  ---
+  duration_ms: 12773.612112
+  type: 'test'
+  ...
+# Subtest: Déterministe : même graine, mêmes visages
+ok 2 - Déterministe : même graine, mêmes visages
+  ---
+  duration_ms: 24223.006493
+  type: 'test'
+  ...
+# Subtest: Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+ok 3 - Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+  ---
+  duration_ms: 11907.917557
+  type: 'test'
+  ...
+# Subtest: Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+ok 4 - Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+  ---
+  duration_ms: 12262.084599
+  type: 'test'
+  ...
+# Subtest: Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+ok 5 - Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+  ---
+  duration_ms: 13509.871798
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74687.806867
+CD_CPU_PROFILE suite=tests/visages-clubs.cjs user_s=91.81 system_s=2.44 wall_s=75.37 cpu_pct=125% max_rss_kb=2471612
+PASS tests/visages-clubs.cjs (75 s)
+::endgroup::
+::group::tests/club-preview.cjs
+TAP version 13
+# Subtest: club_preview : contrat, lecture seule, déterminisme et cohérence avec la carrière Monde créée
+ok 1 - club_preview : contrat, lecture seule, déterminisme et cohérence avec la carrière Monde créée
+  ---
+  duration_ms: 40450.14342
+  type: 'test'
+  ...
+# club_preview (ms) : 364, 32, 31
+# Subtest: Carrière ouverte : l’aperçu de club et les défis de départ arrivent jusqu’à l’écran
+ok 2 - Carrière ouverte : l’aperçu de club et les défis de départ arrivent jusqu’à l’écran
+  ---
+  duration_ms: 24406.767605
+  type: 'test'
+  ...
+# Subtest: club_preview ne change rien à la carrière créée ensuite (même graine, même état)
+ok 3 - club_preview ne change rien à la carrière créée ensuite (même graine, même état)
+  ---
+  duration_ms: 28606.617183
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93479.520205
+CD_CPU_PROFILE suite=tests/club-preview.cjs user_s=110.10 system_s=5.32 wall_s=94.23 cpu_pct=122% max_rss_kb=3214536
+PASS tests/club-preview.cjs (94 s)
+::endgroup::
+::group::tests/club-preview-pack.cjs
+vestiaire de création : mêmes joueurs, noms et photos que la carrière
+CD_CPU_PROFILE suite=tests/club-preview-pack.cjs user_s=21.21 system_s=1.05 wall_s=17.42 cpu_pct=127% max_rss_kb=1091028
+PASS tests/club-preview-pack.cjs (18 s)
+::endgroup::
+::group::tests/staff-visages-uniques.cjs
+TAP version 13
+# Subtest: Un staff de 18 : aucun visage en double après la correction, identité intacte
+ok 1 - Un staff de 18 : aucun visage en double après la correction, identité intacte
+  ---
+  duration_ms: 2.304281
+  type: 'test'
+  ...
+# Subtest: Un staff de 26 dans la même tranche d'âge : visages tous différents
+ok 2 - Un staff de 26 dans la même tranche d'âge : visages tous différents
+  ---
+  duration_ms: 7.676837
+  type: 'test'
+  ...
+# Subtest: Le premier garde son visage et le résultat est stable d'un appel à l'autre
+ok 3 - Le premier garde son visage et le résultat est stable d'un appel à l'autre
+  ---
+  duration_ms: 1.1198
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19.227736
+CD_CPU_PROFILE suite=tests/staff-visages-uniques.cjs user_s=0.05 system_s=0.02 wall_s=0.06 cpu_pct=116% max_rss_kb=62212
+PASS tests/staff-visages-uniques.cjs (0 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 132 marques, 2786 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=2.17 system_s=0.13 wall_s=2.16 cpu_pct=106% max_rss_kb=165244
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/godot-dilemme-fenetre.cjs
+Fenêtre de dilemme Godot · 792 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+ok 1 - Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+  ---
+  duration_ms: 126782.338403
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126791.106138
+CD_CPU_PROFILE suite=tests/godot-dilemme-fenetre.cjs user_s=139.18 system_s=13.06 wall_s=126.95 cpu_pct=119% max_rss_kb=2756824
+PASS tests/godot-dilemme-fenetre.cjs (127 s)
+::endgroup::
+::group::tests/godot-club-organigramme.cjs
+organigramme : 542 vérifications
+TAP version 13
+# Subtest: Club Organigramme : cercles, fiche au clic, retours et candidats du service
+ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+  ---
+  duration_ms: 74819.950181
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74827.344291
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=85.98 system_s=4.60 wall_s=74.86 cpu_pct=121% max_rss_kb=1906536
+PASS tests/godot-club-organigramme.cjs (75 s)
+::endgroup::

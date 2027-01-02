@@ -1,0 +1,3 @@
+Suite inconnue : godot-coach
+Suite native-press-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-three-rooms EXCLUE, non exécutée (ancien mode de carrière)

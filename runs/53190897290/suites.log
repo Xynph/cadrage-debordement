@@ -1,0 +1,447 @@
+::group::tests/native-player-knowledge-worker.cjs
+weekly target completed twice; source lnr:10372 profile /tmp/tmp.PVdqz6eWJA/suite.I8AG8s/oval-knowledge-worker-EksQc6
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 132555.062132
+  type: 'test'
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 71121.696716
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203684.228145
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=247.54 system_s=14.62 wall_s=204.21 cpu_pct=128% max_rss_kb=3703404
+PASS tests/native-player-knowledge-worker.cjs (204 s)
+::endgroup::
+::group::tests/qualites-fourchette.cjs
+TAP version 13
+# Subtest: Précises (défaut) : aucune fourchette sur nos joueurs
+ok 1 - Précises (défaut) : aucune fourchette sur nos joueurs
+  ---
+  duration_ms: 12491.949111
+  type: 'test'
+  ...
+# Subtest: En fourchette : qualités de nos joueurs en fourchette, option sauvegardée
+ok 2 - En fourchette : qualités de nos joueurs en fourchette, option sauvegardée
+  ---
+  duration_ms: 18897.428437
+  type: 'test'
+  ...
+# Subtest: Option inconnue refusée
+ok 3 - Option inconnue refusée
+  ---
+  duration_ms: 1192.421077
+  type: 'test'
+  ...
+# Subtest: Suivi : 9 points, puis 5 après 4 semaines, puis précises après 8 ; recrue suivie depuis son arrivée
+ok 4 - Suivi : 9 points, puis 5 après 4 semaines, puis précises après 8 ; recrue suivie depuis son arrivée
+  ---
+  duration_ms: 0.919427
+  type: 'test'
+  ...
+# Subtest: En fourchette, au fil des semaines : 9 puis 5 points puis précises (projection vérifiée)
+ok 5 - En fourchette, au fil des semaines : 9 puis 5 points puis précises (projection vérifiée)
+  ---
+  duration_ms: 17324.429889
+  type: 'test'
+  ...
+# Subtest: En fourchette : la note au poste suit le milieu des fourchettes (poids du poste), jamais la vraie note
+ok 6 - En fourchette : la note au poste suit le milieu des fourchettes (poids du poste), jamais la vraie note
+  ---
+  duration_ms: 1.525247
+  type: 'test'
+  ...
+# Subtest: Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé
+ok 7 - Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé
+  ---
+  duration_ms: 15285.40382
+  type: 'test'
+  ...
+# Subtest: En fourchette : aucune qualité exacte chez les autres clubs (non observés en fourchette de 11, observés de 9)
+ok 8 - En fourchette : aucune qualité exacte chez les autres clubs (non observés en fourchette de 11, observés de 9)
+  ---
+  duration_ms: 15319.175725
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80522.970574
+CD_CPU_PROFILE suite=tests/qualites-fourchette.cjs user_s=98.05 system_s=5.83 wall_s=80.94 cpu_pct=128% max_rss_kb=3296940
+PASS tests/qualites-fourchette.cjs (81 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+TAP version 13
+RAPPORT_RECRUTEUR {"checks":269,"failures":[]}
+# Subtest: Rapport du recruteur
+    # Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+    ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+      ---
+      duration_ms: 48654.990933
+      type: 'test'
+      ...
+RAPPORT_RECRUTEUR {"checks":181,"failures":[]}
+    # Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+    ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+      ---
+      duration_ms: 172827.510939
+      type: 'test'
+      ...
+    1..2
+ok 1 - Rapport du recruteur
+  ---
+  duration_ms: 172831.57669
+  type: 'suite'
+  ...
+1..1
+# tests 2
+# suites 1
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172835.070551
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=274.90 system_s=13.90 wall_s=172.86 cpu_pct=167% max_rss_kb=2062204
+PASS tests/godot-rapport-recruteur.cjs (173 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1800 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 33248.719818
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33254.175005
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=38.83 system_s=2.24 wall_s=33.28 cpu_pct=123% max_rss_kb=1759432
+PASS tests/godot-fiche-joueur.cjs (33 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 96268.065881
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96273.609173
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=111.65 system_s=5.03 wall_s=96.30 cpu_pct=121% max_rss_kb=2102272
+PASS tests/godot-recrutement-da.cjs (96 s)
+::endgroup::
+::group::tests/godot-tris-lettre.cjs
+TRIS_LETTRE Effectif, ordre par défaut (groupe 0) : 15 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 1) : 8 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 2) : 13 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Recherche ciblée : 60 pistes, 37 voisins de même lettre à valeurs cachées différentes, 5 recherches à ordre différent
+TRIS_LETTRE Marché entre clubs, colonne Niv. décroissante : 5925 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. croissante : 5925 lignes, 0 écarts
+TRIS_LETTRE Centre, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Formation, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Planificateur : 58 égalités comparées, 0 écarts
+TRIS_LETTRE Recrutement, couleur du Niveau : 16 cellules, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel croissante : 36 lignes, 0 écarts
+Tris sur la lettre (Godot) : 73 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+ok 1 - Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+  ---
+  duration_ms: 147028.585447
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147035.086555
+CD_CPU_PROFILE suite=tests/godot-tris-lettre.cjs user_s=164.04 system_s=15.24 wall_s=147.42 cpu_pct=121% max_rss_kb=2843392
+PASS tests/godot-tris-lettre.cjs (148 s)
+::endgroup::
+::group::tests/attributs-visibles.cjs
+TAILLE precises création  15371649
+TAILLE fourchette création  15746266
+TAP version 13
+# Subtest: « Précises » : attributs toujours là, Niveau et Potentiel cachés
+ok 1 - « Précises » : attributs toujours là, Niveau et Potentiel cachés
+  ---
+  duration_ms: 50956.140229
+  type: 'test'
+  ...
+# Subtest: « En fourchette » : attributs toujours là, Niveau et Potentiel cachés
+ok 2 - « En fourchette » : attributs toujours là, Niveau et Potentiel cachés
+  ---
+  duration_ms: 53236.469169
+  type: 'test'
+  ...
+# Subtest: « En fourchette » : convoqué et appelable de la sélection gardent ce que leur sélectionneur en sait
+ok 3 - « En fourchette » : convoqué et appelable de la sélection gardent ce que leur sélectionneur en sait
+  ---
+  duration_ms: 2.871702
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104203.64237
+CD_CPU_PROFILE suite=tests/attributs-visibles.cjs user_s=125.18 system_s=8.01 wall_s=104.63 cpu_pct=127% max_rss_kb=3199704
+PASS tests/attributs-visibles.cjs (104 s)
+::endgroup::
+::group::tests/native-player-knowledge.cjs
+TAP version 13
+# Subtest: club exact rating, five inclusive potential values, unknown foreign and pure reads
+ok 1 - club exact rating, five inclusive potential values, unknown foreign and pure reads
+  ---
+  duration_ms: 2.044668
+  type: 'test'
+  ...
+# Subtest: inclusive asymmetric bounded intervals contain truth and deep subset
+ok 2 - inclusive asymmetric bounded intervals contain truth and deep subset
+  ---
+  duration_ms: 10.175382
+  type: 'test'
+  ...
+# Subtest: real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+ok 3 - real missions first then deep, duplicate event does not advance; ranges freeze despite truth growth
+  ---
+  duration_ms: 1.936248
+  type: 'test'
+  ...
+# Subtest: archived reports work without a migration and persist after report rotation
+ok 4 - archived reports work without a migration and persist after report rotation
+  ---
+  duration_ms: 0.329039
+  type: 'test'
+  ...
+# Subtest: own actual match participation observes; zero-minute and global AI games do not
+ok 5 - own actual match participation observes; zero-minute and global AI games do not
+  ---
+  duration_ms: 0.480781
+  type: 'test'
+  ...
+# Subtest: departure converts previous own exact to last-known deep intervals, recruitment to own exact
+ok 6 - departure converts previous own exact to last-known deep intervals, recruitment to own exact
+  ---
+  duration_ms: 0.161201
+  type: 'test'
+  ...
+# Subtest: all player copies, report prose, aliases, nested potential, international and preview extras masked
+ok 7 - all player copies, report prose, aliases, nested potential, international and preview extras masked
+  ---
+  duration_ms: 1.786339
+  type: 'test'
+  ...
+# Subtest: mode fourchette : fourchette de 11 tant que non observé, de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+ok 8 - mode fourchette : fourchette de 11 tant que non observé, de 9 si observé, de 5 si suivi en profondeur, jamais la vraie valeur
+  ---
+  duration_ms: 0.932918
+  type: 'test'
+  ...
+# Subtest: mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+ok 9 - mode fourchette : aucune qualité exacte d’un autre club dans aucune copie (sous-objets, notes par rôle)
+  ---
+  duration_ms: 0.470224
+  type: 'test'
+  ...
+# Subtest: mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+ok 10 - mode Précises (défaut) : qualités et notes au poste des autres clubs exactes, Niveau et Potentiel cachés
+  ---
+  duration_ms: 0.772362
+  type: 'test'
+  ...
+# Subtest: jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = fourchettes de 11
+ok 11 - jamais observé : « Précises » = qualités exactes sans Niveau ni Potentiel ; « fourchette » = fourchettes de 11
+  ---
+  duration_ms: 1.538166
+  type: 'test'
+  ...
+# Subtest: mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+ok 12 - mode Précises : joueur parti ou revenu et archive inconnue ; l’ID inconnu reste masqué
+  ---
+  duration_ms: 0.228729
+  type: 'test'
+  ...
+# Subtest: strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+ok 13 - strict validation rejects corrupt ranges, duplicates, version, future and extra keys
+  ---
+  duration_ms: 0.474437
+  type: 'test'
+  ...
+# Subtest: more than 2 000 active observed people survive block rollover and a real match
+ok 14 - more than 2 000 active observed people survive block rollover and a real match
+  ---
+  duration_ms: 29.820099
+  type: 'test'
+  ...
+# Subtest: a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+ok 15 - a discovery or shortlist is not an observation; centre candidate IDs come only from trusted event facts
+  ---
+  duration_ms: 0.33975
+  type: 'test'
+  ...
+# Subtest: national-only manager has no silently owned club; missing development getter stays pure
+ok 16 - national-only manager has no silently owned club; missing development getter stays pure
+  ---
+  duration_ms: 0.241422
+  type: 'test'
+  ...
+# Subtest: targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+ok 17 - targeted observation charges once, never observes at planning, completes after two work cycles, then deep
+  ---
+  duration_ms: 1.257427
+  type: 'test'
+  ...
+# Subtest: targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+ok 18 - targeted queue shares four-mission capacity, rejects stale/malformed/own requests before money
+  ---
+  duration_ms: 0.39446
+  type: 'test'
+  ...
+# Subtest: unknown IDs default to hidden, nested qualities cannot escape the player boundary
+ok 19 - unknown IDs default to hidden, nested qualities cannot escape the player boundary
+  ---
+  duration_ms: 0.202851
+  type: 'test'
+  ...
+# Subtest: actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+ok 20 - actual active scout level 70 speeds work, level 65/absent/inactive remains two weeks; planning freezes source
+  ---
+  duration_ms: 0.494136
+  type: 'test'
+  ...
+# Subtest: our loaned player remains exactly known while an actual departure loses exact visibility
+ok 21 - our loaned player remains exactly known while an actual departure loses exact visibility
+  ---
+  duration_ms: 0.19141
+  type: 'test'
+  ...
+# Subtest: old manager cumulative weeks never become a fabricated season date or invalid migration
+ok 22 - old manager cumulative weeks never become a fabricated season date or invalid migration
+  ---
+  duration_ms: 0.307129
+  type: 'test'
+  ...
+# Subtest: a pending report planned without a scout never invents the source of a later hire
+ok 23 - a pending report planned without a scout never invents the source of a later hire
+  ---
+  duration_ms: 0.224101
+  type: 'test'
+  ...
+# Subtest: actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+ok 24 - actual legacy managerWeek and targeted jobs share FIFO and advance only once per work week
+  ---
+  duration_ms: 5.179862
+  type: 'test'
+  ...
+# Subtest: a completed targeted report cannot precede its own planning date
+ok 25 - a completed targeted report cannot precede its own planning date
+  ---
+  duration_ms: 0.251178
+  type: 'test'
+  ...
+# Subtest: historical academy plans and unknown playerId copies cannot leak a lone level alias
+ok 26 - historical academy plans and unknown playerId copies cannot leak a lone level alias
+  ---
+  duration_ms: 0.236698
+  type: 'test'
+  ...
+# Subtest: normalized scene actors and selection references preserve their exact transport shape
+ok 27 - normalized scene actors and selection references preserve their exact transport shape
+  ---
+  duration_ms: 0.27881
+  type: 'test'
+  ...
+# Subtest: recent form keeps its public match marks for an unobserved player while the level stays hidden
+ok 28 - recent form keeps its public match marks for an unobserved player while the level stays hidden
+  ---
+  duration_ms: 0.456276
+  type: 'test'
+  ...
+# Subtest: prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+ok 29 - prêt de pro sortant : notre joueur prêté reste connu comme le nôtre, avant, pendant et après le prêt
+  ---
+  duration_ms: 0.327275
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.490536
+CD_CPU_PROFILE suite=tests/native-player-knowledge.cjs user_s=0.14 system_s=0.02 wall_s=0.10 cpu_pct=161% max_rss_kb=74928
+PASS tests/native-player-knowledge.cjs (0 s)
+::endgroup::
+::group::tests/godot-prospect-profile.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROSPECT_PROFILE {"checks":28,"failures":[]}
+TAP version 13
+# Subtest: Dossiers prospect par source et identité, fenêtre métier préservée
+ok 1 - Dossiers prospect par source et identité, fenêtre métier préservée
+  ---
+  duration_ms: 2017.796237
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2022.979222
+CD_CPU_PROFILE suite=tests/godot-prospect-profile.cjs user_s=1.77 system_s=0.10 wall_s=2.04 cpu_pct=91% max_rss_kb=287080
+PASS tests/godot-prospect-profile.cjs (2 s)
+::endgroup::

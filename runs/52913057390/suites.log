@@ -1,0 +1,349 @@
+CD_PREPARATION groupe=direct wall_s=146
+CD_PREPARATION groupe=deux-matchs wall_s=324
+Carrières partagées du lot : 324 s
+::group::tests/godot-menu-joueur-match.cjs
+MENU_JOUEUR minute 50 atteinte en 57 s
+MENU_JOUEUR file des consignes vidée : minute 63 -> 64 en 3 s
+MENU_JOUEUR remplacement demandé : minute 69, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement attendu : minute 69, fini false, pause false, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR remplacement parti : minute 69 -> 69 en 0 s (fini false, pause false, file 0, fenêtre false)
+MENU_JOUEUR changement affiché, match en pause : minute 69, fini false, pause true, file 0, fenêtre false, couvert false, étape 0, attente false
+MENU_JOUEUR 44 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-menu-joueur-match.cjs user_s=545.47 system_s=23.49 wall_s=191.49 cpu_pct=297% max_rss_kb=1864384
+PASS tests/godot-menu-joueur-match.cjs (192 s)
+::endgroup::
+::group::tests/godot-meteo-vent.cjs
+Météo (Godot) : {"controles":819,"failures":["clé de Gabi affichée : Marquer tôt avec le vent","clé de Gabi affichée : Pas de relâchement"],"textes":{"arbitre_sans-annonce":"ARBITRE | Julien Castaing | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Souple","arbitre_vent":"ARBITRE | Julien Castaing | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Souple","avant":["MÉTÉO","VENT","▶ HCX","CIEL","GRAND VENT","STADE","College Paddock","Le vent souffle dans le dos de Hawthorn College XV en première période ; il changera de camp à la mi-temps.","Grand vent : le staff prévient que les tirs au but et le jeu au pied long deviennent aléatoires ; prenez les points faciles et jouez la touche.","College Paddock"],"direct":"Grand vent · dans le dos de Hawthorn College XV en 1re période","ecran_match":"CONDITIONS DU MATCH | ANNONCÉES LA VEILLE | MÉTÉO | Vent | · pelouse souple | VENT | 1re période · notre dos\n2e période · dos adverse | « Du vent : tirs au but un peu moins sûrs, jeu au pied plus court. » | ARBITRE | Owen Pritchard-Lloyd | RUCKS | Pointilleux | MÊLÉE | Équilibré | HORS-JEU | Équilibré | CARTONS | Équilibré | Adapter le plan de jeu →","ecran_match_bandeau":"Grand vent","ecran_match_vent":"1re période · notre dos\n2e période · dos adverse","gabi":"LE MOT DE GABI | 3 CLÉS | « Ils sont 12es et prennent 27 points par match. Si je devais n’en garder que trois : » | 1 | Ils vont varier le jeu | c’est l’identité de leur club | 2 | Profiter du vent avant la pause | il est dans notre dos en 1re période | 3 | Se méfier de nous-mêmes | favoris, donc attendus : une causerie exigeante s’impose | Ouvrir le plan de jeu → | Voir le vestiaire →","joueurs":"L’ADVERSAIRE | 12E · 2 PTS | PLAN | PROBABLE | Ils vont varier le jeu | POINT FORT | C’est l’identité de leur club | 6 | troisième ligne aile · franchissements · 1,0 / m | 4 | deuxième ligne · grattages · 1,0 / m | MÊLÉE | 50 % contre 70 % · ▼ −20 | Ieuan QUARMBY | Zachary HOLLAND | Régler les consignes → | Dossier adverse →","mi_temps":"Mi-temps · changement de camp : le vent passe dans le dos de Alder Fen XV","photos":{"chaleur":"match-tunnel-chaleur","forte-pluie":"match-tunnel-forte-pluie","jour-pluie":"stade-pelouse-pluie-jour","jour-sec":"stade-pelouse-sec-jour","neutre":"match-tunnel-neutre","pluie":"match-tunnel","sec":"match-tunnel-sec","vent":"match-tunnel-vent"},"plan":{"action":"consignes","cle":"identite","confiance":"probable","conseil":"garde ton plan et gagne les collisions","lecteur":{"nom":"Ben Franklin","role":"analyste vidéo"},"libelle":"Régler les consignes","raison":"c’est l’identité de leur club","style":"equilibre","titre":"Ils vont varier le jeu"}}}
+TAP version 13
+# Subtest: Météo et vent : avant-match, bandeau du direct, mi-temps
+not ok 1 - Météo et vent : avant-match, bandeau du direct, mi-temps
+  ---
+  duration_ms: 48619.38343
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-meteo-vent.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'clé de Gabi affichée : Marquer tôt avec le vent',
+    +   'clé de Gabi affichée : Pas de relâchement'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'clé de Gabi affichée : Marquer tôt avec le vent'
+    1: 'clé de Gabi affichée : Pas de relâchement'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-meteo-vent.cjs:32:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48626.418117
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-meteo-vent.cjs user_s=49.85 system_s=3.29 wall_s=48.66 cpu_pct=109% max_rss_kb=1539584
+::error file=tests/godot-meteo-vent.cjs::Godot : ECHEC (1), durée 49 s, limite 900s
+::endgroup::
+::group::tests/avant-match-donnees.cjs
+TAP version 13
+# Subtest: Premier match de la saison : pas de forces ni de joueurs chiffrés, repli honnête
+ok 1 - Premier match de la saison : pas de forces ni de joueurs chiffrés, repli honnête
+  ---
+  duration_ms: 2.280038
+  type: 'test'
+  ...
+# Subtest: Forme : 5 derniers résultats réels de chaque club
+ok 2 - Forme : 5 derniers résultats réels de chaque club
+  ---
+  duration_ms: 0.297174
+  type: 'test'
+  ...
+# Subtest: Forces en présence : moyennes recalculées depuis l’historique
+ok 3 - Forces en présence : moyennes recalculées depuis l’historique
+  ---
+  duration_ms: 0.25791
+  type: 'test'
+  ...
+# Subtest: Confrontations : bilan cohérent avec l’historique
+ok 4 - Confrontations : bilan cohérent avec l’historique
+  ---
+  duration_ms: 0.227734
+  type: 'test'
+  ...
+# Subtest: Joueurs à surveiller : adversaires disponibles, chiffres tirés de leurs totaux de saison
+ok 5 - Joueurs à surveiller : adversaires disponibles, chiffres tirés de leurs totaux de saison
+  ---
+  duration_ms: 0.316479
+  type: 'test'
+  ...
+# Subtest: Totaux de saison : grattages et buts tentés/réussis enregistrés
+ok 6 - Totaux de saison : grattages et buts tentés/réussis enregistrés
+  ---
+  duration_ms: 1156.799946
+  type: 'test'
+  ...
+# Subtest: Clés de Gabi : une phrase et trois clés, sans doublon
+ok 7 - Clés de Gabi : une phrase et trois clés, sans doublon
+  ---
+  duration_ms: 0.38635
+  type: 'test'
+  ...
+# Subtest: Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif
+ok 8 - Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif
+  ---
+  duration_ms: 448.589518
+  type: 'test'
+  ...
+# Subtest: Lecture seule et déterministe : même projection, aucun aléa consommé
+ok 9 - Lecture seule et déterministe : même projection, aucun aléa consommé
+  ---
+  duration_ms: 882.839524
+  type: 'test'
+  ...
+# Subtest: Météo annoncée : la clé du vent suit le sens réel
+ok 10 - Météo annoncée : la clé du vent suit le sens réel
+  ---
+  duration_ms: 1618.109686
+  type: 'test'
+  ...
+# Subtest: Météo annoncée : sans vent, Gabi ne parle pas du vent et la tuile dit la même chose
+ok 11 - Météo annoncée : sans vent, Gabi ne parle pas du vent et la tuile dit la même chose
+  ---
+  duration_ms: 1567.244103
+  type: 'test'
+  ...
+# Subtest: Affiche : capacité du stade du club qui reçoit (photo d’avant-match à sa taille)
+ok 12 - Affiche : capacité du stade du club qui reçoit (photo d’avant-match à sa taille)
+  ---
+  duration_ms: 431.301908
+  type: 'test'
+  ...
+# Subtest: Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus
+ok 13 - Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus
+  ---
+  duration_ms: 0.543964
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178487.529903
+CD_CPU_PROFILE suite=tests/avant-match-donnees.cjs user_s=202.02 system_s=10.87 wall_s=180.39 cpu_pct=118% max_rss_kb=3032184
+PASS tests/avant-match-donnees.cjs (180 s)
+::endgroup::
+::group::tests/godot-courrier-arbitre.cjs
+COURRIER_ARBITRE 461 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+ok 1 - Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+  ---
+  duration_ms: 108976.975961
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108984.578443
+CD_CPU_PROFILE suite=tests/godot-courrier-arbitre.cjs user_s=133.59 system_s=6.39 wall_s=109.01 cpu_pct=128% max_rss_kb=1886544
+PASS tests/godot-courrier-arbitre.cjs (109 s)
+::endgroup::
+::group::tests/causeries-variete.cjs
+CAUSERIES 468 phrases, 261 différentes, la plus répétée 4 fois
+TAP version 13
+# Subtest: Données : huit phrases par ton et par situation (quatre à égalité), courtes, sans doublon
+ok 1 - Données : huit phrases par ton et par situation (quatre à égalité), courtes, sans doublon
+  ---
+  duration_ms: 3.585347
+  type: 'test'
+  ...
+# Subtest: Saison de 26 matchs : une phrase générale ne revient jamais avant huit matchs, un fait avant trois ; faits exacts
+ok 2 - Saison de 26 matchs : une phrase générale ne revient jamais avant huit matchs, un fait avant trois ; faits exacts
+  ---
+  duration_ms: 19.96766
+  type: 'test'
+  ...
+# Subtest: Faits : revanche, première victoire, large écart, match couperet, amical ordinaire
+ok 3 - Faits : revanche, première victoire, large écart, match couperet, amical ordinaire
+  ---
+  duration_ms: 0.377243
+  type: 'test'
+  ...
+# Subtest: Accord : aucune tournure ne parle d’une manager au masculin
+ok 4 - Accord : aucune tournure ne parle d’une manager au masculin
+  ---
+  duration_ms: 17.300693
+  type: 'test'
+  ...
+# Subtest: Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match
+ok 5 - Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match
+  ---
+  duration_ms: 54616.436284
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54668.237043
+CD_CPU_PROFILE suite=tests/causeries-variete.cjs user_s=64.58 system_s=3.68 wall_s=54.84 cpu_pct=124% max_rss_kb=2861824
+PASS tests/causeries-variete.cjs (55 s)
+::endgroup::
+::group::tests/accord-manager.cjs
+textes accordés relevés en jeu : 1
+accord-manager : ok
+CD_CPU_PROFILE suite=tests/accord-manager.cjs user_s=236.98 system_s=7.42 wall_s=91.78 cpu_pct=266% max_rss_kb=2038884
+PASS tests/accord-manager.cjs (92 s)
+::endgroup::
+::group::tests/gabi-repliques.cjs
+TAP version 13
+# Subtest: Sans carrière ou sans club : aucune réplique
+ok 1 - Sans carrière ou sans club : aucune réplique
+  ---
+  duration_ms: 1.069502
+  type: 'test'
+  ...
+# Subtest: Le prochain match est la réplique de repli, avec son action
+ok 2 - Le prochain match est la réplique de repli, avec son action
+  ---
+  duration_ms: 2.201159
+  type: 'test'
+  ...
+# Subtest: Priorités : courrier > feuille > blessé > condition > presse > contrat > match
+ok 3 - Priorités : courrier > feuille > blessé > condition > presse > contrat > match
+  ---
+  duration_ms: 1.593728
+  type: 'test'
+  ...
+# Subtest: Condition et blessures ne comptent qu’à l’approche du match (3 jours)
+ok 4 - Condition et blessures ne comptent qu’à l’approche du match (3 jours)
+  ---
+  duration_ms: 0.618963
+  type: 'test'
+  ...
+# Subtest: Contrat urgent, sans match au calendrier : joueurs en fin de contrat, phrases et noms qui tournent
+ok 5 - Contrat urgent, sans match au calendrier : joueurs en fin de contrat, phrases et noms qui tournent
+  ---
+  duration_ms: 2.4808
+  type: 'test'
+  ...
+# Subtest: Déterminisme et ambiance rare : une fois sur quatre au plus, jamais seule
+ok 6 - Déterminisme et ambiance rare : une fois sur quatre au plus, jamais seule
+  ---
+  duration_ms: 4.608453
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le moteur attache la réplique à l’instantané (jour 1 et jour de match)
+ok 7 - Carrière Monde : le moteur attache la réplique à l’instantané (jour 1 et jour de match)
+  ---
+  duration_ms: 48099.090024
+  type: 'test'
+  ...
+# Subtest: Registre unique : Gabi tutoie le manager dans toutes ses répliques
+ok 8 - Registre unique : Gabi tutoie le manager dans toutes ses répliques
+  ---
+  duration_ms: 0.533454
+  type: 'test'
+  ...
+# Subtest: Variété (31/12/2026) : rien ne presse, le sujet et la phrase changent d’un jour à l’autre, faits exacts
+ok 9 - Variété (31/12/2026) : rien ne presse, le sujet et la phrase changent d’un jour à l’autre, faits exacts
+  ---
+  duration_ms: 2.923816
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48126.194619
+CD_CPU_PROFILE suite=tests/gabi-repliques.cjs user_s=56.99 system_s=3.52 wall_s=48.33 cpu_pct=125% max_rss_kb=2752192
+PASS tests/gabi-repliques.cjs (48 s)
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 24 s
+CRIS_BANC taille (1920, 1080) : terrain 570 / 624 px (91 %), pastilles 9.12 px
+CRIS_BANC taille (2560, 1440) : terrain 764 / 834 px (92 %), pastilles 12.57 px
+CRIS_BANC liste : minutes 26 -> 28, 13 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=784.77 system_s=25.09 wall_s=267.49 cpu_pct=302% max_rss_kb=1836148
+PASS tests/godot-cris-banc.cjs (267 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.256059
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.07986
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.157503
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.848923
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 231488.215322
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231752.18669
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=261.29 system_s=13.06 wall_s=232.35 cpu_pct=118% max_rss_kb=3205776
+PASS tests/courrier-classe.cjs (233 s)
+::endgroup::

@@ -1,0 +1,9 @@
+tests/godot-sauvegarde-precedente.cjs
+tests/godot-profile-safety.cjs
+tests/godot-feuille-selection.cjs
+tests/godot-quitter-pendant-match.cjs
+tests/godot-renforts-signature.cjs
+tests/godot-centre-filieres.cjs
+tests/godot-reactivite-interface.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-echelle-4k.cjs

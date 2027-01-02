@@ -1,0 +1,13 @@
+tests/consignes-capitaine.cjs
+tests/journal-marques.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/match-consignes-direct.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs
+tests/godot-consignes-capitaine.cjs
+tests/godot-consignes-match.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-preparation-tabs.cjs
+tests/godot-immersive08.cjs

@@ -1,0 +1,402 @@
+::group::tests/avis-staff-feuille.cjs
+Staff 45 / 85 : [{"xv":3.9166666666666665,"pl":0.8333333333333334,"perte":12.916666666666666},{"xv":0.9166666666666666,"pl":0,"perte":0.08333333333333333}]
+Avis : Ton entraîneur adjoint, Graham Penrose, préfère David BLAKELEY à Linden SIMMONS sur le banc (pilier gauche) : il fait confiance à l’expérience de David BLAKELEY. | Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Callum BOND à Joel BOOTH au poste d’arrière : il fait confiance à l’expérience de Callum BOND. | Ton entraîneur adjoint, Graham Penrose, préfère Sebastian ATHERTON à Logan SMART au poste de pilier droit : il fait confiance à l’expérience de Sebastian ATHERTON. | Ton entraîneur adjoint, Graham Penrose, préfère Alasdair MCCULLOCH à Linden NORTH au poste de numéro 8 : il fait confiance à l’expérience d’Alasdair MCCULLOCH.
+Perte avant / après 10 matchs : 12.92 3.17
+TAP version 13
+# Subtest: Staff faible : erreurs visibles dans le XV et en première ligne ; staff excellent fiable
+ok 1 - Staff faible : erreurs visibles dans le XV et en première ligne ; staff excellent fiable
+  ---
+  duration_ms: 357.624573
+  type: 'test'
+  ...
+# Subtest: Feuille toujours valide, même choix d’une semaine à l’autre, IA inchangée
+ok 2 - Feuille toujours valide, même choix d’une semaine à l’autre, IA inchangée
+  ---
+  duration_ms: 119.932078
+  type: 'test'
+  ...
+# Subtest: Avis du staff : conseils par poste litigieux, raison et tutoiement ; rien quand le staff est d’accord
+ok 3 - Avis du staff : conseils par poste litigieux, raison et tutoiement ; rien quand le staff est d’accord
+  ---
+  duration_ms: 144.795699
+  type: 'test'
+  ...
+# Subtest: Le staff apprend à connaître ses joueurs : erreurs corrigées avec le temps
+ok 4 - Le staff apprend à connaître ses joueurs : erreurs corrigées avec le temps
+  ---
+  duration_ms: 4001.754477
+  type: 'test'
+  ...
+# Subtest: Moteur versionné : rencontres nouvelles en version 2, anciennes inchangées
+ok 5 - Moteur versionné : rencontres nouvelles en version 2, anciennes inchangées
+  ---
+  duration_ms: 156.307984
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4788.878578
+CD_CPU_PROFILE suite=tests/avis-staff-feuille.cjs user_s=35.04 system_s=1.44 wall_s=28.10 cpu_pct=129% max_rss_kb=1994304
+PASS tests/avis-staff-feuille.cjs (29 s)
+::endgroup::
+::group::tests/jugement-staff-lot2.cjs
+Composition du staff : {"fort":{"ecarts":3,"perte":1,"stable":true},"faible":{"ecarts":4,"perte":9,"stable":true},"reel":{"ecarts":4,"perte":4,"stable":true}}
+TAP version 13
+# Subtest: Composition confiée au staff : proche de l’optimum avec un bon staff, écarts stables avec un staff faible
+ok 1 - Composition confiée au staff : proche de l’optimum avec un bon staff, écarts stables avec un staff faible
+  ---
+  duration_ms: 164.653091
+  type: 'test'
+  ...
+# Subtest: Choix explicites du manager respectés ; IA et matchs anciens inchangés
+ok 2 - Choix explicites du manager respectés ; IA et matchs anciens inchangés
+  ---
+  duration_ms: 3678.479704
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3851.583569
+CD_CPU_PROFILE suite=tests/jugement-staff-lot2.cjs user_s=34.09 system_s=1.32 wall_s=26.50 cpu_pct=133% max_rss_kb=1707760
+PASS tests/jugement-staff-lot2.cjs (26 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.565987
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 29515.227981
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 28612.407773
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 56668.708895
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 24370.601363
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139176.915274
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=164.66 system_s=10.46 wall_s=139.57 cpu_pct=125% max_rss_kb=3499864
+PASS tests/affaires-transferts.cjs (140 s)
+::endgroup::
+::group::tests/staff-services.cjs
+TAP version 13
+# Subtest: Règles chiffrées : 4 services, 3 postes en plus au plus, bonus et salaires par poste
+ok 1 - Règles chiffrées : 4 services, 3 postes en plus au plus, bonus et salaires par poste
+  ---
+  duration_ms: 1.094822
+  type: 'test'
+  ...
+# Subtest: Répartition : minimum couvert, membres en plus rangés par service, rien d'actif sans cible
+ok 2 - Répartition : minimum couvert, membres en plus rangés par service, rien d'actif sans cible
+  ---
+  duration_ms: 2.59669
+  type: 'test'
+  ...
+# Subtest: Postes visés : un clic applique, bonus et salaire suivent les postes tenus
+ok 3 - Postes visés : un clic applique, bonus et salaire suivent les postes tenus
+  ---
+  duration_ms: 3.085684
+  type: 'test'
+  ...
+# Subtest: Changement de club : les cibles de l'ancien club ne valent plus
+ok 4 - Changement de club : les cibles de l'ancien club ne valent plus
+  ---
+  duration_ms: 0.483806
+  type: 'test'
+  ...
+# Subtest: Avis des dirigeants : niveau attendu, postes vacants, renforts
+ok 5 - Avis des dirigeants : niveau attendu, postes vacants, renforts
+  ---
+  duration_ms: 1.527657
+  type: 'test'
+  ...
+# Subtest: Soins : +10 % par poste, crédit par blessé, jamais la dernière semaine
+ok 6 - Soins : +10 % par poste, crédit par blessé, jamais la dernière semaine
+  ---
+  duration_ms: 0.682765
+  type: 'test'
+  ...
+# Subtest: Prévention : risque de blessure × (1 − 5 % par poste), joueurs du club seulement
+ok 7 - Prévention : risque de blessure × (1 − 5 % par poste), joueurs du club seulement
+  ---
+  duration_ms: 0.32496
+  type: 'test'
+  ...
+# Subtest: Progression : part en plus sur la base de la séance du club
+ok 8 - Progression : part en plus sur la base de la séance du club
+  ---
+  duration_ms: 0.450187
+  type: 'test'
+  ...
+# Subtest: Paie : une fois par semaine, au registre du club
+ok 9 - Paie : une fois par semaine, au registre du club
+  ---
+  duration_ms: 0.577722
+  type: 'test'
+  ...
+# Subtest: Validation : états abîmés refusés
+ok 10 - Validation : états abîmés refusés
+  ---
+  duration_ms: 0.456473
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : projection à l'écran, clic appliqué, soins, prévention, observation, paie et sauvegarde
+ok 11 - Carrière Monde : projection à l'écran, clic appliqué, soins, prévention, observation, paie et sauvegarde
+  ---
+  duration_ms: 27608.647642
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27628.051198
+CD_CPU_PROFILE suite=tests/staff-services.cjs user_s=33.40 system_s=1.77 wall_s=27.74 cpu_pct=126% max_rss_kb=2404056
+PASS tests/staff-services.cjs (27 s)
+::endgroup::
+::group::tests/staff-services-cout-vue.cjs
+{"cout":5000,"lectures":1}
+{"appels":1,"joueurs":13012}
+TAP version 13
+# Subtest: Monde : coût d’observation sans contrat au forfait, staff parcouru une seule fois comme sur main
+ok 1 - Monde : coût d’observation sans contrat au forfait, staff parcouru une seule fois comme sur main
+  ---
+  duration_ms: 12085.454321
+  type: 'test'
+  ...
+# Subtest: Monde : la visibilité du recrutement calcule le coût d’observation une fois par vue, pas une fois par joueur
+ok 2 - Monde : la visibilité du recrutement calcule le coût d’observation une fois par vue, pas une fois par joueur
+  ---
+  duration_ms: 11806.021293
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23898.834406
+CD_CPU_PROFILE suite=tests/staff-services-cout-vue.cjs user_s=29.79 system_s=1.93 wall_s=24.29 cpu_pct=130% max_rss_kb=2689320
+PASS tests/staff-services-cout-vue.cjs (25 s)
+::endgroup::
+::group::tests/staff-renouvellement.cjs
+Toulouse : 25 prolongés, 1 laissés partir (mieux)
+TAP version 13
+# Subtest: Plan pur : prolonge les utiles, laisse partir surnombre, retraite et moins bons que le marché
+ok 1 - Plan pur : prolonge les utiles, laisse partir surnombre, retraite et moins bons que le marché
+  ---
+  duration_ms: 1.633321
+  type: 'test'
+  ...
+# Subtest: Plan pur : recrues à la portée du club, jamais de poste vide
+ok 2 - Plan pur : recrues à la portée du club, jamais de poste vide
+  ---
+  duration_ms: 0.334804
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : sans délégation le staff tombe à zéro, avec le directeur sportif il est renouvelé
+ok 3 - Carrière Monde : sans délégation le staff tombe à zéro, avec le directeur sportif il est renouvelé
+  ---
+  duration_ms: 19853.148625
+  type: 'test'
+  ...
+# Subtest: Gros staff : les décisions du directeur sportif restent dans une sauvegarde valide
+ok 4 - Gros staff : les décisions du directeur sportif restent dans une sauvegarde valide
+  ---
+  duration_ms: 25860.480566
+  type: 'test'
+  ...
+# Subtest: Gros staff : un même candidat libre ne justifie qu’un seul départ « le marché offre mieux »
+ok 5 - Gros staff : un même candidat libre ne justifie qu’un seul départ « le marché offre mieux »
+  ---
+  duration_ms: 22767.728952
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68489.893988
+CD_CPU_PROFILE suite=tests/staff-renouvellement.cjs user_s=78.00 system_s=3.56 wall_s=68.88 cpu_pct=118% max_rss_kb=3025608
+PASS tests/staff-renouvellement.cjs (69 s)
+::endgroup::
+::group::tests/tests-physiques.cjs
+TAP version 13
+# Subtest: Conseil du médecin : multiple de 5, jamais la vraie limite, plus juste avec un meilleur médecin
+ok 1 - Conseil du médecin : multiple de 5, jamais la vraie limite, plus juste avec un meilleur médecin
+  ---
+  duration_ms: 3.665142
+  type: 'test'
+  ...
+# Subtest: Vraie limite : blessure longue et retour récent la font baisser, hasard borné
+ok 2 - Vraie limite : blessure longue et retour récent la font baisser, hasard borné
+  ---
+  duration_ms: 1.536112
+  type: 'test'
+  ...
+# Subtest: Risque en match : × 1 + 0,1 par minute au-delà de la vraie limite, pour la rencontre testée seulement
+ok 3 - Risque en match : × 1 + 0,1 par minute au-delà de la vraie limite, pour la rencontre testée seulement
+  ---
+  duration_ms: 0.764161
+  type: 'test'
+  ...
+# Subtest: Branchements : après le match et pendant (incident), courrier du médecin
+ok 4 - Branchements : après le match et pendant (incident), courrier du médecin
+  ---
+  duration_ms: 2.368216
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière
+ok 5 - Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière
+  ---
+  duration_ms: 52563.186416
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52578.471197
+CD_CPU_PROFILE suite=tests/tests-physiques.cjs user_s=62.64 system_s=3.82 wall_s=52.68 cpu_pct=126% max_rss_kb=2839736
+PASS tests/tests-physiques.cjs (52 s)
+::endgroup::
+::group::tests/plan-adverse.cjs
+TAP version 13
+# Subtest: Plan adverse : mail de la veille, avant-match, coup d’envoi
+ok 1 - Plan adverse : mail de la veille, avant-match, coup d’envoi
+  ---
+  duration_ms: 106881.143153
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106887.065918
+CD_CPU_PROFILE suite=tests/plan-adverse.cjs user_s=119.49 system_s=11.86 wall_s=107.25 cpu_pct=122% max_rss_kb=2931336
+PASS tests/plan-adverse.cjs (108 s)
+::endgroup::
+::group::tests/qualites-fourchette.cjs
+TAP version 13
+# Subtest: Précises (défaut) : aucune fourchette sur nos joueurs
+ok 1 - Précises (défaut) : aucune fourchette sur nos joueurs
+  ---
+  duration_ms: 12510.655486
+  type: 'test'
+  ...
+# Subtest: En fourchette : qualités de nos joueurs en fourchette, option sauvegardée
+ok 2 - En fourchette : qualités de nos joueurs en fourchette, option sauvegardée
+  ---
+  duration_ms: 18616.521502
+  type: 'test'
+  ...
+# Subtest: Option inconnue refusée
+ok 3 - Option inconnue refusée
+  ---
+  duration_ms: 1202.929115
+  type: 'test'
+  ...
+# Subtest: Suivi : 9 points, puis 5 après 4 semaines, puis précises après 8 ; recrue suivie depuis son arrivée
+ok 4 - Suivi : 9 points, puis 5 après 4 semaines, puis précises après 8 ; recrue suivie depuis son arrivée
+  ---
+  duration_ms: 0.883124
+  type: 'test'
+  ...
+# Subtest: En fourchette, au fil des semaines : 9 puis 5 points puis précises (projection vérifiée)
+ok 5 - En fourchette, au fil des semaines : 9 puis 5 points puis précises (projection vérifiée)
+  ---
+  duration_ms: 17962.6251
+  type: 'test'
+  ...
+# Subtest: En fourchette : la note au poste suit le milieu des fourchettes (poids du poste), jamais la vraie note
+ok 6 - En fourchette : la note au poste suit le milieu des fourchettes (poids du poste), jamais la vraie note
+  ---
+  duration_ms: 1.562121
+  type: 'test'
+  ...
+# Subtest: Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé
+ok 7 - Précises (défaut) : joueur jamais observé, qualités exactes, Niveau et Potentiel inconnus tant qu’il n’est pas observé
+  ---
+  duration_ms: 14742.539724
+  type: 'test'
+  ...
+# Subtest: En fourchette : aucune qualité exacte chez les autres clubs (non observés vides, observés en fourchette de 9)
+ok 8 - En fourchette : aucune qualité exacte chez les autres clubs (non observés vides, observés en fourchette de 9)
+  ---
+  duration_ms: 15141.391348
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80187.101486
+CD_CPU_PROFILE suite=tests/qualites-fourchette.cjs user_s=99.70 system_s=5.86 wall_s=80.60 cpu_pct=130% max_rss_kb=3456320
+PASS tests/qualites-fourchette.cjs (80 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=230.01 system_s=8.39 wall_s=185.13 cpu_pct=128% max_rss_kb=3287060
+PASS tests/reprise-journal-barrage-japon.cjs (185 s)
+::endgroup::

@@ -1,0 +1,2 @@
+tests/godot-presse-arrivee.cjs
+tests/godot-traitement-fenetre.cjs

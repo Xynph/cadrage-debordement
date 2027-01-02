@@ -1,0 +1,2 @@
+graine 7 club 6 saison 1 : 16 min, confiance 18, renvois 0
+graine 7 club 6 saison 2 : 36 min, confiance 40, renvois 0

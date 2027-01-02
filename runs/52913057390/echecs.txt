@@ -1,0 +1,6 @@
+== suites (9) (code 1)
+ERROR: Parameter "synth" is null.
+not ok 1 - Météo et vent : avant-match, bandeau du direct, mi-temps
+  name: 'AssertionError'
+::error file=tests/godot-meteo-vent.cjs::Godot : ECHEC (1), durée 49 s, limite 900s
+ERROR: Parameter "synth" is null.

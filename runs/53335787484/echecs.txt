@@ -1,0 +1,16 @@
+== suites (8) (code 1)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [compo-composition] : aucun défaut de mise en page nouveau (2) ["sur un filet « SÉCURITÉ EN MÊLÉE : SEULS LES JOUE » ⟦sur un filet | TacticsCandidatesRaison | TacticsCandidatesSeparateur/Panel[1]⟧", "collés : TacticsEchelle1 et TacticsEchelle2 (écart 2.7) ⟦collés | TacticsEchelle# | TacticsEchelle#⟧"]
+FAIL: [compo-vue-face] : aucun défaut de mise en page nouveau (1) ["collés : TacticsEchelle1 et TacticsEchelle2 (écart 2.7) ⟦collés | TacticsEchelle# | TacticsEchelle#⟧"]
+FAIL: [compo-vue-doublures] : aucun défaut de mise en page nouveau (2) ["sur un filet « SÉCURITÉ EN MÊLÉE : SEULS LES JOUE » ⟦sur un filet | TacticsCandidatesRaison | TacticsCandidatesSeparateur/Panel[1]⟧", "collés : TacticsEchelle1 et TacticsEchelle2 (écart 2.7) ⟦collés | TacticsEchelle# | TacticsEchelle#⟧"]
+FAIL: [compo-vue-premiere] : aucun défaut de mise en page nouveau (1) ["collés : TacticsEchelle1 et TacticsEchelle2 (écart 2.7) ⟦collés | TacticsEchelle# | TacticsEchelle#⟧"]
+FAIL: [compo-vue-feuille] : aucun défaut de mise en page nouveau (1) ["collés : TacticsEchelle1 et TacticsEchelle2 (écart 2.7) ⟦collés | TacticsEchelle# | TacticsEchelle#⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+  name: 'AssertionError'
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 110 s, limite 900s
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.

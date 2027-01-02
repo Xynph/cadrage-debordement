@@ -1,0 +1,178 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=88
+Carrières partagées du lot : 88 s
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Expected variable name after "var".
+          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd:167)
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'SCRIPT ERROR: Parse Error: Expected variable name after "var".\n' +
+  '          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd:167)\n' +
+  'ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd" with error "Parse error".\n' +
+  '   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.cjs:20:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'SCRIPT ERROR: Parse Error: Expected variable name after "var".\n' +
+    '          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd:167)\n' +
+    'ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd" with error "Parse error".\n' +
+    '   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\n',
+  expected: /SCRIPT ERROR|Parse Error/,
+  operator: 'doesNotMatch',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=0.13 system_s=0.02 wall_s=0.18 cpu_pct=85% max_rss_kb=101576
+::error file=tests/godot-gabi-guidage.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 8 contrôles, 1 échecs, 1 réponses de liste
+FAIL: Accueil avec carrière : « Nouvelle carrière »
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+not ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 30267.90773
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-accueil-carrieres-sans-club.cjs:4:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    accueil carrières sans club : 8 contrôles, 1 échecs, 1 réponses de liste
+    FAIL: Accueil avec carrière : « Nouvelle carrière »
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-accueil-carrieres-sans-club.cjs:8:44)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30274.761819
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=29.22 system_s=1.61 wall_s=30.30 cpu_pct=101% max_rss_kb=1205832
+::error file=tests/godot-accueil-carrieres-sans-club.cjs::Godot : ECHEC (1), durée 30 s, limite 900s
+::endgroup::
+::group::tests/godot-premiers-pas.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+PREMIERS_PAS 279 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiers-pas.cjs user_s=314.57 system_s=20.27 wall_s=255.78 cpu_pct=130% max_rss_kb=2059856
+PASS tests/godot-premiers-pas.cjs (256 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.BOaFcznc8K/suite.yP6pXq/cd-preparation-ecran-IFS5y5
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=147.77 system_s=5.00 wall_s=168.54 cpu_pct=90% max_rss_kb=1760004
+PASS tests/godot-preparation-ecran.cjs (168 s)
+::endgroup::
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 50797.300579
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50803.172296
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=54.93 system_s=2.23 wall_s=50.83 cpu_pct=112% max_rss_kb=1734148
+PASS tests/godot-accueil-da.cjs (51 s)
+::endgroup::
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 85598.419597
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85604.880087
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=90.26 system_s=6.46 wall_s=85.64 cpu_pct=112% max_rss_kb=1986296
+PASS tests/godot-career-slots.cjs (86 s)
+::endgroup::
+::group::tests/career-slots-liste-sans-club.cjs
+Menu des carrières : sans club, la liste répond sans modèle ; avec une carrière ouverte, le modèle reste joint.
+CD_CPU_PROFILE suite=tests/career-slots-liste-sans-club.cjs user_s=18.38 system_s=1.20 wall_s=15.04 cpu_pct=130% max_rss_kb=1322264
+PASS tests/career-slots-liste-sans-club.cjs (15 s)
+::endgroup::
+::group::tests/defis-depart.cjs
+defis-depart : ok (douceur:3, promu:2, nationale:3, petit-budget:3, geant:3)
+CD_CPU_PROFILE suite=tests/defis-depart.cjs user_s=25.94 system_s=1.50 wall_s=20.72 cpu_pct=132% max_rss_kb=1856868
+PASS tests/defis-depart.cjs (21 s)
+::endgroup::

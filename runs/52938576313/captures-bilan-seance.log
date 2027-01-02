@@ -1,0 +1,19 @@
+TAP version 13
+# Bilans (moteur) : 2026-11-18 Jeu au pied : On voit Bowers et Boothroyd progresser au pied. | 2026-11-18 Vidéo : Un pas de plus dans la prise de décision pour Abbott. | 2026-11-19 Plaquage : Slingsby et Bloomfield progressent au plaquage. | 2026-11-20 Mise en place : Du mieux dans le placement pour Keeble. | 2026-11-21 Activation : En explosivité, Waring monte.
+# BILAN-SEANCE ["Activation : En explosivité, Waring monte.", "Mise en place : Du mieux dans le placement pour Keeble.", "Plaquage : Slingsby et Bloomfield progressent au plaquage.", "Jeu au pied : On voit Bowers et Boothroyd progresser au pied.", "Vidéo : Un pas de plus dans la prise de décision pour Abbott."]
+# BILAN-SEANCE 70 contrôles, 0 échec
+# Subtest: fil de Continuer : bilan des séances
+ok 1 - fil de Continuer : bilan des séances
+  ---
+  duration_ms: 646136.413935
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 646856.933275

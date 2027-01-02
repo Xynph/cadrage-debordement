@@ -1,0 +1,19 @@
+MANAGER {"choix":{"adaptation":-2.0,"analyse":-2.0,"attaque":3.0,"conquete":-3.0,"defense":1.0,"discipline":2.0,"jugeStaff":-1.0,"nego":-2.0,"pied":1.0,"soins":-2.0,"tactique":3.0,"technique":2.0},"plafond":16.0,"total":178.0,"v":{"adaptation":7.0,"analyse":8.0,"attaque":12.0,"conquete":6.0,"defense":10.0,"determination":9.0,"discipline":12.0,"gestion":10.0,"jeunes":9.0,"jugeStaff":9.0,"motivation":9.0,"nego":7.0,"niveau":10.0,"physique":9.0,"pied":10.0,"potentiel":9.0,"soins":7.0,"tactique":13.0,"technique":12.0}}
+STAFF {"choisi":{"a":{"N":13.4,"cles":["jeunes","potentiel","technique","gestion","niveau"],"fonction":"formation","id":"staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:102:formation:1","imp":{"adaptation":1.0,"analyse":1.0,"attaque":2.0,"conquete":1.0,"defense":2.0,"determination":2.0,"discipline":2.0,"gestion":3.0,"jeunes":4.0,"jugeStaff":1.0,"motivation":2.0,"nego":1.0,"niveau":3.0,"physique":1.0,"pied":1.0,"potentiel":4.0,"soins":0.0,"tactique":1.0,"technique":3.0},"v":{"adaptation":10.0,"analyse":9.0,"attaque":8.0,"conquete":10.0,"defense":15.0,"determination":14.0,"discipline":12.0,"gestion":15.0,"jeunes":14.0,"jugeStaff":7.0,"motivation":14.0,"nego":8.0,"niveau":12.0,"physique":10.0,"pied":10.0,"potentiel":16.0,"soins":4.0,"tactique":10.0,"technique":9.0}},"p":{"age":37.0,"club":102.0,"id":"staff-career:generated:staff-completion:v1:rugby-world-2026-11-09-champ-v5:102:formation:1","invente":true,"level":67.0,"role":"formation","roleLabel":"Responsable de la formation"}},"memes":154,"moyennes":{"adaptation":8.90909090909091,"analyse":8.72077922077922,"attaque":10.7142857142857,"conquete":8.74675324675325,"defense":11.0714285714286,"determination":10.5844155844156,"discipline":10.7857142857143,"gestion":12.5454545454545,"jeunes":13.1818181818182,"jugeStaff":8.71428571428571,"motivation":10.7142857142857,"nego":8.40909090909091,"niveau":12.487012987013,"physique":8.59090909090909,"pied":8.91558441558442,"potentiel":13.6038961038961,"soins":6.8961038961039,"tactique":8.7012987012987,"technique":12.5714285714286},"tous":3104}
+ESQUISSE {"failures":[]}
+TAP version 13
+# Subtest: Esquisse des attributs : fiche du staff et « Ta fiche »
+ok 1 - Esquisse des attributs : fiche du staff et « Ta fiche »
+  ---
+  duration_ms: 85597.660297
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85603.302649

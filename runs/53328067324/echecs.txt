@@ -1,0 +1,8 @@
+== suites (10) (code 1)
+ERROR: The process 82534 does not exist or is not a child of the calling process.
+ERROR: The process 84969 does not exist or is not a child of the calling process.
+    not ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      name: 'AssertionError'
+not ok 1 - Continuer
+  code: 'ERR_TEST_FAILURE'
+::error file=tests/godot-continuer.cjs::Godot : ECHEC (1), durée 1062 s, limite 3248s

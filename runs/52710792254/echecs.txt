@@ -1,0 +1,32 @@
+== suites (1) (code 1)
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+FAIL: avant-match-2560, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: avant-match-2560, clic sur le signe : signe éteint dès la lecture
+FAIL: avant-match-2560, clic sur le signe : signe toujours éteint, bulle refermée
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: match : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+FAIL: avant-match-2560, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: avant-match-2560, clic sur le signe : signe éteint dès la lecture
+FAIL: avant-match-2560, clic sur le signe : signe toujours éteint, bulle refermée
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+::error file=tests/godot-gabi-signe.cjs::Godot : ECHEC (1), durée 116 s, limite 900s
+== captures signe « Gabi a un conseil » (Bureau, Effectif ; 720p, 1080p, 1440p) (code 1)
+ERROR: Parameter "synth" is null.
+ERROR: Parameter "synth" is null.
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.
+AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+  'ERROR: Parameter "synth" is null.\n' +
+  "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+  "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+  "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+    'ERROR: Parameter "synth" is null.\n' +
+    "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+    "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+    "SCRIPT ERROR: Cannot call method 'get_global_rect' on a null value.\n" +
+  expected: /SCRIPT ERROR|Parse Error/,

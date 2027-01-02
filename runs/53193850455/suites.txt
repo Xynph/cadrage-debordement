@@ -1,0 +1,4 @@
+tests/godot-apres-match.cjs
+tests/godot-blason.cjs
+tests/godot-match-direct-da.cjs
+tests/godot-cris-banc.cjs

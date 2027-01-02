@@ -1,0 +1,10 @@
+tests/godot-courrier-club.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-tout-lu.cjs
+tests/godot-reception-liste-a.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-courrier-adieux.cjs
+tests/godot-memoire-longue.cjs
+tests/godot-continuer.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-bouton-rouge-courrier.cjs

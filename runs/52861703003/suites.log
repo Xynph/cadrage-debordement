@@ -1,0 +1,283 @@
+::group::tests/pack-partout.cjs
+pack partout : aucun nom de base à l’écran, photos à l’effectif, sauvegarde sans nom du pack
+CD_CPU_PROFILE suite=tests/pack-partout.cjs user_s=230.14 system_s=16.58 wall_s=206.90 cpu_pct=119% max_rss_kb=3218956
+PASS tests/pack-partout.cjs (207 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: formulations interdites dans les textes du jeu de base
++ actual - expected
+
++ [
++   'native/engine/worker.cjs:1198 (])if(result[k])result[k]=packs.projectExtra(result[k]);if(result.clubLife?.avantMatch)result.clubLife.avantMatch=packs.projectExtra(result.clubLife.avantMatch);}return peek("CDSelectionDirect.actif()");});if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d)'
++ ]
+- []
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/textes-jeu-base.cjs:327:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'native/engine/worker.cjs:1198 (])if(result[k])result[k]=packs.projectExtra(result[k]);if(result.clubLife?.avantMatch)result.clubLife.avantMatch=packs.projectExtra(result.clubLife.avantMatch);}return peek("CDSelectionDirect.actif()");});if(matchHighlights&&result.live){/* Présentation seule : si la projection échoue, le match reste jouable dans le direct d)'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=5.61 system_s=0.22 wall_s=5.58 cpu_pct=104% max_rss_kb=337852
+::error file=tests/textes-jeu-base.cjs::Godot : ECHEC (1), durée 5 s, limite 900s
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 59/58/58/59/59/57/63/62 -> 40/40/41/42/44/39/41/43 min
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6168 pour 6107
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:133:12
+    at Array.forEach (<anonymous>)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:131:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=15.27 system_s=0.60 wall_s=15.15 cpu_pct=104% max_rss_kb=151852
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 15 s, limite 900s
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.912655
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.901186
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.118401
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.501888
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 165223.882425
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165236.269744
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=193.60 system_s=10.25 wall_s=165.71 cpu_pct=123% max_rss_kb=3070120
+PASS tests/courrier-classe.cjs (166 s)
+::endgroup::
+::group::tests/club-cree.cjs
+club-cree : ok
+CD_CPU_PROFILE suite=tests/club-cree.cjs user_s=350.97 system_s=16.11 wall_s=288.97 cpu_pct=127% max_rss_kb=3800664
+PASS tests/club-cree.cjs (289 s)
+::endgroup::
+::group::tests/calendar-planning.cjs
+Planning calendrier : séances, statuts, semaines libres, choix et recalage vérifiés.
+CD_CPU_PROFILE suite=tests/calendar-planning.cjs user_s=0.04 system_s=0.00 wall_s=0.05 cpu_pct=107% max_rss_kb=58360
+PASS tests/calendar-planning.cjs (0 s)
+::endgroup::
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 59.379141
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 125050.907752
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 18153.512176
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 21958.820797
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 27667.960431
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 27538.142013
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 66949.012506
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 15948.499038
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 11767.731208
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 315141.21928
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=368.87 system_s=27.24 wall_s=315.68 cpu_pct=125% max_rss_kb=3547552
+PASS tests/selection-direct.cjs (316 s)
+::endgroup::
+::group::tests/pack-noms-competitions-textes.cjs
+Noms de compétitions du pack dans les textes générés PASS
+CD_CPU_PROFILE suite=tests/pack-noms-competitions-textes.cjs user_s=175.91 system_s=16.41 wall_s=165.09 cpu_pct=116% max_rss_kb=2915528
+PASS tests/pack-noms-competitions-textes.cjs (165 s)
+::endgroup::
+::group::tests/epcr-preparation-worker.cjs
+TAP version 13
+# Subtest: Monde : préparation EPCR consultative, pas une inscription officielle
+ok 1 - Monde : préparation EPCR consultative, pas une inscription officielle
+  ---
+  duration_ms: 15717.643702
+  type: 'test'
+  ...
+# Subtest: Vrai worker : liste choisie, feuille et refus gardent disque, RNG, horloge et export exacts
+ok 2 - Vrai worker : liste choisie, feuille et refus gardent disque, RNG, horloge et export exacts
+  ---
+  duration_ms: 49776.362045
+  type: 'test'
+  ...
+# Subtest: La préparation conserve l’ancien document, son import et la reprise du vrai profil
+ok 3 - La préparation conserve l’ancien document, son import et la reprise du vrai profil
+  ---
+  duration_ms: 33792.396889
+  type: 'test'
+  ...
+# Subtest: Les clubs non européens n’exposent pas de faux dossier EPCR
+ok 4 - Les clubs non européens n’exposent pas de faux dossier EPCR
+  ---
+  duration_ms: 16669.356239
+  type: 'test'
+  ...
+# Subtest: La coupe Challenge et les saisons ultérieures restent explicitement distinctes
+ok 5 - La coupe Challenge et les saisons ultérieures restent explicitement distinctes
+  ---
+  duration_ms: 17495.370219
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133537.008325
+CD_CPU_PROFILE suite=tests/epcr-preparation-worker.cjs user_s=171.68 system_s=10.86 wall_s=134.09 cpu_pct=136% max_rss_kb=4275220
+PASS tests/epcr-preparation-worker.cjs (134 s)
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 19 jours, 5594 ms · Rencontre contre Penmar Tides aujourd’hui.
+après le match : 14 jours · match · Rencontre contre Suresnes Belvédère XV aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-01","match"],["2026-08-03","a_noter"]] · tranches partielles : 15
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 3.947489
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 29372.427103
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 109676.018613
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 49917.165116
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202934.134228
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=229.41 system_s=22.22 wall_s=203.45 cpu_pct=123% max_rss_kb=3379404
+PASS tests/continuer-evenement-monde.cjs (204 s)
+::endgroup::

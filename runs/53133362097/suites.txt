@@ -1,0 +1,8 @@
+tests/native-club-support-delegation.cjs
+tests/godot-nuit10-gestion.cjs
+tests/godot-banque-images.cjs
+tests/godot-infirmerie-reprise.cjs
+tests/godot-centre-cartes.cjs
+tests/godot-centre-parcours-fenetre.cjs
+tests/godot-dilemmes.cjs
+tests/journal-marques.cjs

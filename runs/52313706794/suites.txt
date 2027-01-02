@@ -1,0 +1,2 @@
+tests/godot-renforts-signature.cjs
+tests/godot-blessure-solutions.cjs

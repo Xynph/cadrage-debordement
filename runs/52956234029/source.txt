@@ -1,0 +1,3 @@
+mesure-monde
+ref=mesure-monde/attributs-a-112654
+sha=d0f3f4670d4486c8c331bb1aba8c5912d5266656

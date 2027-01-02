@@ -1,0 +1,3 @@
+== preparer (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: next_season : Termine les journées de l’intersaison avant de changer de saison.

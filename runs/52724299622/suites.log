@@ -1,0 +1,172 @@
+::group::tests/fenetre-promu.cjs
+acheté Ronnie LORD (80000 €) ; achats des autres promus {"28":4} ; première journée le 2027-09-04
+directeur sportif : 6 achats
+TAP version 13
+# Subtest: dates : deux semaines, jamais au-delà de la veille du premier match ; tours des autres promus étalés
+ok 1 - dates : deux semaines, jamais au-delà de la veille du premier match ; tours des autres promus étalés
+  ---
+  duration_ms: 1.261896
+  type: 'test'
+  ...
+# Subtest: à l’ouverture : date de fin, courrier, budgets de la nouvelle division, écran Recrutement
+ok 2 - à l’ouverture : date de fin, courrier, budgets de la nouvelle division, écran Recrutement
+  ---
+  duration_ms: 6243.816637
+  type: 'test'
+  ...
+# Subtest: refus : hors budget de transferts, hors budget des salaires, cadre et groupe de match, vedette, vendeur trop juste
+ok 3 - refus : hors budget de transferts, hors budget des salaires, cadre et groupe de match, vedette, vendeur trop juste
+  ---
+  duration_ms: 7420.110834
+  type: 'test'
+  ...
+# Subtest: achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée
+ok 4 - achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée
+  ---
+  duration_ms: 119732.519984
+  type: 'test'
+  ...
+# Subtest: achats confiés au directeur sportif : il achète dans les budgets, et s’arrête à la date limite
+ok 5 - achats confiés au directeur sportif : il achète dans les budgets, et s’arrête à la date limite
+  ---
+  duration_ms: 58591.236162
+  type: 'test'
+  ...
+# Subtest: jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats
+ok 6 - jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats
+  ---
+  duration_ms: 24541.813042
+  type: 'test'
+  ...
+# Subtest: club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près
+ok 7 - club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près
+  ---
+  duration_ms: 38180.990458
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289922.898078
+CD_CPU_PROFILE suite=tests/fenetre-promu.cjs user_s=311.94 system_s=22.28 wall_s=290.75 cpu_pct=114% max_rss_kb=3651148
+PASS tests/fenetre-promu.cjs (290 s)
+::endgroup::
+::group::tests/godot-responsabilites.cjs
+Contrôles : 858
+TAP version 13
+# Subtest: Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+ok 1 - Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+  ---
+  duration_ms: 48905.660956
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48910.044066
+CD_CPU_PROFILE suite=tests/godot-responsabilites.cjs user_s=51.21 system_s=4.64 wall_s=48.93 cpu_pct=114% max_rss_kb=1838788
+PASS tests/godot-responsabilites.cjs (49 s)
+::endgroup::
+::group::tests/affaires-transferts.cjs
+TAP version 13
+# Subtest: Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+ok 1 - Règles pures : fichier de réglages, réponses du domaine, réaction en trois niveaux
+  ---
+  duration_ms: 1.268526
+  type: 'test'
+  ...
+# Subtest: Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+ok 2 - Achat complet : devis, offre, contre-proposition, contrat, réaction, signature
+  ---
+  duration_ms: 27277.796975
+  type: 'test'
+  ...
+# Subtest: Refus insultant, trois propositions au plus, abandon, budget et rallonge
+ok 3 - Refus insultant, trois propositions au plus, abandon, budget et rallonge
+  ---
+  duration_ms: 26936.836514
+  type: 'test'
+  ...
+# Subtest: Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+ok 4 - Joueur libre : devis par joueur, affaire à la première proposition, signature identique à recruit, blocages
+  ---
+  duration_ms: 53973.169545
+  type: 'test'
+  ...
+# Subtest: Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+ok 5 - Vente : l’affaire naît de l’offre reçue ; sale_answer reste la vérité
+  ---
+  duration_ms: 23096.102718
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131293.161734
+CD_CPU_PROFILE suite=tests/affaires-transferts.cjs user_s=145.10 system_s=11.07 wall_s=131.70 cpu_pct=118% max_rss_kb=3524500
+PASS tests/affaires-transferts.cjs (132 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 93141.550332
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93145.300966
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=74.32 system_s=2.51 wall_s=93.16 cpu_pct=82% max_rss_kb=1600388
+PASS tests/godot-plancher-tous-ecrans-720.cjs (93 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.KOev8lPJJ5/suite.KXkbA3/rl27-vente-captures-30vfpt
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 42879.116972
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42885.398401
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=43.89 system_s=3.86 wall_s=43.33 cpu_pct=110% max_rss_kb=2633576
+PASS tests/godot-vente-joueurs.cjs (44 s)
+::endgroup::

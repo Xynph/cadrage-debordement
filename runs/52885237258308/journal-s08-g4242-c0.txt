@@ -1,0 +1,10 @@
+g4242 c0 s8 sem. 5, 338 s
+g4242 c0 s8 sem. 10, 680 s
+g4242 c0 s8 sem. 15, 1004 s
+g4242 c0 s8 sem. 20, 1397 s
+g4242 c0 s8 sem. 25, 1759 s
+g4242 c0 s8 sem. 30, 2100 s
+g4242 c0 s8 sem. 35, 2405 s
+g4242 c0 s8 sem. 40, 2693 s
+g4242 c0 s8 sem. 45, 2944 s
+graine 4242 club 0 saison 8 : 51 min, confiance 97, renvois 1

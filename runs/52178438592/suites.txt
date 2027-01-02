@@ -1,0 +1,7 @@
+tests/argent-annonce-vrai.cjs
+tests/a2r-president.cjs
+tests/journal-marques.cjs
+tests/a2r-reprise-sauvegarde-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/godot-a2r-president.cjs
+tests/godot-vente-joueurs.cjs

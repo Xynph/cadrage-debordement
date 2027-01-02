@@ -1,0 +1,5 @@
+tests/godot-transfert-bilan.cjs
+tests/godot-transfert-vente-plafond.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-transferts-remplissage.cjs
+tests/godot-transferts-rival.cjs

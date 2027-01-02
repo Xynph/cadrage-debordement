@@ -1,0 +1,1 @@
+{"etat":"/home/runner/work/_temp/etats/g4242-c0-s5.br","date":"2030-09-28","jours":68,"medianeMs":3788,"maxMs":12654,"exportOctets":24406312}

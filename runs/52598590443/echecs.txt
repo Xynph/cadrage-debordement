@@ -1,0 +1,2 @@
+Suite godot-navigation EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-guide-context EXCLUE, non exécutée (ancien mode de carrière)

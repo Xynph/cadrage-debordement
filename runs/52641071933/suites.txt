@@ -1,0 +1,10 @@
+tests/jugement-saison.cjs
+tests/jugement-saison-suite.cjs
+tests/journal-marques.cjs
+tests/depart-serein.cjs
+tests/selectionneur-seul-arrets.cjs
+tests/selection-direct-seul-ete.cjs
+tests/intersaison-continuer.cjs
+tests/club-mail.cjs
+tests/courrier-classe.cjs
+tests/rejeu-ancien-journal-juillet.cjs

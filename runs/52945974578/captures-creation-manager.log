@@ -1,0 +1,67 @@
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+not ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 900203.116893
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    CREATION_CLUB_LONG Clermont-Ferrand Volcans XV
+    CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+    CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+    CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+    CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+    CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+    CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+    CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+    CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    ERROR: Parameter "synth" is null.
+       at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+       GDScript backtrace (most recent call first):
+           [0] setup (res://guide/guide_speech.gd:135)
+           [1] setup (res://guide/coach_guide.gd:77)
+           [2] conseil_de_gabi (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:605)
+           [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:638)
+           [4] wait_engine (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:56)
+           [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:47)
+    ERROR: Error calling method from 'any': 'GDScript::<anonymous lambda>': Cannot convert argument 1 from Object to Object.
+       at: any (core/variant/array.cpp:686)
+       GDScript backtrace (most recent call first):
+           [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:667)
+           [1] press (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:67)
+           [2] wait_engine (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:56)
+           [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.gd:47)
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-identite.cjs:24:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 900213.215702

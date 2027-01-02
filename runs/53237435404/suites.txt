@@ -1,0 +1,9 @@
+tests/godot-courrier-arrivee.cjs
+tests/godot-arrivee-groupe.cjs
+tests/godot-coque-commune.cjs
+tests/godot-reception-da.cjs
+tests/godot-courrier-club.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/ci-shard-replay.cjs
+tests/espacements-echelle.cjs
+tests/textes-jeu-base.cjs

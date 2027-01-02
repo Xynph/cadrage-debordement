@@ -1,0 +1,187 @@
+::group::tests/match-notes.cjs
+Pourquoi : nul [["rapport","Deux équipes de même niveau au coup d’envoi."],["tactique","22 plaquages manqués contre 13 : notre défense a laissé trop d’espaces."]]
+TAP version 13
+# Subtest: Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+ok 1 - Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+  ---
+  duration_ms: 4.616502
+  type: 'test'
+  ...
+# Subtest: Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+ok 2 - Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+  ---
+  duration_ms: 3.89348
+  type: 'test'
+  ...
+# Subtest: Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+ok 3 - Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+  ---
+  duration_ms: 1.624077
+  type: 'test'
+  ...
+# Subtest: Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+ok 4 - Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+  ---
+  duration_ms: 3.775288
+  type: 'test'
+  ...
+# Subtest: Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+ok 5 - Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+  ---
+  duration_ms: 1.403594
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+ok 6 - Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+  ---
+  duration_ms: 3.0858
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+ok 7 - Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+  ---
+  duration_ms: 1.932794
+  type: 'test'
+  ...
+# Subtest: Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+ok 8 - Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+  ---
+  duration_ms: 11.263611
+  type: 'test'
+  ...
+# Subtest: Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+ok 9 - Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+  ---
+  duration_ms: 155.237328
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+ok 10 - Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+  ---
+  duration_ms: 237416.304131
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  ---
+  duration_ms: 1.713266
+  type: 'test'
+  ...
+# Subtest: Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+ok 12 - Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+  ---
+  duration_ms: 1.506149
+  type: 'test'
+  ...
+# Subtest: Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+ok 13 - Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+  ---
+  duration_ms: 8130.936741
+  type: 'test'
+  ...
+# Subtest: Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+ok 14 - Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+  ---
+  duration_ms: 51802.986227
+  type: 'test'
+  ...
+# Subtest: Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+ok 15 - Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+  ---
+  duration_ms: 134672.046414
+  type: 'test'
+  ...
+# Subtest: Équipe-type : déterministe (même graine, même équipe)
+ok 16 - Équipe-type : déterministe (même graine, même équipe)
+  ---
+  duration_ms: 121618.542685
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 553847.219773
+CD_CPU_PROFILE suite=tests/match-notes.cjs user_s=626.86 system_s=31.06 wall_s=554.85 cpu_pct=118% max_rss_kb=3454928
+PASS tests/match-notes.cjs (555 s)
+::endgroup::
+::group::tests/match-pourquoi.cjs
+TAP version 13
+# Subtest: Défaite : discipline, conquête et condition classées, une action par levier
+ok 1 - Défaite : discipline, conquête et condition classées, une action par levier
+  ---
+  duration_ms: 2.324038
+  type: 'test'
+  ...
+# Subtest: Victoire : ce qui a porté d’abord, un levier une seule fois
+ok 2 - Victoire : ce qui a porté d’abord, un levier une seule fois
+  ---
+  duration_ms: 0.382847
+  type: 'test'
+  ...
+# Subtest: Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+ok 3 - Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+  ---
+  duration_ms: 0.351117
+  type: 'test'
+  ...
+# Subtest: Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+ok 4 - Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+  ---
+  duration_ms: 1.194184
+  type: 'test'
+  ...
+# Subtest: Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+ok 5 - Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+  ---
+  duration_ms: 0.762997
+  type: 'test'
+  ...
+# Subtest: Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+ok 6 - Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+  ---
+  duration_ms: 0.276077
+  type: 'test'
+  ...
+# Subtest: Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+ok 7 - Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+  ---
+  duration_ms: 0.394839
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16.544094
+CD_CPU_PROFILE suite=tests/match-pourquoi.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=102% max_rss_kb=50936
+PASS tests/match-pourquoi.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 8197.834924
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8205.49681
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=7.53 system_s=0.58 wall_s=8.24 cpu_pct=98% max_rss_kb=587992
+PASS tests/godot-match-pourquoi.cjs (9 s)
+::endgroup::

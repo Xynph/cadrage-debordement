@@ -1,0 +1,10 @@
+tests/staff-renouvellement.cjs
+tests/continuer-courrier.cjs
+tests/continuer-rythmes.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-premiere-heure.cjs
+tests/godot-continuer.cjs
+tests/godot-premiers-pas.cjs
+tests/godot-dilemme-fenetre.cjs
+tests/godot-courrier-club.cjs
+tests/courrier-bilan-staff-sauts-de-ligne.cjs

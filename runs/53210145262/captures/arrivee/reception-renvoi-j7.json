@@ -1,0 +1,342 @@
+[
+ {
+  "cat": "Compétitions",
+  "de": "Sélections",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Les postes de sélectionneur",
+  "statut": "",
+  "texte": "Consulte les sélections ouvertes aux candidatures. Tu peux garder ton club ou te consacrer à une sélection.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Service de presse",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Présentation à la presse",
+  "statut": "",
+  "texte": "Valence Romans Drôme XV · Saison 2026-2027 · Semaine 2.\n\nTes réponses ont été publiées.",
+  "type": ""
+ },
+ {
+  "cat": "Médical",
+  "de": "Le médecin du club",
+  "heure": "09:40",
+  "jour": "2026-09-04",
+  "objet": "Un deuxième ligne de retour",
+  "statut": "nouveau",
+  "texte": "Tu récupères Teddy LEVASSEUR. Les soins sont finis. Le ménager serait prudent, le relancer tout de suite lui ferait plaisir.\n\n— Le médecin du club",
+  "type": "retour_blesse"
+ },
+ {
+  "cat": "Staff",
+  "de": "Gabi, ton adjoint",
+  "heure": "11:00",
+  "jour": "2026-09-03",
+  "objet": "Mont-de-Marsan Landes XV : ils vont jouer au large ?",
+  "statut": "nouveau",
+  "texte": "Coach, Malo Morvan, notre analyste vidéo, a décortiqué les derniers matchs de Mont-de-Marsan Landes XV. Sa lecture pour demain : ils vont jouer au large. La raison : leurs arrières vont vite. La lecture reste incertaine : ne mets pas tout sur cette carte. Mon conseil : une défense glissée prudente protège les extérieurs.\n\n— Gabi, ton adjoint",
+  "type": "plan_adverse"
+ },
+ {
+  "cat": "Compétitions",
+  "de": "La commission des arbitres",
+  "heure": "16:15",
+  "jour": "2026-09-03",
+  "objet": "Au sifflet demain",
+  "statut": "nouveau",
+  "texte": "Sébastien Arrouy (FR) dirigera le match contre Mont-de-Marsan Landes XV. Pointilleux sur la mêlée et le hors-jeu, laisse vivre les rucks. Dans le détail : plutôt tolérant sur les rucks (2/5) ; plutôt strict en mêlée (4/5) ; plutôt strict sur le hors-jeu (4/5) ; carton à dose normale (3/5). Pour éviter les pénalités bêtes : soigne la première poussée en mêlée, garde la ligne défensive bien alignée.\n\n— La commission des arbitres",
+  "type": "arbitre"
+ },
+ {
+  "cat": "Météo",
+  "de": "Le staff technique",
+  "heure": "08:05",
+  "jour": "2026-09-03",
+  "objet": "Un peu d’air au stade",
+  "statut": "nouveau",
+  "texte": "Le vent se lève pour demain. Contre Mont-de-Marsan Landes XV, vise plus court et plus bas. Le vent nous poussera d’abord : autant prendre de l’avance avant la mi-temps.\n\n— Le staff technique",
+  "type": "meteo"
+ },
+ {
+  "cat": "Staff",
+  "de": "Davit MAISURADZE, capitaine",
+  "heure": "11:35",
+  "jour": "2026-09-02",
+  "objet": "Ça ne rigole plus",
+  "statut": "nouveau",
+  "texte": "Coach, 2 défaites d’affilée, ça ne rigole plus. Le vestiaire se tait après l’entraînement, chacun rumine dans son coin.\n\nLes gars attendent que tu dises les choses. Une causerie franche, ou tu nous laisses régler ça entre nous.\n\n— Davit MAISURADZE, capitaine",
+  "type": "moral_groupe"
+ },
+ {
+  "cat": "Transferts",
+  "de": "William Clayton",
+  "heure": "14:50",
+  "jour": "2026-09-02",
+  "objet": "Proposition : Nico Moolman",
+  "statut": "nouveau",
+  "texte": "Bonjour coach. Je représente Nico Moolman, arrière de 23 ans. Il cherche un projet ambitieux et votre club l’intéresse.\n\nCôté terrain : pas encore de match officiel cette saison. Salaire visé autour de 1 000 € par semaine, discutable selon la durée.\n\nVous pouvez ouvrir les discussions tout de suite, demander un rapport à votre recruteur (1 500 €), ou décliner : je comprendrai.\n\n— William Clayton",
+  "type": "agent"
+ },
+ {
+  "cat": "Staff",
+  "de": "L'analyste vidéo",
+  "heure": "09:05",
+  "jour": "2026-09-02",
+  "objet": "Mont-de-Marsan Landes XV : par où passer",
+  "statut": "nouveau",
+  "texte": "S’il fallait viser un seul endroit, ce serait celui-ci : leur défense sur les extérieurs.\n\nIls restent sur V-V. On prépare quelque chose de précis, ou on pense d’abord à nous ?\n\n— L'analyste vidéo",
+  "type": "analyste"
+ },
+ {
+  "cat": "Staff",
+  "de": "Gabi, ton adjoint",
+  "heure": "09:05",
+  "jour": "2026-09-01",
+  "objet": "Au tableau cette semaine",
+  "statut": "nouveau",
+  "texte": "J’ai écrit « normal » au tableau du vestiaire. Avec 88 % de condition, ça se discute dans les deux sens.\n\nDis-moi si j’efface.\n\nMon avis : « Après ce qu’on vient de prendre, il faut transpirer ensemble. Je durcirais. »\n\n— Gabi, ton adjoint",
+  "type": "seance_adjoint"
+ },
+ {
+  "cat": "Médical",
+  "de": "Le médecin du club",
+  "heure": "10:15",
+  "jour": "2026-09-01",
+  "objet": "Commotion confirmée : Teddy LEVASSEUR",
+  "statut": "nouveau",
+  "texte": "Le protocole commotion a tranché pour Teddy LEVASSEUR (deuxième ligne) après le match du 28/08 : évaluation HIA non concluante pendant le match.\n\nC’est la règle de la fédération mondiale, il n’y a rien à négocier : 7 jours de repos au minimum, avec une reprise par paliers. Il ne pourra pas rejouer avant le 04/09. C’est sa première commotion.\n\nPrépare son remplacement pour Mont-de-Marsan Landes XV, je te tiens au courant à chaque palier.\n\n— Le médecin du club",
+  "type": "commotion"
+ },
+ {
+  "cat": "Staff",
+  "de": "L'analyste vidéo",
+  "heure": "16:30",
+  "jour": "2026-08-31",
+  "objet": "Analyse vidéo : le match gagné, vu d’en haut",
+  "statut": "info",
+  "texte": "Depuis la caméra haute, le 30-22 contre Brive Corrèze XV raconte un peu autre chose. Juge par toi-même.\n\n— L'analyste vidéo",
+  "type": "analyse_video"
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Le service communication",
+  "heure": "17:50",
+  "jour": "2026-08-31",
+  "objet": "Revue du week-end",
+  "statut": "classe",
+  "texte": "En tête, Aix Provence XV (5 pts). Le résultat le plus net : Aix Provence XV 25-0 face à Agen Garonne XV. Les favoris ont tenu leur rang, et aucune équipe ne s’envole.\n\n— Le service communication",
+  "type": "tour_championnats"
+ },
+ {
+  "cat": "Staff",
+  "de": "Gabi, ton adjoint",
+  "heure": "11:50",
+  "jour": "2026-08-31",
+  "objet": "Débrief : Brive Corrèze XV",
+  "statut": "classe",
+  "texte": "Le staff a décortiqué la victoire (30-22). Premier point : touche fragile, 3 sur 7 gagnées. Deuxième : mêlée en difficulté, 5 sur 7 conservées. Troisième : on a joué dans notre camp, 46 % de territoire. On oriente la préparation sur la conquête ?\n\n— Gabi, ton adjoint",
+  "type": "bilan_match"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Viguier",
+  "heure": "12:45",
+  "jour": "2026-08-31",
+  "objet": "Bourg Bresse XV te propose son banc",
+  "statut": "repondu",
+  "texte": "Coach, je préside Bourg Bresse XV. Division fédérale française : on est 12e sur 14, et il reste 24 matchs de championnat à jouer. Notre banc est libre.\n\nIci, on a besoin de quelqu’un tout de suite. Le poste est à toi.\n\n— Aurélien Viguier\n\nLe poste est à toi. Le groupe t’attend.",
+  "type": "renvoi_poste"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Le président",
+  "heure": "14:45",
+  "jour": "2026-08-28",
+  "objet": "Fin de contrat",
+  "statut": "info",
+  "texte": "Coach, je te l’annonce moi-même : c’est terminé. 1 semaine ensemble, du bon et du moins bon, mais le conseil ne croit plus au redressement.\n\nOn est 16e sur 16, et on attendait la 12e place. Un autre prendra la suite dès demain. Toi, tu ne resteras pas longtemps sur la touche.\n\n— Le président",
+  "type": "renvoi_conseil"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Le président",
+  "heure": "09:30",
+  "jour": "2026-08-28",
+  "objet": "Tu as jusqu’au 5 octobre",
+  "statut": "classe",
+  "texte": "Coach, le conseil a tranché hier soir. On est 16e sur 16, et on attendait la 12e place. Tu as 6 semaines pour redresser la barre.\n\nSi la confiance n’est pas revenue le 5 octobre, le club changera d’entraîneur. Comment vois-tu la suite ?\n\n— Le président\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "renvoi_ultimatum"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Le président",
+  "heure": "15:40",
+  "jour": "2026-08-28",
+  "objet": "Le conseil s’inquiète",
+  "statut": "info",
+  "texte": "Coach, le conseil s’est réuni ce matin. On est 16e sur 16, et on attendait la 12e place. Autour de la table, la confiance s’effrite.\n\nJe préfère te le dire maintenant : il faut une réaction.\n\n— Le président",
+  "type": "renvoi_avertissement"
+ },
+ {
+  "cat": "Formation",
+  "de": "Le directeur du centre de formation",
+  "heure": "17:35",
+  "jour": "2026-08-28",
+  "objet": "Les nouvelles du centre",
+  "statut": "info",
+  "texte": "À regarder si tu passes : Samuel Mounier (centre, 18 ans), Adrien Dubois (troisième ligne, 19 ans), Nathan Mas (talonneur, 19 ans). En tout, 60 jeunes au travail.\n\n— Le directeur du centre de formation",
+  "type": "rapport_centre"
+ },
+ {
+  "cat": "Staff",
+  "de": "Julien Chauvin, directeur sportif",
+  "heure": "12:30",
+  "jour": "2026-08-28",
+  "objet": "Mouvements dans le staff",
+  "statut": "classe",
+  "texte": "Point rapide sur l’encadrement.\n\nArrivés au club : Romain Lefort (Entraîneur coordinateur).\n\nC’est mon jugement, pas une vérité : l’écran du staff te permet de revenir sur un choix. Et si tu préfères que je dépense moins, donne-moi la consigne.\n\n— Julien Chauvin, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_staff"
+ },
+ {
+  "cat": "Météo",
+  "de": "Le staff technique",
+  "heure": "08:55",
+  "jour": "2026-08-28",
+  "objet": "Les buteurs sont prévenus",
+  "statut": "classe",
+  "texte": "Du vent contre Brive Corrèze XV aujourd’hui : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Brive Corrèze XV ; à nous de tenir jusqu’à la pause.\n\n— Le staff technique",
+  "type": "meteo"
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Tu rejoins Bourg Bresse XV.",
+  "statut": "",
+  "texte": "Tu rejoins Bourg Bresse XV.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "XV de la 1re journée · Deuxième division française",
+  "statut": "",
+  "texte": "XV de la 1re journée · Deuxième division française : 2 joueurs de Valence Romans Drôme XV (Luka CHKHEIDZE, Simon ARNAUD). Joueur de la journée : Jérôme LAVIGNE (9,7).",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Organisateur des compétitions",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Victoire",
+  "statut": "",
+  "texte": "Victoire : BCV 22 – 30 VDX.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Homme du match",
+  "statut": "",
+  "texte": "Homme du match : Luka CHKHEIDZE (9,5), Valence Romans Drôme XV.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Le conseil de Valence Romans Drôme XV met fin à ton contrat.",
+  "statut": "",
+  "texte": "Le conseil de Valence Romans Drôme XV met fin à ton contrat.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Staff : Romain Lefort rejoint l’équipe",
+  "statut": "",
+  "texte": "Staff : Romain Lefort rejoint l’équipe",
+  "type": ""
+ },
+ {
+  "cat": "Staff",
+  "de": "Staff technique",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Fin de la préparation",
+  "statut": "",
+  "texte": "Fin de la préparation : 3 matchs amicaux, 2 jeunes du centre lancés.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Le responsable de la formation a repéré 2 cracks au centre",
+  "statut": "",
+  "texte": "Le responsable de la formation a repéré 2 cracks au centre : Adrien Dubois (Troisième ligne, 19 ans) et Samuel Mounier (Centre, 18 ans). Leur potentiel est très élevé.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "Le groupe actionnaire a voté son budget",
+  "statut": "",
+  "texte": "Le groupe actionnaire a voté son budget : il comblera jusqu’à 500 000 € de déficit cette saison, pas un euro de plus.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "",
+  "jour": "",
+  "objet": "Le centre accueille 45 jeunes de plus",
+  "statut": "",
+  "texte": "Le centre accueille 45 jeunes de plus. Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2026-08-31",
+  "objet": "7 contrats expirent à la fin de cette saison",
+  "statut": "",
+  "texte": "7 contrats expirent à la fin de cette saison. Consulte les fiches des joueurs dans Effectif pour anticiper les départs.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "",
+  "jour": "",
+  "objet": "Quinze nouveaux Espoirs rejoignent le centre de formation",
+  "statut": "",
+  "texte": "Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes. Évalue leur potentiel et prépare leur promotion.",
+  "type": ""
+ },
+ {
+  "cat": "Staff",
+  "de": "Staff technique",
+  "heure": "",
+  "jour": "",
+  "objet": "Le vestiaire t’attend",
+  "statut": "",
+  "texte": "Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle saison.",
+  "type": ""
+ }
+]

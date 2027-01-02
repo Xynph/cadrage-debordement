@@ -1,0 +1,188 @@
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.263618
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.063745
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.185677
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.775903
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 231130.184792
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231145.640114
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=259.28 system_s=13.04 wall_s=231.98 cpu_pct=117% max_rss_kb=3050712
+PASS tests/courrier-classe.cjs (232 s)
+::endgroup::
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 29 lettres sur 8 saisons (3.6 par saison), 26 tournures, la plus reprise 2 fois, écart mini 16, 6 expéditeurs, 7 sortes
+  S2 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S2 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S3 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S3 · 1 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune2 · Premier essai, il y a un an. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S3 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S4 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S4 · 1 an(s) · large · Le service communication · 48-7, sans trembler · Vannes Morbihan XV n’avait pas vu le jour. | C’était à cette époque, il y a un an.
+  S4 · 2 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a deux ans. | Italie.
+  S4 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S5 · 3 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a trois ans, et on en parle encore.
+  S5 · 2 an(s) · debut · Le service communication · L’album de Théo Jeune3 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a deux ans.
+  S5 · 1 an(s) · selection · Le président · Une fierté du club · Sacha Cape débutait en sélection, il y a un an : Italie.
+  S5 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S6 · 3 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a trois ans. Je n’ai toujours pas tout digéré.
+  S6 · 5 an(s) · large · Les supporters · Un match sans stress · On s’était régalés : 46-7 contre Paris Deux-Rives XV, il y a cinq ans.
+  S6 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capf · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Italie, il y a un an.
+  S6 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S7 · 3 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a trois ans. J’aimerais bien en revoir un comme ça.
+  S7 · 2 an(s) · debut · Le centre de formation · Théo Jeune5, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S7 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capg en sélection · Premier match avec son pays : Italie.
+  S7 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S8 · 3 an(s) · arrachee · Le président · Mes nerfs s’en souviennent · 21-20. Montpellier Garrigues XV y a cru, il y a trois ans, et c’est nous qui avons gagné.
+  S8 · 2 an(s) · large · Le président · J’ai retrouvé une feuille de match · 51 pour nous, 7 pour Brive Corrèze XV. | Elle date d’il y a deux ans.
+  S8 · 5 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capd a connu sa première sélection en jouant ici. Il y a cinq ans. | Italie.
+  S8 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 3 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a trois ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 5 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune4. Premier essai, il y a cinq ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 2 an(s) · selection · Le président · Une fierté du club · Sacha Caph débutait en sélection, il y a deux ans : Italie.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+dix saisons : 50 moments, 6589 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 844.792074
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 460.442749
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 3763.791441
+  type: 'test'
+  ...
+# Subtest: Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+ok 4 - Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+  ---
+  duration_ms: 2782.731475
+  type: 'test'
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 5 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 277.877375
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 6 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 329.231889
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34207.775387
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=43.91 system_s=2.79 wall_s=36.10 cpu_pct=129% max_rss_kb=2035708
+PASS tests/memoire-longue.cjs (36 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 108 marques, 2282 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.38 system_s=0.13 wall_s=1.38 cpu_pct=109% max_rss_kb=156140
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/courrier-sans-limite.cjs
+Sans limite : 7 mails de la tournée le 2026-09-21 (bilan_match, president, blessure, blessure, tour_championnats, kine_bilan, rivaux)
+Le 2026-09-19 : 3 mails avec la limite (meteo, pepite, rumeur), 4 sans (meteo, pepite, rumeur, plan_adverse)
+Avec limite : 3 mails de la tournée le 2026-09-19 (meteo, pepite, rumeur)
+TAP version 13
+# Subtest: Carrière nouvelle : marqueur posé à la création, plus de trois courriers le même jour, journal rejoué à l’identique
+ok 1 - Carrière nouvelle : marqueur posé à la création, plus de trois courriers le même jour, journal rejoué à l’identique
+  ---
+  duration_ms: 92613.792013
+  type: 'test'
+  ...
+# Subtest: Carrière commencée avant : jamais plus de trois par jour, même rouverte par le jeu à jour ; seul le marqueur lève la limite
+ok 2 - Carrière commencée avant : jamais plus de trois par jour, même rouverte par le jeu à jour ; seul le marqueur lève la limite
+  ---
+  duration_ms: 96792.037433
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189415.743536
+CD_CPU_PROFILE suite=tests/courrier-sans-limite.cjs user_s=222.38 system_s=11.44 wall_s=190.08 cpu_pct=123% max_rss_kb=3540348
+PASS tests/courrier-sans-limite.cjs (190 s)
+::endgroup::
+::group::tests/godot-carte-reprise-bureau.cjs
+CARTE-REPRISE lecture du résumé : 2.01 ms
+CARTE-REPRISE-BUREAU : 107 contrôles ; 0 échec(s)
+CARTE-REPRISE-BUREAU vide : visible=true resume={"adversaire_club":{"abbr":"BCV","cash":3600000.0,"color":"#d6d8d9","goal":"Jouer le titre","id":16.0,"name":"Brive Corrèze XV","points":0.0,"presentation":{"abbr":"BCV","base":74.0,"cashMillions":3.6,"city":"Brive-la-Gaillarde","cityImage":"assets/club-atlas/brive-city.webp","color":"#d6d8d9","color2":"#1b1d20","country":"FR","division":"accession","financialBasis":"fictional-game-parameter","goa vide=true
+CARTE-REPRISE-BUREAU : 13 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bande Reprise du Bureau : états normal, plein et vide, 720p à 1440p
+ok 1 - Bande Reprise du Bureau : états normal, plein et vide, 720p à 1440p
+  ---
+  duration_ms: 163343.043597
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163352.235641
+CD_CPU_PROFILE suite=tests/godot-carte-reprise-bureau.cjs user_s=176.65 system_s=16.73 wall_s=163.52 cpu_pct=118% max_rss_kb=2807472
+PASS tests/godot-carte-reprise-bureau.cjs (163 s)
+::endgroup::

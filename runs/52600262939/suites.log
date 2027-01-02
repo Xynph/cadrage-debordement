@@ -1,0 +1,267 @@
+::group::tests/elite-gain-plafond.cjs
+TAP version 13
+# Subtest: Un point de niveau vaut un point de note, jusqu’au sommet
+ok 1 - Un point de niveau vaut un point de note, jusqu’au sommet
+  ---
+  duration_ms: 10561.036799
+  type: 'test'
+  ...
+# Subtest: Rien ne change pour un joueur loin du plafond
+ok 2 - Rien ne change pour un joueur loin du plafond
+  ---
+  duration_ms: 10440.227649
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30522.047733
+CD_CPU_PROFILE suite=tests/elite-gain-plafond.cjs user_s=34.31 system_s=0.71 wall_s=32.17 cpu_pct=108% max_rss_kb=664584
+PASS tests/elite-gain-plafond.cjs (32 s)
+::endgroup::
+::group::tests/declin-reste-note.cjs
+TAP version 13
+# Subtest: Le déclin de 30 à 33 ans se cumule au lieu d’être effacé par l’arrondi
+ok 1 - Le déclin de 30 à 33 ans se cumule au lieu d’être effacé par l’arrondi
+  ---
+  duration_ms: 11760.797373
+  type: 'test'
+  ...
+# Subtest: Courbe d’âge : les 21-26 ans progressent moins vite et le déclin de 30 à 33 ans se voit
+ok 2 - Courbe d’âge : les 21-26 ans progressent moins vite et le déclin de 30 à 33 ans se voit
+  ---
+  duration_ms: 11363.85669
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23130.546323
+CD_CPU_PROFILE suite=tests/declin-reste-note.cjs user_s=28.88 system_s=1.06 wall_s=23.58 cpu_pct=127% max_rss_kb=1109932
+PASS tests/declin-reste-note.cjs (23 s)
+::endgroup::
+::group::tests/releve-qualites.cjs
+TAP version 13
+# Subtest: carrière neuve : un premier relevé pour chaque joueur, au mois de la création
+ok 1 - carrière neuve : un premier relevé pour chaque joueur, au mois de la création
+  ---
+  duration_ms: 721.426143
+  type: 'test'
+  ...
+# Subtest: fenêtre de 12 mois glissants, mois manqué vide, valeurs exactes au dixième
+ok 2 - fenêtre de 12 mois glissants, mois manqué vide, valeurs exactes au dixième
+  ---
+  duration_ms: 2.403447
+  type: 'test'
+  ...
+# Subtest: un mois de jeu ajoute un relevé ; ancienne sauvegarde : courbe qui commence au chargement
+ok 3 - un mois de jeu ajoute un relevé ; ancienne sauvegarde : courbe qui commence au chargement
+  ---
+  duration_ms: 23115.259673
+  type: 'test'
+  ...
+# Subtest: relevé illisible refusé par la validation
+ok 4 - relevé illisible refusé par la validation
+  ---
+  duration_ms: 870.846758
+  type: 'test'
+  ...
+# Subtest: progression étalée : le gain de niveau arrive dans les qualités semaine après semaine, même total
+ok 5 - progression étalée : le gain de niveau arrive dans les qualités semaine après semaine, même total
+  ---
+  duration_ms: 5.224144
+  type: 'test'
+  ...
+# Subtest: déclin de l’âge étalé : même total qu’à la transition d’avant, sans chute d’un coup
+ok 6 - déclin de l’âge étalé : même total qu’à la transition d’avant, sans chute d’un coup
+  ---
+  duration_ms: 4.887175
+  type: 'test'
+  ...
+# Subtest: une saison jouée garde une carrière valide et des sauvegardes relisibles
+ok 7 - une saison jouée garde une carrière valide et des sauvegardes relisibles
+  ---
+  duration_ms: 36780.586115
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61513.749296
+CD_CPU_PROFILE suite=tests/releve-qualites.cjs user_s=84.10 system_s=3.14 wall_s=73.47 cpu_pct=118% max_rss_kb=2762120
+PASS tests/releve-qualites.cjs (74 s)
+::endgroup::
+::group::tests/entrainement-cible.cjs
+TAP version 13
+# Subtest: chaque séance a son groupe de qualités ; le jeu au pied touche à peine les avants, la récupération rien
+ok 1 - chaque séance a son groupe de qualités ; le jeu au pied touche à peine les avants, la récupération rien
+  ---
+  duration_ms: 1.275975
+  type: 'test'
+  ...
+# Subtest: poids de la semaine : séances du programme, poste et rôle ; le reste presque immobile
+ok 2 - poids de la semaine : séances du programme, poste et rôle ; le reste presque immobile
+  ---
+  duration_ms: 1.712403
+  type: 'test'
+  ...
+# Subtest: rôle de jeu de la fiche : même table que l’écran ; un Plaqueur et un Gratteur ne progressent pas pareil
+ok 3 - rôle de jeu de la fiche : même table que l’écran ; un Plaqueur et un Gratteur ne progressent pas pareil
+  ---
+  duration_ms: 1.540774
+  type: 'test'
+  ...
+# Subtest: relevé chaque semaine : 5 semaines glissantes, référence d’il y a 4 semaines
+ok 4 - relevé chaque semaine : 5 semaines glissantes, référence d’il y a 4 semaines
+  ---
+  duration_ms: 30215.283577
+  type: 'test'
+  ...
+# Subtest: flèches : toute qualité qui a vraiment bougé, hausse ou baisse, sans limite ; niveau = moyenne des 36
+ok 5 - flèches : toute qualité qui a vraiment bougé, hausse ou baisse, sans limite ; niveau = moyenne des 36
+  ---
+  duration_ms: 1.32544
+  type: 'test'
+  ...
+# Subtest: déclin de l’âge : les joueurs âgés ont des flèches en baisse au fil de la saison
+ok 6 - déclin de l’âge : les joueurs âgés ont des flèches en baisse au fil de la saison
+  ---
+  duration_ms: 20.697238
+  type: 'test'
+  ...
+# Subtest: fiche, Effectif et Centre reçoivent les flèches du moteur
+ok 7 - fiche, Effectif et Centre reçoivent les flèches du moteur
+  ---
+  duration_ms: 2350.241784
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32644.587199
+CD_CPU_PROFILE suite=tests/entrainement-cible.cjs user_s=53.16 system_s=1.51 wall_s=44.52 cpu_pct=122% max_rss_kb=1898296
+PASS tests/entrainement-cible.cjs (44 s)
+::endgroup::
+::group::tests/jeunes-centre-progression-etalee.cjs
+TAP version 13
+# Subtest: centre du club : le niveau monte tout de suite, compétences et qualités semaine après semaine
+ok 1 - centre du club : le niveau monte tout de suite, compétences et qualités semaine après semaine
+  ---
+  duration_ms: 4417.598827
+  type: 'test'
+  ...
+# Subtest: centre d'un club géré : le gain de l'accueil est étalé de la même façon
+ok 2 - centre d'un club géré : le gain de l'accueil est étalé de la même façon
+  ---
+  duration_ms: 1109.202501
+  type: 'test'
+  ...
+# Subtest: intersaison et ancienne sauvegarde : le reste est versé d'un coup, rien n'est perdu
+ok 3 - intersaison et ancienne sauvegarde : le reste est versé d'un coup, rien n'est perdu
+  ---
+  duration_ms: 1655.175755
+  type: 'test'
+  ...
+# Subtest: semaines réelles du moteur : les qualités d'un jeune ne sautent plus d'un point
+ok 4 - semaines réelles du moteur : les qualités d'un jeune ne sautent plus d'un point
+  ---
+  duration_ms: 9870.162531
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17097.103841
+CD_CPU_PROFILE suite=tests/jeunes-centre-progression-etalee.cjs user_s=35.51 system_s=1.11 wall_s=29.05 cpu_pct=126% max_rss_kb=1326596
+PASS tests/jeunes-centre-progression-etalee.cjs (29 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 12370.396897
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12376.705607
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=15.54 system_s=0.65 wall_s=12.80 cpu_pct=126% max_rss_kb=763428
+PASS tests/pyramide-stable.cjs (13 s)
+::endgroup::
+::group::tests/bilan-declin-monde.cjs
+TAP version 13
+# Subtest: Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+ok 1 - Le demi de mêlée conserve sa note de fin de saison et reprend au niveau prévu
+  ---
+  duration_ms: 17365.351265
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17370.429748
+CD_CPU_PROFILE suite=tests/bilan-declin-monde.cjs user_s=20.32 system_s=1.43 wall_s=17.81 cpu_pct=122% max_rss_kb=1128744
+PASS tests/bilan-declin-monde.cjs (18 s)
+::endgroup::
+::group::tests/bilan-entrainement-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette la note de reprise avec la préparation au pied du club
+ok 1 - Le Bilan projette la note de reprise avec la préparation au pied du club
+  ---
+  duration_ms: 29197.09941
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29202.522142
+CD_CPU_PROFILE suite=tests/bilan-entrainement-reprise-monde.cjs user_s=33.95 system_s=2.12 wall_s=29.71 cpu_pct=121% max_rss_kb=1793972
+PASS tests/bilan-entrainement-reprise-monde.cjs (30 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 103 marques, 2177 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.97 system_s=0.11 wall_s=0.98 cpu_pct=110% max_rss_kb=160472
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::

@@ -1,0 +1,533 @@
+CD_PREPARATION groupe=direct-2026 wall_s=125
+CD_PREPARATION groupe=direct wall_s=132
+Carrières partagées du lot : 132 s
+::group::tests/godot-match-apres-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_APRES_ESSAI {"apres_essai":{"arbitre_bras_s":1.41,"arbitre_m":3.02,"bougent":29,"defenseurs_rentrent":15,"partenaires_4m":4,"pointe_defense_m_s":2.11},"pénalité à 40 m":{"ballon_ligne_m":4.11,"camera":[-0.4,4.0,-12.6],"recul_m":14.9,"vol_s":1.2},"transformation centrée":{"ballon_ligne_m":4.54,"camera":[12.5,4.0,17.0],"recul_m":19.9,"vol_s":1.16},"transformation près de la touche":{"ballon_ligne_m":3.82,"camera":[18.1,4.0,-43.5],"recul_m":13.15,"vol_s":1.2},"transformation vers x = 0":{"ballon_ligne_m":4.12,"camera":[-11.4,4.0,-8.8],"recul_m":19.15,"vol_s":1.1}}
+MATCH_APRES_ESSAI_CHECKS 125 failures=0
+
+TAP version 13
+# Subtest: Après l’essai : scène vivante, arbitre, transformation dans l’axe
+ok 1 - Après l’essai : scène vivante, arbitre, transformation dans l’axe
+  ---
+  duration_ms: 4543.581026
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4550.237471
+CD_CPU_PROFILE suite=tests/godot-match-apres-essai.cjs user_s=4.36 system_s=0.14 wall_s=4.58 cpu_pct=98% max_rss_kb=323696
+PASS tests/godot-match-apres-essai.cjs (5 s)
+::endgroup::
+::group::tests/godot-match-bras-lies.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS maul couples=32299 bras_bras=0.043/1 bras_corps=0.102/3 bustes_tetes=0.0/0 jambes=0.159/149
+BANC_CONTACTS touche couples=3414 bras_bras=0.0/0 bras_corps=0.018/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=382 bras_bras=0.076/6 bras_corps=0.039/0 bustes_tetes=0.0/0 jambes=0.128/4
+BANC_CONTACTS_MAINS {"maul":[0.633,3325,0.241,27844,2]}
+BANC_CONTACTS_FIN images=629 calcul_ms_par_image=13.18 duree_s=15.467
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS melee couples=13172 bras_bras=0.032/0 bras_corps=0.197/1 bustes_tetes=0.0/0 jambes=0.133/16
+BANC_CONTACTS plaquage couples=88 bras_bras=0.089/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=1054 bras_bras=0.111/12 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.122/2
+BANC_CONTACTS_MAINS {"melee":[0.539,336,0.137,5406,0]}
+BANC_CONTACTS_FIN images=310 calcul_ms_par_image=10.8 duree_s=7.047
+
+TAP version 13
+# Subtest: Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+ok 1 - Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 15703.299034
+  type: 'test'
+  ...
+# Subtest: Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+ok 2 - Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 7331.450249
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23042.303433
+CD_CPU_PROFILE suite=tests/godot-match-bras-lies.cjs user_s=22.67 system_s=0.28 wall_s=23.07 cpu_pct=99% max_rss_kb=310584
+PASS tests/godot-match-bras-lies.cjs (23 s)
+::endgroup::
+::group::tests/godot-match-camera-retouches.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CAMERA_RETOUCHES_POTEAUX 0 6
+MATCH_CAMERA_RETOUCHES {"coins_contact":{"-49_-32_0":{"regard_x":0.24,"terrain":0.98,"vise":[-46.5,10.8]},"-49_-32_1":{"regard_x":0.24,"terrain":0.85,"vise":[-48.8,-21.3]},"-49_32_0":{"regard_x":0.22,"terrain":0.99,"vise":[-46.4,29.4]},"-49_32_1":{"regard_x":0.22,"terrain":1.0,"vise":[-46.4,29.4]},"49_-32_0":{"regard_x":-0.24,"terrain":0.99,"vise":[9.7,-5.7]},"49_-32_1":{"regard_x":-0.24,"terrain":0.85,"vise":[48.8,-21.3]},"49_32_0":{"regard_x":-0.15,"terrain":1.0,"vise":[-29.8,-4.0]},"49_32_1":{"regard_x":-0.22,"terrain":1.0,"vise":[46.4,29.4]}},"contact_poteaux":{"degages":6,"masques_sans_contournement":0},"contact_tv":{"action":[10.0,12.2,10.0],"tv":[15.0,18.1,17.0]},"contournement_temoin":-0.2,"essais_tv":{"-44_-34_0":[16.0,28.0],"-44_-34_1":[16.0,28.0],"-44_34_0":[26.0,39.1],"-44_34_1":[26.0,39.1],"44_-34_0":[22.0,34.0],"44_-34_1":[16.0,28.0],"44_34_0":[26.0,39.1],"44_34_1":[26.0,39.1]},"inclinaison_max":{"action":30.0029103619077,"tv":25.9973360841635},"inclinaison_touche_action":38.0,"inclinaison_touche_tv":26.0,"plafond_gestes":{"axe":38.0,"plongee":56.0},"suivi_tv":{"ecarte":19.0,"plus_grand_pas":0.04,"serre":15.0},"touche_poteau_temoin":{"apres":0.0,"avant":0.178,"pivot":-0.05},"touches_poteaux":{"action_5_0":{"axe":30.0,"montant":0.0,"taille":11.0},"action_5_70":{"axe":30.0,"montant":0.0,"taille":11.0},"action_95_0":{"axe":30.0,"montant":0.0,"taille":11.0},"action_95_70":{"axe":30.0,"montant":0.0,"taille":11.0},"tv_5_0":{"axe":12.0,"montant":0.041,"taille":13.0},"tv_5_70":{"axe":12.0,"montant":0.041,"taille":13.0},"tv_95_0":{"axe":12.0,"montant":0.041,"taille":13.0},"tv_95_70":{"axe":12.0,"montant":0.041,"taille":13.0}}}
+MATCH_CAMERA_RETOUCHES_CHECKS 152 failures=0
+
+TAP version 13
+# Subtest: Caméra du match : vue de 3/4 près de la touche, coin sans tribune, poteaux contournés, cadrage qui suit les joueurs
+ok 1 - Caméra du match : vue de 3/4 près de la touche, coin sans tribune, poteaux contournés, cadrage qui suit les joueurs
+  ---
+  duration_ms: 29087.629016
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29094.048572
+CD_CPU_PROFILE suite=tests/godot-match-camera-retouches.cjs user_s=28.92 system_s=0.15 wall_s=29.12 cpu_pct=99% max_rss_kb=340616
+PASS tests/godot-match-camera-retouches.cjs (29 s)
+::endgroup::
+::group::tests/godot-match-choregraphie.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CHOREGRAPHIE {"Monde club 102, graine 11, contexte, 65′":{"allure_max":7.2,"arbitre":0.5,"ballon_max":17.4,"duree":14.8,"ecart_max":0.72,"images":445,"mains_max":0.183,"porteurs":1},"Monde club 102, graine 11, pénalité main, 51′":{"allure_max":6.0,"arbitre":0.56,"ballon_max":26.2,"duree":16.6,"ecart_max":0.6,"images":499,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 21, pénalité main, 63′":{"allure_max":7.4,"arbitre":0.41,"ballon_max":20.7,"duree":14.2,"ecart_max":0.74,"images":427,"mains_max":0.188,"porteurs":3},"Monde club 102, graine 3, pénalité main, 34′":{"allure_max":7.6,"arbitre":0.34,"ballon_max":10.2,"duree":12.0,"ecart_max":0.55,"images":361,"mains_max":0.194,"porteurs":1},"Monde club 102, graine 3, pénalité main, 80′":{"allure_max":5.6,"arbitre":0.4,"ballon_max":20.2,"duree":12.0,"ecart_max":0.55,"images":361,"mains_max":0.184,"porteurs":2},"Monde club 102, graine 7, pénalité main, 10′":{"allure_max":8.0,"arbitre":0.47,"ballon_max":24.4,"duree":20.6,"ecart_max":0.71,"images":618,"mains_max":0.199,"porteurs":3},"Monde club 102, graine 7, pénalité main, 1′":{"allure_max":9.0,"arbitre":0.42,"ballon_max":22.8,"duree":18.8,"ecart_max":0.67,"images":564,"mains_max":0.2,"porteurs":4},"Monde club 102, graine 7, pénalité main, 2′":{"allure_max":7.5,"arbitre":0.41,"ballon_max":25.7,"duree":21.8,"ecart_max":0.67,"images":654,"mains_max":0.158,"porteurs":4},"Monde club 102, graine 7, pénalité main, 30′":{"allure_max":7.4,"arbitre":0.42,"ballon_max":21.0,"duree":14.0,"ecart_max":0.73,"images":421,"mains_max":0.19,"porteurs":3},"Monde club 102, graine 7, pénalité main, 32′":{"allure_max":6.1,"arbitre":0.3,"ballon_max":21.7,"duree":17.2,"ecart_max":0.6,"images":516,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 7, pénalité main, 43′":{"allure_max":7.2,"arbitre":0.34,"ballon_max":11.1,"duree":12.2,"ecart_max":0.71,"images":367,"mains_max":0.195,"porteurs":2},"Monde club 102, graine 7, pénalité main, 44′":{"allure_max":5.9,"arbitre":0.31,"ballon_max":13.9,"duree":12.0,"ecart_max":0.59,"images":361,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 7, pénalité main, 63′":{"allure_max":5.8,"arbitre":0.49,"ballon_max":18.6,"duree":13.4,"ecart_max":0.58,"images":403,"mains_max":0.151,"porteurs":1},"Monde club 102, graine 7, pénalité main, 69′":{"allure_max":6.6,"arbitre":0.36,"ballon_max":20.5,"duree":12.0,"ecart_max":0.63,"images":361,"mains_max":0.19,"porteurs":2},"Monde club 102, graine 7, pénalité main, 8′":{"allure_max":8.2,"arbitre":0.47,"ballon_max":25.4,"duree":20.2,"ecart_max":0.76,"images":606,"mains_max":0.184,"porteurs":5},"graine 11, club 0, 40′":{"allure_max":8.7,"arbitre":0.6,"ballon_max":17.4,"duree":15.8,"ecart_max":0.81,"images":475,"mains_max":0.188,"porteurs":2},"graine 11, club 0, 42′":{"allure_max":8.9,"arbitre":0.56,"ballon_max":26.2,"duree":33.6,"ecart_max":0.84,"images":1008,"mains_max":0.184,"porteurs":7},"graine 11, club 0, 78′":{"allure_max":8.4,"arbitre":0.63,"ballon_max":24.4,"duree":24.0,"ecart_max":0.82,"images":720,"mains_max":0.185,"porteurs":4},"graine 11, dynamique, 71′ (touche : ballon porté)":{"allure_max":5.4,"arbitre":0.51,"ballon_max":26.1,"duree":16.2,"ecart_max":0.52,"images":487,"mains_max":0.173,"porteurs":4},"graine 11, integral, 22′":{"allure_max":6.1,"arbitre":0.3,"ballon_max":17.7,"duree":13.4,"ecart_max":0.61,"images":403,"mains_max":0.151,"porteurs":1},"graine 11, integral, 50′":{"allure_max":5.1,"arbitre":0.41,"ballon_max":26.1,"duree":16.8,"ecart_max":0.5,"images":505,"mains_max":0.151,"porteurs":3},"graine 3, club 0, 53′":{"allure_max":8.7,"arbitre":0.64,"ballon_max":23.3,"duree":29.6,"ecart_max":0.85,"images":888,"mains_max":0.183,"porteurs":4},"graine 3, integral, 27′":{"allure_max":6.1,"arbitre":0.3,"ballon_max":25.9,"duree":17.2,"ecart_max":0.61,"images":516,"mains_max":0.151,"porteurs":1},"graine 3, integral, 73′":{"allure_max":5.2,"arbitre":0.35,"ballon_max":21.4,"duree":15.8,"ecart_max":0.51,"images":475,"mains_max":0.151,"porteurs":1},"graine 42, club 0, 27′":{"allure_max":9.2,"arbitre":0.41,"ballon_max":23.9,"duree":25.0,"ecart_max":0.84,"images":750,"mains_max":0.188,"porteurs":5},"graine 7, club 0, 58′ (intégral)":{"allure_max":10.2,"arbitre":0.53,"ballon_max":24.8,"duree":20.2,"ecart_max":0.79,"images":606,"mains_max":0.183,"porteurs":4},"graine 7, club 0, 67′":{"allure_max":8.3,"arbitre":0.72,"ballon_max":25.9,"duree":22.4,"ecart_max":0.83,"images":672,"mains_max":0.197,"porteurs":6},"graine 7, club 0, 70′":{"allure_max":8.2,"arbitre":0.48,"ballon_max":17.1,"duree":15.4,"ecart_max":0.82,"images":463,"mains_max":0.183,"porteurs":2},"graine 99, club 0, 6′":{"allure_max":8.3,"arbitre":0.55,"ballon_max":18.7,"duree":20.0,"ecart_max":0.82,"images":600,"mains_max":0.191,"porteurs":2}}
+MATCH_CHOREGRAPHIE_CHECKS 489856 failures=0
+
+TAP version 13
+# Subtest: Vue 3D : suit les pistes du chorégraphe (joueurs, ballon, porteur) pour chaque type, repli sans pistes
+ok 1 - Vue 3D : suit les pistes du chorégraphe (joueurs, ballon, porteur) pour chaque type, repli sans pistes
+  ---
+  duration_ms: 104212.778089
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104218.832567
+CD_CPU_PROFILE suite=tests/godot-match-choregraphie.cjs user_s=109.28 system_s=0.58 wall_s=104.26 cpu_pct=105% max_rss_kb=359504
+PASS tests/godot-match-choregraphie.cjs (104 s)
+::endgroup::
+::group::tests/godot-match-complet-regression.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_COMPLET_REGRESSION_CHECKS 65 failures=0
+
+TAP version 13
+# Subtest: Match complet : porteur hors alignement et rapport après libération des régies
+ok 1 - Match complet : porteur hors alignement et rapport après libération des régies
+  ---
+  duration_ms: 77159.316822
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77165.743118
+CD_CPU_PROFILE suite=tests/godot-match-complet-regression.cjs user_s=77.04 system_s=0.14 wall_s=77.19 cpu_pct=99% max_rss_kb=310256
+PASS tests/godot-match-complet-regression.cjs (78 s)
+::endgroup::
+::group::tests/godot-match-cut.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CUT_CHECKS {"failures":[],"negative_lean":-0.194536164402962,"positive_lean":0.194895312190056,"slip_m":0.0000000300342506420748}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_CUT_INTEGRATION {"directions":[1,-1],"failures":[]}
+TAP version 13
+# Subtest: Native match: mirrored cut preserves the root, ball anchor and grounded support
+ok 1 - Native match: mirrored cut preserves the root, ball anchor and grounded support
+  ---
+  duration_ms: 260.826667
+  type: 'test'
+  ...
+# Subtest: Native match: a carrying turn reaches the live view and clears on pause
+ok 2 - Native match: a carrying turn reaches the live view and clears on pause
+  ---
+  duration_ms: 1377.78835
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1645.174016
+CD_CPU_PROFILE suite=tests/godot-match-cut.cjs user_s=1.41 system_s=0.12 wall_s=1.67 cpu_pct=92% max_rss_kb=219720
+PASS tests/godot-match-cut.cjs (1 s)
+::endgroup::
+::group::tests/godot-match-echantillon.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ECHANTILLON 31 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-echantillon.cjs user_s=10.01 system_s=0.37 wall_s=10.44 cpu_pct=99% max_rss_kb=626792
+PASS tests/godot-match-echantillon.cjs (11 s)
+::endgroup::
+::group::tests/godot-match-entracte-2d-capture.cjs
+SKIP godot-match-entracte-2d-capture : outil manuel (CD_ENTRACTE_2D_FILM absent).
+CD_CPU_PROFILE suite=tests/godot-match-entracte-2d-capture.cjs user_s=0.01 system_s=0.01 wall_s=0.02 cpu_pct=104% max_rss_kb=46300
+PASS tests/godot-match-entracte-2d-capture.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ESSAI {"echappee":{"ball_peak":13.6150860786438,"ball_peak_outside_pass":9.51557546854019,"dir":-1.0,"drive":10.0,"forward_pass":-99.0,"giver":"","giver_peak":0.0,"grounded":"(-52.0, 0.14, 0.0)","hands":0.171682894229889,"held_before_pass":0.0,"pass_at":0.0,"phase":"essai","pitch":1.41999995708466,"scorer_peak":8.17595958709717,"seconds":11.6333333333333},"passe":{"ball_peak":13.7220740318298,"ball_peak_outside_pass":9.95110273361206,"dir":1.0,"drive":2.94911532815946,"forward_pass":-0.876064300537109,"giver":"0-9","giver_peak":7.50006347894669,"grounded":"(52.0, 0.14, 5.0)","hands":0.171682611107826,"held_before_pass":0.0,"pass_at":2.98204243183136,"phase":"essai","pitch":1.41999995708466,"scorer_peak":7.99853593111038,"seconds":7.53333333333332},"seul":{"ball_peak":13.2488617300987,"ball_peak_outside_pass":10.0496354699135,"dir":1.0,"drive":2.366011817432,"forward_pass":-99.0,"giver":"","giver_peak":0.0,"grounded":"(52.0, 0.14, -5.0)","hands":0.173536628484726,"held_before_pass":0.0,"pass_at":0.0,"phase":"essai","pitch":1.41999995708466,"scorer_peak":7.99930572509766,"seconds":3.96666666666666}}
+MATCH_ESSAI_CHECKS 20 failures=0
+
+TAP version 13
+# Subtest: Essai : dernière passe en retrait, aplati dans l’en-but, ballon porté formé d’après le fait du moteur
+ok 1 - Essai : dernière passe en retrait, aplati dans l’en-but, ballon porté formé d’après le fait du moteur
+  ---
+  duration_ms: 12631.230106
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12638.038469
+CD_CPU_PROFILE suite=tests/godot-match-essai.cjs user_s=12.43 system_s=0.15 wall_s=12.67 cpu_pct=99% max_rss_kb=335704
+PASS tests/godot-match-essai.cjs (13 s)
+::endgroup::
+::group::tests/godot-match-filme.cjs
+TAP version 13
+# Subtest: Match filmé : la préparation refuse un export relatif et lit club et graine
+ok 1 - Match filmé : la préparation refuse un export relatif et lit club et graine
+  ---
+  duration_ms: 419.842971
+  type: 'test'
+  ...
+# Subtest: Match filmé : arguments, images noires et planche-contact de l’outil Godot
+ok 2 - Match filmé : arguments, images noires et planche-contact de l’outil Godot
+  ---
+  duration_ms: 261.317238
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 687.99084
+CD_CPU_PROFILE suite=tests/godot-match-filme.cjs user_s=0.63 system_s=0.12 wall_s=0.72 cpu_pct=103% max_rss_kb=150856
+PASS tests/godot-match-filme.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-foule.cjs
+TAP version 13
+# Subtest: Foule du stade : 22 m, essai, public debout, clameur et trace
+ok 1 - Foule du stade : 22 m, essai, public debout, clameur et trace
+  ---
+  duration_ms: 2962.022795
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2969.602017
+CD_CPU_PROFILE suite=tests/godot-match-foule.cjs user_s=2.72 system_s=0.14 wall_s=3.00 cpu_pct=95% max_rss_kb=320928
+PASS tests/godot-match-foule.cjs (3 s)
+::endgroup::
+::group::tests/godot-match-gestes-adaptes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GESTES_ADAPTES_CHECKS 24 failures=0
+
+TAP version 13
+# Subtest: Gestes adaptés : enchaînés sur les faits du moteur, repli procédural sans bibliothèque
+ok 1 - Gestes adaptés : enchaînés sur les faits du moteur, repli procédural sans bibliothèque
+  ---
+  duration_ms: 19513.865429
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19520.646451
+CD_CPU_PROFILE suite=tests/godot-match-gestes-adaptes.cjs user_s=19.34 system_s=0.15 wall_s=19.55 cpu_pct=99% max_rss_kb=336108
+PASS tests/godot-match-gestes-adaptes.cjs (20 s)
+::endgroup::
+::group::tests/godot-match-gestes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_GESTES_DIRECT {"attente_s":2.87,"ballon_haut_m":3.14,"lanceur":"lnr:2445","levee_m":1.05,"sauteur":"lnr:2498"}
+MATCH_GESTES_FORM {"cut":true,"planned_peak_m_s":1.50000125169754,"seconds_after_cut":1.0,"staged":30}
+MATCH_GESTES_PACE {"by_phase":{"approche":7.09,"essai_maul":7.5,"maul":7.73,"reprise":1.5,"touche":7.5},"cuts":[[1.37,"lineout"],[19.97,"kickoff"]],"fast_steps_off_screen":0,"per_player":{"lnr:1009":3.93,"lnr:11716":4.97,"lnr:12335":2.58,"lnr:13598":6.08,"lnr:1678":6.5,"lnr:1707":6.11,"lnr:1806":4.73,"lnr:1845":6.5,"lnr:1863":6.18,"lnr:1866":7.5,"lnr:1893":4.66,"lnr:1895":7.5,"lnr:1917":6.5,"lnr:1927":7.5,"lnr:2405":4.9,"lnr:2425":5.79,"lnr:2436":7.5,"lnr:2443":7.5,"lnr:2445":7.73,"lnr:2449":6.27,"lnr:2453":4.92,"lnr:2462":5.78,"lnr:2498":2.51,"lnr:25047":1.64,"lnr:440":7.5},"visible_peak_m_s":7.73}
+MATCH_GESTES_PRISE {"bras_dans_cuisses_m":0.016}
+MATCH_GESTES_MAUL_PIRE buste 2453>1707 [0.045, 10, 0.13, "essai_maul", "pack0 (-0.75, -0.32) j0.72", "opp_pack1 (1.3, -0.3) j0.70"]
+MATCH_GESTES_MAUL_PIRE bras croisés 1009>3598 [0.056, 1, 7.03, "essai_maul", "pack0 (0.0, 0.6) j0.70", "opp_pack1 (1.3, 0.9) j0.70"]
+MATCH_GESTES_MAUL_MAINS [0.463384360075, 244, 9558] calcul_ms_par_image=12.41 touche=4.42
+MATCH_GESTES_MAUL_BUSTES {"bras_couples_images":0,"bras_croises_m":0.056,"bras_pire_m":0.027,"couples_images":0,"pire_m":0.0}
+MATCH_GESTES_MAUL {"aplati_s":7.17,"attente_s":{"kickoff":1.0,"lineout":0.966666666666667,"setpiece-win":8.79999999999998,"touch":0.666666666666667,"try":8.73333333333331},"avance_m":2.66,"chemin_m":{"essai_maul":14.0576002545422,"maul":12.1882289876812},"moyenne_m_s":{"essai_maul":2.00822860779174,"maul":1.99999990594683},"pointe_m_s":{"essai_maul":2.5105856359005,"maul":2.50007450580597}}
+MATCH_GESTES_CAMERA {"aim_step_m":0.0134320431388915,"size_log_step":0.0,"tv_min_size":{"essai_maul":15.0,"maul":15.0,"touche":15.0},"yaw_step_rad":0.0}
+MATCH_GESTES_ACTION_TOUCHE_SIZE 10.5214567184448
+MATCH_GESTES_CHECKS 161 failures=0
+
+TAP version 13
+# Subtest: Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+ok 1 - Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+  ---
+  duration_ms: 21522.096582
+  type: 'test'
+  ...
+# Subtest: Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+  ---
+  duration_ms: 24363.889304
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45892.72359
+CD_CPU_PROFILE suite=tests/godot-match-gestes.cjs user_s=52.96 system_s=1.52 wall_s=46.41 cpu_pct=117% max_rss_kb=1298788
+PASS tests/godot-match-gestes.cjs (46 s)
+::endgroup::
+::group::tests/godot-match-liaison-monde.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["touche (coupe) 4.2 s"]
+Temps forts (liaison) : 23 contrôles ; 0 échec(s)
+
+Liaisons (Monde) : touche (coupe) 4.2 s · contrôles 23
+CD_CPU_PROFILE suite=tests/godot-match-liaison-monde.cjs user_s=51.21 system_s=2.97 wall_s=54.62 cpu_pct=99% max_rss_kb=1757604
+PASS tests/godot-match-liaison-monde.cjs (55 s)
+::endgroup::
+::group::tests/godot-match-maillot-peau.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_MAILLOT_PEAU {"checks":4507,"corriges":424,"ecart_min":0.253670960664749,"meadowbridge":"be5b0f"}
+MATCH_MAILLOT_PEAU_CHECKS 4507 failures=0
+
+TAP version 13
+# Subtest: Tenues du match : écart minimal avec les carnations, teinte du club conservée (source)
+ok 1 - Tenues du match : écart minimal avec les carnations, teinte du club conservée (source)
+  ---
+  duration_ms: 0.834232
+  type: 'test'
+  ...
+# Subtest: Tenues du match : écart minimal avec les carnations, teinte du club conservée
+ok 2 - Tenues du match : écart minimal avec les carnations, teinte du club conservée
+  ---
+  duration_ms: 351.487654
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 359.392933
+CD_CPU_PROFILE suite=tests/godot-match-maillot-peau.cjs user_s=0.28 system_s=0.04 wall_s=0.39 cpu_pct=83% max_rss_kb=131772
+PASS tests/godot-match-maillot-peau.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-motion.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_MOTION_CHECKS {"failures":[],"metrics":{"first_receiver_ball_rotation_rad":0.0490522757172585,"first_receiver_ball_step_m":0.189122930169106,"max_support_slip_m":0.00733702909201384,"reform_farthest_m":1.2,"reversal_step_rad":0.120000004768372,"sprint_15m_seconds":2.4,"sprint_peak_mps":7.5,"start_to_cruise_ratio":0.0631099589372163,"support_pairs":137}}
+
+Proof: /tmp/tmp.uSGJbWcPoY/suite.hN9AjB/cd-match-motion-gd66iG
+TAP version 13
+# Subtest: Native match: continuous strides, bounded turns, reception and frozen snapshots
+ok 1 - Native match: continuous strides, bounded turns, reception and frozen snapshots
+  ---
+  duration_ms: 1566.796685
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1573.569972
+CD_CPU_PROFILE suite=tests/godot-match-motion.cjs user_s=1.47 system_s=0.09 wall_s=1.60 cpu_pct=97% max_rss_kb=209852
+PASS tests/godot-match-motion.cjs (2 s)
+::endgroup::
+::group::tests/godot-match-pause-barre.cjs
+MATCH_PAUSE_BARRE minute=7 largeurs={ 2560: 1601.0, 1920: 1200.0, 1280: 799.0 }
+MATCH_PAUSE_BARRE checks=140 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-pause-barre.cjs user_s=482.62 system_s=13.88 wall_s=164.83 cpu_pct=301% max_rss_kb=1807348
+PASS tests/godot-match-pause-barre.cjs (165 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 9209.559427
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9216.699168
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=8.78 system_s=0.34 wall_s=9.24 cpu_pct=98% max_rss_kb=587468
+PASS tests/godot-match-pourquoi.cjs (9 s)
+::endgroup::
+::group::tests/godot-match-ralenti-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_RALENTI_ESSAI {"contre_un_poteau":{"cote":-1.0,"gene":0.95,"hauteur":2.8,"retrait":8.0},"course_devant_les_poteaux":{"cote":1.0,"gene":0.32,"retrait":-6.0},"course_le_long_d_un_poteau":{"cote":1.0,"gene":1.33,"retrait":12.0},"essai_entre_les_poteaux":{"cote":-1.0,"gene":3.3,"retrait":16.0},"gros_plan_1.5":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"gros_plan_3.0":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"pied_de_poteau":{"cote":-1.0,"gene":0.3,"retrait":4.0},"ralenti":{"ballon_dans_le_plan":"117/117","camera_m":2.8,"duree_s":3.93,"source_s":1.95}}
+MATCH_RALENTI_ESSAI_CHECKS 116 failures=0
+
+TAP version 13
+# Subtest: Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+ok 1 - Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+  ---
+  duration_ms: 16558.480102
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16565.216676
+CD_CPU_PROFILE suite=tests/godot-match-ralenti-essai.cjs user_s=16.13 system_s=0.46 wall_s=16.59 cpu_pct=100% max_rss_kb=787080
+PASS tests/godot-match-ralenti-essai.cjs (17 s)
+::endgroup::
+::group::tests/godot-match-rendu.cjs
+TAP version 13
+# Subtest: Pelouse moderne : bloc de couleur copie conforme du shader d’origine
+ok 1 - Pelouse moderne : bloc de couleur copie conforme du shader d’origine
+  ---
+  duration_ms: 1.145003
+  type: 'test'
+  ...
+# Subtest: Le projet reste en gl_compatibility par défaut
+ok 2 - Le projet reste en gl_compatibility par défaut
+  ---
+  duration_ms: 0.238081
+  type: 'test'
+  ...
+# Subtest: Rendu moderne du match : inactif sous gl_compatibility, réglages par niveau sous Forward+ simulé
+ok 3 - Rendu moderne du match : inactif sous gl_compatibility, réglages par niveau sous Forward+ simulé
+  ---
+  duration_ms: 2500.06722
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2508.883661
+CD_CPU_PROFILE suite=tests/godot-match-rendu.cjs user_s=2.29 system_s=0.15 wall_s=2.54 cpu_pct=96% max_rss_kb=311300
+PASS tests/godot-match-rendu.cjs (2 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 121/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/197
+Score pendant l'essai : 524 images avant, 216 après ; transformation 16/6 ; entracte 195
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=65.55 system_s=3.78 wall_s=78.27 cpu_pct=88% max_rss_kb=1768616
+PASS tests/godot-match-score-essai.cjs (79 s)
+::endgroup::
+::group::tests/godot-match-stadium-evening.cjs
+TAP version 13
+# Subtest: Native match stadium: evening preset is reversible with thirty actors
+ok 1 - Native match stadium: evening preset is reversible with thirty actors
+  ---
+  duration_ms: 22022.744213
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22029.596225
+CD_CPU_PROFILE suite=tests/godot-match-stadium-evening.cjs user_s=21.84 system_s=0.13 wall_s=22.06 cpu_pct=99% max_rss_kb=320344
+PASS tests/godot-match-stadium-evening.cjs (22 s)
+::endgroup::
+::group::tests/godot-match-stats-direct.cjs
+MATCH_STATS_DIRECT comparaisons=21 en_avance=4 redessins=5 pastilles=0 attributions=13 minute=38
+MATCH_STATS_DIRECT checks=187 failures=0
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+CD_CPU_PROFILE suite=tests/godot-match-stats-direct.cjs user_s=471.12 system_s=15.70 wall_s=184.67 cpu_pct=263% max_rss_kb=2394012
+PASS tests/godot-match-stats-direct.cjs (184 s)
+::endgroup::
+::group::tests/godot-match-temps-forts-capture.cjs
+SKIP godot-match-temps-forts-capture : outil manuel (CD_MATCH_TEMPS_FORTS_PROOF absent).
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts-capture.cjs user_s=0.01 system_s=0.01 wall_s=0.02 cpu_pct=104% max_rss_kb=46276
+PASS tests/godot-match-temps-forts-capture.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-texte-image.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_TEXTE_IMAGE 71 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-texte-image.cjs user_s=9.27 system_s=0.35 wall_s=9.70 cpu_pct=99% max_rss_kb=631896
+PASS tests/godot-match-texte-image.cjs (10 s)
+::endgroup::

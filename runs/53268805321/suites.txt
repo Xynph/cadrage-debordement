@@ -1,0 +1,6 @@
+tests/godot-effectif-retour-fiche.cjs
+tests/godot-effectif-tri-regles.cjs
+tests/godot-transitions-effectif.cjs
+tests/godot-chevrons.cjs
+tests/godot-defauts-1280.cjs
+tests/godot-immersive08.cjs

@@ -1,0 +1,10 @@
+tests/visages-partout.cjs
+tests/visages-clubs.cjs
+tests/portrait-adverse-projection.cjs
+tests/regen-portraits-bank-v2.cjs
+tests/regen-portrait-persistence.cjs
+tests/club-preview-pack.cjs
+tests/projection-minimale-identique.cjs
+tests/projection-marche-memo.cjs
+tests/courrier-classe.cjs
+tests/staff-visages-uniques.cjs

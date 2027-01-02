@@ -1,0 +1,10 @@
+== suites (1) (code 1)
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+    SCRIPT ERROR: Parse Error: Could not preload resource script "res://ui/immersive08/reception_arrivee_groupe.gd".
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_arrivee_groupe.gd".
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd" with error "Parse error".
+  name: 'AssertionError'
+    SCRIPT ERROR: Parse Error: Could not preload resource script "res://ui/immersive08/reception_arrivee_groupe.gd".
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_arrivee_groupe.gd".
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd" with error "Parse error".
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 0 s, limite 900s

@@ -1,0 +1,16 @@
+== suites (2) (code 1)
+not ok 2 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+  name: 'AssertionError'
+not ok 3 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+  name: 'AssertionError'
+not ok 4 - Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+    ERROR: Parameter "synth" is null.
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : aucun texte coupé dans le Journal ["Media : Twin Posts Gazette · sam. 24 avr."]
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigation
+    FAIL: 1280x720, match -1 : les liens ne touchent pas la navigationGodot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    ERROR: Parameter "synth" is null.
+    FAIL: 1280x720, match 2 : les liens ne touchent pas la navigation

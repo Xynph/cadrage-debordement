@@ -1,0 +1,5 @@
+QUALITES-PETIT [dossier-apres (1280, 720)] ["@Label@6361 « Toulouse Capitole XV » 11.7", "@Label@6364 « Fin cette saison · pré-contrat » 11.7"]
+QUALITES-PETIT [dossier-apres (1920, 1080)] ["@Label@8305 « Toulouse Capitole XV » 11.7", "@Label@8308 « Fin cette saison · pré-contrat » 11.7"]
+QUALITES : 12 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

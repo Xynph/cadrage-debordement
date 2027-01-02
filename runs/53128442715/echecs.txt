@@ -1,0 +1,17 @@
+== suites (4) (code 1)
+RECAP FAIL: reussie (2560, 1440) soirée : aucun texte coupé ["Champion"]
+RECAP FAIL: reussie (2560, 1440) soirée : un seul aplat doré (2)
+RECAP FAIL: reussie (1920, 1080) soirée : aucun texte coupé ["Champion"]
+RECAP FAIL: reussie (1920, 1080) soirée : un seul aplat doré (2)
+RECAP FAIL: reussie (1280, 720) soirée : aucun texte coupé ["Champion"]
+RECAP FAIL: reussie (1280, 720) soirée : un seul aplat doré (2)
+RECAP FAIL: ratee (2560, 1440) soirée : aucun texte coupé ["Relégué"]
+RECAP FAIL: ratee (1920, 1080) soirée : aucun texte coupé ["Relégué"]
+RECAP FAIL: ratee (1280, 720) soirée : aucun texte coupé ["Relégué"]
+RECAP FAIL: synthétique (2560, 1440) soirée : aucun texte coupé ["Champion"]
+RECAP FAIL: synthétique (2560, 1440) soirée : un seul aplat doré (2)
+RECAP FAIL: synthétique (1280, 720) soirée : aucun texte coupé ["Champion"]
+RECAP FAIL: synthétique (1280, 720) soirée : un seul aplat doré (2)
+not ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+    RECAP FAIL: reussie (2560, 1440) soirée : aucun texte coupé ["Champion"]
+== captures fin de saison (page 1) et Mes carrières (1280×720, 1440×900, 1920×1080) (code 1)

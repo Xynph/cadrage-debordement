@@ -1,0 +1,3 @@
+== preparer (code 1)
+  for (let n = 0; saison < 3 && n < 120; n++) { const r = jeu.brut('next_season', { confirmed: true }); if (r.ok) { model = jeu.regler(r.model); break; } if (run('S.phase') !== 'ended') throw Error(r.error); const j = jeu.brut('advance_day', { fromDate: model.meta.calendarToday }); if (!j.ok) throw Error(r.error + ' / ' + j.error); model = presse(jeu.regler(j.model)); }
+Error: Termine les journées de l’intersaison avant de changer de saison. / Simulation rapide arrêtée : advance_day a échoué après avoir modifié la carrière (aucune copie d’annulation) — erreur d’origine : La date de carrière a changé..

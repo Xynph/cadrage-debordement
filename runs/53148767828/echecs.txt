@@ -1,0 +1,6 @@
+== suites (9) (code 1)
+not ok 1 - carrière d’avant intacte, carrière nouvelle identique et sans fuite, observation révélatrice
+  name: 'AssertionError'
+not ok 3 - sauvegarde : la règle suit la carrière, jamais ajoutée à une carrière d’avant
+  name: 'AssertionError'
+::error file=tests/qualites-cachees.cjs::Godot : ECHEC (1), durée 71 s, limite 900s

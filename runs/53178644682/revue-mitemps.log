@@ -1,0 +1,18 @@
+REVUE prise causerie-pre
+REVUE prise entracte
+REVUE etat minute=3.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=7.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=13.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=19.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=25.0 regie=0 pause=true dir=live talk=-
+REVUE etat minute=30.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=36.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=40.0 regie=-1 pause=true dir=locker talk=half
+REVUE prise causerie-half
+REVUE prise seconde-mi-temps
+REVUE etat minute=45.0 regie=0 pause=false dir=live talk=-
+REVUE etat minute=80.0 regie=0 pause=false dir=live talk=-
+REVUE prise fin-direct
+REVUE : 5 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

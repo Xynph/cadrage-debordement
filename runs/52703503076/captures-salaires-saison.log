@@ -1,0 +1,56 @@
+Budget salaires de la saison (Godot) : 89 contrôles
+NegoDonnantSalaires (achat-accepte à 1280) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-accepte à 1920) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-refuse à 1280) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1280) : Hors budget salaires
+NegoDonnantSalaires (achat-refuse à 1920) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1920) : Hors budget salaires
+BaseSalairesLibres (recrutement à 1280) : Salaires libres
+BaseSalairesSuivants (recrutement à 1280) : Libres 2027-2028
+BaseSalairesLibres (recrutement à 1920) : Salaires libres
+BaseSalairesSuivants (recrutement à 1920) : Libres 2027-2028
+TAP version 13
+# Subtest: Budget salaires de la saison suivante : négociation, Finances et Recrutement
+not ok 1 - Budget salaires de la saison suivante : négociation, Finances et Recrutement
+  ---
+  duration_ms: 102789.122038
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-salaires-saison.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'FinanceWagesBudgetDetail affiché (finances-salaires à 1280)',
+    +   'FinanceWagesBudgetValue affiché (finances-salaires à 1280)',
+    +   'FinanceWagesBudgetDetail affiché (finances-salaires à 1920)',
+    +   'FinanceWagesBudgetValue affiché (finances-salaires à 1920)'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'FinanceWagesBudgetDetail affiché (finances-salaires à 1280)'
+    1: 'FinanceWagesBudgetValue affiché (finances-salaires à 1280)'
+    2: 'FinanceWagesBudgetDetail affiché (finances-salaires à 1920)'
+    3: 'FinanceWagesBudgetValue affiché (finances-salaires à 1920)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-salaires-saison.cjs:36:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102794.387915

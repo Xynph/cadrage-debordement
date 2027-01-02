@@ -1,0 +1,5 @@
+== suites (8) (code 1)
+not ok 1 - Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+  name: 'AssertionError'
+::error file=tests/godot-gabi-variete.cjs::Godot : ECHEC (1), durée 3 s, limite 900s
+    SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.

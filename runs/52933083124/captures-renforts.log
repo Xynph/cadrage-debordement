@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 145583.34799
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145588.935746

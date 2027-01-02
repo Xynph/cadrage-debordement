@@ -1,0 +1,10 @@
+tests/courrier-sans-limite-decisions.cjs
+tests/textes-moteur-joueur.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/match-actions.cjs
+tests/opposition.cjs
+tests/amicaux-saison2-touristes.cjs
+tests/veille-derby.cjs
+tests/raisons-staff.cjs
+tests/quota-feuille.cjs

@@ -1,0 +1,10 @@
+tests/godot-match-temps-forts.cjs
+tests/godot-fenetre-equipe-carton.cjs
+tests/godot-consignes-express.cjs
+tests/godot-nuit10-match.cjs
+tests/godot-dilemmes.cjs
+tests/godot-consignes-match.cjs
+tests/godot-lettre-centree.cjs
+tests/godot-match-en-but-libelles.cjs
+tests/godot-selection-direct.cjs
+tests/godot-match-direct-da.cjs

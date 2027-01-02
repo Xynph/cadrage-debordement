@@ -1,0 +1,400 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=46
+Carrières partagées du lot : 46 s
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 40254.081949
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 13365.631327
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 11414.98279
+  type: 'test'
+  ...
+# Subtest: Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+ok 4 - Renfort au poste de la place seulement : un pilier, même bien plus fort, ne remplace pas un demi d’ouverture
+  ---
+  duration_ms: 8829.054286
+  type: 'test'
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 5 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 15462.065931
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 6 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 23294.629355
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112629.977585
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=132.31 system_s=9.59 wall_s=113.12 cpu_pct=125% max_rss_kb=3425164
+PASS tests/jeunes-avant-renforts.cjs (113 s)
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+MIEUX : renfort trouvé sans rien changer aux libres
+[[22,"Demi d’ouverture",77,"Bruno Faure"]]
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 82593.896091
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82599.058181
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=89.25 system_s=8.73 wall_s=83.03 cpu_pct=118% max_rss_kb=2795060
+PASS tests/godot-jeunes-feuille.cjs (83 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 43 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=47.45 system_s=4.20 wall_s=43.41 cpu_pct=118% max_rss_kb=2012180
+PASS tests/godot-feuille-espoir.cjs (44 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 83046.485407
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83051.760762
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=85.22 system_s=9.90 wall_s=83.45 cpu_pct=113% max_rss_kb=2711416
+PASS tests/godot-renforts-texte.cjs (83 s)
+::endgroup::
+::group::tests/godot-renforts-signature.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : la confirmation du vrai jeu signe le devis
+ok 1 - Renforts d'urgence : la confirmation du vrai jeu signe le devis
+  ---
+  duration_ms: 37118.929673
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37123.432653
+CD_CPU_PROFILE suite=tests/godot-renforts-signature.cjs user_s=40.94 system_s=4.13 wall_s=37.58 cpu_pct=119% max_rss_kb=2112896
+PASS tests/godot-renforts-signature.cjs (38 s)
+::endgroup::
+::group::tests/renfort-joker-qualifie.cjs
+TAP version 13
+# Subtest: Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+ok 1 - Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+  ---
+  duration_ms: 36894.616842
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36900.93225
+CD_CPU_PROFILE suite=tests/renfort-joker-qualifie.cjs user_s=43.43 system_s=3.09 wall_s=37.33 cpu_pct=124% max_rss_kb=2760872
+PASS tests/renfort-joker-qualifie.cjs (37 s)
+::endgroup::
+::group::tests/devis-renfort-signe-monde.cjs
+TAP version 13
+# Subtest: Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+ok 1 - Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+  ---
+  duration_ms: 20665.868087
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20670.10708
+CD_CPU_PROFILE suite=tests/devis-renfort-signe-monde.cjs user_s=23.54 system_s=2.11 wall_s=21.14 cpu_pct=121% max_rss_kb=2339828
+PASS tests/devis-renfort-signe-monde.cjs (21 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=148.53 system_s=13.16 wall_s=138.05 cpu_pct=117% max_rss_kb=3003724
+PASS tests/godot-delegue-composition.cjs (138 s)
+::endgroup::
+::group::tests/delegue-composition-staff.cjs
+feuille confiée au staff : condition au coup d'envoi par journée : 97 96 98 93 94 97 98 97 96 97 ; moyenne 96.4 %
+alerte de fatigue à la journée 5 : 11 titulaire(s) sous 70 %, 11 conseil(s), 0 sans solution
+TAP version 13
+# Subtest: Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+ok 1 - Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+  ---
+  duration_ms: 256902.851272
+  type: 'test'
+  ...
+# Subtest: Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+ok 2 - Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+  ---
+  duration_ms: 83077.004466
+  type: 'test'
+  ...
+# Subtest: Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+ok 3 - Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+  ---
+  duration_ms: 50286.06885
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 390276.527083
+CD_CPU_PROFILE suite=tests/delegue-composition-staff.cjs user_s=425.71 system_s=28.57 wall_s=390.79 cpu_pct=116% max_rss_kb=3300108
+PASS tests/delegue-composition-staff.cjs (391 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=218.83 system_s=9.45 wall_s=181.22 cpu_pct=125% max_rss_kb=3277784
+PASS tests/reprise-journal-barrage-japon.cjs (181 s)
+::endgroup::
+::group::tests/renfort-premiere-ligne-japon.cjs
+ok renfort-premiere-ligne-japon : 68 +20, 69 +1, 70 +4, 71 +1, 72 +1, 73 +1, 74 +3, 75 +1, 76 +8, 77 +1, 78 +1, 79 +1
+CD_CPU_PROFILE suite=tests/renfort-premiere-ligne-japon.cjs user_s=17.21 system_s=0.61 wall_s=14.80 cpu_pct=120% max_rss_kb=668836
+PASS tests/renfort-premiere-ligne-japon.cjs (15 s)
+::endgroup::
+::group::tests/feuille-espoirs.cjs
+TAP version 13
+# Subtest: Nationale : sélection du staff complète la feuille avec le meilleur jeune apte, qui retourne au centre après la journée
+ok 1 - Nationale : sélection du staff complète la feuille avec le meilleur jeune apte, qui retourne au centre après la journée
+  ---
+  duration_ms: 74653.506917
+  type: 'test'
+  ...
+# Subtest: Le titulaire manquant est remplacé par le jeune : il joue, reçoit une note de match et de l’expérience
+ok 2 - Le titulaire manquant est remplacé par le jeune : il joue, reçoit une note de match et de l’expérience
+  ---
+  duration_ms: 68729.33952
+  type: 'test'
+  ...
+# Subtest: « Jouer à 22 » n’appelle aucun jeune ; sans jeune apte, la feuille reste à 22 ; choix manuel du jeune
+ok 3 - « Jouer à 22 » n’appelle aucun jeune ; sans jeune apte, la feuille reste à 22 ; choix manuel du jeune
+  ---
+  duration_ms: 108810.638498
+  type: 'test'
+  ...
+# Subtest: Règle JIFF : un jeune JIFF passe devant un jeune non JIFF de note proche quand la feuille est sous l’exigence
+ok 4 - Règle JIFF : un jeune JIFF passe devant un jeune non JIFF de note proche quand la feuille est sous l’exigence
+  ---
+  duration_ms: 84024.429084
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 336442.071604
+CD_CPU_PROFILE suite=tests/feuille-espoirs.cjs user_s=345.16 system_s=43.52 wall_s=336.89 cpu_pct=115% max_rss_kb=3457180
+PASS tests/feuille-espoirs.cjs (337 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 127 marques, 2681 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.20 system_s=0.10 wall_s=1.18 cpu_pct=110% max_rss_kb=168728
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 54/54/52/53/54/53/54/58 -> 39/40/41/43/45/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 93/93/93/95/94/91/92/92 min -> 24×3 39/40/41/43/45/39/40/42 min (estimation, pas une mesure) ; 1836 suites, 482 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=44.57 system_s=3.29 wall_s=46.56 cpu_pct=102% max_rss_kb=153756
+PASS tests/ci-shard-replay.cjs (47 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1483 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=4.23 system_s=0.23 wall_s=4.27 cpu_pct=104% max_rss_kb=336520
+PASS tests/textes-jeu-base.cjs (4 s)
+::endgroup::
+::group::tests/espacements-echelle.cjs
+TAP version 13
+# Subtest: l’échelle est celle validée
+ok 1 - l’échelle est celle validée
+  ---
+  duration_ms: 1.043617
+  type: 'test'
+  ...
+# Subtest: le relevé lit les formes d’écriture du projet
+ok 2 - le relevé lit les formes d’écriture du projet
+  ---
+  duration_ms: 0.960402
+  type: 'test'
+  ...
+# Subtest: aucun écart hors échelle dans les écrans
+ok 3 - aucun écart hors échelle dans les écrans
+  ---
+  duration_ms: 131.626057
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138.833431
+CD_CPU_PROFILE suite=tests/espacements-echelle.cjs user_s=0.16 system_s=0.02 wall_s=0.16 cpu_pct=114% max_rss_kb=65096
+PASS tests/espacements-echelle.cjs (0 s)
+::endgroup::
+::group::tests/boutons-fermes.cjs
+TAP version 13
+# Subtest: Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+ok 1 - Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+  ---
+  duration_ms: 1.311373
+  type: 'test'
+  ...
+# Subtest: Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+ok 2 - Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+  ---
+  duration_ms: 127.047116
+  type: 'test'
+  ...
+# Subtest: Les clés passées au composant existent dans le vocabulaire commun
+ok 3 - Les clés passées au composant existent dans le vocabulaire commun
+  ---
+  duration_ms: 58.407074
+  type: 'test'
+  ...
+# Subtest: Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+ok 4 - Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+  ---
+  duration_ms: 0.481709
+  type: 'test'
+  ...
+# Subtest: Aucune raison écrite ne disparaît (nombre par fichier)
+ok 5 - Aucune raison écrite ne disparaît (nombre par fichier)
+  ---
+  duration_ms: 53.300445
+  type: 'test'
+  ...
+# Subtest: Une pilule fermable porte sa raison
+ok 6 - Une pilule fermable porte sa raison
+  ---
+  duration_ms: 47.13772
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296.603414
+CD_CPU_PROFILE suite=tests/boutons-fermes.cjs user_s=0.34 system_s=0.03 wall_s=0.32 cpu_pct=116% max_rss_kb=77004
+PASS tests/boutons-fermes.cjs (1 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.788892
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.889274
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.089976
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.266644
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 147437.802568
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147447.976817
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=164.80 system_s=10.29 wall_s=147.93 cpu_pct=118% max_rss_kb=3063976
+PASS tests/courrier-classe.cjs (148 s)
+::endgroup::

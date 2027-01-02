@@ -1,0 +1,1 @@
+{"etat":"g7-c0-s11.br","jours":14,"depuis":"2036-10-05","appuis":17,"genres":{"rendez_vous":2,"info:courrier":6,"international":1,"info:veille":2,"match":2,"info:lendemain":2,"conversation":2},"medianeMs":4850,"maxMs":13389,"exportOctets":24836184,"refus":[]}

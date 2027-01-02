@@ -1,0 +1,5 @@
+tests/godot-raccourcis-clavier.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-raccourcis-clavier.cjs

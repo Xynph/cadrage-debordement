@@ -1,0 +1,13 @@
+== suites (10) (code 1)
+FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+not ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+    FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+  name: 'AssertionError'
+    FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+::error file=tests/godot-courrier-matin.cjs::Godot : ECHEC (1), durée 117 s, limite 900s
+== captures courrier du matin et note d’arrivée (3 tailles) (code 1)
+# FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+not ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+    FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+  name: 'AssertionError'
+    FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])

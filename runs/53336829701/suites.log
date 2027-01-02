@@ -1,0 +1,61 @@
+::group::tests/continuer-listes-gardees.cjs
+TAP version 13
+# Subtest: Mémoire des écrans : recalcul seulement quand le résultat peut changer
+ok 1 - Mémoire des écrans : recalcul seulement quand le résultat peut changer
+  ---
+  duration_ms: 8.749705
+  type: 'test'
+  ...
+# Subtest: Décisions, journées, changement de club, rechargement, autre carrière : liste gardée = calcul complet
+not ok 2 - Décisions, journées, changement de club, rechargement, autre carrière : liste gardée = calcul complet
+  ---
+  duration_ms: 189161.986704
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/continuer-listes-gardees.cjs:43:1'
+  failureType: 'testCodeFailure'
+  error: 'Le fichier contient des données de carrière incohérentes.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    saveError (core/saves.js:42:35)
+    saveCheck (core/saves.js:43:99)
+    validateCareer (eval at <anonymous> (evalmachine.<anonymous>:1:1), <anonymous>:1:2264)
+    validateCareer (evalmachine.<anonymous>:5:99)
+    validateCareer (evalmachine.<anonymous>:1:73)
+    validateCareer (evalmachine.<anonymous>:1:78)
+    validateCareer (native-systems:31520:16)
+    validateCareer (evalmachine.<anonymous>:953:91)
+    validateCareer (evalmachine.<anonymous>:410:86)
+    validateCareer (evalmachine.<anonymous>:77:40)
+  ...
+# Subtest: Clic pressé ou non : même carrière, même hasard
+ok 3 - Clic pressé ou non : même carrière, même hasard
+  ---
+  duration_ms: 219625.505837
+  type: 'test'
+  ...
+# Subtest: Deux appuis collés puis arrêt brutal juste après la réponse : rien de perdu à la relance
+not ok 4 - Deux appuis collés puis arrêt brutal juste après la réponse : rien de perdu à la relance
+  ---
+  duration_ms: 17419.882421
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/continuer-listes-gardees.cjs:149:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Rendez-vous du club : le rendez-vous avec la direction t’attend en Réception, avant de poursuivre.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    finir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/continuer-listes-gardees.cjs:159:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/continuer-listes-gardees.cjs:164:22)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+::error file=tests/continuer-listes-gardees.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

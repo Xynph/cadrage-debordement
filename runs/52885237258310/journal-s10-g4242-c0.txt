@@ -1,0 +1,10 @@
+g4242 c0 s10 sem. 5, 304 s
+g4242 c0 s10 sem. 10, 570 s
+g4242 c0 s10 sem. 15, 864 s
+g4242 c0 s10 sem. 20, 1166 s
+g4242 c0 s10 sem. 25, 1468 s
+g4242 c0 s10 sem. 30, 1794 s
+g4242 c0 s10 sem. 35, 2131 s
+g4242 c0 s10 sem. 40, 2425 s
+g4242 c0 s10 sem. 45, 2684 s
+graine 4242 club 0 saison 10 : 47 min, confiance 64, renvois 1

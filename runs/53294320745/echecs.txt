@@ -1,0 +1,19 @@
+== captures création (choix du club, options de carrière ; 1080p) (code 1)
+# FAIL: Continuer s’arrête sur la décision des amicaux
+# FAIL: Arrêt le jour de la reprise
+# FAIL: La reprise s’ouvre d’elle-même sur la décision
+# FAIL: Option rodage à domicile disponible
+# FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+# FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+# FAIL: Reprise déjà ouverte : aucune avance, même écran
+# FAIL: Programme retenu par le moteur
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage équilibré »
+== mesure du parcours des écrans (tests/godot-chargement-mesure.gd) (code 1)
+FAIL: Commande acceptée · advance_day
+FAIL: Commande acceptée · advance_day

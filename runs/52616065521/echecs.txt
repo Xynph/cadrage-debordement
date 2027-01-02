@@ -1,0 +1,16 @@
+== suites (4) (code 1)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-contrats] : aucun défaut de mise en page nouveau (4) ["« 1,9 % » sur la pastille RoleContrat_rotation ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_rotation⟧", "« 3,6 % » sur la pastille RoleContrat_titulaire ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_titulaire⟧", "« 1,4 % » sur la pastille RoleContrat_espoir ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_espoir⟧", "« 2,8 % » sur la pastille RoleContrat_appoint ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_appoint⟧"]
+FAIL: [recrutement-base-fins] : aucun défaut de mise en page nouveau (4) ["« 1,9 % » sur la pastille RoleContrat_rotation ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_rotation⟧", "« 3,6 % » sur la pastille RoleContrat_titulaire ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_titulaire⟧", "« 1,4 % » sur la pastille RoleContrat_espoir ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_espoir⟧", "« 2,8 % » sur la pastille RoleContrat_appoint ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_appoint⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+    FAIL: [recrutement-base-fins] : aucun défaut de mise en page nouveau (4) ["« 1,9 % » sur la pastille RoleContrat_rotation ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_rotation⟧", "« 3,6 % » sur la pastille RoleContrat_titulaire ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_titulaire⟧", "« 1,4 % » sur la pastille RoleContrat_espoir ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_espoir⟧", "« 2,8 % » sur la pastille RoleContrat_appoint ⟦texte sur une pastille | ContractShare_#/HBoxContainer/Label[1] | RoleContrat_appoint⟧"]
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+  name: 'AssertionError'
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 166 s, limite 900s
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).

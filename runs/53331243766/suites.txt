@@ -1,0 +1,9 @@
+tests/recherche-ciblee.cjs
+tests/recherche-ciblee-fm.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/sauvegarde-journal-plantage-monde.cjs
+tests/continuer-evenement-monde.cjs
+tests/native-save-hotpaths06.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs
+tests/ci-poids-complets.cjs

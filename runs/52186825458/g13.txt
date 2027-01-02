@@ -1,0 +1,2 @@
+graine 4242 club 29 saison 1 : 15 min, confiance 81, renvois 0
+graine 4242 club 29 saison 2 : 34 min, confiance 94, renvois 0

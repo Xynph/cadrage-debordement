@@ -1,0 +1,6 @@
+OUBLIES-ECHAP sélection seule → Accueil
+OUBLIES-HISTORIQUE -1 Sélections/callups/FRA | Sélections/callups/@14 | Bureau/editions/@13 | Sélections/editions/@12 | Sélections/editions/FRA@11 | Sélections/editions/@10 | Sélections/editions/FRA@9
+OUBLIES-HISTORIQUE 1 Sélections/editions/FRA | Sélections/editions/@10 | Sélections/editions/FRA@11 | Sélections/editions/@12 | Bureau/editions/@13 | Sélections/callups/@14 | Sélections/callups/FRA@15
+OUBLIES : 88 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

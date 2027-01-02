@@ -1,0 +1,169 @@
+CD_PREPARATION groupe=direct wall_s=96
+CD_PREPARATION groupe=jour-de-match wall_s=129
+Carrières partagées du lot : 129 s
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_DIRECT_DA 240 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 47 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=82.03 system_s=7.29 wall_s=63.37 cpu_pct=140% max_rss_kb=1865184
+PASS tests/godot-match-direct-da.cjs (64 s)
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 14 s
+CRIS_BANC taille (1920, 1080) : terrain 570 / 624 px (91 %), pastilles 9.12 px
+CRIS_BANC taille (2560, 1440) : terrain 764 / 834 px (92 %), pastilles 12.57 px
+CRIS_BANC liste : minutes 27 -> 29, 15 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=513.94 system_s=17.91 wall_s=183.81 cpu_pct=289% max_rss_kb=1889484
+PASS tests/godot-cris-banc.cjs (184 s)
+::endgroup::
+::group::tests/godot-blason.cjs
+TAP version 13
+# Subtest: Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+ok 1 - Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+  ---
+  duration_ms: 16501.849449
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16506.648124
+CD_CPU_PROFILE suite=tests/godot-blason.cjs user_s=12.80 system_s=1.20 wall_s=16.53 cpu_pct=84% max_rss_kb=794504
+PASS tests/godot-blason.cjs (16 s)
+::endgroup::
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 161 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=367.95 system_s=11.69 wall_s=127.11 cpu_pct=298% max_rss_kb=1828836
+PASS tests/godot-planche-direct-2d.cjs (127 s)
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs
+PLANCHE_DIRECT_TABLEAU minute 52 atteinte en 41 s
+PLANCHE_DIRECT_TABLEAU (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU moral : 23 joueurs, 23 ont bougé depuis le coup d'envoi, mots ["Concentré", "Concentré", "Concentré", "Concentré", "Concentré", "Concentré"]
+PLANCHE_DIRECT_TABLEAU 41 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-tableau.cjs user_s=390.59 system_s=18.78 wall_s=140.23 cpu_pct=291% max_rss_kb=1837568
+PASS tests/godot-planche-direct-tableau.cjs (141 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=34
+MATCH_SYNCHRO 1050 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=64
+MATCH_SYNCHRO 2777 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=26
+MATCH_SYNCHRO 1051 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=266.67 system_s=23.29 wall_s=122.51 cpu_pct=236% max_rss_kb=1858956
+PASS tests/godot-match-annonces-synchro.cjs (122 s)
+::endgroup::
+::group::tests/godot-fenetre-equipe.cjs
+Fenêtre Équipe (Godot) : {"controles":3820,"failures":[],"rapport":{"boutons":["ÉQUIPE","BANC","EXPRESS","CRIS","CONSIGNES","STATS","PLUS ▾","PAUSE","","","","","","","","","●","○","○","","JACOB BLACKBURN","","DAVID BLAKELEY","","LOGAN SMART","","PHIL HAINES","","PETE SLINGSBY","","MATTHEW BOOTHROYD","","EDWARD AMOS","","ISILELI ULA","N°","JOUEUR","ÉNERGIE","PLAQ.","NOTE","","K. FAIRCLOUGH","","B. OLLERENSHA…","","S. ATHERTON","","K. WAKEFIELD","","K. DANGERFIELD","","P. BICKERSTAFF","","A. MCCULLOCH","","L. NORTH","","D. GANNON","","M. ABBOTT","","D. SUTCLIFFE","","A. FORBES","","D. DOWNES","","J. BOOTH","","C. BOND"],"cri_reponse":"","cris_moteur":true,"defilement_1280x720":false,"defilement_1920x1080":false,"defilement_2560x1440":false,"plan":["equilibre","large","large",""],"remplacement":{"apres":"world:champ:81acbd3e74eba29fa672","enAttente":false,"inId":"world:champ:81acbd3e74eba29fa672","outId":"world:champ:1829a69149e374127b55","slot":0},"staff_reponse":"Le staff n’a rien à proposer.","statut":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche."}}
+Captures : /tmp/tmp.0ri0Dy7PVp/suite.B5gWlV/rl27-equipe-captures-j2e7DO
+TAP version 13
+# Subtest: Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+ok 1 - Fenêtre Équipe : un bouton, pause, composition, banc, consignes
+  ---
+  duration_ms: 39266.989606
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39270.955693
+CD_CPU_PROFILE suite=tests/godot-fenetre-equipe.cjs user_s=40.39 system_s=2.96 wall_s=39.29 cpu_pct=110% max_rss_kb=1785212
+PASS tests/godot-fenetre-equipe.cjs (39 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 102110.699928
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102114.515979
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=85.20 system_s=2.81 wall_s=102.13 cpu_pct=86% max_rss_kb=1421392
+PASS tests/godot-plancher-tous-ecrans-720.cjs (103 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 101640.772286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101645.403846
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=84.64 system_s=2.74 wall_s=101.66 cpu_pct=85% max_rss_kb=1422084
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (101 s)
+::endgroup::
+::group::tests/visages-partout.cjs
+un joueur, un visage : 5962 joueurs comparés, sans et avec pack
+CD_CPU_PROFILE suite=tests/visages-partout.cjs user_s=23.29 system_s=1.65 wall_s=19.95 cpu_pct=124% max_rss_kb=1896696
+PASS tests/visages-partout.cjs (20 s)
+::endgroup::

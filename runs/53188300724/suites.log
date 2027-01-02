@@ -1,0 +1,80 @@
+::group::tests/godot-conversations-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_ECRAN checks=131 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-conversations-ecran.cjs user_s=7.56 system_s=0.58 wall_s=8.77 cpu_pct=92% max_rss_kb=597548
+PASS tests/godot-conversations-ecran.cjs (8 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=9.25 system_s=0.62 wall_s=10.45 cpu_pct=94% max_rss_kb=600760
+PASS tests/godot-conversations-staff-ecran.cjs (11 s)
+::endgroup::
+::group::tests/godot-conversations-groupe-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_GROUPE_ECRAN checks=99 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-conversations-groupe-ecran.cjs user_s=9.08 system_s=0.64 wall_s=10.08 cpu_pct=96% max_rss_kb=620592
+PASS tests/godot-conversations-groupe-ecran.cjs (10 s)
+::endgroup::
+::group::tests/godot-club-organigramme.cjs
+organigramme : 542 vérifications
+TAP version 13
+# Subtest: Club Organigramme : cercles, fiche au clic, retours et candidats du service
+ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+  ---
+  duration_ms: 72518.667033
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72526.212931
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=84.05 system_s=4.50 wall_s=72.56 cpu_pct=122% max_rss_kb=1884412
+PASS tests/godot-club-organigramme.cjs (72 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1344 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=255.02 system_s=12.49 wall_s=131.25 cpu_pct=203% max_rss_kb=1962564
+PASS tests/godot-gabi-guidage.cjs (132 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 145112.301776
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145119.128828
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=135.33 system_s=3.75 wall_s=145.15 cpu_pct=95% max_rss_kb=1465584
+PASS tests/godot-plancher-tous-ecrans-720.cjs (145 s)
+::endgroup::

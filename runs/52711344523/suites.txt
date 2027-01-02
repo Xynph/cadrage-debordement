@@ -1,0 +1,6 @@
+tests/season-recap-soiree.cjs
+tests/native-club-strategy.cjs
+tests/succes-carriere-monde.cjs
+tests/godot-recap-saison.cjs
+tests/godot-club-da.cjs
+tests/carriere-longue-recap-editions.cjs

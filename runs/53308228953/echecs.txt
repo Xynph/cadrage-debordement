@@ -1,0 +1,11 @@
+== film sonore de l'enveloppe (code 1)
+SCRIPT ERROR: Parse Error: Could not resolve class "/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-enveloppe.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-enveloppe.gd".
+SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/film-son-enveloppe.gd" with error "Parse error".
+SCRIPT ERROR: Parse Error: Could not resolve class "/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-enveloppe.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-enveloppe.gd".
+SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/film-son-enveloppe.gd" with error "Parse error".

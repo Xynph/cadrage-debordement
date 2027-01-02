@@ -1,0 +1,8 @@
+tests/godot-archives.cjs
+tests/godot-rivalites.cjs
+tests/godot-presse-da.cjs
+tests/godot-presse-joueurs.cjs
+tests/godot-coque-commune.cjs
+tests/godot-phrases-lot10.cjs
+tests/godot-resolutions.cjs
+tests/godot-succes-page.cjs

@@ -1,0 +1,309 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=68
+Carrières partagées du lot : 68 s
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 61134.936184
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 54402.575123
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 51959.771013
+  type: 'test'
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 4 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 56571.126529
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 5 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 72039.309789
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296119.049987
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=352.24 system_s=18.11 wall_s=296.78 cpu_pct=124% max_rss_kb=3320812
+PASS tests/jeunes-avant-renforts.cjs (296 s)
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 108659.884504
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108667.431317
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=124.75 system_s=9.83 wall_s=109.26 cpu_pct=123% max_rss_kb=2792256
+PASS tests/godot-jeunes-feuille.cjs (110 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 41 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=76.03 system_s=5.69 wall_s=66.62 cpu_pct=122% max_rss_kb=1871124
+PASS tests/godot-feuille-espoir.cjs (66 s)
+::endgroup::
+::group::tests/godot-renforts-signature.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : la confirmation du vrai jeu signe le devis
+ok 1 - Renforts d'urgence : la confirmation du vrai jeu signe le devis
+  ---
+  duration_ms: 56412.897261
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56420.217077
+CD_CPU_PROFILE suite=tests/godot-renforts-signature.cjs user_s=63.59 system_s=5.26 wall_s=57.05 cpu_pct=120% max_rss_kb=2111408
+PASS tests/godot-renforts-signature.cjs (57 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 128855.896752
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128864.099153
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=137.69 system_s=12.91 wall_s=129.43 cpu_pct=116% max_rss_kb=2714524
+PASS tests/godot-renforts-texte.cjs (130 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 74504.688024
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74512.084405
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=81.88 system_s=4.49 wall_s=74.54 cpu_pct=115% max_rss_kb=1705132
+PASS tests/godot-composition.cjs (74 s)
+::endgroup::
+::group::tests/godot-feuille-continuer.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-prodige_convoite-1", "choix": "prime" }
+FEUILLE CONTINUER 58 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+ok 1 - Feuille incomplète : « Continuer » mène à la Composition dans le vrai jeu Godot
+  ---
+  duration_ms: 99926.345192
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99933.853394
+CD_CPU_PROFILE suite=tests/godot-feuille-continuer.cjs user_s=124.86 system_s=6.96 wall_s=99.96 cpu_pct=131% max_rss_kb=1908296
+PASS tests/godot-feuille-continuer.cjs (100 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 111 controles, 26 echecs
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (6)
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 111 controles, 26 echecs
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (6)
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-delegue-composition.cjs:56:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=231.53 system_s=15.69 wall_s=210.03 cpu_pct=117% max_rss_kb=2936280
+::error file=tests/godot-delegue-composition.cjs::Godot : ECHEC (1), durée 210 s, limite 900s
+::endgroup::
+::group::tests/godot-feuille-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Continuer : 2026-07-18 · international
+Parcours : nation USA, match du 2026-07-18
+Lettre du maillot du convoqué world:prem:190858 : avant survol A+, après la fiche de son club A+
+Lettres du convoqué world:prem:190858 (place 1) : maillot A+, mini-fiche A+ ; rating sélection 78.0, niveauCalcule de son club 74.0
+Fiche complète du convoqué : Niveau A+
+FEUILLE SELECTION 155 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+ok 1 - Feuille de sélection incomplète : « Continuer » mène à la feuille, « Jouer » attend 23 joueurs, dans le vrai jeu Godot
+  ---
+  duration_ms: 80340.550127
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80348.288147
+CD_CPU_PROFILE suite=tests/godot-feuille-selection.cjs user_s=94.14 system_s=6.31 wall_s=80.38 cpu_pct=124% max_rss_kb=1824952
+PASS tests/godot-feuille-selection.cjs (81 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 36668.219875
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36676.105042
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=42.76 system_s=3.09 wall_s=36.71 cpu_pct=124% max_rss_kb=1732596
+PASS tests/godot-composition-designations.cjs (37 s)
+::endgroup::

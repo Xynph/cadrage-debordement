@@ -1,0 +1,1 @@
+{"etat":"g7-c29-s11.br","jours":14,"depuis":"2036-10-05","appuis":3,"genres":{"international":1,"info:courrier":2},"medianeMs":13605,"maxMs":14756,"exportOctets":24972517,"refus":[]}

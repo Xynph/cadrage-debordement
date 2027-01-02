@@ -1,0 +1,1 @@
+{"etat":"g4242-c29-s5.br","jours":14,"depuis":"2030-10-05","appuis":2,"genres":{"info:courrier":2},"medianeMs":25012,"maxMs":25012,"exportOctets":24254127,"refus":[]}

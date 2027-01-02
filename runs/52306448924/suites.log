@@ -1,0 +1,133 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 71465.849727
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    FAIL: Photo au plancher et place insuffisante : le palmarès se replie (photo 75.0)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CREATION_DA {"checks":550,"failures":["Photo au plancher et place insuffisante : le palmarès se replie (photo 75.0)"]}
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+       at: get_child (scene/main/node.cpp:1861)
+       GDScript backtrace (most recent call first):
+           [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:195)
+           [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+           [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+              at: ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+              GDScript backtrace (most recent call first):
+                  [0] ajuster (res://ui/immersive08/creation_dossier_club.gd:196)
+                  [1] repli_sans_figer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:732)
+                  [2] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.gd:33)
+    FAIL: Photo au plancher et place insuffisante : le palmarès se replie (photo 75.0)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:23:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71472.184515
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=52.18 system_s=2.60 wall_s=71.50 cpu_pct=76% max_rss_kb=1443732
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 72 s, limite 900s
+::endgroup::

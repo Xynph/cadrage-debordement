@@ -1,0 +1,10 @@
+g7 c0 s8 sem. 5, 192 s
+g7 c0 s8 sem. 10, 395 s
+g7 c0 s8 sem. 15, 610 s
+g7 c0 s8 sem. 20, 839 s
+g7 c0 s8 sem. 25, 1060 s
+g7 c0 s8 sem. 30, 1297 s
+g7 c0 s8 sem. 35, 1532 s
+g7 c0 s8 sem. 40, 1763 s
+g7 c0 s8 sem. 45, 1968 s
+graine 7 club 0 saison 8 : 35 min, confiance 85, renvois 0

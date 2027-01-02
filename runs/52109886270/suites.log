@@ -1,0 +1,240 @@
+::group::tests/godot-national-reading-links.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATIONAL_READING_LINKS {"checks":16,"failures":[]}
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+TAP version 13
+# Subtest: Convocations et classements : liens projetés, libellés et identifiants conservés
+not ok 1 - Convocations et classements : liens projetés, libellés et identifiants conservés
+  ---
+  duration_ms: 1743.111853
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-national-reading-links.cjs:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:|instances were leaked/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      '\n' +
+      'NATIONAL_READING_LINKS {"checks":16,"failures":[]}\n' +
+      "ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.\n" +
+      "ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.\n" +
+      'WARNING: 2 RIDs of type "CanvasItem" were leaked.\n' +
+      '   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)\n' +
+      'WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).\n' +
+      '   at: cleanup (core/object/object.cpp:2536)\n' +
+      'ERROR: 2 resources still in use at exit (run with --verbose for details).\n' +
+      '   at: clear (core/io/resource.cpp:822)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    NATIONAL_READING_LINKS {"checks":16,"failures":[]}
+    ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    WARNING: 2 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-national-reading-links.cjs:17:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1747.847434
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-national-reading-links.cjs user_s=1.53 system_s=0.15 wall_s=1.77 cpu_pct=95% max_rss_kb=292324
+::error file=tests/godot-national-reading-links.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 42 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.FnBHoLUIwL/suite.5Hb4yM/oval-international-ui-jxTkiH
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 23863.843623
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23868.408578
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=21.10 system_s=1.64 wall_s=23.89 cpu_pct=95% max_rss_kb=1199248
+PASS tests/godot-international-reception.cjs (24 s)
+::endgroup::
+::group::tests/godot-menu-selection.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU SELECTION 143 controles, 0 echec
+
+TAP version 13
+# Subtest: Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+ok 1 - Sélectionneur sans club : chaque entrée du menu de gauche ouvre son écran, dans le vrai jeu Godot
+  ---
+  duration_ms: 36797.671005
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36802.05319
+CD_CPU_PROFILE suite=tests/godot-menu-selection.cjs user_s=32.19 system_s=1.84 wall_s=36.82 cpu_pct=92% max_rss_kb=1194604
+PASS tests/godot-menu-selection.cjs (37 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 62 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.FnBHoLUIwL/suite.DSMBBQ/oval-rencontres-ui-0RDOJK
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 24128.404073
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24133.168601
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=22.09 system_s=1.66 wall_s=24.15 cpu_pct=98% max_rss_kb=1199840
+PASS tests/godot-selections-rencontres.cjs (24 s)
+::endgroup::
+::group::tests/godot-nation-liens.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NATION_LIENS {"checks":187,"failures":[]}
+ERROR: 8 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 376 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 849 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+TAP version 13
+# Subtest: fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+not ok 1 - fiche nationale : vrais clics (convoqués, compétitions, bilan, classement mondial) et écran d’arrivée
+  ---
+  duration_ms: 57026.963242
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.cjs:7:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      '\n' +
+      'NATION_LIENS {"checks":187,"failures":[]}\n' +
+      "ERROR: 8 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.\n" +
+      "ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.\n" +
+      "ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.\n" +
+      'WARNING: 376 RIDs of type "CanvasItem" were leaked.\n' +
+      '   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)\n' +
+      'WARNING: 849 ObjectDB instances were leaked at exit (run with `--verbose` for details).\n' +
+      '   at: cleanup (core/object/object.cpp:2536)\n' +
+      'ERROR: 2 resources still in use at exit (run with --verbose for details).\n' +
+      '   at: clear (core/io/resource.cpp:822)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    NATION_LIENS {"checks":187,"failures":[]}
+    ERROR: 8 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    WARNING: 376 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 849 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-nation-liens.cjs:16:44)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57031.907821
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-nation-liens.cjs user_s=41.22 system_s=2.02 wall_s=57.05 cpu_pct=75% max_rss_kb=1433392
+::error file=tests/godot-nation-liens.cjs::Godot : ECHEC (1), durée 57 s, limite 900s
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 44050.001708
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44054.848382
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=47.36 system_s=3.62 wall_s=44.08 cpu_pct=115% max_rss_kb=1805108
+PASS tests/godot-agenda-calendrier.cjs (44 s)
+::endgroup::

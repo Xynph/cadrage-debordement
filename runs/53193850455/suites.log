@@ -1,0 +1,90 @@
+CD_PREPARATION groupe=direct wall_s=132
+Carrières partagées du lot : 132 s
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 11636.540432
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    FAIL: Grand bandeau du score : 231.0 px de haut
+    Après-match Godot · 1 échec(s) sur 269
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11644.498453
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=9.99 system_s=0.57 wall_s=11.68 cpu_pct=90% max_rss_kb=610880
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 11 s, limite 900s
+::endgroup::
+::group::tests/godot-blason.cjs
+TAP version 13
+# Subtest: Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+ok 1 - Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+  ---
+  duration_ms: 21996.757749
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22004.408146
+CD_CPU_PROFILE suite=tests/godot-blason.cjs user_s=18.51 system_s=1.47 wall_s=22.04 cpu_pct=90% max_rss_kb=788984
+PASS tests/godot-blason.cjs (22 s)
+::endgroup::
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_DIRECT_DA 240 controles, 0 echec
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 50 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 22 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=127.95 system_s=9.40 wall_s=92.13 cpu_pct=149% max_rss_kb=1865468
+PASS tests/godot-match-direct-da.cjs (93 s)
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 24 s
+CRIS_BANC taille (1920, 1080) : terrain 570 / 624 px (91 %), pastilles 9.12 px
+CRIS_BANC taille (2560, 1440) : terrain 764 / 834 px (92 %), pastilles 12.57 px
+CRIS_BANC liste : minutes 27 -> 29, 14 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=782.94 system_s=25.04 wall_s=268.21 cpu_pct=301% max_rss_kb=1882536
+PASS tests/godot-cris-banc.cjs (268 s)
+::endgroup::

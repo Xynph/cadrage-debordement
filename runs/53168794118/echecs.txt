@@ -1,0 +1,32 @@
+== courrier-adieux (code 1)
+ERROR: Parameter "synth" is null.
+not ok 1 - Courrier d’adieux : la scène en un clic depuis la Réception, puis le Panthéon, à 1280 et 1920
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+      'ERROR: Parameter "synth" is null.\n' +
+  name: 'AssertionError'
+    ERROR: Parameter "synth" is null.
+== courrier-arbitre (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: 2560 : la fiche d'arbitre remplace la lettre
+FAIL: 1280 : la fiche d'arbitre remplace la lettre
+FAIL: 1920 : la fiche d'arbitre remplace la lettre
+not ok 1 - Courrier arbitre : fiche à la place de la lettre (carrière Monde)
+    ERROR: Parameter "synth" is null.
+    FAIL: 2560 : la fiche d'arbitre remplace la lettre
+    FAIL: 1280 : la fiche d'arbitre remplace la lettre
+    FAIL: 1920 : la fiche d'arbitre remplace la lettre
+  name: 'AssertionError'
+== debuts-jeune (code 1)
+ERROR: Parameter "synth" is null.
+not ok 1 - Débuts d’un jeune : fiche dans le courrier, onglet Parcours, à 1280 et 1920
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+      'ERROR: Parameter "synth" is null.\n' +
+  name: 'AssertionError'
+    ERROR: Parameter "synth" is null.
+== courrier-depart-suivi (code 1)
+ERROR: Parameter "synth" is null.
+not ok 1 - Lettre de départ du suivi : Godot réel, une carte par joueur, sans bulle, à 1280 et 1920
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+      'ERROR: Parameter "synth" is null.\n' +
+  name: 'AssertionError'
+    ERROR: Parameter "synth" is null.

@@ -1,0 +1,10 @@
+g7 c0 s3 sem. 5, 135 s
+g7 c0 s3 sem. 10, 266 s
+g7 c0 s3 sem. 15, 407 s
+g7 c0 s3 sem. 20, 555 s
+g7 c0 s3 sem. 25, 702 s
+g7 c0 s3 sem. 30, 855 s
+g7 c0 s3 sem. 35, 1014 s
+g7 c0 s3 sem. 40, 1172 s
+g7 c0 s3 sem. 45, 1314 s
+graine 7 club 0 saison 3 : 23 min, confiance 100, renvois 0

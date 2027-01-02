@@ -1,0 +1,441 @@
+::group::tests/world-division-changee.cjs
+DIAG {"rep":71,"dette":0,"cash":2800000,"m":34800,"lim":181069.80000000002,"places":13,"eff":40,"vivier":947,"mieux":155,"acc":155,"payables":155,"xv":[78,66,69,70,70,79,70,70,64,63,59,71,68,null,66],"ex":[[61,310,20],[63,380,21],[62,460,22],[59,540,23],[59,270,24],[60,420,25],[59,560,26],[57,630,27],[63,310,22],[65,400,21],[66,480,20],[59,440,19]],"haut":[75,75,72,72,71,69,69,68,68,67,67,67,67,67,67,67,67,67,67,67]}
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: le promu recrute
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-division-changee.cjs:37:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=62.52 system_s=1.53 wall_s=54.67 cpu_pct=117% max_rss_kb=1757252
+::error file=tests/world-division-changee.cjs::Godot : ECHEC (1), durée 55 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 88 marques, 1862 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.97 system_s=0.11 wall_s=0.96 cpu_pct=112% max_rss_kb=159888
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/club-directions.cjs
+PASS directions des clubs gérés : traits, stratégie émergente, évaluation bruitée, besoins, fenêtres déterministes, prêts, jokers, renvoi d’entraîneur
+CD_CPU_PROFILE suite=tests/club-directions.cjs user_s=0.21 system_s=0.02 wall_s=0.19 cpu_pct=125% max_rss_kb=69668
+PASS tests/club-directions.cjs (0 s)
+::endgroup::
+::group::tests/club-directions-pack-renvoi.cjs
+PASS renvoi initial, nouvelle et courrier, indépendance du staff et du successeur, reprise.
+CD_CPU_PROFILE suite=tests/club-directions-pack-renvoi.cjs user_s=24.55 system_s=1.34 wall_s=20.36 cpu_pct=127% max_rss_kb=1356656
+PASS tests/club-directions-pack-renvoi.cjs (20 s)
+::endgroup::
+::group::tests/club-directions-pack-selection.cjs
+TAP version 13
+# Subtest: Sans désignation, les titres et les portraits du pack laissent le titulaire en place
+ok 1 - Sans désignation, les titres et les portraits du pack laissent le titulaire en place
+  ---
+  duration_ms: 20259.053152
+  type: 'test'
+  ...
+# Subtest: Choix affiché de l’entraîneur avec les identités du staff en Monde
+    # Subtest: Ancien du registre au club 0
+    ok 1 - Ancien du registre au club 0
+      ---
+      duration_ms: 348.413314
+      type: 'test'
+      ...
+    # Subtest: Head of Rugby au club 30
+    ok 2 - Head of Rugby au club 30
+      ---
+      duration_ms: 330.069209
+      type: 'test'
+      ...
+    # Subtest: MANAGER DE L’ÉQUIPE PREMIERE au club 2
+    ok 3 - MANAGER DE L’ÉQUIPE PREMIERE au club 2
+      ---
+      duration_ms: 311.013513
+      type: 'test'
+      ...
+    # Subtest: CAPO ALLENATORE au club 50
+    ok 4 - CAPO ALLENATORE au club 50
+      ---
+      duration_ms: 279.368464
+      type: 'test'
+      ...
+    # Subtest: ENTRAINEUR GENERAL au club 25
+    ok 5 - ENTRAINEUR GENERAL au club 25
+      ---
+      duration_ms: 285.417353
+      type: 'test'
+      ...
+    # Subtest: Head Coach au club 40
+    ok 6 - Head Coach au club 40
+      ---
+      duration_ms: 299.694796
+      type: 'test'
+      ...
+    # Subtest: Entraîneur principal au club 15
+    ok 7 - Entraîneur principal au club 15
+      ---
+      duration_ms: 281.713164
+      type: 'test'
+      ...
+    # Subtest: Manager au club 21
+    ok 8 - Manager au club 21
+      ---
+      duration_ms: 267.027953
+      type: 'test'
+      ...
+    1..8
+ok 2 - Choix affiché de l’entraîneur avec les identités du staff en Monde
+  ---
+  duration_ms: 14582.101551
+  type: 'test'
+  ...
+1..2
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34851.541345
+CD_CPU_PROFILE suite=tests/club-directions-pack-selection.cjs user_s=43.08 system_s=1.53 wall_s=35.39 cpu_pct=126% max_rss_kb=1174912
+PASS tests/club-directions-pack-selection.cjs (36 s)
+::endgroup::
+::group::tests/world-objectif-president.cjs
+TAP version 13
+# Subtest: Top 14 : sans défi, le président fixe un objectif de classement réaliste
+ok 1 - Top 14 : sans défi, le président fixe un objectif de classement réaliste
+  ---
+  duration_ms: 17630.380378
+  type: 'test'
+  ...
+# Subtest: championnat anglais : sans défi, le président fixe un objectif de classement réaliste
+ok 2 - championnat anglais : sans défi, le président fixe un objectif de classement réaliste
+  ---
+  duration_ms: 16312.994664
+  type: 'test'
+  ...
+# Subtest: URC : sans défi, le président fixe un objectif de classement réaliste
+ok 3 - URC : sans défi, le président fixe un objectif de classement réaliste
+  ---
+  duration_ms: 20891.148557
+  type: 'test'
+  ...
+# Subtest: club de 102 : sans défi, le président fixe un objectif de classement réaliste
+ok 4 - club de 102 : sans défi, le président fixe un objectif de classement réaliste
+  ---
+  duration_ms: 16503.67726
+  type: 'test'
+  ...
+# Subtest: Un jalon de classement déjà fixé n’est pas remplacé ; l’appel répété ne double rien
+ok 5 - Un jalon de classement déjà fixé n’est pas remplacé ; l’appel répété ne double rien
+  ---
+  duration_ms: 16346.295911
+  type: 'test'
+  ...
+# Subtest: Avec un défi de départ, c’est l’objectif du défi qui reste
+ok 6 - Avec un défi de départ, c’est l’objectif du défi qui reste
+  ---
+  duration_ms: 17172.344276
+  type: 'test'
+  ...
+# Subtest: Nouvelle saison : le président refixe un objectif (sans calendrier préalable ni défi)
+ok 7 - Nouvelle saison : le président refixe un objectif (sans calendrier préalable ni défi)
+  ---
+  duration_ms: 16884.111104
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121752.098403
+CD_CPU_PROFILE suite=tests/world-objectif-president.cjs user_s=147.54 system_s=6.78 wall_s=122.47 cpu_pct=126% max_rss_kb=3235628
+PASS tests/world-objectif-president.cjs (122 s)
+::endgroup::
+::group::tests/world-objectif-division.cjs
+PASS objectif Monde : Top 6 au départ, Top 11 après montée et descente, reprise intacte.
+CD_CPU_PROFILE suite=tests/world-objectif-division.cjs user_s=36.98 system_s=3.06 wall_s=33.31 cpu_pct=120% max_rss_kb=2694396
+PASS tests/world-objectif-division.cjs (34 s)
+::endgroup::
+::group::tests/world-objectif-reprise-montee.cjs
+TAP version 13
+# Subtest: Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+ok 1 - Une ancienne sauvegarde promue recalcule le jalon du président à la reprise
+  ---
+  duration_ms: 25347.843403
+  type: 'test'
+  ...
+# Subtest: Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+ok 2 - Monde : la cible d’une ancienne partie promue ne dépend pas de la date de reprise
+  ---
+  duration_ms: 21940.507832
+  type: 'test'
+  ...
+# Subtest: Le plan après une montée poursuit la trajectoire de la nouvelle division
+ok 3 - Le plan après une montée poursuit la trajectoire de la nouvelle division
+  ---
+  duration_ms: 0.347388
+  type: 'test'
+  ...
+# Subtest: Le Bureau lit le statut définitif du jalon avant la tendance au classement
+ok 4 - Le Bureau lit le statut définitif du jalon avant la tendance au classement
+  ---
+  duration_ms: 1.009693
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100584.285183
+CD_CPU_PROFILE suite=tests/world-objectif-reprise-montee.cjs user_s=111.43 system_s=7.95 wall_s=102.43 cpu_pct=116% max_rss_kb=2774320
+PASS tests/world-objectif-reprise-montee.cjs (102 s)
+::endgroup::
+::group::tests/world-objectif-montee-coupure.cjs
+avant coupure {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":63,"phase":"ended","rang":7} 
+après rejeu {"jalon":{"id":"pres:2:14:rank","type":"rank","target":12,"deadline":46,"weight":2,"status":"met","division":"elite"},"confianceConseil":70,"confiance":63,"phase":"ended","rang":7}
+TAP version 13
+# Subtest: Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+ok 1 - Monde : ancienne partie promue, Continuer jusqu’à la clôture puis coupure : même cible, verdict et confiance
+  ---
+  duration_ms: 84766.134977
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172361.0051
+CD_CPU_PROFILE suite=tests/world-objectif-montee-coupure.cjs user_s=206.91 system_s=10.62 wall_s=173.01 cpu_pct=125% max_rss_kb=2376148
+PASS tests/world-objectif-montee-coupure.cjs (173 s)
+::endgroup::
+::group::tests/world-objectif-montee-bureau.cjs
+TAP version 13
+# Subtest: Monde : Saison suivante fixe la cible et le plan dès la montée
+ok 1 - Monde : Saison suivante fixe la cible et le plan dès la montée
+  ---
+  duration_ms: 2.225891
+  type: 'test'
+  ...
+# Subtest: Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+ok 2 - Monde : un jalon automatique ancien encore ouvert est repris en semaine 1
+  ---
+  duration_ms: 24536.846772
+  type: 'test'
+  ...
+# Subtest: Monde : le verdict Manqué alimente le texte visible des objectifs au Club
+ok 3 - Monde : le verdict Manqué alimente le texte visible des objectifs au Club
+  ---
+  duration_ms: 1.136441
+  type: 'test'
+  ...
+# Subtest: Monde : la carte de chargement lit la cible affichée dans le Club
+ok 4 - Monde : la carte de chargement lit la cible affichée dans le Club
+  ---
+  duration_ms: 0.476921
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67578.905844
+CD_CPU_PROFILE suite=tests/world-objectif-montee-bureau.cjs user_s=78.04 system_s=4.49 wall_s=69.41 cpu_pct=118% max_rss_kb=2865760
+PASS tests/world-objectif-montee-bureau.cjs (69 s)
+::endgroup::
+::group::tests/clauses-montee-declenchees.cjs
+TAP version 13
+# Subtest: Monde : le bilan de montée compte aussi les clauses dont la hausse est plafonnée
+ok 1 - Monde : le bilan de montée compte aussi les clauses dont la hausse est plafonnée
+  ---
+  duration_ms: 39789.44739
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39796.418897
+CD_CPU_PROFILE suite=tests/clauses-montee-declenchees.cjs user_s=47.34 system_s=1.55 wall_s=40.37 cpu_pct=121% max_rss_kb=1562596
+PASS tests/clauses-montee-declenchees.cjs (41 s)
+::endgroup::
+::group::tests/clauses-montee-plafond.cjs
+TAP version 13
+# Subtest: Monde : la clause de montée respecte le salaire maximal et la hausse annoncée
+ok 1 - Monde : la clause de montée respecte le salaire maximal et la hausse annoncée
+  ---
+  duration_ms: 55248.550128
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55255.681343
+CD_CPU_PROFILE suite=tests/clauses-montee-plafond.cjs user_s=65.64 system_s=2.71 wall_s=55.85 cpu_pct=122% max_rss_kb=2834500
+PASS tests/clauses-montee-plafond.cjs (56 s)
+::endgroup::
+::group::tests/world-direction-journal-montee.cjs
+TAP version 13
+# Subtest: Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+ok 1 - Monde : un journal de main après une montée se rejoue avec le courrier du président de main
+  ---
+  duration_ms: 25515.667582
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25522.610402
+CD_CPU_PROFILE suite=tests/world-direction-journal-montee.cjs user_s=30.92 system_s=2.71 wall_s=26.12 cpu_pct=128% max_rss_kb=2574248
+PASS tests/world-direction-journal-montee.cjs (26 s)
+::endgroup::
+::group::tests/montants-courrier-et-montee.cjs
+TAP version 13
+# Subtest: Monde : le montant relu dans la réponse de l’agent suit son ancienne contre-offre
+ok 1 - Monde : le montant relu dans la réponse de l’agent suit son ancienne contre-offre
+  ---
+  duration_ms: 15406.354611
+  type: 'test'
+  ...
+# Subtest: Monde : les clauses de montée sont annoncées sans variation quand la masse reste stable
+ok 2 - Monde : les clauses de montée sont annoncées sans variation quand la masse reste stable
+  ---
+  duration_ms: 14504.110101
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29918.267868
+CD_CPU_PROFILE suite=tests/montants-courrier-et-montee.cjs user_s=37.93 system_s=1.18 wall_s=30.45 cpu_pct=128% max_rss_kb=1101472
+PASS tests/montants-courrier-et-montee.cjs (30 s)
+::endgroup::
+::group::tests/fins-de-contrat-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+ok 1 - Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+  ---
+  duration_ms: 179449.288167
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+ok 2 - Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+  ---
+  duration_ms: 80191.257351
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 259650.950436
+CD_CPU_PROFILE suite=tests/fins-de-contrat-1er-juillet.cjs user_s=299.12 system_s=18.07 wall_s=260.42 cpu_pct=121% max_rss_kb=3212504
+PASS tests/fins-de-contrat-1er-juillet.cjs (261 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 38427.509419
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 56020.958983
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94462.919866
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=110.17 system_s=5.31 wall_s=95.50 cpu_pct=120% max_rss_kb=3272744
+PASS tests/rejeu-ancien-journal-juillet.cjs (95 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 41427.022289
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 60128.891321
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101573.869958
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=117.99 system_s=6.60 wall_s=102.60 cpu_pct=121% max_rss_kb=3263244
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (103 s)
+::endgroup::

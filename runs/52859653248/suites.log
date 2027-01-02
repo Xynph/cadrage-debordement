@@ -1,0 +1,47 @@
+::group::tests/mesure-variete-temp.cjs
+29 match 1 2026-08-28 134 s, ticks ok, fil 193
+29 match 2 2026-09-04 206 s, ticks ok, fil 188
+102 match 1 2026-09-19 222 s, ticks ok, fil 197
+29 match 3 2026-09-11 285 s, ticks ok, fil 191
+102 match 2 2026-09-26 305 s, ticks ok, fil 191
+29 match 4 2026-09-18 368 s, ticks ok, fil 198
+102 match 3 2026-10-02 384 s, ticks ok, fil 178
+29 match 5 2026-09-25 453 s, ticks ok, fil 208
+102 match 4 2026-10-10 468 s, ticks ok, fil 188
+102 match 5 2026-10-17 565 s, ticks ok, fil 188
+29 match 6 2026-10-09 584 s, ticks ok, fil 190
+29 match 7 2026-10-16 685 s, ticks ok, fil 191
+102 match 6 2026-10-31 695 s, ticks ok, fil 208
+29 match 8 2026-10-23 781 s, ticks ok, fil 188
+102 match 7 2026-11-07 792 s, ticks ok, fil 183
+29 match 9 2026-10-30 867 s, ticks ok, fil 184
+102 match 8 2026-11-15 889 s, ticks ok, fil 177
+29 match 10 2026-11-06 957 s, ticks ok, fil 178
+60 match 1 2027-02-13 967 s, ticks ok, fil 194
+102 match 9 2026-11-21 975 s, ticks ok, fil 192
+29 match 11 2026-11-20 1083 s, ticks ok, fil 196
+60 match 2 2027-02-21 1084 s, ticks ok, fil 196
+102 match 10 2026-12-06 1096 s, ticks ok, fil 194
+60 match 3 2027-02-27 1185 s, ticks ok, fil 199
+29 match 12 2026-11-27 1196 s, ticks ok, fil 226
+102 match 11 2026-12-12 1196 s, ticks ok, fil 218
+29 match 13 2026-12-04 1288 s, ticks ok, fil 199
+60 match 4 2027-03-06 1292 s, ticks ok, fil 180
+102 match 12 2026-12-18 1297 s, ticks ok, fil 175
+29 match 14 2026-12-11 1393 s, ticks ok, fil 192
+102 match 13 2026-12-26 1397 s, ticks ok, fil 204
+60 match 5 2027-03-13 1397 s, ticks ok, fil 179
+29 match 15 2026-12-18 1490 s, ticks ok, fil 195
+29 FIN ok jours 159 matchs 15 presse 5
+octets 144994
+102 match 14 2027-01-01 1497 s, ticks ok, fil 197
+60 match 6 2027-03-20 1504 s, ticks ok, fil 188
+60 match 7 2027-03-28 1593 s, ticks ok, fil 194
+60 FIN ok jours 262 matchs 7 presse 2
+octets 95206
+102 match 15 2027-01-23 1646 s, ticks ok, fil 204
+102 FIN ok jours 195 matchs 15 presse 5
+octets 153990
+CD_CPU_PROFILE suite=tests/mesure-variete-temp.cjs user_s=4728.29 system_s=286.83 wall_s=1649.11 cpu_pct=304% max_rss_kb=3197168
+PASS tests/mesure-variete-temp.cjs (1649 s)
+::endgroup::

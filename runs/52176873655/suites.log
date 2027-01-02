@@ -1,0 +1,340 @@
+::group::tests/godot-effectif-juillet.cjs
+EFFECTIF AU 1ER JUILLET : 608 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Arrêt « Effectif au 1er juillet » : fenêtre Traitement en cercles, repères, clavier, Planificateur (carrière Monde)
+ok 1 - Arrêt « Effectif au 1er juillet » : fenêtre Traitement en cercles, repères, clavier, Planificateur (carrière Monde)
+  ---
+  duration_ms: 47843.484968
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47851.086032
+CD_CPU_PROFILE suite=tests/godot-effectif-juillet.cjs user_s=54.33 system_s=3.34 wall_s=47.90 cpu_pct=120% max_rss_kb=1638164
+PASS tests/godot-effectif-juillet.cjs (48 s)
+::endgroup::
+::group::tests/godot-effectif-1366.cjs
+Effectif filtres (Godot) : 138 contrôles
+TAP version 13
+# Subtest: Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+ok 1 - Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 50942.091341
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50949.003372
+CD_CPU_PROFILE suite=tests/godot-effectif-1366.cjs user_s=55.64 system_s=3.89 wall_s=51.57 cpu_pct=115% max_rss_kb=2120848
+PASS tests/godot-effectif-1366.cjs (52 s)
+::endgroup::
+::group::tests/godot-effectif-da.cjs
+EFFECTIF DA : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Écran Effectif de la revue DA (carrière Monde)
+ok 1 - Écran Effectif de la revue DA (carrière Monde)
+  ---
+  duration_ms: 43920.582258
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43928.13491
+CD_CPU_PROFILE suite=tests/godot-effectif-da.cjs user_s=47.06 system_s=2.53 wall_s=43.96 cpu_pct=112% max_rss_kb=1249536
+PASS tests/godot-effectif-da.cjs (44 s)
+::endgroup::
+::group::tests/godot-effectif-retour-fiche.cjs
+AVANT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:1521","lnr:1521","lnr:8242","lnr:8242","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:11926","lnr:11926","lnr:947","lnr:947","lnr:11182","lnr:11182","lnr:12405","lnr:12405","lnr:3123","lnr:3123","lnr:13408","lnr:13408","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:876","lnr:876","lnr:11784","lnr:11784","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":29,"search":"a","sort":"Niveau"}
+APRES-BOUTON {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:1521","lnr:1521","lnr:8242","lnr:8242","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:11926","lnr:11926","lnr:947","lnr:947","lnr:11182","lnr:11182","lnr:12405","lnr:12405","lnr:3123","lnr:3123","lnr:13408","lnr:13408","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:876","lnr:876","lnr:11784","lnr:11784","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":29,"search":"a","sort":"Niveau"}
+APRES-PRECEDENT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:1521","lnr:1521","lnr:8242","lnr:8242","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:11926","lnr:11926","lnr:947","lnr:947","lnr:11182","lnr:11182","lnr:12405","lnr:12405","lnr:3123","lnr:3123","lnr:13408","lnr:13408","lnr:11923","lnr:11923","lnr:2807","lnr:2807","lnr:876","lnr:876","lnr:11784","lnr:11784","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":29,"search":"a","sort":"Niveau"}
+NOUVEAU-CLUB {"champ":"","descending":false,"family":"Tous","ids":["lnr:2674","lnr:2674","lnr:2349","lnr:2349","lnr:2100","lnr:2100","lnr:1248","lnr:1248","lnr:13650","lnr:13650","lnr:2565","lnr:2565","lnr:2669","lnr:2669","lnr:1885","lnr:1885","lnr:11813","lnr:11813","lnr:2484","lnr:2484","lnr:13442","lnr:13442","lnr:2658","lnr:2658","lnr:13711","lnr:13711","lnr:2102","lnr:2102","lnr:14043","lnr:14043","lnr:1105","lnr:1105","lnr:1378","lnr:1378","lnr:2391","lnr:2391","lnr:13651","lnr:13651","lnr:2569","lnr:2569","lnr:690","lnr:690","lnr:416","lnr:416","lnr:13737","lnr:13737","lnr:1209","lnr:1209","lnr:663","lnr:663","lnr:25053","lnr:25053","lnr:2633","lnr:2633","lnr:462","lnr:462","lnr:11682","lnr:11682","lnr:25054","lnr:25054","lnr:11730","lnr:11730","lnr:2607","lnr:2607","lnr:1812","lnr:1812","lnr:12599","lnr:12599","lnr:1460","lnr:1460","lnr:11937","lnr:11937","lnr:13649","lnr:13649","lnr:1807","lnr:1807","lnr:25055","lnr:25055","lnr:2609","lnr:2609","lnr:651","lnr:651","lnr:12404","lnr:12404","lnr:2753","lnr:2753","lnr:299","lnr:299","lnr:11741","lnr:11741","lnr:12628","lnr:12628","lnr:280","lnr:280","lnr:2612","lnr:2612","lnr:12618","lnr:12618","lnr:2657","lnr:2657","lnr:11728","lnr:11728","lnr:12620","lnr:12620","lnr:13731","lnr:13731","lnr:707","lnr:707","lnr:2628","lnr:2628","lnr:13653","lnr:13653"],"position":"Tous","roster_filter":"Tous","roster_sort":"Poste","scroll":0,"search":"","sort":"Poste"}
+EFFECTIF RETOUR FICHE checks=41 failures=0
+TAP version 13
+# Subtest: Effectif : filtre, tri, recherche et défilement retrouvés au retour d’une fiche
+ok 1 - Effectif : filtre, tri, recherche et défilement retrouvés au retour d’une fiche
+  ---
+  duration_ms: 55859.134502
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55866.815604
+CD_CPU_PROFILE suite=tests/godot-effectif-retour-fiche.cjs user_s=64.12 system_s=4.18 wall_s=55.90 cpu_pct=122% max_rss_kb=1603208
+PASS tests/godot-effectif-retour-fiche.cjs (55 s)
+::endgroup::
+::group::tests/godot-effectif-tri-niveau.cjs
+EFFECTIF TRI NIVEAU : 112 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+ok 1 - Effectif : tri par niveau fidèle à la colonne (carrières Monde)
+  ---
+  duration_ms: 144994.206379
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145001.880087
+CD_CPU_PROFILE suite=tests/godot-effectif-tri-niveau.cjs user_s=169.17 system_s=9.67 wall_s=145.03 cpu_pct=123% max_rss_kb=1912692
+PASS tests/godot-effectif-tri-niveau.cjs (146 s)
+::endgroup::
+::group::tests/godot-planificateur-juillet.cjs
+PLANIFICATEUR JUILLET : 1487 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+ok 1 - Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+  ---
+  duration_ms: 73163.802662
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73172.874529
+CD_CPU_PROFILE suite=tests/godot-planificateur-juillet.cjs user_s=82.85 system_s=5.56 wall_s=73.83 cpu_pct=119% max_rss_kb=2381184
+PASS tests/godot-planificateur-juillet.cjs (73 s)
+::endgroup::
+::group::tests/effectif-juillet.cjs
+TAP version 13
+# Subtest: Paliers : 6 puis 2 semaines avant le 1er juillet ; l’alerte est due tant qu’un palier échu n’a pas été vu
+ok 1 - Paliers : 6 puis 2 semaines avant le 1er juillet ; l’alerte est due tant qu’un palier échu n’a pas été vu
+  ---
+  duration_ms: 1.965012
+  type: 'test'
+  ...
+# Subtest: Projection : départs, retraites, ventes, arrivées, jeunes prêts, repères par poste
+ok 2 - Projection : départs, retraites, ventes, arrivées, jeunes prêts, repères par poste
+  ---
+  duration_ms: 2.445932
+  type: 'test'
+  ...
+# Subtest: Projection : un joueur prêté revient à la bascule, hors du total d’aujourd’hui
+ok 3 - Projection : un joueur prêté revient à la bascule, hors du total d’aujourd’hui
+  ---
+  duration_ms: 0.376806
+  type: 'test'
+  ...
+# Subtest: Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, une fois par palier
+ok 4 - Arrêt : un arrêt dédié au passage du palier, seulement avec un trou, une fois par palier
+  ---
+  duration_ms: 3.389771
+  type: 'test'
+  ...
+# Subtest: Arrêt : à part de l’arrêt d’info du jour, ignoré en Express
+ok 5 - Arrêt : à part de l’arrêt d’info du jour, ignoré en Express
+  ---
+  duration_ms: 0.920415
+  type: 'test'
+  ...
+# Subtest: Monde : lecture dans la VM, en lecture seule, retraite annoncée = retraite appliquée à la bascule
+ok 6 - Monde : lecture dans la VM, en lecture seule, retraite annoncée = retraite appliquée à la bascule
+  ---
+  duration_ms: 16969.330314
+  type: 'test'
+  ...
+# Subtest: Monde : carrière rechargée, signaux réels : l’arrêt sort au passage du palier, Express et « info » ignorés le taisent
+ok 7 - Monde : carrière rechargée, signaux réels : l’arrêt sort au passage du palier, Express et « info » ignorés le taisent
+  ---
+  duration_ms: 36665.993729
+  type: 'test'
+  ...
+# Subtest: Nombres : chaque mouvement compté une fois, total d’aujourd’hui − départs + arrivants = total de juillet (prêtés compris)
+ok 8 - Nombres : chaque mouvement compté une fois, total d’aujourd’hui − départs + arrivants = total de juillet (prêtés compris)
+  ---
+  duration_ms: 0.536034
+  type: 'test'
+  ...
+# Subtest: Départ conclu : « vente » pour un accord de vente, « libre » pour un pré-contrat signé avec un autre club
+ok 9 - Départ conclu : « vente » pour un accord de vente, « libre » pour un pré-contrat signé avec un autre club
+  ---
+  duration_ms: 0.874178
+  type: 'test'
+  ...
+# Subtest: Confirmation de l’interface : stops.alerteVue accepte un palier connu et lui seul
+ok 10 - Confirmation de l’interface : stops.alerteVue accepte un palier connu et lui seul
+  ---
+  duration_ms: 0.830977
+  type: 'test'
+  ...
+# Subtest: Sélectionneur seul (aucun club) ou saison finie : aucune lecture, donc aucun arrêt
+ok 11 - Sélectionneur seul (aucun club) ou saison finie : aucune lecture, donc aucun arrêt
+  ---
+  duration_ms: 0.318266
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53658.636202
+CD_CPU_PROFILE suite=tests/effectif-juillet.cjs user_s=64.65 system_s=3.51 wall_s=53.90 cpu_pct=126% max_rss_kb=2736680
+PASS tests/effectif-juillet.cjs (54 s)
+::endgroup::
+::group::tests/effectif-juillet-planificateur.cjs
+TAP version 13
+# Subtest: Lecture hors fenêtre : les mêmes données que l’alerte, à une autre date que ses six semaines
+ok 1 - Lecture hors fenêtre : les mêmes données que l’alerte, à une autre date que ses six semaines
+  ---
+  duration_ms: 2.648683
+  type: 'test'
+  ...
+# Subtest: Qui reste, qui part, qui arrive : pré-contrats compris, chacun une seule fois, mêmes totaux que l’alerte
+ok 2 - Qui reste, qui part, qui arrive : pré-contrats compris, chacun une seule fois, mêmes totaux que l’alerte
+  ---
+  duration_ms: 8.892171
+  type: 'test'
+  ...
+# Subtest: Prêtés : retour à la bascule, jamais deux fois dans le tableau
+ok 3 - Prêtés : retour à la bascule, jamais deux fois dans le tableau
+  ---
+  duration_ms: 0.531195
+  type: 'test'
+  ...
+# Subtest: Prêts du centre de formation : le prêté revient, le jeune accueilli repart, chacun une fois
+ok 4 - Prêts du centre de formation : le prêté revient, le jeune accueilli repart, chacun une fois
+  ---
+  duration_ms: 0.643887
+  type: 'test'
+  ...
+# Subtest: Monde : commande de lecture `effectif_juillet`, mêmes chiffres que l’alerte, aucune écriture
+ok 5 - Monde : commande de lecture `effectif_juillet`, mêmes chiffres que l’alerte, aucune écriture
+  ---
+  duration_ms: 19451.165585
+  type: 'test'
+  ...
+# Subtest: Monde : « Prolonger » (négociation existante) puis retour : en discussion il part encore, signé il reste
+ok 6 - Monde : « Prolonger » (négociation existante) puis retour : en discussion il part encore, signé il reste
+  ---
+  duration_ms: 24748.146467
+  type: 'test'
+  ...
+# Subtest: Vraie bascule (club 102) : une prolongation en discussion non signée part vraiment ; seules les fins ouvertes au directeur sportif peuvent rester
+ok 7 - Vraie bascule (club 102) : une prolongation en discussion non signée part vraiment ; seules les fins ouvertes au directeur sportif peuvent rester
+  ---
+  duration_ms: 37908.952177
+  type: 'test'
+  ...
+# Subtest: Vraie bascule (club 30) : un jeune du centre prêté revient, annoncé parmi les arrivants
+ok 8 - Vraie bascule (club 30) : un jeune du centre prêté revient, annoncé parmi les arrivants
+  ---
+  duration_ms: 157324.273691
+  type: 'test'
+  ...
+# Subtest: Vraie bascule (club 102) : les « Prolonger » choisis au récap sont signalés, le total est un plancher (jamais « 28 » sans « + »)
+ok 9 - Vraie bascule (club 102) : les « Prolonger » choisis au récap sont signalés, le total est un plancher (jamais « 28 » sans « + »)
+  ---
+  duration_ms: 38338.101226
+  type: 'test'
+  ...
+# Subtest: Vraie bascule (club 102) : délégation retirée et aucun choix : plus rien d’ouvert, l’annonce est exacte (pas de « + »)
+ok 10 - Vraie bascule (club 102) : délégation retirée et aucun choix : plus rien d’ouvert, l’annonce est exacte (pas de « + »)
+  ---
+  duration_ms: 37356.909894
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 315155.245114
+CD_CPU_PROFILE suite=tests/effectif-juillet-planificateur.cjs user_s=362.90 system_s=15.68 wall_s=315.43 cpu_pct=120% max_rss_kb=3515332
+PASS tests/effectif-juillet-planificateur.cjs (316 s)
+::endgroup::
+::group::tests/effectif-juillet-saison.cjs
+TAP version 13
+# Subtest: Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé
+ok 1 - Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.890889
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois
+ok 2 - Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.199714
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif
+ok 3 - Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.100719
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel
+ok 4 - Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.10137
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel
+ok 5 - Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.185497
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, E : fenêtre fermée pendant l’avance (jamais confirmée) : l’alerte n’est pas marquée vue, elle revient, puis ne revient plus une fois confirmée
+ok 6 - Saison avec un trou, E : fenêtre fermée pendant l’avance (jamais confirmée) : l’alerte n’est pas marquée vue, elle revient, puis ne revient plus une fois confirmée # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.098865
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt
+ok 7 - Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.172423
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 7
+# todo 0
+# duration_ms 11.479822
+CD_CPU_PROFILE suite=tests/effectif-juillet-saison.cjs user_s=0.44 system_s=0.10 wall_s=0.46 cpu_pct=117% max_rss_kb=168540
+PASS tests/effectif-juillet-saison.cjs (0 s)
+::endgroup::

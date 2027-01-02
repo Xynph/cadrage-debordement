@@ -1,0 +1,9 @@
+tests/godot-fiche-club.cjs
+tests/godot-prets.cjs
+tests/godot-regen-portraits.cjs
+tests/godot-liste-suivi.cjs
+tests/godot-composition-designations.cjs
+tests/youth-portraits-origin.cjs
+tests/fiche-club-monde.cjs
+tests/projection-hot-paths.cjs
+tests/godot-courrier-club.cjs

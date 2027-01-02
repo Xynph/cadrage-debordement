@@ -1,0 +1,406 @@
+ACCORDS prêt {"mode":"neuf","reponse":"a1","contrat":"a2","achat":"a3","etats":[["a_traiter",2,"en_lice"],["a_traiter",3,"en_lice"],["a_traiter",4,null]]}
+ACCORDS-OK : accord-achat-a-signer (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-a-signer (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-a-signer (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_accord_signer
+ACCORDS-OK : accord-achat-conclu (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-conclu (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-achat-conclu (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-ALERTE : bouton Transfert_contrat_abandonner
+ACCORDS-ALERTE : affaire-perdue-contrat (1280, 720) : Transfert_contrat_perdu
+ACCORDS-ALERTE : affaire-perdue-contrat (1440, 900) : Transfert_contrat_perdu
+ACCORDS-ALERTE : affaire-perdue-contrat (1920, 1080) : Transfert_contrat_perdu
+ACCORDS-ALERTE : bouton Transfert_reponse_abandonner
+ACCORDS-ALERTE : affaire-perdue-reponse (1280, 720) : Transfert_reponse_perdu
+ACCORDS-ALERTE : affaire-perdue-reponse (1440, 900) : Transfert_reponse_perdu
+ACCORDS-ALERTE : affaire-perdue-reponse (1920, 1080) : Transfert_reponse_perdu
+ACCORDS-ALERTE : bouton Transfert_reponse_chercher
+ACCORDS-OK : Chercher un autre joueur ouvre le Recrutement
+ACCORDS-ALERTE : affaire-perdue-chercher (1280, 720) : CarnetMarket
+ACCORDS-ALERTE : affaire-perdue-chercher (1440, 900) : CarnetMarket
+ACCORDS-ALERTE : affaire-perdue-chercher (1920, 1080) : CarnetMarket
+ACCORDS-OK : entretien-calme-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@4109 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@4110 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@4119 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@4120 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@4142 « TOUR 1 / 4 » [P: (1295.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (632.1213, 677.0), S: (160.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (819.1213, 677.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. On fait autrement cette semaine. J’assume. » [P: (1007.121, 677.0), S: (160.0, 147.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1222.121, 650.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. Va pour ton plan. » [P: (1194.121, 677.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 857.0), S: (1208.0, 20.0)]
+ACCORDS-OK : entretien-calme-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-calme-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@6963 « SIMMONS » [P: (255.1213, 703.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@6964 « Pilier gauche » [P: (255.1213, 727.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@6973 « DOWNES » [P: (255.1213, 775.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@6974 « Centre » [P: (255.1213, 799.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@6996 « TOUR 1 / 4 » [P: (1295.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (632.1213, 663.0), S: (160.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (819.1213, 663.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. On fait autrement cette semaine. J’assume. » [P: (1007.121, 663.0), S: (160.0, 147.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1222.121, 636.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. Va pour ton plan. » [P: (1194.121, 663.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 843.0), S: (1208.0, 20.0)]
+ACCORDS-OK : entretien-calme-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-calme-medical (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9793 « ENTRETIEN EN COURS » [P: (1163.121, 17.0), S: (141.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9841 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9842 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9851 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9852 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9861 « AMOS » [P: (255.1213, 861.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9862 « Demi d’ouverture » [P: (255.1213, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@9884 « TOUR 1 / 4 » [P: (1344.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationBulleLui0Geste « Un sourire à peine esquissé. » [P: (712.1213, 706.0), S: (388.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseNature « 1 · ÉCOUTER » [P: (660.1213, 782.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseTexte « Comment tu trouves le groupe, côté santé ? » [P: (632.1213, 809.0), S: (239.0, 57.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (926.1213, 782.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseTexte « Même sans blessé, je veux de la prévention sérieuse. » [P: (898.1213, 809.0), S: (239.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseNature « 3 · RASSURER » [P: (1192.121, 782.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseTexte « Content que ce soit calme. Merci pour ton travail. » [P: (1164.121, 809.0), S: (240.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationTouches « 1 à 3 Réponses » [P: (171.1213, 929.0), S: (1257.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical (1440, 900)] @Label@10090 « Demi d’ouverture » [P: (278.0, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1440, 900)] ConversationTouches « 1 à 3 Réponses » [P: (194.0, 929.0), S: (1257.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-medical-2 (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@10959 « ENTRETIEN EN COURS » [P: (1165.121, 17.0), S: (141.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11007 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11008 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11017 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11018 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11027 « AMOS » [P: (255.1213, 861.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11028 « Demi d’ouverture » [P: (255.1213, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@11050 « TOUR 2 / 4 » [P: (1346.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationBulleToi1Nature « ÉCOUTER » [P: (996.1213, 444.0), S: (399.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationBulleToi1Texte « Comment tu trouves le groupe, côté santé ? » [P: (996.1213, 464.0), S: (399.0, 65.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationBulleLui2Geste « Fiches rangées. » [P: (712.1213, 706.0), S: (362.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseNature « 1 · CONTREDIRE » [P: (660.1213, 782.0), S: (103.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseTexte « Dis-moi franchement ce qui t’inquiète, même si tout va bien. » [P: (632.1213, 809.0), S: (240.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseNature « 2 · RASSEMBLER » [P: (927.1213, 782.0), S: (106.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseTexte « Les gars doivent sentir qu’on veille sur eux, blessés ou pas. » [P: (899.1213, 809.0), S: (240.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseNature « 3 · CONCLURE » [P: (1194.121, 782.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseTexte « Tiens-moi au courant. » [P: (1166.121, 809.0), S: (240.0, 27.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationTouches « 1 à 3 Réponses » [P: (171.1213, 929.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical-2 (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical-2 (1440, 900)] @Label@11266 « Demi d’ouverture » [P: (278.0, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1440, 900)] ConversationTouches « 1 à 3 Réponses » [P: (194.0, 929.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical-2 (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-calme-medical-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13174 « ENTRETIEN TERMINÉ » [P: (1172.121, 17.0), S: (134.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13222 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13223 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13232 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13233 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13242 « AMOS » [P: (255.1213, 861.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13243 « Demi d’ouverture » [P: (255.1213, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13265 « TOUR 4 / 4 » [P: (1346.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleLui0Texte « Pas de blessé, mais la prévention, c’est maintenant qu’elle se fait. Je t’explique. » [P: (712.1213, -316.0), S: (388.0, 102.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleLui0Geste « Un sourire à peine esquissé. » [P: (712.1213, -209.0), S: (388.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi1Nature « ÉCOUTER » [P: (996.1213, -150.0), S: (399.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi1Texte « Comment tu trouves le groupe, côté santé ? » [P: (996.1213, -130.0), S: (399.0, 65.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleLui2Texte « La plupart des blessures se préparent bien avant : échauffement, sommeil, charge raisonnable. » [P: (712.1213, -30.0), S: (362.0, 137.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi3Nature « CONTREDIRE » [P: (1050.121, 171.0), S: (345.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi3Texte « Dis-moi franchement ce qui t’inquiète, même si tout va bien. » [P: (1050.121, 191.0), S: (345.0, 65.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi5Nature « RASSEMBLER » [P: (1015.121, 422.0), S: (380.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi5Texte « Les gars doivent sentir qu’on veille sur eux, blessés ou pas. » [P: (1015.121, 442.0), S: (380.0, 65.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi7Nature « CONCLURE » [P: (1155.121, 708.0), S: (240.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleToi7Texte « Tiens-moi au courant. » [P: (1155.121, 728.0), S: (240.0, 31.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationBulleLui8Texte « D’accord, boss. Je m’en occupe. » [P: (712.1213, 794.0), S: (362.0, 32.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13297 « Entretien conclu » [P: (658.1213, 874.0), S: (122.0, 26.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] @Label@13299 « Attitude ▲▲ » [P: (807.1213, 874.0), S: (95.0, 26.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationFermer « Fermer » [P: (1175.121, 870.0), S: (240.0, 35.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1280, 720)] ConversationTouches « Échap Fermer » [P: (171.1213, 929.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical-fin (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] @Label@13505 « Demi d’ouverture » [P: (278.0, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] ConversationBulleLui0Texte « Pas de blessé, mais la prévention, c’est maintenant qu’elle se fait. Je t’explique. » [P: (735.0, -177.0), S: (443.0, 67.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] ConversationBulleLui0Geste « Un sourire à peine esquissé. » [P: (735.0, -105.0), S: (443.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] ConversationBulleToi1Nature « ÉCOUTER » [P: (940.0, -46.0), S: (478.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] ConversationBulleToi1Texte « Comment tu trouves le groupe, côté santé ? » [P: (940.0, -26.0), S: (478.0, 31.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] ConversationFermer « Fermer » [P: (1198.0, 870.0), S: (240.0, 35.0)]
+ACCORDS-HORS [entretien-calme-medical-fin (1440, 900)] ConversationTouches « Échap Fermer » [P: (194.0, 929.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical-fin (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-adjoint (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] @Label@14308 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] @Label@14309 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] @Label@14318 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] @Label@14319 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] @Label@14341 « TOUR 1 / 4 » [P: (1246.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les vois, toi, cette semaine. » [P: (632.1213, 647.0), S: (148.0, 117.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] ConversationPhraseTexte « On ne baisse pas le niveau. Je veux de l’exigence à chaque séance. » [P: (807.1213, 647.0), S: (148.0, 147.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] ConversationPhraseTexte « Réunion : l’exigence. Je tranche autrement. C’est moi qui assume. » [P: (982.1213, 647.0), S: (148.0, 177.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] ConversationPhraseTexte « Réunion : la cohésion. On fait comme tu dis. » [P: (1157.121, 647.0), S: (149.0, 117.0)]
+ACCORDS-HORS [entretien-calme-adjoint (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 857.0), S: (1159.0, 20.0)]
+ACCORDS-OK : entretien-calme-adjoint (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-adjoint (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-calme-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@17162 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@17163 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@17172 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@17173 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] @Label@17195 « TOUR 1 / 4 » [P: (1246.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (632.1213, 647.0), S: (148.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (807.1213, 647.0), S: (148.0, 177.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. On fait autrement cette semaine. J’assume. » [P: (982.1213, 647.0), S: (148.0, 147.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. Va pour ton plan. » [P: (1157.121, 647.0), S: (149.0, 117.0)]
+ACCORDS-HORS [entretien-calme-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 857.0), S: (1159.0, 20.0)]
+ACCORDS-OK : entretien-calme-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-calme-medical (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20040 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20041 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20050 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20051 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20060 « AMOS » [P: (255.1213, 861.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20061 « Demi d’ouverture » [P: (255.1213, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] @Label@20083 « TOUR 1 / 4 » [P: (1295.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationBulleLui0Geste « Fiches feuilletées. » [P: (712.1213, 706.0), S: (402.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseNature « 1 · ÉCOUTER » [P: (660.1213, 782.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseTexte « Comment tu trouves le groupe, côté santé ? » [P: (632.1213, 809.0), S: (223.0, 57.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (910.1213, 782.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseTexte « Même sans blessé, je veux de la prévention sérieuse. » [P: (882.1213, 809.0), S: (223.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseNature « 3 · RASSURER » [P: (1160.121, 782.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationPhraseTexte « Content que ce soit calme. Merci pour ton travail. » [P: (1132.121, 809.0), S: (223.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical (1280, 720)] ConversationTouches « 1 à 3 Réponses » [P: (171.1213, 929.0), S: (1208.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical (1440, 900)] @Label@20289 « Demi d’ouverture » [P: (278.0, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical (1440, 900)] ConversationTouches « 1 à 3 Réponses » [P: (194.0, 929.0), S: (1226.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-calme-medical-2 (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21206 « SIMMONS » [P: (255.1213, 717.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21207 « Pilier gauche » [P: (255.1213, 741.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21216 « DOWNES » [P: (255.1213, 789.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21217 « Centre » [P: (255.1213, 813.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21226 « AMOS » [P: (255.1213, 861.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21227 « Demi d’ouverture » [P: (255.1213, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] @Label@21249 « TOUR 2 / 4 » [P: (1319.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationBulleToi1Nature « ÉCOUTER » [P: (969.1213, 514.0), S: (399.0, 18.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationBulleToi1Texte « Comment tu trouves le groupe, côté santé ? » [P: (969.1213, 534.0), S: (399.0, 65.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationBulleLui2Geste « Hochement de tête. » [P: (712.1213, 706.0), S: (402.0, 24.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseNature « 1 · CONTREDIRE » [P: (660.1213, 782.0), S: (103.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseTexte « Dis-moi franchement ce qui t’inquiète, même si tout va bien. » [P: (632.1213, 809.0), S: (231.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseNature « 2 · RASSEMBLER » [P: (918.1213, 782.0), S: (106.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseTexte « Les gars doivent sentir qu’on veille sur eux, blessés ou pas. » [P: (890.1213, 809.0), S: (231.0, 87.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseNature « 3 · CONCLURE » [P: (1176.121, 782.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationPhraseTexte « Tiens-moi au courant. » [P: (1148.121, 809.0), S: (231.0, 27.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1280, 720)] ConversationTouches « 1 à 3 Réponses » [P: (171.1213, 929.0), S: (1232.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical-2 (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-calme-medical-2 (1440, 900)] @Label@21465 « Demi d’ouverture » [P: (278.0, 885.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-calme-medical-2 (1440, 900)] ConversationTouches « 1 à 3 Réponses » [P: (194.0, 929.0), S: (1232.0, 20.0)]
+ACCORDS-OK : entretien-calme-medical-2 (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-ALERTE : libre affaire_devis_contrat : Une consultation ne peut pas modifier la carrière.
+
+false !== true
+
+ACCORDS prêt {"mode":"joue","signe":"a1","libre":""}
+ACCORDS-OK : accord-recrue-conclu (1280, 720) : RecrutementSubpage_accord
+ACCORDS-OK : accord-recrue-conclu (1440, 900) : RecrutementSubpage_accord
+ACCORDS-OK : accord-recrue-conclu (1920, 1080) : RecrutementSubpage_accord
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1280, 720) : Transfert_bilan_panneau
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1440, 900) : Transfert_bilan_panneau
+ACCORDS-OK : bouton Transfert_bilan_ouvrir
+ACCORDS-OK : accord-recrue-bilan (1920, 1080) : Transfert_bilan_panneau
+ACCORDS-OK : entretien-saison-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationDossierTitre « LES PLUS ENTAMÉS » [P: (188.1213, 728.0), S: (386.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3361 « FORBES » [P: (255.1213, 768.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3362 « Ailier » [P: (255.1213, 792.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3370 « NORTH » [P: (255.1213, 840.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3371 « Numéro 8 » [P: (255.1213, 864.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3380 « SUTCLIFFE » [P: (255.1213, 912.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3381 « Ailier » [P: (255.1213, 936.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@3403 « TOUR 1 / 4 » [P: (1295.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 1 · ÉCOUTER » [P: (660.1213, 743.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (632.1213, 770.0), S: (160.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (847.1213, 743.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (819.1213, 770.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 3 · TRANCHER » [P: (1035.121, 743.0), S: (91.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (1007.121, 770.0), S: (160.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1222.121, 743.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1194.121, 770.0), S: (161.0, 87.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 980.0), S: (1208.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@3608 « SUTCLIFFE » [P: (278.0, 912.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@3609 « Ailier » [P: (278.0, 936.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (1039.0, 770.0), S: (165.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (194.0, 980.0), S: (1226.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-saison-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationDossierTitre « LES PLUS ENTAMÉS » [P: (188.1213, 714.0), S: (386.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6736 « FORBES » [P: (255.1213, 754.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6737 « Ailier » [P: (255.1213, 778.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6745 « NORTH » [P: (255.1213, 826.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6746 « Numéro 8 » [P: (255.1213, 850.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6755 « SUTCLIFFE » [P: (255.1213, 898.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6756 « Ailier » [P: (255.1213, 922.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@6778 « TOUR 1 / 4 » [P: (1295.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 1 · ÉCOUTER » [P: (660.1213, 729.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (632.1213, 756.0), S: (160.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (847.1213, 729.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (819.1213, 756.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 3 · TRANCHER » [P: (1035.121, 729.0), S: (91.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (1007.121, 756.0), S: (160.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1222.121, 729.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1194.121, 756.0), S: (161.0, 87.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 966.0), S: (1208.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@6983 « SUTCLIFFE » [P: (278.0, 898.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@6984 « Ailier » [P: (278.0, 922.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (1039.0, 756.0), S: (165.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (194.0, 966.0), S: (1226.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-saison-medical (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@10032 « ENTRETIEN EN COURS » [P: (1163.121, 17.0), S: (141.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@10083 « VOSAILAGI » [P: (255.1213, 717.0), S: (224.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@10084 « Pilier gauche » [P: (255.1213, 741.0), S: (224.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@10087 « Blessé » [P: (519.1213, 730.0), S: (35.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@10109 « TOUR 1 / 4 » [P: (1344.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Je veux un suivi sérieux. Aucun raccourci sur la santé des gars. » [P: (831.1213, 605.0), S: (173.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Protocole : le retour accéléré. Je prends le risque. C’est moi qui assume. » [P: (1031.121, 605.0), S: (173.0, 147.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1259.121, 578.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Protocole : la rééducation prudente. Va pour ton plan. » [P: (1231.121, 605.0), S: (173.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 785.0), S: (1257.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (194.0, 865.0), S: (1257.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-2 (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@11176 « ENTRETIEN EN COURS » [P: (1165.121, 17.0), S: (141.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@11227 « VOSAILAGI » [P: (255.1213, 717.0), S: (224.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@11228 « Pilier gauche » [P: (255.1213, 741.0), S: (224.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@11231 « Blessé » [P: (519.1213, 730.0), S: (35.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@11253 « TOUR 2 / 4 » [P: (1346.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationBulleToi1Nature « ÉCOUTER » [P: (1099.121, 275.0), S: (296.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationBulleToi1Texte « Explique-moi où on en est, simplement. » [P: (1099.121, 295.0), S: (296.0, 65.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Le groupe doit sentir qu’on prend soin de chacun. » [P: (832.1213, 605.0), S: (173.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Protocole : le retour accéléré. Je prends le risque. C’est moi qui assume. » [P: (1032.121, 605.0), S: (173.0, 147.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1260.121, 578.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Protocole : la rééducation prudente. Va pour ton plan. » [P: (1232.121, 605.0), S: (174.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 785.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-2 (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-2 (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (194.0, 865.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-2 (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-saison-medical-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13456 « ENTRETIEN TERMINÉ » [P: (1172.121, 17.0), S: (134.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13507 « VOSAILAGI » [P: (255.1213, 717.0), S: (224.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13508 « Pilier gauche » [P: (255.1213, 741.0), S: (224.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13511 « Blessé » [P: (519.1213, 730.0), S: (35.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13533 « TOUR 4 / 4 » [P: (1346.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleLui0Texte « Je t’explique pour Alasdair MCCULLOCH : les tissus ont besoin de leur temps. Compte sept à neuf semaines, à peu près. À mon sens, la rééducation prudente : c’est le bon choix cette semaine. » [P: (712.1213, -496.0), S: (402.0, 207.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleLui0Geste « Mallette posée au sol. » [P: (712.1213, -284.0), S: (402.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi1Nature « ÉCOUTER » [P: (1099.121, -225.0), S: (296.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi1Texte « Explique-moi où on en est, simplement. » [P: (1099.121, -205.0), S: (296.0, 65.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleLui2Texte « Une reprise, ça se fait par étapes. Une absence longue, ça ne se bâcle pas. » [P: (712.1213, -105.0), S: (383.0, 102.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi3Nature « CONTREDIRE » [P: (1082.121, 61.0), S: (313.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi3Texte « Dis-moi tout, sans enrobage. » [P: (1082.121, 81.0), S: (313.0, 31.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi5Nature « RASSEMBLER » [P: (1025.121, 278.0), S: (370.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi5Texte « Le groupe doit sentir qu’on prend soin de chacun. » [P: (1025.121, 298.0), S: (370.0, 65.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi7Nature « CONCLURE » [P: (1155.121, 564.0), S: (240.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationBulleToi7Texte « Tiens-moi au courant. » [P: (1155.121, 584.0), S: (240.0, 31.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13565 « Entretien conclu » [P: (658.1213, 730.0), S: (122.0, 26.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@13567 « Attitude ▲▲ » [P: (807.1213, 730.0), S: (95.0, 26.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationFermer « Fermer » [P: (1175.121, 726.0), S: (240.0, 35.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] ConversationTouches « Échap Fermer » [P: (171.1213, 785.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-fin (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-fin (1440, 900)] ConversationBulleLui0Texte « Je t’explique pour Alasdair MCCULLOCH : les tissus ont besoin de leur temps. Compte sept à neuf semaines, à peu près. À mon sens, la rééducation prudente : c’est le bon choix cette semaine. » [P: (735.0, -242.0), S: (508.0, 172.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1440, 900)] ConversationBulleLui0Geste « Mallette posée au sol. » [P: (735.0, -65.0), S: (508.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1440, 900)] ConversationBulleToi1Nature « ÉCOUTER » [P: (991.0, -6.0), S: (427.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1440, 900)] ConversationTouches « Échap Fermer » [P: (194.0, 865.0), S: (1259.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-fin (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-adjoint (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationDossierTitre « LES PLUS ENTAMÉS » [P: (188.1213, 728.0), S: (386.0, 22.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14616 « FORBES » [P: (255.1213, 768.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14617 « Ailier » [P: (255.1213, 792.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14625 « NORTH » [P: (255.1213, 840.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14626 « Numéro 8 » [P: (255.1213, 864.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14635 « SUTCLIFFE » [P: (255.1213, 912.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14636 « Ailier » [P: (255.1213, 936.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] @Label@14658 « TOUR 1 / 4 » [P: (1246.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseNature « 1 · ÉCOUTER » [P: (660.1213, 743.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les vois, toi, cette semaine. » [P: (632.1213, 770.0), S: (148.0, 117.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (835.1213, 743.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « On ne baisse pas le niveau. Je veux de l’exigence à chaque séance. » [P: (807.1213, 770.0), S: (148.0, 147.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseNature « 3 · TRANCHER » [P: (1010.121, 743.0), S: (91.0, 22.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Réunion : l’exigence. Je tranche autrement. C’est moi qui assume. » [P: (982.1213, 770.0), S: (148.0, 177.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1185.121, 743.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationPhraseTexte « Réunion : la récupération. On fait comme tu dis. » [P: (1157.121, 770.0), S: (149.0, 117.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 980.0), S: (1159.0, 20.0)]
+ACCORDS-OK : entretien-saison-adjoint (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] @Label@14863 « SUTCLIFFE » [P: (278.0, 912.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] @Label@14864 « Ailier » [P: (278.0, 936.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] ConversationPhraseTexte « Dis-moi comment tu les vois, toi, cette semaine. » [P: (655.0, 800.0), S: (165.0, 117.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] ConversationPhraseTexte « On ne baisse pas le niveau. Je veux de l’exigence à chaque séance. » [P: (847.0, 800.0), S: (165.0, 147.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] ConversationPhraseTexte « Réunion : l’exigence. Je tranche autrement. C’est moi qui assume. » [P: (1039.0, 800.0), S: (165.0, 147.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] ConversationPhraseTexte « Réunion : la récupération. On fait comme tu dis. » [P: (1231.0, 800.0), S: (165.0, 117.0)]
+ACCORDS-HORS [entretien-saison-adjoint (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (194.0, 980.0), S: (1226.0, 20.0)]
+ACCORDS-OK : entretien-saison-adjoint (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-saison-preparateur (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationDossierTitre « LES PLUS ENTAMÉS » [P: (188.1213, 728.0), S: (386.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@17991 « FORBES » [P: (255.1213, 768.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@17992 « Ailier » [P: (255.1213, 792.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@18000 « NORTH » [P: (255.1213, 840.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@18001 « Numéro 8 » [P: (255.1213, 864.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@18010 « SUTCLIFFE » [P: (255.1213, 912.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@18011 « Ailier » [P: (255.1213, 936.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] @Label@18033 « TOUR 1 / 4 » [P: (1246.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 1 · ÉCOUTER » [P: (660.1213, 743.0), S: (80.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Dis-moi comment tu les sens, physiquement. » [P: (632.1213, 770.0), S: (148.0, 117.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 2 · EXIGER » [P: (835.1213, 743.0), S: (67.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Je veux des jambes fraîches le jour du match. C’est ton travail. » [P: (807.1213, 770.0), S: (148.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 3 · TRANCHER » [P: (1010.121, 743.0), S: (91.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (982.1213, 770.0), S: (148.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1185.121, 743.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationPhraseTexte « Plan : protéger le quinze. Va pour ton plan. » [P: (1157.121, 770.0), S: (149.0, 87.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 980.0), S: (1159.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1440, 900) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@18238 « SUTCLIFFE » [P: (278.0, 912.0), S: (162.0, 24.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] @Label@18239 « Ailier » [P: (278.0, 936.0), S: (162.0, 20.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationPhraseTexte « Plan : faire progresser la relève. On fait autrement cette semaine. J’assume. » [P: (1039.0, 770.0), S: (165.0, 177.0)]
+ACCORDS-HORS [entretien-saison-preparateur (1440, 900)] ConversationTouches « 1 à 4 Réponses » [P: (194.0, 980.0), S: (1226.0, 20.0)]
+ACCORDS-OK : entretien-saison-preparateur (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-saison-medical (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@21338 « VOSAILAGI » [P: (255.1213, 717.0), S: (224.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@21339 « Pilier gauche » [P: (255.1213, 741.0), S: (224.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@21342 « Blessé » [P: (519.1213, 730.0), S: (35.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] @Label@21364 « TOUR 1 / 4 » [P: (1295.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Je veux un suivi sérieux. Aucun raccourci sur la santé des gars. » [P: (819.1213, 605.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Protocole : le retour accéléré. Je prends le risque. C’est moi qui assume. » [P: (1007.121, 605.0), S: (160.0, 147.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1222.121, 578.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationPhraseTexte « Protocole : la rééducation prudente. Va pour ton plan. » [P: (1194.121, 605.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 785.0), S: (1208.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-2 (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@22482 « VOSAILAGI » [P: (255.1213, 717.0), S: (224.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@22483 « Pilier gauche » [P: (255.1213, 741.0), S: (224.0, 20.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@22486 « Blessé » [P: (519.1213, 730.0), S: (35.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] @Label@22508 « TOUR 2 / 4 » [P: (1297.121, 72.0), S: (57.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationBulleToi1Nature « ÉCOUTER » [P: (1050.121, 310.0), S: (296.0, 18.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationBulleToi1Texte « Explique-moi où on en est, simplement. » [P: (1050.121, 330.0), S: (296.0, 65.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Le groupe doit sentir qu’on prend soin de chacun. » [P: (820.1213, 605.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Protocole : le retour accéléré. Je prends le risque. C’est moi qui assume. » [P: (1008.121, 605.0), S: (161.0, 147.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseNature « 4 · CONCLURE » [P: (1224.121, 578.0), S: (89.0, 22.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationPhraseTexte « Protocole : la rééducation prudente. Va pour ton plan. » [P: (1196.121, 605.0), S: (161.0, 117.0)]
+ACCORDS-HORS [entretien-saison-medical-2 (1280, 720)] ConversationTouches « 1 à 4 Réponses » [P: (171.1213, 785.0), S: (1210.0, 20.0)]
+ACCORDS-OK : entretien-saison-medical-2 (1440, 900) : ConversationEcranPanneau
+ACCORDS-OK : entretien-saison-medical-2 (1920, 1080) : ConversationEcranPanneau
+ACCORDS-OK : entretien fini
+ACCORDS-OK : entretien-saison-medical-fin (1280, 720) : ConversationEcranPanneau
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@24762 « VOSAILAGI » [P: (255.1213, 717.0), S: (224.0, 24.0)]
+ACCORDS-HORS [entretien-saison-medical-fin (1280, 720)] @Label@24763 « Pilier gauche » [P: (255.1213, 741.0), S: (224.0, 20.0)]

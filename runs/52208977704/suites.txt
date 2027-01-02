@@ -1,0 +1,2 @@
+tests/godot-finances-ecran.cjs
+tests/finitions-renvoi.cjs

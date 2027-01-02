@@ -1,0 +1,464 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 154.131164
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:208)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:210)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:210)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:211)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:211)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:214)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:214)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:214)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:222)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:229)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:233)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:245)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:265)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:266)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:267)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:267)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:296)
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SCRIPT ERROR: Parse Error: Could not preload resource script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:4)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:4)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:33)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:89)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:114)
+    SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:114)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:131)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:138)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:148)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:185)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:199)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:205)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:208)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:210)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:210)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:211)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:211)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:214)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:214)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:214)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:222)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:229)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:233)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:245)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:265)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:266)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:267)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:267)
+    SCRIPT ERROR: Parse Error: Could not resolve script "res://ui/immersive08/reception_enveloppe.gd".
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd:296)
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:22:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.876097
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=0.13 system_s=0.02 wall_s=0.18 cpu_pct=82% max_rss_kb=104688
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 0 s, limite 900s
+::endgroup::
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 9656.759683
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9661.278189
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=9.29 system_s=0.35 wall_s=9.68 cpu_pct=99% max_rss_kb=833380
+PASS tests/godot-arrivee-groupe.cjs (10 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 694 controles, 13 echec(s)
+ERROR: 400 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 4 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 72 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2568 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 5 RID allocations of type 'PN18TextServerAdvanced27FontAdvancedLinkedVariationE' were leaked at exit.
+SCRIPT ERROR: Parse Error: Unexpected "VCS conflict marker" in class body.
+ERROR: Failed to load script "res://ui/immersive08/reception_enveloppe.gd" with error "Parse error".
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur 720 : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur 900 : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur 1080 : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur 1440 : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans voix : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans auteur : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans blocs : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans joueur : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans match : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans stade : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur sans ici : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur réduit à l'indispensable : la fiche remplace la lettre
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+FAIL: arrivee_predecesseur au mot long : la fiche remplace la lettre
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 66138.347169
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+            [7] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [8] render (res://ui/immersive08/shell.gd:237)
+                  [9] render_screen (res://main_rendu.gd:60)
+                  [10] _render_screen (res://main.gd:310)
+                  [11] render (res://main_rendu.gd:33)
+                  [12] _render (res://main.gd:307)
+                  [13] navigate (res://main_navigation.gd:43)
+                  [14] _navigate (res://main.gd:282)
+                  [15] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:81)
+                  [16] controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:105)
+                  [17] variantes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:215)
+                  [18] controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:108)
+                  [19] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:85)
+                  [20] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:25)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+              at: bloc_mail (res://ui/immersive08/reception_arrivee.gd:64)
+              GDScript backtrace (most recent call first):
+                  [0] bloc_mail (res://ui/immersive08/reception_arrivee.gd:64)
+                  [1] _detail (res://ui/immersive08/reception_lettre.gd:225)
+                  [2] _construire (res://ui/immersive08/reception_canvas.gd:608)
+                  [3] <anonymous lambda> (res://ui/immersive08/reception_canvas.gd:566)
+                  [4] _au_plancher (res://ui/immersive08/reception_canvas.gd:573)
+                  [5] build (res://ui/immersive08/reception_canvas.gd:566)
+                  [6] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [7] render (res://ui/immersive08/shell.gd:237)
+                  [8] render_screen (res://main_rendu.gd:60)
+                  [9] _render_screen (res://main.gd:310)
+                  [10] render (res://main_rendu.gd:33)
+                  [11] _render (res://main.gd:307)
+                  [12] navigate (res://main_navigation.gd:43)
+                  [13] _navigate (res://main.gd:282)
+                  [14] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:81)
+                  [15] controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:105)
+                  [16] variantes (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:215)
+                  [17] controler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:108)
+                  [18] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:85)
+                  [19] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:25)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'attend' in base 'GDScript'.
+              at: ligne (res://ui/immersive08/reception_ligne.gd:155)
+              GDScript backtrace (most recent call first):
+                  [0] ligne (res://ui/immersive08/reception_ligne.gd:155)
+                  [1] _row (res://ui/immersive08/reception_liste.gd:164)
+                  [2] _list (res://ui/immersive08/reception_liste.gd:71)
+                  [3] _construire (res://ui/immersive08/reception_canvas.gd:602)
+                  [4] <anonymous lambda> (res://ui/immersive08/reception_canvas.gd:566)
+                  [5] _au_plancher (res://ui/immersive08/reception_canvas.gd:573)
+                  [6] build (res://ui/immersive08/reception_canvas.gd:566)
+                  [7] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [8] render (res://ui/immersive08/shell.gd:237)
+                  [9] render_screen (res://main_rendu.gd:60)
+                  [10] _render_screen (res://main.gd:310)
+                  [11] render (res://main_rendu.gd:33)
+                  [12] _render (res://main.gd:307)
+                  [13] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:83)
+                  [14] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:25)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'poser' in base 'GDScript'.
+              at: bloc_mail (res://ui/immersive08/reception_arrivee.gd:64)
+              GDScript backtrace (most recent call first):
+                  [0] bloc_mail (res://ui/immersive08/reception_arrivee.gd:64)
+                  [1] _detail (res://ui/immersive08/reception_lettre.gd:225)
+                  [2] _construire (res://ui/immersive08/reception_canvas.gd:608)
+                  [3] <anonymous lambda> (res://ui/immersive08/reception_canvas.gd:566)
+                  [4] _au_plancher (res://ui/immersive08/reception_canvas.gd:573)
+                  [5] build (res://ui/immersive08/reception_canvas.gd:566)
+                  [6] _existing_page (res://ui/immersive08/shell.gd:432)
+                  [7] render (res://ui/immersive08/shell.gd:237)
+                  [8] render_screen (res://main_rendu.gd:60)
+                  [9] _render_screen (res://main.gd:310)
+                  [10] render (res://main_rendu.gd:33)
+                  [11] _render (res://main.gd:307)
+                  [12] ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:83)
+                  [13] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.gd:25)
+    FAIL: arrivee_predecesseur au mot long : la fiche remplace la lettre
+    WARNING: 1280 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 5320 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 15 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66143.664996
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=55.72 system_s=1.82 wall_s=66.17 cpu_pct=86% max_rss_kb=1611300
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 66 s, limite 900s
+::endgroup::
+::group::tests/godot-soundscape06.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Readonly Windows non applicable sur cet OS ; aucun succès Windows revendiqué.
+SOUNDS_DUMMY_CHECKS {"checks":83,"driver":"Dummy","failures":[]}
+
+Preuves Dummy : /tmp/tmp.1eNVmih1ZY/suite.aHvZCB/cd-soundscape06-é kPl398
+TAP version 13
+# Subtest: Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+ok 1 - Soundscape natif : préférences atomiques, bus et déduplication sous Dummy explicite
+  ---
+  duration_ms: 1889.154314
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1893.830378
+CD_CPU_PROFILE suite=tests/godot-soundscape06.cjs user_s=0.53 system_s=0.09 wall_s=1.92 cpu_pct=32% max_rss_kb=118712
+PASS tests/godot-soundscape06.cjs (2 s)
+::endgroup::
+::group::tests/godot-soundscape06-assets.cjs
+TAP version 13
+# Subtest: Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+ok 1 - Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+  ---
+  duration_ms: 123.353701
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.247147
+CD_CPU_PROFILE suite=tests/godot-soundscape06-assets.cjs user_s=0.18 system_s=0.02 wall_s=0.16 cpu_pct=128% max_rss_kb=70928
+PASS tests/godot-soundscape06-assets.cjs (0 s)
+::endgroup::
+::group::tests/sons-enveloppe.cjs
+TAP version 13
+# Subtest: Sons de l’enveloppe : reproductibles, doux, bornés
+ok 1 - Sons de l’enveloppe : reproductibles, doux, bornés
+  ---
+  duration_ms: 194.078625
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 198.59882
+CD_CPU_PROFILE suite=tests/sons-enveloppe.cjs user_s=0.29 system_s=0.02 wall_s=0.22 cpu_pct=142% max_rss_kb=77444
+PASS tests/sons-enveloppe.cjs (0 s)
+::endgroup::
+::group::tests/godot-ambiance.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Ambiance : 117 vérifications, 0 échec(s)
+
+TAP version 13
+# Subtest: Sifflets de foule : WAV déterministe, discret, publié égal au générateur ; bruits synthétisés retirés
+ok 1 - Sifflets de foule : WAV déterministe, discret, publié égal au générateur ; bruits synthétisés retirés
+  ---
+  duration_ms: 51.162965
+  type: 'test'
+  ...
+# Subtest: Bruits de match enregistrés : OGG présents, empreintes, boucles signalées, tous branchés, provenance sans clé
+ok 2 - Bruits de match enregistrés : OGG présents, empreintes, boucles signalées, tous branchés, provenance sans clé
+  ---
+  duration_ms: 2.304016
+  type: 'test'
+  ...
+# Subtest: Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de musique en match, fichiers absents tolérés
+ok 3 - Musique et sons du 20/12 : OGG présents, empreintes, boucles, jamais de musique en match, fichiers absents tolérés
+  ---
+  duration_ms: 32.370175
+  type: 'test'
+  ...
+# Subtest: Ambiance native : sons de match, ancien sound.json avec champs de musique ignorés, foule selon le camp
+ok 4 - Ambiance native : sons de match, ancien sound.json avec champs de musique ignorés, foule selon le camp
+  ---
+  duration_ms: 1202.033637
+  type: 'test'
+  ...
+# Subtest: Ambiance native : captures des paramètres audio (CD_AMBIANCE_CAPTURE)
+ok 5 - Ambiance native : captures des paramètres audio (CD_AMBIANCE_CAPTURE) # SKIP CD_AMBIANCE_CAPTURE absent
+  ---
+  duration_ms: 0.100795
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 1297.788711
+CD_CPU_PROFILE suite=tests/godot-ambiance.cjs user_s=0.85 system_s=0.22 wall_s=1.32 cpu_pct=81% max_rss_kb=377356
+PASS tests/godot-ambiance.cjs (2 s)
+::endgroup::

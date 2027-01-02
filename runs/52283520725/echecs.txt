@@ -1,0 +1,16 @@
+== suites (14) (code 1)
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_node_or_null' in base 'Nil'.
+FAIL: Conférence de presse d'arrivée le premier jour
+not ok 1 - Premier jour : rien ne se saute tant qu’une réponse est attendue
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'get_node_or_null' in base 'Nil'.\n" +
+      "FAIL: Conférence de presse d'arrivée le premier jour\n"
+  name: 'AssertionError'
+    SCRIPT ERROR: Invalid call. Nonexistent function 'get_node_or_null' in base 'Nil'.
+    FAIL: Conférence de presse d'arrivée le premier jour
+::error file=tests/godot-presse-arrivee.cjs::Godot : ECHEC (1), durée 25 s, limite 900s
+ERROR: The process 67681 does not exist or is not a child of the calling process.
+ERROR: The process 69583 does not exist or is not a child of the calling process.
+FAIL: Heures du moteur (meta.horloge.courriers)
+not ok 1 - Fenêtre Traitement : 4 zones, messages à leur heure, croix = arrêt au plus tôt, mode calme
+    FAIL: Heures du moteur (meta.horloge.courriers)

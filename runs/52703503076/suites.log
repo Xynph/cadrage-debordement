@@ -1,0 +1,161 @@
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.46JR6z5AZZ/suite.70Wcdk/rl27-nego-donnant-captures-S8F0PB
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 51676.314912
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51681.095468
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=55.31 system_s=3.24 wall_s=52.55 cpu_pct=111% max_rss_kb=2399700
+PASS tests/godot-nego-donnant.cjs (52 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 358 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 190703.208328
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190708.201802
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=211.63 system_s=11.54 wall_s=191.11 cpu_pct=116% max_rss_kb=2720400
+PASS tests/godot-transferts-ecrans.cjs (191 s)
+::endgroup::
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 111433.914298
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111440.385312
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=129.18 system_s=8.39 wall_s=111.82 cpu_pct=123% max_rss_kb=3061240
+PASS tests/godot-transfert-bilan.cjs (112 s)
+::endgroup::
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 97935.31112
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97940.868052
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=113.98 system_s=5.19 wall_s=97.96 cpu_pct=121% max_rss_kb=2088232
+PASS tests/godot-recrutement-da.cjs (98 s)
+::endgroup::
+::group::tests/godot-budget-transferts.cjs
+Budget de transferts (Godot) : {"controles":37,"disponible":6000,"failures":[],"joueur":"Franco Galván"} · moteur : {"actif":true,"enveloppe":1900000,"report":0,"rallonge":0,"depense":1894000,"reconstitue":0,"reste":6000,"caisseLibre":4935000,"disponible":6000,"matelas":2565000,"demandes":0,"rallongesAccordees":0,"rallongeMax":2,"rallongeArrondi":1000,"rallongeBloqueJusqu":null,"rallongeBloqueLabel":null,"saison":1}
+Captures : /tmp/tmp.46JR6z5AZZ/suite.e2iWoW/rl27-budget-captures-GdHEhn
+TAP version 13
+# Subtest: Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+ok 1 - Budget de transferts : en-têtes Recrutement et Finances, offre hors budget refusée dans le vrai jeu
+  ---
+  duration_ms: 37249.739411
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37254.452516
+CD_CPU_PROFILE suite=tests/godot-budget-transferts.cjs user_s=42.90 system_s=2.94 wall_s=37.65 cpu_pct=121% max_rss_kb=2178624
+PASS tests/godot-budget-transferts.cjs (38 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":122,"failures":[]}
+Captures : /tmp/tmp.46JR6z5AZZ/suite.V17vFx/rl27-calendrier-captures-bRBxc4
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 101053.950284
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101062.822529
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=111.04 system_s=9.74 wall_s=101.45 cpu_pct=119% max_rss_kb=2891636
+PASS tests/godot-calendrier-mutations.cjs (101 s)
+::endgroup::
+::group::tests/godot-precontrat-demande.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+precontrat-demande.gd : 0 échec(s)
+
+Pré-contrat, carte Demande exacte : PASS
+CD_CPU_PROFILE suite=tests/godot-precontrat-demande.cjs user_s=5.79 system_s=0.24 wall_s=6.04 cpu_pct=99% max_rss_kb=541444
+PASS tests/godot-precontrat-demande.cjs (6 s)
+::endgroup::
+::group::tests/godot-coherence-recette.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE RECETTE : 46 contrôles, 0 échec
+TAP version 13
+# Subtest: Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+ok 1 - Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+  ---
+  duration_ms: 132963.861307
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132973.082136
+CD_CPU_PROFILE suite=tests/godot-coherence-recette.cjs user_s=149.29 system_s=9.93 wall_s=133.38 cpu_pct=119% max_rss_kb=2932588
+PASS tests/godot-coherence-recette.cjs (134 s)
+::endgroup::

@@ -1,0 +1,98 @@
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 167.484299
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd:94)
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "y" variable because the value doesn't have a set type.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd:95)
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd:94)
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "y" variable because the value doesn't have a set type.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd:95)
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.cjs:23:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.895625
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=0.12 system_s=0.04 wall_s=0.24 cpu_pct=70% max_rss_kb=106976
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 645 controles, 1 echec(s)
+FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas."]
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 64940.350655
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    COURRIER_ARRIVEE 645 controles, 1 echec(s)
+    FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas."]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64946.210643
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=54.28 system_s=2.64 wall_s=64.97 cpu_pct=87% max_rss_kb=1594916
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 65 s, limite 900s
+::endgroup::

@@ -1,0 +1,9 @@
+AVANT CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":188.8,"effectif":61,"en_cache":61,"etape_max_ms":38.4,"images_reprise":35}
+APRES CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":181.9,"effectif":61,"en_cache":61,"etape_max_ms":32.5,"images_reprise":34}
+AVANT CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":183.2,"effectif":61,"en_cache":61,"etape_max_ms":31.6,"images_reprise":34}
+APRES CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":188.1,"effectif":61,"en_cache":61,"etape_max_ms":31.5,"images_reprise":34}
+AVANT CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":192.6,"effectif":61,"en_cache":61,"etape_max_ms":31.7,"images_reprise":34}
+APRES CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":181.5,"effectif":61,"en_cache":61,"etape_max_ms":32.2,"images_reprise":34}
+AVANT CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":185.3,"effectif":61,"en_cache":61,"etape_max_ms":32.3,"images_reprise":34}
+APRES CD_PRECHAUFFAGE {"budget_ms":250.0,"composition_ms":184.6,"effectif":61,"en_cache":61,"etape_max_ms":32.1,"images_reprise":35}
+ERROR: fin de mesure

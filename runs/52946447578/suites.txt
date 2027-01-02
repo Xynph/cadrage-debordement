@@ -1,0 +1,10 @@
+tests/godot-preparer-suite.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/godot-delegue-composition.cjs
+tests/godot-navigation-carriere-robuste.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-reactivite-interface.cjs
+tests/godot-planificateur-recherche.cjs
+tests/godot-plancher-12px.cjs

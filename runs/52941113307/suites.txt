@@ -1,0 +1,5 @@
+tests/godot-manager-planning-flow.cjs
+tests/godot-salaires-affichage.cjs
+tests/godot-planificateur.cjs
+tests/godot-planificateur-juillet.cjs
+tests/godot-preparation-ecran.cjs

@@ -1,0 +1,7 @@
+== captures signe « Gabi a un conseil » (Bureau, Effectif ; 720p, 1080p, 1440p) (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: Progression publique du calendrier : advance_day
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ERROR: Parameter "synth" is null.
+FAIL: Progression publique du calendrier : advance_day

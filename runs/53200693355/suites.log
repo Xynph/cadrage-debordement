@@ -1,0 +1,164 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=111
+Carrières partagées du lot : 111 s
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 147307.517844
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147314.474169
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=139.37 system_s=3.84 wall_s=147.35 cpu_pct=97% max_rss_kb=1424260
+PASS tests/godot-plancher-tous-ecrans-720.cjs (148 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 151588.126992
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151595.889252
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=143.80 system_s=3.86 wall_s=151.63 cpu_pct=97% max_rss_kb=1468496
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (151 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 60621.740927
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60629.406304
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=64.38 system_s=3.17 wall_s=60.66 cpu_pct=111% max_rss_kb=1602780
+PASS tests/godot-plancher-12px.cjs (61 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1344 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=254.66 system_s=12.38 wall_s=131.09 cpu_pct=203% max_rss_kb=2005872
+PASS tests/godot-gabi-guidage.cjs (131 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":921,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.rxx0lRVujE/suite.bs9JUH/cd-preparation-ecran-Y0dgqE
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=149.51 system_s=6.43 wall_s=166.87 cpu_pct=93% max_rss_kb=1770224
+PASS tests/godot-preparation-ecran.cjs (167 s)
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2097 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 141149.660761
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141156.454693
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=163.17 system_s=12.31 wall_s=141.19 cpu_pct=124% max_rss_kb=1969596
+PASS tests/godot-amicaux-choix.cjs (141 s)
+::endgroup::
+::group::tests/godot-calendrier-deux-vues.cjs
+CALENDRIER DEUX VUES : 118 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+  ---
+  duration_ms: 80990.835695
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80998.363546
+CD_CPU_PROFILE suite=tests/godot-calendrier-deux-vues.cjs user_s=93.82 system_s=5.13 wall_s=81.03 cpu_pct=122% max_rss_kb=2020988
+PASS tests/godot-calendrier-deux-vues.cjs (81 s)
+::endgroup::
+::group::tests/godot-epcr-preparation.cjs
+EUROPE 261 controles, 0 echec(s)
+ERROR: The process 21372 does not exist or is not a child of the calling process.
+TAP version 13
+# Subtest: Préparer l’Europe : colonnes par poste, 42 au plus, validation enregistrée (carrière Monde)
+ok 1 - Préparer l’Europe : colonnes par poste, 42 au plus, validation enregistrée (carrière Monde)
+  ---
+  duration_ms: 68639.822863
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68647.274771
+CD_CPU_PROFILE suite=tests/godot-epcr-preparation.cjs user_s=74.69 system_s=3.43 wall_s=68.68 cpu_pct=113% max_rss_kb=1802880
+PASS tests/godot-epcr-preparation.cjs (69 s)
+::endgroup::
+::group::tests/pack-partout.cjs
+pack partout : aucun nom de base à l’écran, photos à l’effectif, sauvegarde sans nom du pack
+CD_CPU_PROFILE suite=tests/pack-partout.cjs user_s=133.88 system_s=6.60 wall_s=116.77 cpu_pct=120% max_rss_kb=3308168
+PASS tests/pack-partout.cjs (117 s)
+::endgroup::

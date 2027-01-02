@@ -1,0 +1,12 @@
+tests/match-niveau-poste.cjs
+tests/opposition.cjs
+tests/homme-du-match-postes.cjs
+tests/journal-marques.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/reprise-avant-match.cjs
+tests/textes-jeu-base.cjs
+tests/jeu-base-sans-nom-reel.cjs
+tests/godot-match-temps-forts.cjs
+tests/godot-match-en-but-libelles.cjs
+tests/match-consignes-direct.cjs

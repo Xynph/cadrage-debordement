@@ -1,0 +1,459 @@
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_18
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 122 controles, 1 echec
+FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (page false, choisi lnr:1052, attendu lnr:1052)
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+not ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 87026.111712
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets.cjs:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    INFO glisser lnr:1117 vers PretsClub_18
+    INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+    INFO visage effectif v1fqqcs0:c5
+    PRETS 122 controles, 1 echec
+    FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (page false, choisi lnr:1052, attendu lnr:1052)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-prets.cjs:46:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87032.062921
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=93.60 system_s=7.31 wall_s=87.55 cpu_pct=115% max_rss_kb=2745964
+::error file=tests/godot-prets.cjs::Godot : ECHEC (1), durée 88 s, limite 600s
+::endgroup::
+::group::tests/vraies-decisions.cjs
+TAP version 13
+# Subtest: arrivée : amicaux et stage restent à décider le 13 juillet
+ok 1 - arrivée : amicaux et stage restent à décider le 13 juillet
+  ---
+  duration_ms: 16766.081074
+  type: 'test'
+  ...
+# Subtest: la feuille se compose pendant que la conférence de presse attend
+ok 2 - la feuille se compose pendant que la conférence de presse attend
+  ---
+  duration_ms: 7741.195262
+  type: 'test'
+  ...
+# Subtest: matin du match : la séance est faite avant la feuille, une seule fois
+ok 3 - matin du match : la séance est faite avant la feuille, une seule fois
+  ---
+  duration_ms: 47170.872755
+  type: 'test'
+  ...
+# Subtest: vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+ok 4 - vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+  ---
+  duration_ms: 1.368836
+  type: 'test'
+  ...
+# Subtest: rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+ok 5 - rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+  ---
+  duration_ms: 1322.19903
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73992.890493
+CD_CPU_PROFILE suite=tests/vraies-decisions.cjs user_s=82.93 system_s=5.06 wall_s=75.55 cpu_pct=116% max_rss_kb=2491296
+PASS tests/vraies-decisions.cjs (75 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 80 marques, 1694 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.72 system_s=0.10 wall_s=0.71 cpu_pct=115% max_rss_kb=160544
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/genes-saison.cjs
+TAP version 13
+# Subtest: temps de jeu : les matchs manqués en sélection ne comptent pas
+ok 1 - temps de jeu : les matchs manqués en sélection ne comptent pas
+  ---
+  duration_ms: 1271.831627
+  type: 'test'
+  ...
+# Subtest: classement du week-end : la journée compte dès le résultat validé, match confié au staff compris
+ok 2 - classement du week-end : la journée compte dès le résultat validé, match confié au staff compris
+  ---
+  duration_ms: 16740.041499
+  type: 'test'
+  ...
+# Subtest: été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne
+ok 3 - été : un retour de tournée n’est annoncé qu’une fois, le courrier du staff nomme la personne
+  ---
+  duration_ms: 52506.174896
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141182.694378
+CD_CPU_PROFILE suite=tests/genes-saison.cjs user_s=161.95 system_s=8.01 wall_s=142.87 cpu_pct=118% max_rss_kb=2770024
+PASS tests/genes-saison.cjs (143 s)
+::endgroup::
+::group::tests/programme-presaison.cjs
+TAP version 13
+# Subtest: phases : elles se suivent, commencent par la remise en route et finissent par la fraîcheur
+ok 1 - phases : elles se suivent, commencent par la remise en route et finissent par la fraîcheur
+  ---
+  duration_ms: 2.751131
+  type: 'test'
+  ...
+# Subtest: séances : aucune avant la reprise, de vrais repos, un amical préparé et récupéré
+ok 2 - séances : aucune avant la reprise, de vrais repos, un amical préparé et récupéré
+  ---
+  duration_ms: 8.787711
+  type: 'test'
+  ...
+# Subtest: équilibre : le programme du staff ne gonfle pas la progression ; trop ou trop peu se paie
+ok 3 - équilibre : le programme du staff ne gonfle pas la progression ; trop ou trop peu se paie
+  ---
+  duration_ms: 4.126487
+  type: 'test'
+  ...
+# Subtest: carrière neuve : un vrai programme dès la reprise, réglable, avec de vraies conséquences
+ok 4 - carrière neuve : un vrai programme dès la reprise, réglable, avec de vraies conséquences
+  ---
+  duration_ms: 120210.244012
+  type: 'test'
+  ...
+# Subtest: une semaine d’un coup ou jour par jour : même groupe
+ok 5 - une semaine d’un coup ou jour par jour : même groupe
+  ---
+  duration_ms: 74894.437982
+  type: 'test'
+  ...
+# Subtest: partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date
+ok 6 - partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date
+  ---
+  duration_ms: 83399.347643
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucune séance avant l’ouverture
+ok 7 - carrière d’avant : aucune séance avant l’ouverture
+  ---
+  duration_ms: 33216.326451
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 311754.424907
+CD_CPU_PROFILE suite=tests/programme-presaison.cjs user_s=349.84 system_s=28.74 wall_s=312.32 cpu_pct=121% max_rss_kb=2858208
+PASS tests/programme-presaison.cjs (312 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 80 mails · 35 types · 29 réponses · 31 arrêts informatifs · 287 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, defaite_recit, bilan_match, president, blessure, tour_championnats, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, plan_adverse, cadre_rdv, surcharge, seance_adjoint, anniversaire, defi_conseil, gene, contrats, critique, retour_blesse, relance_temps_de_jeu, point_crise, kine_bilan, tests_physiques, sponsor, prolongation, defi_conseil_bilan
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, president/bilan, bilan_match/gabi:conquete, blessure/progressif, blessure/progressif, blessure/progressif, moral_groupe/sortie, agent/rapport, tour_championnats/gabi:vestiaire, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, plan_adverse/composition, cadre_rdv/recevoir, surcharge/alleger, seance_adjoint/garder, gene/medecin, anniversaire/gabi:feter, retour_blesse/progressif, critique/calme, relance_temps_de_jeu/franchise, tests_physiques/gabi:maintenir, kine_bilan/programme, sponsor/objectif, prolongation/reporter
+Durée totale 300 s {"creation":27614,"reponses":24403,"controles":7844,"partie":287410}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.869712
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.322115
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 301261.13428
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301271.770671
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=327.55 system_s=25.10 wall_s=301.87 cpu_pct=116% max_rss_kb=3179636
+PASS tests/club-mail.cjs (302 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, role_avertissement=promettre, role_ultimatum=promettre, role_depart=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, renvoi_ultimatum=engager, renvoi_poste=null, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, jeune_convoite=laisser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.705174
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 40087.650494
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40094.170003
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=47.82 system_s=2.54 wall_s=40.71 cpu_pct=123% max_rss_kb=2605208
+PASS tests/club-mail-delegation.cjs (41 s)
+::endgroup::
+::group::tests/club-mail-jalons.cjs
+TAP version 13
+# Subtest: Données : type jalon_carriere complet
+ok 1 - Données : type jalon_carriere complet
+  ---
+  duration_ms: 1.210447
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+ok 2 - Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+  ---
+  duration_ms: 37247.009096
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37254.402916
+CD_CPU_PROFILE suite=tests/club-mail-jalons.cjs user_s=44.73 system_s=2.23 wall_s=37.75 cpu_pct=124% max_rss_kb=2679456
+PASS tests/club-mail-jalons.cjs (38 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.042453
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.036895
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.134683
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 6.204002
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 196263.649242
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196280.980966
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=215.25 system_s=12.71 wall_s=196.87 cpu_pct=115% max_rss_kb=3194744
+PASS tests/courrier-classe.cjs (197 s)
+::endgroup::
+::group::tests/courrier-modules.cjs
+TAP version 13
+# Subtest: crise : aucun identifiant libre hors des outils et des globaux de la VM
+ok 1 - crise : aucun identifiant libre hors des outils et des globaux de la VM
+  ---
+  duration_ms: 17.346112
+  type: 'test'
+  ...
+# Subtest: crise : les outils reçus sont ceux que factory passe
+ok 2 - crise : les outils reçus sont ceux que factory passe
+  ---
+  duration_ms: 0.558282
+  type: 'test'
+  ...
+# Subtest: moments : aucun identifiant libre hors des outils et des globaux de la VM
+ok 3 - moments : aucun identifiant libre hors des outils et des globaux de la VM
+  ---
+  duration_ms: 3.811061
+  type: 'test'
+  ...
+# Subtest: moments : les outils reçus sont ceux que factory passe
+ok 4 - moments : les outils reçus sont ceux que factory passe
+  ---
+  duration_ms: 0.286542
+  type: 'test'
+  ...
+# Subtest: factory() s’instancie dans une VM avec le prelude comme dans Node sans lui
+ok 5 - factory() s’instancie dans une VM avec le prelude comme dans Node sans lui
+  ---
+  duration_ms: 7.271542
+  type: 'test'
+  ...
+# Subtest: le prelude est une chaîne qui contient les deux fonctions injectées
+ok 6 - le prelude est une chaîne qui contient les deux fonctions injectées
+  ---
+  duration_ms: 0.216506
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37.694906
+CD_CPU_PROFILE suite=tests/courrier-modules.cjs user_s=0.10 system_s=0.02 wall_s=0.08 cpu_pct=150% max_rss_kb=75124
+PASS tests/courrier-modules.cjs (0 s)
+::endgroup::
+::group::tests/courrier-signature-unique.cjs
+TAP version 13
+# Subtest: Une signature est annoncée une seule fois après la purge des courriers
+ok 1 - Une signature est annoncée une seule fois après la purge des courriers
+  ---
+  duration_ms: 29228.632988
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29236.089887
+CD_CPU_PROFILE suite=tests/courrier-signature-unique.cjs user_s=34.50 system_s=2.35 wall_s=29.75 cpu_pct=123% max_rss_kb=2641876
+PASS tests/courrier-signature-unique.cjs (29 s)
+::endgroup::
+::group::tests/conversations.cjs
+Conversations : banque, une discussion par semaine, journal mêlé repris, rupture, promesse, courriers « Le recevoir » : OK
+CD_CPU_PROFILE suite=tests/conversations.cjs user_s=259.23 system_s=21.67 wall_s=238.14 cpu_pct=117% max_rss_kb=5617952
+PASS tests/conversations.cjs (239 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 66183.82701
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66465.597394
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=77.36 system_s=6.48 wall_s=67.30 cpu_pct=124% max_rss_kb=3516228
+PASS tests/effets-simules-rejeu-main.cjs (67 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 71241.877365
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71249.205804
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=84.35 system_s=4.76 wall_s=72.14 cpu_pct=123% max_rss_kb=2966372
+PASS tests/reprise-base-dettes-monde.cjs (72 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 55623.878687
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55629.951941
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=65.22 system_s=3.68 wall_s=56.48 cpu_pct=121% max_rss_kb=2779552
+PASS tests/banc-ancienne-carriere-calendrier.cjs (57 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-semaine.cjs

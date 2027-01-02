@@ -1,0 +1,384 @@
+CD_PREPARATION groupe=direct wall_s=100
+Carrières partagées du lot : 100 s
+::group::tests/match-commentaire.cjs
+TAP version 13
+phrases 7329 {"routines.reception":1159,"routines.enAvant":854,"routines.melee":653,"essais.ouvre":38,"routines.renvoi":800,"essais.creuse":125,"routines.penaltouche":966,"routines.touche":1213,"essais.double":36,"routines.enAvantMelee":509,"buts.reduit":115,"buts.creuse":185,"essais.reduit":73,"essais.devant":54,"buts.devant":20,"autres.jaune":150,"autres.manque":143,"essais.bonus":53,"autres.essaiPenalite":9,"buts.ouvre":48,"buts.egal":12,"buts.drop":3,"essais.devantFin":2,"essais.melee":26,"essais.maul":48,"autres.rouge":10,"essais.egal":12,"essais.course":3,"essais.triple":4,"essais.egalFin":1,"buts.egalFin":2,"buts.devantFin":3}
+fins serrées 29/96, enjeux 484, minutes ralenties par match serré 9.2
+CVX-VMX (camp 0) 71′ 10,13 « VMX n’a que 3 points d’avance, un essai renverse tout »
+CVX-VMX (camp 0) 73′ 13,13 « Un drop, une pénalité : tout peut se jouer au pied »
+CVX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 71′ 20,13 « Un essai transformé, et tout serait à refaire »
+PCX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 80′ 20,13 « Plus de chrono, il reste à finir proprement »
+VMX-NCX (camp 1) 74′ 17,24 « 7 points d’avance : une pénalité nous mettrait à plus d’un essai transformé »
+VMX-NCX (camp 1) 78′ 17,24 « Nous tenons 7 points, VMX peut encore égaliser »
+VMX-NCX (camp 1) 81′ 17,24 « Temps écoulé, 7 points d’avance : encore une action à tenir »
+LOX-VMX (camp 0) 70′ 20,20 « Une pénalité suffirait à faire la différence »
+LOX-VMX (camp 0) 78′ 20,20 « À égalité, la moindre faute peut coûter le match »
+LOX-VMX (camp 0) 80′ 20,20 « Dernier ballon, et personne devant »
+MGX-VMX (camp 0) 70′ 16,9 « VMX est à un essai transformé de l’égalité »
+LCX-VMX (camp 0) 70′ 23,24 « 1 point de retard, un coup de pied peut tout renverser »
+VMX-MGX (camp 1) 70′ 24,17 « Un essai transformé pour égaliser »
+CTR-VMX (camp 0) 70′ 15,19 « 4 points de retard : une pénalité ne suffira pas »
+CTR-VMX (camp 0) 77′ 15,19 « VMX mène de 4 points, un essai renverse tout »
+PDX-NCX (camp 1) 71′ 30,27 « PDX n’a que 3 points d’avance, un essai renverse tout »
+PDX-NCX (camp 1) 77′ 30,27 « Menés de 3 points : un tir réussi et c’est l’égalité »
+PDX-NCX (camp 1) 80′ 30,27 « Temps écoulé, 3 points de retard : dernière chance »
+BER-TCX (camp 0) 70′ 28,22 « TCX doit marquer et transformer pour passer devant »
+BER-TCX (camp 0) 77′ 28,22 « Une pénalité de plus, et TCX devrait marquer deux fois »
+BER-TCX (camp 0) 80′ 28,22 « La sirène a sonné : un ballon mort et nous gagnons »
+LOX-BER (camp 1) 72′ 30,27 « 3 points à refaire : au pied pour égaliser, à la main pour mener »
+LOX-BER (camp 1) 78′ 37,34 « Une pénalité pour égaliser, un essai pour passer devant »
+LOX-BER (camp 1) 80′ 37,34 « Temps écoulé, 3 points de retard : dernière chance »
+CVX-BNR (camp 1) 74′ 19,17 « Il nous manque 2 points : un tir réussi et nous menons »
+CVX-BNR (camp 1) 77′ 24,17 « CVX a tout juste un essai transformé d’avance »
+PCX-TCX (camp 0) 70′ 25,29 « Trois points ne suffisent plus, il faut viser la ligne »
+PCX-TCX (camp 0) 73′ 30,29 « Une pénalité nous ferait passer derrière »
+# Subtest: Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+not ok 1 - Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+  ---
+  duration_ms: 18304.229735
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-commentaire.cjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    28 phrases fausses
+    + actual - expected
+    
+    + [
+    +   'LOX-VMX 39′ 35,0→35,3 « Joueur lnr:1426 ramène VMX à 32 points » : pas devant',
+    +   'VMX-TRR 30′ 8,10→8,17 « TRR mène maintenant de 9 points, essai de Joueur lnr:12567 » : texte mal rempli',
+    +   'VMX-CTR 64′ 15,21→15,28 « VMX cède encore, Joueur lnr:603 aplatit » : texte mal rempli',
+    +   'VMX-BER 54′ 3,16→6,16 « Joueur lnr:1426 ramène VMX à 10 points » : pas devant',
+    +   'BNR-VMX 15′ 10,0→10,3 « Joueur lnr:1426 ramène VMX à 7 points » : pas devant',
+    +   'BNR-VMX 23′ 10,3→17,3 « BNR mène maintenant de 14 points, essai de Joueur lnr:299 » : texte mal rempli',
+    +   'VMX-NCX 47′ 14,17→14,24 « NCX mène maintenant de 10 points, essai de Joueur lnr:916 » : texte mal rempli',
+    +   'PDX-VMX 16′ 7,0→14,0 « VMX cède encore, Joueur lnr:1780 aplatit » : texte mal rempli'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'LOX-VMX 39′ 35,0→35,3 « Joueur lnr:1426 ramène VMX à 32 points » : pas devant'
+    1: 'VMX-TRR 30′ 8,10→8,17 « TRR mène maintenant de 9 points, essai de Joueur lnr:12567 » : texte mal rempli'
+    2: 'VMX-CTR 64′ 15,21→15,28 « VMX cède encore, Joueur lnr:603 aplatit » : texte mal rempli'
+    3: 'VMX-BER 54′ 3,16→6,16 « Joueur lnr:1426 ramène VMX à 10 points » : pas devant'
+    4: 'BNR-VMX 15′ 10,0→10,3 « Joueur lnr:1426 ramène VMX à 7 points » : pas devant'
+    5: 'BNR-VMX 23′ 10,3→17,3 « BNR mène maintenant de 14 points, essai de Joueur lnr:299 » : texte mal rempli'
+    6: 'VMX-NCX 47′ 14,17→14,24 « NCX mène maintenant de 10 points, essai de Joueur lnr:916 » : texte mal rempli'
+    7: 'PDX-VMX 16′ 7,0→14,0 « VMX cède encore, Joueur lnr:1780 aplatit » : texte mal rempli'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-commentaire.cjs:51:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+ok 2 - Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+  ---
+  duration_ms: 135.817481
+  type: 'test'
+  ...
+# Subtest: Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+ok 3 - Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+  ---
+  duration_ms: 25.201581
+  type: 'test'
+  ...
+# Subtest: Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+ok 4 - Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+  ---
+  duration_ms: 77.873128
+  type: 'test'
+  ...
+# Subtest: Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+ok 5 - Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+  ---
+  duration_ms: 14.399457
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18568.861847
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-commentaire.cjs user_s=45.08 system_s=1.66 wall_s=18.61 cpu_pct=251% max_rss_kb=1076584
+::error file=tests/match-commentaire.cjs::Godot : ECHEC (1), durée 19 s, limite 900s
+::endgroup::
+::group::tests/match-direct.cjs
+TAP version 13
+# Subtest: Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+ok 1 - Sans l’option du pont, rien ne change : pas de projection, pas de pas « minute »
+  ---
+  duration_ms: 42976.386162
+  type: 'test'
+  ...
+# Subtest: Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+ok 2 - Avec la variable, le moteur projette chaque temps fort au moment où il est décidé
+  ---
+  duration_ms: 99778.569661
+  type: 'test'
+  ...
+# Subtest: Le pas « minute » et la sélection ne changent ni le match ni le tirage
+ok 3 - Le pas « minute » et la sélection ne changent ni le match ni le tirage
+  ---
+  duration_ms: 69465.655281
+  type: 'test'
+  ...
+# Subtest: Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+ok 4 - Sans aucune variable, le moteur du jeu projette les temps forts ; CD_MATCH_TEMPS_FORTS=0 rend le direct d’origine
+  ---
+  duration_ms: 101253.146393
+  type: 'test'
+  ...
+# Subtest: Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+ok 5 - Entracte 2D : déroulé des faits, domination, chiffres du rugby et notes, lus dans le journal
+  ---
+  duration_ms: 101518.179859
+  type: 'test'
+  ...
+# Subtest: Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+ok 6 - Note de départ : 6,5 au coup d’entrée (titulaire comme remplaçant), puis ce que le journal attribue
+  ---
+  duration_ms: 0.774274
+  type: 'test'
+  ...
+# Subtest: Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+ok 7 - Plaquages de l’entracte : le plaqueur nommé par le moteur (fait `tackler`), repli sur la place défensive
+  ---
+  duration_ms: 0.425018
+  type: 'test'
+  ...
+# Subtest: Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+ok 8 - Match en 2D (« commentaire seul ») : la minute montrée est celle du moteur à chaque minute
+  ---
+  duration_ms: 101899.258351
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 516903.924878
+CD_CPU_PROFILE suite=tests/match-direct.cjs user_s=597.65 system_s=55.03 wall_s=517.35 cpu_pct=126% max_rss_kb=3483992
+PASS tests/match-direct.cjs (517 s)
+::endgroup::
+::group::tests/match-lois-completes.cjs
+TAP version 13
+lois complètes, par match : {"cf":3.15,"passes":2.77,"essaisPen":0.1,"drops":0.2,"melees":12.17,"jaunes":1.61} essais de pénalité 29 drops 58
+direct 3D, faits des lois écrits après un plan : 208 / 208 {"injouable":81,"coup-franc":116,"essai-penalite":1,"drop-tente":5,"drop-rate":3,"drop-reussi":2}
+# Subtest: Fréquences par match : coups francs, passes en avant, essais de pénalité, drops, mêlées, jaunes
+ok 1 - Fréquences par match : coups francs, passes en avant, essais de pénalité, drops, mêlées, jaunes
+  ---
+  duration_ms: 50809.965143
+  type: 'test'
+  ...
+# Subtest: Coup franc : jeu à la main ou coup de pied, ni tir au but ni mêlée ; touche directe = lancer adverse
+ok 2 - Coup franc : jeu à la main ou coup de pied, ni tir au but ni mêlée ; touche directe = lancer adverse
+  ---
+  duration_ms: 6.959349
+  type: 'test'
+  ...
+# Subtest: Essai de pénalité : 7 points sans transformation, carton jaune du fautif
+ok 3 - Essai de pénalité : 7 points sans transformation, carton jaune du fautif
+  ---
+  duration_ms: 7.057913
+  type: 'test'
+  ...
+# Subtest: Passe en avant : mêlée adverse, ou avantage à l’adversaire
+ok 4 - Passe en avant : mêlée adverse, ou avantage à l’adversaire
+  ---
+  duration_ms: 5.62889
+  type: 'test'
+  ...
+# Subtest: Drop : 3 points, surtout en fin de match
+ok 5 - Drop : 3 points, surtout en fin de match
+  ---
+  duration_ms: 10.862634
+  type: 'test'
+  ...
+# Subtest: Faits des lois : scene.loi sur chaque coup franc, essai de pénalité, drop et ballon injouable
+ok 6 - Faits des lois : scene.loi sur chaque coup franc, essai de pénalité, drop et ballon injouable
+  ---
+  duration_ms: 34.380603
+  type: 'test'
+  ...
+# Subtest: Rien après le coup de sifflet final
+ok 7 - Rien après le coup de sifflet final
+  ---
+  duration_ms: 3.202218
+  type: 'test'
+  ...
+# Subtest: Fil du score : la somme des marques = le score final, essais de pénalité et drops compris
+ok 8 - Fil du score : la somme des marques = le score final, essais de pénalité et drops compris
+  ---
+  duration_ms: 1098.099002
+  type: 'test'
+  ...
+# Subtest: Direct 3D : chaque fait des lois est écrit après un plan d'un temps fort (match complet)
+ok 9 - Direct 3D : chaque fait des lois est écrit après un plan d'un temps fort (match complet)
+  ---
+  duration_ms: 9526.410534
+  type: 'test'
+  ...
+# Subtest: Tirs de pénalité affichés : buts − drops sur tirs − drops tentés
+ok 10 - Tirs de pénalité affichés : buts − drops sur tirs − drops tentés
+  ---
+  duration_ms: 7.730822
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61558.305187
+CD_CPU_PROFILE suite=tests/match-lois-completes.cjs user_s=178.65 system_s=5.67 wall_s=61.61 cpu_pct=299% max_rss_kb=1080296
+PASS tests/match-lois-completes.cjs (62 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+not ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 15714.61879
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-entracte-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    DERNIER_FAIT Dernier fait 1280x720 0 texte (677.0, 16.0) 1 lignes, police 12, terrain [P: (270.0, 203.0), S: (388.0, 310.0)]
+    DERNIER_FAIT Dernier fait 1280x720 1 texte (677.0, 35.0) 2 lignes, police 12, terrain [P: (270.0, 203.0), S: (388.0, 310.0)]
+    DERNIER_FAIT Dernier fait 1280x720 2 texte (677.0, 16.0) 1 lignes, police 12, terrain [P: (270.0, 203.0), S: (388.0, 310.0)]
+    DERNIER_FAIT Dernier fait 1920x1080 0 texte (988.0, 23.0) 1 lignes, police 17, terrain [P: (420.0, 305.0), S: (672.0, 479.0)]
+    DERNIER_FAIT Dernier fait 1920x1080 1 texte (988.0, 39.0) 2 lignes, police 13, terrain [P: (420.0, 305.0), S: (672.0, 479.0)]
+    DERNIER_FAIT Dernier fait 1920x1080 2 texte (988.0, 23.0) 1 lignes, police 17, terrain [P: (420.0, 305.0), S: (672.0, 479.0)]
+    DERNIER_FAIT Dernier fait 2560x1440 0 texte (1326.0, 31.0) 1 lignes, police 23, terrain [P: (559.0, 406.0), S: (898.0, 643.0)]
+    DERNIER_FAIT Dernier fait 2560x1440 1 texte (1326.0, 49.0) 2 lignes, police 17, terrain [P: (559.0, 406.0), S: (898.0, 643.0)]
+    DERNIER_FAIT Dernier fait 2560x1440 2 texte (1326.0, 31.0) 1 lignes, police 23, terrain [P: (559.0, 406.0), S: (898.0, 643.0)]
+    MATCH_ENTRACTE_DA_CHECKS 342 failures=12
+    FAIL: Fin serrée 1280x720 : horloge « lente » un cran plus lente (3.00 s)
+    FAIL: Fin serrée 1280x720 : horloge « normale » un cran plus lente (1.50 s)
+    FAIL: Fin serrée 1280x720 : horloge « rapide » un cran plus lente (0.60 s)
+    FAIL: Fin serrée 1280x720 : horloge « eclair » un cran plus lente (0.25 s)
+    FAIL: Fin serrée 1920x1080 : horloge « lente » un cran plus lente (3.00 s)
+    FAIL: Fin serrée 1920x1080 : horloge « normale » un cran plus lente (1.50 s)
+    FAIL: Fin serrée 1920x1080 : horloge « rapide » un cran plus lente (0.60 s)
+    FAIL: Fin serrée 1920x1080 : horloge « eclair » un cran plus lente (0.25 s)
+    FAIL: Fin serrée 2560x1440 : horloge « lente » un cran plus lente (3.00 s)
+    FAIL: Fin serrée 2560x1440 : horloge « normale » un cran plus lente (1.50 s)
+    FAIL: Fin serrée 2560x1440 : horloge « rapide » un cran plus lente (0.60 s)
+    FAIL: Fin serrée 2560x1440 : horloge « eclair » un cran plus lente (0.25 s)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-entracte-da.cjs:18:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15720.815866
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=12.03 system_s=0.37 wall_s=15.75 cpu_pct=78% max_rss_kb=637108
+::error file=tests/godot-match-entracte-da.cjs::Godot : ECHEC (1), durée 16 s, limite 900s
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=40
+MATCH_SYNCHRO 1050 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=76
+MATCH_SYNCHRO 2777 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=32
+MATCH_SYNCHRO 1051 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=329.75 system_s=25.69 wall_s=147.02 cpu_pct=241% max_rss_kb=1890272
+PASS tests/godot-match-annonces-synchro.cjs (147 s)
+::endgroup::
+::group::tests/godot-match-texte-image.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_TEXTE_IMAGE 71 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-texte-image.cjs user_s=7.91 system_s=0.35 wall_s=8.30 cpu_pct=99% max_rss_kb=639292
+PASS tests/godot-match-texte-image.cjs (8 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=138.22 system_s=11.64 wall_s=130.44 cpu_pct=114% max_rss_kb=3090872
+PASS tests/godot-match-arrets-ecran.cjs (131 s)
+::endgroup::
+::group::tests/godot-horloge-2d.cjs
+Horloge 2D Godot · 12 contrôles réussis
+TAP version 13
+# Subtest: Match 2D : les secondes suivent le terrain en retard, sans s’arrêter sur « :59 »
+ok 1 - Match 2D : les secondes suivent le terrain en retard, sans s’arrêter sur « :59 »
+  ---
+  duration_ms: 8363.703763
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8369.601395
+CD_CPU_PROFILE suite=tests/godot-horloge-2d.cjs user_s=8.02 system_s=0.30 wall_s=8.39 cpu_pct=99% max_rss_kb=634628
+PASS tests/godot-horloge-2d.cjs (8 s)
+::endgroup::

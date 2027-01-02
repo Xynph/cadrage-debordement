@@ -1,0 +1,3 @@
+== finale jouée (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: finish_round : Simulation rapide arrêtée : finish_round a échoué après avoir modifié la carrière (aucune copie d’annulation) — erreur d’origine : Profil de base commune incompatible : potential.

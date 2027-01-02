@@ -1,0 +1,270 @@
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.7 min, préparations comprises), 10 en PR ; 466 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=19.40 system_s=0.95 wall_s=19.67 cpu_pct=103% max_rss_kb=140940
+PASS tests/ci-godot-nuit.cjs (20 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 60/59/59/60/60/59/60/63 -> 40/40/40/43/44/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 89/87/88/95/89/87/89/95 min -> 23×3 40/40/40/43/44/39/40/42 min (estimation, pas une mesure) ; 1769 suites, 466 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=51.14 system_s=2.07 wall_s=52.23 cpu_pct=101% max_rss_kb=153828
+PASS tests/ci-shard-replay.cjs (52 s)
+::endgroup::
+::group::tests/prepa-depart.cjs
+PASS préparation collective de départ : défense sous la marque prepaDepart, aucune sans elle
+CD_CPU_PROFILE suite=tests/prepa-depart.cjs user_s=23.61 system_s=0.69 wall_s=17.77 cpu_pct=136% max_rss_kb=1079640
+PASS tests/prepa-depart.cjs (18 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 87 marques, 1841 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.67 system_s=0.07 wall_s=0.64 cpu_pct=114% max_rss_kb=161976
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/match-pourquoi.cjs
+TAP version 13
+# Subtest: Défaite : discipline, conquête et condition classées, une action par levier
+ok 1 - Défaite : discipline, conquête et condition classées, une action par levier
+  ---
+  duration_ms: 1.542968
+  type: 'test'
+  ...
+# Subtest: Victoire : ce qui a porté d’abord, un levier une seule fois
+ok 2 - Victoire : ce qui a porté d’abord, un levier une seule fois
+  ---
+  duration_ms: 0.295553
+  type: 'test'
+  ...
+# Subtest: Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+ok 3 - Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+  ---
+  duration_ms: 0.21992
+  type: 'test'
+  ...
+# Subtest: Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+ok 4 - Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+  ---
+  duration_ms: 1.021348
+  type: 'test'
+  ...
+# Subtest: Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+ok 5 - Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+  ---
+  duration_ms: 0.511629
+  type: 'test'
+  ...
+# Subtest: Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+ok 6 - Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+  ---
+  duration_ms: 0.177651
+  type: 'test'
+  ...
+# Subtest: Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+ok 7 - Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+  ---
+  duration_ms: 0.233659
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.775664
+CD_CPU_PROFILE suite=tests/match-pourquoi.cjs user_s=0.03 system_s=0.00 wall_s=0.03 cpu_pct=102% max_rss_kb=51012
+PASS tests/match-pourquoi.cjs (0 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 6674.071697
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6679.468233
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=6.33 system_s=0.27 wall_s=6.70 cpu_pct=98% max_rss_kb=587936
+PASS tests/godot-match-pourquoi.cjs (7 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 9280.629074
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9286.077602
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=7.89 system_s=0.26 wall_s=9.31 cpu_pct=87% max_rss_kb=576808
+PASS tests/godot-apres-match.cjs (9 s)
+::endgroup::
+::group::tests/native-match-talks.cjs
+Native match talks VM: contextual phases, six choices, audience authority, once-only effects, saved decisions, halftime, post validation, delegation and hostile state PASS.
+Native match talks worker: live lifecycle, batch boundaries, save/restart, strict import, disk rollback, delegation and legacy live compatibility PASS.
+CD_CPU_PROFILE suite=tests/native-match-talks.cjs user_s=314.97 system_s=30.19 wall_s=282.09 cpu_pct=122% max_rss_kb=3849372
+PASS tests/native-match-talks.cjs (283 s)
+::endgroup::
+::group::tests/match-talks-pronostic-qualites.cjs
+Causerie d'avant-match : pronostic figé avec les qualités détaillées déjà posées PASS.
+CD_CPU_PROFILE suite=tests/match-talks-pronostic-qualites.cjs user_s=0.02 system_s=0.00 wall_s=0.03 cpu_pct=103% max_rss_kb=47808
+PASS tests/match-talks-pronostic-qualites.cjs (0 s)
+::endgroup::
+::group::tests/match-talks-pronostic-fin-commande.cjs
+Causerie d'avant-match : contexte en attente réglé en fin de commande (mécanisme isolé) PASS.
+Causerie d'avant-match : qualités des joueurs de complément insensibles au pilotage du match PASS.
+Causerie d'avant-match : remplacement avant la causerie accepté, pronostic à jour PASS.
+CD_CPU_PROFILE suite=tests/match-talks-pronostic-fin-commande.cjs user_s=57.08 system_s=2.95 wall_s=45.63 cpu_pct=131% max_rss_kb=2915424
+PASS tests/match-talks-pronostic-fin-commande.cjs (45 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 32 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=50.15 system_s=3.08 wall_s=48.83 cpu_pct=109% max_rss_kb=1716008
+PASS tests/godot-gabi-vestiaire.cjs (49 s)
+::endgroup::
+::group::tests/match-notes.cjs
+TAP version 13
+# Subtest: Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+ok 1 - Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+  ---
+  duration_ms: 3.230125
+  type: 'test'
+  ...
+# Subtest: Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+ok 2 - Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+  ---
+  duration_ms: 2.862912
+  type: 'test'
+  ...
+# Subtest: Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+ok 3 - Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+  ---
+  duration_ms: 1.289458
+  type: 'test'
+  ...
+# Subtest: Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+ok 4 - Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+  ---
+  duration_ms: 2.201656
+  type: 'test'
+  ...
+# Subtest: Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+ok 5 - Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+  ---
+  duration_ms: 0.996884
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+ok 6 - Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+  ---
+  duration_ms: 2.224588
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+ok 7 - Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+  ---
+  duration_ms: 1.377969
+  type: 'test'
+  ...
+# Subtest: Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+ok 8 - Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+  ---
+  duration_ms: 7.909179
+  type: 'test'
+  ...
+# Subtest: Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+ok 9 - Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+  ---
+  duration_ms: 99.621193
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+ok 10 - Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+  ---
+  duration_ms: 152019.476627
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+not ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  ---
+  duration_ms: 0.88602
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-notes.cjs:388:1'
+  failureType: 'testCodeFailure'
+  error: '{"rang":1,"levier":"rapport","levierLabel":"Rapport de force","sens":"neutre","texte":"Deux équipes de même niveau au coup d’envoi.","action":"","route":"","poids":0}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/match-notes.cjs:402:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+ok 12 - Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+  ---
+  duration_ms: 1.106106
+  type: 'test'
+  ...
+# Subtest: Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+ok 13 - Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+  ---
+  duration_ms: 5102.480603
+  type: 'test'
+  ...
+# Subtest: Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+ok 14 - Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+  ---
+  duration_ms: 33718.267535
+  type: 'test'
+  ...
+# Subtest: Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+ok 15 - Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+  ---
+  duration_ms: 85819.044323
+  type: 'test'
+  ...
+# Subtest: Équipe-type : déterministe (même graine, même équipe)
+ok 16 - Équipe-type : déterministe (même graine, même équipe)
+  ---
+  duration_ms: 80891.251112
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 15
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 357686.225617
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/match-notes.cjs user_s=424.38 system_s=21.50 wall_s=358.14 cpu_pct=124% max_rss_kb=3709248
+::error file=tests/match-notes.cjs::Godot : ECHEC (1), durée 358 s, limite 900s
+::endgroup::

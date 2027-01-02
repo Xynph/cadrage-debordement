@@ -1,0 +1,413 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=51
+CD_PREPARATION groupe=dossier-adverse wall_s=77
+Carrières partagées du lot : 77 s
+::group::tests/godot-accueil-da.cjs
+TAP version 13
+# Subtest: Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+ok 1 - Accueil DA : première fois, reprise, sous-pages sans fenêtre, un seul or
+  ---
+  duration_ms: 37828.566547
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37832.733181
+CD_CPU_PROFILE suite=tests/godot-accueil-da.cjs user_s=38.34 system_s=2.32 wall_s=37.86 cpu_pct=107% max_rss_kb=1725980
+PASS tests/godot-accueil-da.cjs (38 s)
+::endgroup::
+::group::tests/godot-career-slots.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+career-slots godot : 95 contrôles, 0 échecs
+TAP version 13
+# Subtest: Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+ok 1 - Mes carrières : deux carrières Monde, bascule et suppression confirmée dans la vraie application
+  ---
+  duration_ms: 64886.098464
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64890.769104
+CD_CPU_PROFILE suite=tests/godot-career-slots.cjs user_s=62.54 system_s=6.02 wall_s=64.91 cpu_pct=105% max_rss_kb=2054200
+PASS tests/godot-career-slots.cjs (65 s)
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 52 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=39.68 system_s=3.18 wall_s=39.90 cpu_pct=107% max_rss_kb=1809424
+PASS tests/godot-premiere-heure.cjs (39 s)
+::endgroup::
+::group::tests/godot-guide-integration.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_COMMAND 9932 godot-guide-integration new_career
+SDK_MEETING 20521 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 21187 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 21663 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 21935 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 22586 godot-guide-integration new_career
+SDK_MEETING 34893 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 35530 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 35903 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 36280 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 36905 godot-guide-integration new_career
+SDK_MEETING 49090 Préparation explicite du rendez-vous : press_conference
+SDK_MEETING 49654 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_MEETING 50197 Préparation explicite du rendez-vous : club_meeting_ack
+SDK_MEETING 50540 Préparation explicite du rendez-vous : club_meeting_continue
+SDK_COMMAND 50950 godot-guide-integration export
+SDK_COMMAND 60683 godot-guide-integration snapshot
+SDK_COMMAND 63025 godot-guide-integration snapshot
+SDK_COMMAND 65249 godot-guide-integration snapshot
+SDK_COMMAND 73067 godot-guide-integration snapshot
+SDK_COMMAND 74893 godot-guide-integration snapshot
+SDK_COMMAND 77121 godot-guide-integration snapshot
+SDK_COMMAND 83952 godot-guide-integration snapshot
+SDK_COMMAND 85843 godot-guide-integration snapshot
+SDK_COMMAND 87898 godot-guide-integration snapshot
+SDK_COMMAND 95796 godot-guide-integration export
+RACCORD COACH : 491 contrôles ; 0 échec(s)
+Preuves raccord : /tmp/tmp.m8Ip2my5Zc/suite.0cxrWa/cd-guide-integrated-KLlNxA
+TAP version 13
+# Subtest: Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+ok 1 - Coach intégré : espace réservé, toutes routes et commandes accessibles sans mutation
+  ---
+  duration_ms: 99988.187778
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99993.181909
+CD_CPU_PROFILE suite=tests/godot-guide-integration.cjs user_s=93.58 system_s=7.07 wall_s=100.01 cpu_pct=100% max_rss_kb=1911816
+PASS tests/godot-guide-integration.cjs (101 s)
+::endgroup::
+::group::tests/godot-gabi-clic-menu.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_CLIC survol : /root/CadrageDebordement/@Control@397/EntryWorkspace/CarnetHome/ImmersiveWelcome/@HBoxContainer@401/@VBoxContainer@408/EntryCareerCard/@VBoxContainer@409/EntryNewCareer
+GABI CLIC MENU : 5 contrôles ; 0 échec(s)
+
+CD_CPU_PROFILE suite=tests/godot-gabi-clic-menu.cjs user_s=9.82 system_s=0.91 wall_s=10.43 cpu_pct=102% max_rss_kb=655016
+PASS tests/godot-gabi-clic-menu.cjs (10 s)
+::endgroup::
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 32 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=43.50 system_s=3.72 wall_s=45.67 cpu_pct=103% max_rss_kb=1729048
+PASS tests/godot-gabi-vestiaire.cjs (46 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.m8Ip2my5Zc/suite.z5tAV2/oval-immersive08-4sDX28
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=178.81 system_s=13.87 wall_s=179.12 cpu_pct=107% max_rss_kb=1998064
+PASS tests/godot-immersive08.cjs (179 s)
+::endgroup::
+::group::tests/godot-amicaux-calendrier.cjs
+AMICAUX À L'ÉCRAN : 131 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+ok 1 - Amicaux au calendrier, au Bureau et dans Traitement (carrière Monde)
+  ---
+  duration_ms: 40999.601283
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41004.249744
+CD_CPU_PROFILE suite=tests/godot-amicaux-calendrier.cjs user_s=45.59 system_s=4.25 wall_s=41.03 cpu_pct=121% max_rss_kb=1831444
+PASS tests/godot-amicaux-calendrier.cjs (41 s)
+::endgroup::
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 4321 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 99786.665671
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99791.256803
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=113.86 system_s=9.85 wall_s=99.81 cpu_pct=123% max_rss_kb=1881440
+PASS tests/godot-amicaux-direct.cjs (100 s)
+::endgroup::
+::group::tests/godot-qui-mene-barre.cjs
+Contrôles : 714
+TAP version 13
+# Subtest: « Qui mène le match ? » : choix gardé à la préparation, suivi par le coup d’envoi
+ok 1 - « Qui mène le match ? » : choix gardé à la préparation, suivi par le coup d’envoi
+  ---
+  duration_ms: 70701.925635
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70705.851095
+CD_CPU_PROFILE suite=tests/godot-qui-mene-barre.cjs user_s=76.03 system_s=4.93 wall_s=70.73 cpu_pct=114% max_rss_kb=2157504
+PASS tests/godot-qui-mene-barre.cjs (70 s)
+::endgroup::
+::group::tests/godot-responsabilites.cjs
+Contrôles : 858
+TAP version 13
+# Subtest: Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+ok 1 - Responsabilités du staff : lignes, filtre, reprise et lien depuis la préparation
+  ---
+  duration_ms: 90138.26241
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90142.858186
+CD_CPU_PROFILE suite=tests/godot-responsabilites.cjs user_s=103.44 system_s=5.20 wall_s=90.16 cpu_pct=120% max_rss_kb=1878776
+PASS tests/godot-responsabilites.cjs (91 s)
+::endgroup::
+::group::tests/godot-creation-tenue.cjs
+TAP version 13
+# Subtest: Création, première carrière à 1280×720 : panneau et options sans défilement
+ok 1 - Création, première carrière à 1280×720 : panneau et options sans défilement
+  ---
+  duration_ms: 48143.815599
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48147.826173
+CD_CPU_PROFILE suite=tests/godot-creation-tenue.cjs user_s=53.18 system_s=1.97 wall_s=48.17 cpu_pct=114% max_rss_kb=739924
+PASS tests/godot-creation-tenue.cjs (48 s)
+::endgroup::
+::group::tests/godot-planificateur-juillet.cjs
+PLANIFICATEUR JUILLET : 1487 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+ok 1 - Planificateur › Après le 1er juillet : qui reste, part, arrive, trous par poste, Prolonger (carrière Monde)
+  ---
+  duration_ms: 46499.481358
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46503.706801
+CD_CPU_PROFILE suite=tests/godot-planificateur-juillet.cjs user_s=50.54 system_s=4.23 wall_s=46.97 cpu_pct=116% max_rss_kb=2363400
+PASS tests/godot-planificateur-juillet.cjs (47 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 112478.914126
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112483.136948
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=95.74 system_s=2.80 wall_s=112.51 cpu_pct=87% max_rss_kb=1229872
+PASS tests/godot-plancher-tous-ecrans-720.cjs (112 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 152.3193), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 168.4271), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.98126), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 190.643), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 210.7493), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 54.16404), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 228.9326), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 253.0388), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 65.30257), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.m8Ip2my5Zc/suite.uo8GPb/cd-preparation-tabs-RFtNmO
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=62.30 system_s=6.47 wall_s=63.76 cpu_pct=107% max_rss_kb=2038848
+PASS tests/godot-preparation-tabs.cjs (64 s)
+::endgroup::
+::group::tests/godot-renvoi-parcours.cjs
+RENVOI_PARCOURS 129 controles, 0 echec(s)
+TAP version 13
+# Subtest: Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+ok 1 - Manager renvoyé : avertissement, ultimatum, renvoi, vie sans club, nouveau poste (vrai jeu, trois tailles)
+  ---
+  duration_ms: 159650.392084
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159659.600206
+CD_CPU_PROFILE suite=tests/godot-renvoi-parcours.cjs user_s=166.18 system_s=16.26 wall_s=160.18 cpu_pct=113% max_rss_kb=3067048
+PASS tests/godot-renvoi-parcours.cjs (160 s)
+::endgroup::
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=67.96 system_s=42.30 wall_s=90.79 cpu_pct=121% max_rss_kb=1943992
+PASS tests/career-slots.cjs (91 s)
+::endgroup::
+::group::tests/career-slots-apercu.cjs
+Aperçu des carrières rangées : borné, recopié, absent des anciennes ; carrière intacte.
+CD_CPU_PROFILE suite=tests/career-slots-apercu.cjs user_s=0.02 system_s=0.01 wall_s=0.05 cpu_pct=84% max_rss_kb=59404
+PASS tests/career-slots-apercu.cjs (0 s)
+::endgroup::
+::group::tests/career-slots-messages.cjs
+TAP version 13
+# Subtest: les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+ok 1 - les deux refus de changement de carrière Monde ont le texte du directeur : un seul deux-points, sans « Carrières : »
+  ---
+  duration_ms: 18019.860474
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18024.305038
+CD_CPU_PROFILE suite=tests/career-slots-messages.cjs user_s=20.60 system_s=2.08 wall_s=18.44 cpu_pct=123% max_rss_kb=2571164
+PASS tests/career-slots-messages.cjs (19 s)
+::endgroup::

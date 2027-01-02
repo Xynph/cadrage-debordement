@@ -1,0 +1,6 @@
+tests/godot-recap-saison.cjs
+tests/godot-contrats-coup-oeil.cjs
+tests/godot-formation-da.cjs
+tests/godot-club-da.cjs
+tests/godot-coherence-recette.cjs
+tests/godot-plancher-tous-ecrans-720.cjs

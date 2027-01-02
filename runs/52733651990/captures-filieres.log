@@ -1,0 +1,18 @@
+Filières (Godot) : {"controles":252,"failures":[],"mesures":{"1280x720":{"cible":24.4,"regions":6,"texte":12.7},"1920x1080":{"cible":24.3,"regions":6,"texte":12.7},"2560x1440":{"cible":32.1,"regions":6,"texte":15.6}}}
+Captures : /home/runner/work/_temp/resultats/captures/filieres
+TAP version 13
+# Subtest: Centre › Filières : carte du monde et panneau de la région
+ok 1 - Centre › Filières : carte du monde et panneau de la région
+  ---
+  duration_ms: 280398.847623
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280405.907545

@@ -1,0 +1,270 @@
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 99 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Recherches
+ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 63819.749774
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63825.092205
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=75.02 system_s=4.74 wall_s=63.85 cpu_pct=124% max_rss_kb=1855112
+PASS tests/godot-recrutement-recherches.cjs (63 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 358 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 194465.460552
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194470.547483
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=215.38 system_s=11.39 wall_s=194.89 cpu_pct=116% max_rss_kb=2719016
+PASS tests/godot-transferts-ecrans.cjs (195 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 115545.452833
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115549.925397
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=103.31 system_s=2.26 wall_s=115.57 cpu_pct=91% max_rss_kb=1422260
+PASS tests/godot-plancher-tous-ecrans-720.cjs (116 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 120654.295261
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120659.675397
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=107.16 system_s=2.24 wall_s=120.68 cpu_pct=90% max_rss_kb=1422672
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (121 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 122897.284029
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122902.871893
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=110.79 system_s=2.33 wall_s=122.92 cpu_pct=92% max_rss_kb=1421700
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (123 s)
+::endgroup::
+::group::tests/godot-recrutement-ancien.cjs
+RECRUTEMENT_ANCIEN 34 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : ancien écran avec onglets
+ok 1 - Recrutement : ancien écran avec onglets
+  ---
+  duration_ms: 29331.409272
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29336.685625
+CD_CPU_PROFILE suite=tests/godot-recrutement-ancien.cjs user_s=31.23 system_s=1.46 wall_s=29.36 cpu_pct=111% max_rss_kb=1479628
+PASS tests/godot-recrutement-ancien.cjs (29 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 87.305 ms
+RECRUTEMENT_BASE 103 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 48162.41077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48167.645291
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=50.58 system_s=2.63 wall_s=48.19 cpu_pct=110% max_rss_kb=1769716
+PASS tests/godot-recrutement-base.cjs (48 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+TAP version 13
+RAPPORT_RECRUTEUR {"checks":269,"failures":[]}
+# Subtest: Rapport du recruteur
+    # Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+    ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+      ---
+      duration_ms: 48739.734955
+      type: 'test'
+      ...
+RAPPORT_RECRUTEUR {"checks":174,"failures":[]}
+    # Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+    ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+      ---
+      duration_ms: 174235.520776
+      type: 'test'
+      ...
+    1..2
+ok 1 - Rapport du recruteur
+  ---
+  duration_ms: 174239.641953
+  type: 'suite'
+  ...
+1..1
+# tests 2
+# suites 1
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174243.183832
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=276.71 system_s=13.84 wall_s=174.26 cpu_pct=166% max_rss_kb=2047052
+PASS tests/godot-rapport-recruteur.cjs (174 s)
+::endgroup::
+::group::tests/godot-reactivite-tous-ecrans.cjs
+| Écran | 1re ouverture (ms) | 2e ouverture (ms) |
+| --- | ---: | ---: |
+| Effectif | 523 | 434 |
+| Vestiaire | 377 | 248 |
+| Formation | 373 | 248 |
+| Sélections | 407 | 245 |
+| Composition | 298 | 234 |
+| Centre | 264 | 230 |
+| Suivi des jeunes | 232 | 193 |
+| Calendrier | 166 | 146 |
+| Recrutement | 998 (lecture du moteur comprise) | 143 |
+| Travail du club | 269 | 140 |
+| Bureau | 131 | 133 |
+| Stratégie | 164 | 129 |
+| Fiche joueur | 145 | 129 |
+| Rivalités | 128 | 106 |
+| Classements | 132 | 103 |
+| Plan de jeu | 193 | 102 |
+| Finances | 211 | 102 |
+| Carrière | 219 | 101 |
+| Fiche joueur du marché | 112 | 100 |
+| Match | 268 | 97 |
+| Club | 155 | 96 |
+| Staff | 111 | 96 |
+| Réglages | 600 (lecture du moteur comprise) | 90 |
+| Fiche club | 445 (lecture du moteur comprise) | 76 |
+| Réception | 129 | 64 |
+| Préparation | 78 | 62 |
+| Suivi | 59 | 55 |
+TAP version 13
+# Subtest: Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+ok 1 - Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+  ---
+  duration_ms: 55326.580382
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55331.023418
+CD_CPU_PROFILE suite=tests/godot-reactivite-tous-ecrans.cjs user_s=46.90 system_s=1.61 wall_s=55.35 cpu_pct=87% max_rss_kb=1453176
+PASS tests/godot-reactivite-tous-ecrans.cjs (56 s)
+::endgroup::
+::group::tests/godot-entre-clubs-accord.cjs
+TAP version 13
+# Subtest: Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+ok 1 - Entre clubs : « Accord » sur la ligne d’un accord conclu · 1280
+  ---
+  duration_ms: 40239.746983
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40245.226175
+CD_CPU_PROFILE suite=tests/godot-entre-clubs-accord.cjs user_s=48.99 system_s=2.04 wall_s=40.27 cpu_pct=126% max_rss_kb=1859964
+PASS tests/godot-entre-clubs-accord.cjs (40 s)
+::endgroup::

@@ -1,0 +1,17 @@
+CD_PREPARATION groupe=direct wall_s=126
+Carrières partagées du lot : 126 s
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+sonde score : minute 5.0 état 0 phase jeu index -1 pause true 0/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 62/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/138
+Score pendant l'essai : 524 images avant, 214 après ; transformation 16/6 ; entracte 233
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=69.60 system_s=4.83 wall_s=80.70 cpu_pct=92% max_rss_kb=1755520
+PASS tests/godot-match-score-essai.cjs (80 s)
+::endgroup::

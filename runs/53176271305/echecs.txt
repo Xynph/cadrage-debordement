@@ -1,0 +1,5 @@
+== suites (19) (code 1)
+not ok 1 - Liste de suivi : entrée du rail, épinglage, onglets, tri, retrait, ancienne étoile du Recrutement
+    FAIL: « Suivre » : joueur rangé dans « À vendre »
+  name: 'AssertionError'
+::error file=tests/godot-liste-suivi.cjs::Godot : ECHEC (1), durée 56 s, limite 900s

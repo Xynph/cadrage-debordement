@@ -1,0 +1,197 @@
+::group::tests/godot-reactivite-tous-ecrans.cjs
+| Écran | 1re ouverture (ms) | 2e ouverture (ms) |
+| --- | ---: | ---: |
+| Effectif | 755 | 525 |
+| Vestiaire | 442 | 292 |
+| Formation | 449 | 289 |
+| Sélections | 483 | 276 |
+| Centre | 299 | 264 |
+| Composition | 327 | 247 |
+| Suivi des jeunes | 266 | 232 |
+| Stratégie | 196 | 202 |
+| Recrutement | 1239 (lecture du moteur comprise) | 178 |
+| Fiche joueur | 157 | 170 |
+| Bureau | 166 | 169 |
+| Calendrier | 206 | 165 |
+| Travail du club | 334 | 164 |
+| Fiche joueur du marché | 117 | 131 |
+| Rivalités | 138 | 130 |
+| Plan de jeu | 201 | 128 |
+| Classements | 144 | 120 |
+| Staff | 125 | 120 |
+| Finances | 240 | 119 |
+| Carrière | 258 | 117 |
+| Match | 268 | 116 |
+| Club | 199 | 113 |
+| Réglages | 762 (lecture du moteur comprise) | 107 |
+| Fiche club | 580 (lecture du moteur comprise) | 93 |
+| Préparation | 84 | 76 |
+| Suivi | 66 | 70 |
+| Réception | 151 | 67 |
+TAP version 13
+# Subtest: Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+ok 1 - Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+  ---
+  duration_ms: 64978.023432
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64983.312971
+CD_CPU_PROFILE suite=tests/godot-reactivite-tous-ecrans.cjs user_s=57.48 system_s=2.68 wall_s=65.01 cpu_pct=92% max_rss_kb=1492368
+PASS tests/godot-reactivite-tous-ecrans.cjs (65 s)
+::endgroup::
+::group::tests/godot-reactivite-interface.cjs
+REACTIVITE mesures {"affichage_optimiste_ms":{"mediane":29.586,"valeurs":[26.7,27.636,32.851,31.131,29.585,29.586]},"decision_hors_moteur_ms":{"max":2.728,"mediane":2.518,"valeurs":[2.627,2.518,2.077,2.282,2.728,1.704]},"decision_rendu_ms":{"mediane":32.956,"valeurs":[28.656,35.514,36.557,32.956,27.539,28.547]},"fiche_club_retour_ms":54.004,"sauvegarde_rendu_ms":{"apres":[11.026,12.861,15.977,27.618,11.751,13.787,11.72,14.528,14.723,9.961],"apres_mediane":13.787,"avant":[105.836,254.406,177.982,116.319,72.035,71.489,55.991,104.363,69.943,28.791],"avant_mediane":104.363},"suivi_club_rendus":{"apres":0,"avant":6}}
+TAP version 13
+# Subtest: Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+ok 1 - Réactivité : décision affichée dès le clic, < 150 ms hors moteur, refus annulé, fiche club sans aller-retour, écran gardé si rien de lu n’a changé
+  ---
+  duration_ms: 76054.058362
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76059.84875
+CD_CPU_PROFILE suite=tests/godot-reactivite-interface.cjs user_s=86.95 system_s=6.97 wall_s=76.09 cpu_pct=123% max_rss_kb=1882104
+PASS tests/godot-reactivite-interface.cjs (76 s)
+::endgroup::
+::group::tests/godot-ouverture-ecrans.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CD_OUVERTURE {"1600x900":{"Bureau":{"max":106.1,"mediane":100.0,"min":97.6,"noeuds":717,"ouvertures":[97.69,100.011,106.135,102.107,98.807,102.508,97.599],"premiere":98.1},"Club":{"max":72.0,"mediane":66.0,"min":64.0,"noeuds":259,"ouvertures":[66.416,64.086,72.004,68.333,64.342,64.039,66.025],"premiere":65.0},"Effectif":{"max":316.0,"mediane":239.2,"min":226.4,"noeuds":1825,"ouvertures":[271.092,226.365,239.177,315.972,227.3,242.231,226.877],"premiere":230.8},"Finances":{"max":73.2,"mediane":70.5,"min":67.3,"noeuds":232,"ouvertures":[72.087,68.499,70.465,67.273,69.715,73.167,70.943],"premiere":73.5},"Préparation":{"max":30.7,"mediane":29.4,"min":28.4,"noeuds":33,"ouvertures":[29.389,29.6,29.187,29.459,30.708,28.362,28.592],"premiere":28.7},"Recrutement":{"max":100.0,"mediane":98.1,"min":97.0,"noeuds":728,"ouvertures":[99.262,97.005,100.008,98.085,97.321,98.117,98.696],"premiere":99.7},"Staff":{"max":69.6,"mediane":66.0,"min":63.3,"noeuds":501,"ouvertures":[64.837,69.6,65.998,63.336,66.065,67.094,63.9],"premiere":63.3}},"1920x1080":{"Bureau":{"max":115.8,"mediane":105.4,"min":98.8,"noeuds":742,"ouvertures":[115.845,106.022,105.991,105.433,102.089,101.457,98.85],"premiere":170.2},"Club":{"max":89.6,"mediane":71.3,"min":68.6,"noeuds":259,"ouvertures":[89.624,71.257,77.008,70.154,70.445,68.602,79.515],"premiere":101.1},"Effectif":{"max":261.5,"mediane":248.5,"min":241.4,"noeuds":2451,"ouvertures":[246.3,252.856,261.486,248.491,246.493,241.4,249.252],"premiere":323.5},"Finances":{"max":76.6,"mediane":71.2,"min":69.1,"noeuds":232,"ouvertures":[69.547,71.18,76.569,71.971,72.444,70.931,69.136],"premiere":135.4},"Préparation":{"max":36.8,"mediane":28.3,"min":27.4,"noeuds":33,"ouvertures":[32.97,28.171,36.84,28.326,28.311,27.44,30.616],"premiere":53.4},"Recrutement":{"max":307.4,"mediane":99.0,"min":95.8,"noeuds":728,"ouvertures":[307.365,100.895,102.471,97.33,98.975,95.775,98.545],"premiere":366.9},"Staff":{"max":72.7,"mediane":64.7,"min":63.6,"noeuds":501,"ouvertures":[72.674,64.142,67.448,63.564,64.701,63.716,65.364],"premiere":71.9}}}
+
+Fenêtre 1920x1080
+| Écran | 1re ouverture (ms) | Médiane (ms) | Min (ms) | Max (ms) | Nœuds |
+| --- | --- | --- | --- | --- | --- |
+| Bureau | 170 | 105 | 99 | 116 | 742 |
+| Effectif | 323 | 248 | 241 | 261 | 2451 |
+| Club | 101 | 71 | 69 | 90 | 259 |
+| Finances | 135 | 71 | 69 | 77 | 232 |
+| Recrutement | 367 | 99 | 96 | 307 | 728 |
+| Staff | 72 | 65 | 64 | 73 | 501 |
+| Préparation | 53 | 28 | 27 | 37 | 33 |
+
+Fenêtre 1600x900
+| Écran | 1re ouverture (ms) | Médiane (ms) | Min (ms) | Max (ms) | Nœuds |
+| --- | --- | --- | --- | --- | --- |
+| Bureau | 98 | 100 | 98 | 106 | 717 |
+| Effectif | 231 | 239 | 226 | 316 | 1825 |
+| Club | 65 | 66 | 64 | 72 | 259 |
+| Finances | 73 | 70 | 67 | 73 | 232 |
+| Recrutement | 100 | 98 | 97 | 100 | 728 |
+| Staff | 63 | 66 | 63 | 70 | 501 |
+| Préparation | 29 | 29 | 28 | 31 | 33 |
+
+OUVERTURE ECRANS : 20 contrôles ; 0 échec(s)
+
+CD_CPU_PROFILE suite=tests/godot-ouverture-ecrans.cjs user_s=50.27 system_s=2.44 wall_s=49.97 cpu_pct=105% max_rss_kb=1477376
+PASS tests/godot-ouverture-ecrans.cjs (50 s)
+::endgroup::
+::group::tests/godot-vestiaire-semaine.cjs
+VESTIAIRE_SEMAINE checks=1563 failures=0
+CD_CPU_PROFILE suite=tests/godot-vestiaire-semaine.cjs user_s=304.08 system_s=26.52 wall_s=292.83 cpu_pct=112% max_rss_kb=2986240
+PASS tests/godot-vestiaire-semaine.cjs (293 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 88.724 ms
+RECRUTEMENT_BASE 103 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 61844.478794
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61850.496345
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=64.92 system_s=3.91 wall_s=61.88 cpu_pct=111% max_rss_kb=1794508
+PASS tests/godot-recrutement-base.cjs (62 s)
+::endgroup::
+::group::tests/godot-suivi-etoiles.cjs
+suivi 281 contrôles
+TAP version 13
+# Subtest: Liste de suivi : touche Y à l'Effectif, étoile des Statistiques, pastille de la fiche d'un autre joueur
+ok 1 - Liste de suivi : touche Y à l'Effectif, étoile des Statistiques, pastille de la fiche d'un autre joueur
+  ---
+  duration_ms: 220656.970443
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220662.811052
+CD_CPU_PROFILE suite=tests/godot-suivi-etoiles.cjs user_s=273.21 system_s=17.03 wall_s=220.69 cpu_pct=131% max_rss_kb=2050160
+PASS tests/godot-suivi-etoiles.cjs (220 s)
+::endgroup::
+::group::tests/godot-fenetres-natives.cjs
+Fenêtres natives (Godot) : {"controles":64,"failures":[]}
+TAP version 13
+# Subtest: Fenêtres natives à l’échelle et prêt du centre sans confirmation
+ok 1 - Fenêtres natives à l’échelle et prêt du centre sans confirmation
+  ---
+  duration_ms: 56954.112753
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56959.670636
+CD_CPU_PROFILE suite=tests/godot-fenetres-natives.cjs user_s=61.69 system_s=4.86 wall_s=57.51 cpu_pct=115% max_rss_kb=2414104
+PASS tests/godot-fenetres-natives.cjs (58 s)
+::endgroup::
+::group::tests/godot-entity-navigation.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTITY_EXPORT_SHA256 6e8976fa23d0754e03c3a2696e166ecd09daefb3516124369c319cf2b01119c2
+ENTITY_SPEECH {"attempts":0,"id":0,"requests":0,"starts":0}
+ENTITY NAVIGATION : 51 contrôles ; 0 échec(s)
+Preuves liens natifs : /tmp/tmp.zEyzbP9544/suite.g54iXi/cd-entity-navigation-9WwMPc
+TAP version 13
+# Subtest: Liens natifs : identifiants projetés, refus sans effet et historique de lecture
+ok 1 - Liens natifs : identifiants projetés, refus sans effet et historique de lecture
+  ---
+  duration_ms: 38903.183629
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38908.191135
+CD_CPU_PROFILE suite=tests/godot-entity-navigation.cjs user_s=41.81 system_s=3.84 wall_s=38.98 cpu_pct=117% max_rss_kb=1497072
+PASS tests/godot-entity-navigation.cjs (39 s)
+::endgroup::

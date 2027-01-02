@@ -1,0 +1,2 @@
+tests/godot-gabi-guidage.cjs
+tests/godot-accueil-carrieres-sans-club.cjs

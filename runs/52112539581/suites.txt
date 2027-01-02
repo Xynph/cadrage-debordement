@@ -1,0 +1,13 @@
+tests/godot-national-reading-links.cjs
+tests/godot-menu-selection.cjs
+tests/godot-nation-liens.cjs
+tests/godot-reglages-images.cjs
+tests/godot-accueil-da.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-creation-da.cjs
+tests/godot-composition-designations.cjs
+tests/godot-consignes-individuelles.cjs
+tests/godot-composition.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs

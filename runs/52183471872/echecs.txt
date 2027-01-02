@@ -1,0 +1,2 @@
+Suite inconnue : godot-continuer-arrivee
+Suite godot-review-regressions EXCLUE, non exécutée (ancien mode de carrière)

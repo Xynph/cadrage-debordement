@@ -1,0 +1,24 @@
+::group::tests/godot-gabi-signe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_SIGNE_NATUREL Bureau attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Effectif attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Recrutement attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Finances attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_NATUREL Classements attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE 4823 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1143/@VBoxContainer@1144/ImmersiveContentStage/@MarginContainer@1145/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1149/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1494/MatchPrematchTiles/@HBoxContainer@1508/TuileGabi/@VBoxContainer@1590/@HBoxContainer@1610/GabiMedaillon
+GABI_SIGNE_PRET avant-match-2560 0 ms attente=false
+GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1628/@VBoxContainer@1629/ImmersiveContentStage/@MarginContainer@1630/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1634/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@1846/MatchPrematchTiles/@HBoxContainer@1860/TuileGabi/@VBoxContainer@1942/@HBoxContainer@1962/GabiMedaillon
+GABI_SIGNE_PRET avant-match-1920 0 ms attente=false
+GABI_SIGNE_AVANT_MATCH (1280, 720) zone=/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1980/@VBoxContainer@1981/ImmersiveContentStage/@MarginContainer@1982/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@1986/CarnetMatch/MatchOpening/MatchStage/MatchPrematchBoard/MatchPoster/@VBoxContainer@2198/MatchPrematchTiles/@HBoxContainer@2213/TuileGabi/@VBoxContainer@2297/@HBoxContainer@2317/GabiMedaillon
+GABI_SIGNE_PRET avant-match-1280 0 ms attente=false
+GABI_SIGNE 403 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-signe.cjs user_s=90.23 system_s=4.05 wall_s=88.28 cpu_pct=106% max_rss_kb=1866064
+PASS tests/godot-gabi-signe.cjs (89 s)
+::endgroup::

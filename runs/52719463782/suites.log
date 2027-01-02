@@ -1,0 +1,115 @@
+::group::tests/fenetre-promu.cjs
+acheté Ronnie LORD (80000 €) ; achats des autres promus {"28":4} ; première journée le 2027-09-04
+directeur sportif : 6 achats
+TAP version 13
+# Subtest: dates : deux semaines, jamais au-delà de la veille du premier match ; tours des autres promus étalés
+ok 1 - dates : deux semaines, jamais au-delà de la veille du premier match ; tours des autres promus étalés
+  ---
+  duration_ms: 1.260418
+  type: 'test'
+  ...
+# Subtest: à l’ouverture : date de fin, courrier, budgets de la nouvelle division, écran Recrutement
+ok 2 - à l’ouverture : date de fin, courrier, budgets de la nouvelle division, écran Recrutement
+  ---
+  duration_ms: 6352.449175
+  type: 'test'
+  ...
+# Subtest: refus : hors budget de transferts, hors budget des salaires, cadre et groupe de match, vedette, vendeur trop juste
+ok 3 - refus : hors budget de transferts, hors budget des salaires, cadre et groupe de match, vedette, vendeur trop juste
+  ---
+  duration_ms: 7492.830401
+  type: 'test'
+  ...
+# Subtest: achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée
+ok 4 - achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée
+  ---
+  duration_ms: 120490.365076
+  type: 'test'
+  ...
+# Subtest: achats confiés au directeur sportif : il achète dans les budgets, et s’arrête à la date limite
+ok 5 - achats confiés au directeur sportif : il achète dans les budgets, et s’arrête à la date limite
+  ---
+  duration_ms: 61050.171739
+  type: 'test'
+  ...
+# Subtest: jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats
+ok 6 - jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats
+  ---
+  duration_ms: 26110.946009
+  type: 'test'
+  ...
+# Subtest: club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près
+ok 7 - club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près
+  ---
+  duration_ms: 41548.962911
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 297735.451618
+CD_CPU_PROFILE suite=tests/fenetre-promu.cjs user_s=321.45 system_s=22.54 wall_s=298.33 cpu_pct=115% max_rss_kb=3565508
+PASS tests/fenetre-promu.cjs (298 s)
+::endgroup::
+::group::tests/world-mutations-promus.cjs
+PASS mutations des promus : 6 achats, niveau des 23 77.9 → 81.3, rang de force 13 → 13.
+CD_CPU_PROFILE suite=tests/world-mutations-promus.cjs user_s=40.41 system_s=1.72 wall_s=34.57 cpu_pct=121% max_rss_kb=2549356
+PASS tests/world-mutations-promus.cjs (35 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.3StZeYy6H2/suite.wqHKiG/rl27-nego-donnant-captures-MVVxHm
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 46151.226059
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46155.377309
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=46.97 system_s=3.64 wall_s=46.61 cpu_pct=108% max_rss_kb=2370400
+PASS tests/godot-nego-donnant.cjs (46 s)
+::endgroup::
+::group::tests/transferts-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+ok 1 - Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+  ---
+  duration_ms: 83417.638552
+  type: 'test'
+  ...
+# Subtest: Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+ok 2 - Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+  ---
+  duration_ms: 42658.805536
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126082.997693
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet.cjs user_s=147.15 system_s=10.52 wall_s=126.66 cpu_pct=124% max_rss_kb=3673956
+PASS tests/transferts-1er-juillet.cjs (127 s)
+::endgroup::
+::group::tests/vente-joueurs.cjs
+clôture de semaine : sans liste 6897 ms, avec 5 joueurs proposés 7480 ms (7 offres, 2 spontanée ; surcoûts des 3 mesures : 583 / 1104 / 1057 ms)
+::error file=tests/vente-joueurs.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

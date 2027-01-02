@@ -1,0 +1,3 @@
+tests/memoire-longue.cjs
+tests/godot-defaite-recit.cjs
+tests/godot-souvenir-an.cjs

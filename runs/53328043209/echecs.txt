@@ -1,0 +1,5 @@
+== suites (10) (code 1)
+not ok 1 - Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+    FAIL: Étoile retirée : l'actualité ancienne part
+  name: 'AssertionError'
+::error file=tests/godot-courrier-deux-semaines.cjs::Godot : ECHEC (1), durée 159 s, limite 900s

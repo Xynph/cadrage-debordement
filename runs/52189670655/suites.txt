@@ -1,0 +1,10 @@
+tests/raisons-staff.cjs
+tests/avis-staff-feuille.cjs
+tests/jugement-staff-lot2.cjs
+tests/conseil-fatigue-coherent.cjs
+tests/delegue-composition-staff.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs
+tests/godot-avis-staff.cjs
+tests/godot-composition.cjs
+tests/godot-composition-designations.cjs

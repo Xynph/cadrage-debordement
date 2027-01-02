@@ -1,0 +1,6 @@
+Suite inconnue : native-match-mode
+Suite inconnue : world-career-native
+== suites (12) (code 1)
+not ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  name: 'AssertionError'
+::error file=tests/match-notes.cjs::Godot : ECHEC (1), durée 358 s, limite 900s

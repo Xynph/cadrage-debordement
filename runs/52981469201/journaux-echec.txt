@@ -1,0 +1,2 @@
+CD_PRESSE_CAPTURES=/home/runner/work/_temp/resultats/captures/presse
+CD_PROLONGATIONS_GRAPHICS=1

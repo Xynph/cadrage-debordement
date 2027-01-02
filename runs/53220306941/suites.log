@@ -1,0 +1,131 @@
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 7153.412363
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    ARRIVEE_GROUPE {"checks":10026,"failures":["Huit exemples, un par type","arrivee_accueil au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte","arrivee_saison au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte","arrivee_accueil au mot long 900 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte"]}
+    
+    + actual - expected
+    
+    + [
+    +   'Huit exemples, un par type',
+    +   'arrivee_accueil au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte',
+    +   'arrivee_saison au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte',
+    +   'arrivee_accueil au mot long 900 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Huit exemples, un par type'
+    1: 'arrivee_accueil au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte'
+    2: 'arrivee_saison au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte'
+    3: 'arrivee_accueil au mot long 900 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » sort de sa carte'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7157.360825
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=6.47 system_s=0.54 wall_s=7.18 cpu_pct=97% max_rss_kb=819176
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 7 s, limite 900s
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 613 controles, 19 echec(s)
+FAIL: arrivee_effectif 720 : textes ["hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027", "coupé : Demi de mêlée", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027"]
+FAIL: arrivee_vestiaire 720 : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_sante 720 : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+FAIL: arrivee_vestiaire 900 : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors carte : contrat : juin", "hors carte : 22 ans", "hors carte : 21 ans", "hors carte : 22 ans", "hors carte : contrat : juin"]
+FAIL: arrivee_sante 900 : textes ["hors carte : 23 ans", "hors carte : 24 ans"]
+FAIL: arrivee_effectif réduit à l'indispensable : textes ["hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027", "coupé : Demi de mêlée", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027"]
+FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas.", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027", "coupé : Demi de mêlée", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027"]
+FAIL: arrivee_vestiaire sans relais : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans moral : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin"]
+FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans mecontents : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin"]
+FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_vestiaire sans cadresFin : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin"]
+FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ"]
+FAIL: arrivee_vestiaire au mot long : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+FAIL: arrivee_sante sans preparateur : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+FAIL: arrivee_sante sans condition : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+FAIL: arrivee_sante sans blesses : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+FAIL: arrivee_sante sans fragiles : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 50093.849921
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    e", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027"]
+    FAIL: arrivee_vestiaire 720 : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_sante 720 : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+    FAIL: arrivee_vestiaire 900 : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors carte : contrat : juin", "hors carte : 22 ans", "hors carte : 21 ans", "hors carte : 22 ans", "hors carte : contrat : juin"]
+    FAIL: arrivee_sante 900 : textes ["hors carte : 23 ans", "hors carte : 24 ans"]
+    FAIL: arrivee_effectif réduit à l'indispensable : textes ["hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027", "coupé : Demi de mêlée", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027"]
+    FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas.", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027", "coupé : Demi de mêlée", "hors fiche : Contrat : juin 2027", "hors carte : Contrat : juin 2027"]
+    FAIL: arrivee_vestiaire sans relais : textes ["hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans moral : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin"]
+    FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans mecontents : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin"]
+    FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_vestiaire sans cadresFin : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin"]
+    FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ"]
+    FAIL: arrivee_vestiaire au mot long : textes ["hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : contrat : juin", "hors carte : 29 ans", "hors carte : 33 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : 21 ans", "hors carte : 21 ans", "hors fiche : 22 ans", "hors carte : 22 ans", "hors fiche : contrat : juin", "hors carte : contrat : juin", "hors carte : Aucune demande de départ", "hors fiche : À voir avant l’hiver", "hors carte : À voir avant l’hiver"]
+    FAIL: arrivee_sante sans preparateur : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+    FAIL: arrivee_sante sans condition : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+    FAIL: arrivee_sante sans blesses : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+    FAIL: arrivee_sante sans fragiles : textes ["hors fiche : 23 ans", "hors carte : 23 ans", "hors fiche : 24 ans", "hors carte : 24 ans"]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-arrivee.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50097.669661
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=38.34 system_s=2.16 wall_s=50.12 cpu_pct=80% max_rss_kb=1622336
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 51 s, limite 900s
+::endgroup::

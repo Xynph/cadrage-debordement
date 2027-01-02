@@ -1,0 +1,23 @@
+== suites (10) (code 1)
+not ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  name: 'AssertionError'
+::error file=tests/memoire-longue.cjs::Godot : ECHEC (1), durée 20 s, limite 900s
+== captures Réception (1920x1080, 1280x720) (code 1)
+not ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club attend une réponse
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Un mail du club que Gabi peut traiter
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+    FAIL: Commande acceptée · advance_day
+== captures lettres souvenir et Club › Histoire › Souvenirs (720p, 1080p, 1440p) (code 1)
+not ok 1 - Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+  name: 'AssertionError'

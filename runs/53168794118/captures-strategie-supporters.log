@@ -1,0 +1,18 @@
+Stratégie · Supporters (Godot) : {"controles":507,"coupes":{},"failures":[]}
+Captures : /home/runner/work/_temp/resultats/captures/strategie-supporters
+TAP version 13
+# Subtest: Stratégie · Supporters : le stade vu d’en haut, sans défilement, dans le vrai jeu
+ok 1 - Stratégie · Supporters : le stade vu d’en haut, sans défilement, dans le vrai jeu
+  ---
+  duration_ms: 46578.370095
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46582.636831

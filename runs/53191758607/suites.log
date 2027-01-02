@@ -1,0 +1,704 @@
+CD_PREPARATION groupe=direct wall_s=106
+Carrières partagées du lot : 106 s
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 9393.47167
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ement.gd:279)
+                  [2] _autres_matchs (res://ui/contextual/apres_match_classement.gd:264)
+                  [3] _colonne_classement (res://ui/contextual/apres_match_classement.gd:19)
+                  [4] _reconstruire (res://ui/contextual/apres_match.gd:85)
+                  [5] update_frame (res://ui/contextual/apres_match.gd:20)
+                  [6] verifier_finisseurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.gd:228)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] _cote_autre_match (res://ui/contextual/apres_match_classement.gd:286)
+           [1] _autres_matchs (res://ui/contextual/apres_match_classement.gd:264)
+           [2] _colonne_classement (res://ui/contextual/apres_match_classement.gd:19)
+           [3] _reconstruire (res://ui/contextual/apres_match.gd:85)
+           [4] update_frame (res://ui/contextual/apres_match.gd:20)
+           [5] verifier_finisseurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.gd:228)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+              at: _blason (res://ui/contextual/apres_match_outils.gd:140)
+              GDScript backtrace (most recent call first):
+                  [0] _blason (res://ui/contextual/apres_match_outils.gd:140)
+                  [1] _cote_autre_match (res://ui/contextual/apres_match_classement.gd:279)
+                  [2] _autres_matchs (res://ui/contextual/apres_match_classement.gd:250)
+                  [3] _colonne_classement (res://ui/contextual/apres_match_classement.gd:19)
+                  [4] _reconstruire (res://ui/contextual/apres_match.gd:85)
+                  [5] update_frame (res://ui/contextual/apres_match.gd:20)
+                  [6] verifier_finisseurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.gd:228)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] _cote_autre_match (res://ui/contextual/apres_match_classement.gd:286)
+           [1] _autres_matchs (res://ui/contextual/apres_match_classement.gd:250)
+           [2] _colonne_classement (res://ui/contextual/apres_match_classement.gd:19)
+           [3] _reconstruire (res://ui/contextual/apres_match.gd:85)
+           [4] update_frame (res://ui/contextual/apres_match.gd:20)
+           [5] verifier_finisseurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.gd:228)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+              at: _blason (res://ui/contextual/apres_match_outils.gd:140)
+              GDScript backtrace (most recent call first):
+                  [0] _blason (res://ui/contextual/apres_match_outils.gd:140)
+                  [1] _cote_autre_match (res://ui/contextual/apres_match_classement.gd:279)
+                  [2] _autres_matchs (res://ui/contextual/apres_match_classement.gd:264)
+                  [3] _colonne_classement (res://ui/contextual/apres_match_classement.gd:19)
+                  [4] _reconstruire (res://ui/contextual/apres_match.gd:85)
+                  [5] update_frame (res://ui/contextual/apres_match.gd:20)
+                  [6] verifier_finisseurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.gd:228)
+    ERROR: Required object "rp_child" is null.
+       at: add_child (scene/main/node.cpp:1715)
+       GDScript backtrace (most recent call first):
+           [0] _cote_autre_match (res://ui/contextual/apres_match_classement.gd:286)
+           [1] _autres_matchs (res://ui/contextual/apres_match_classement.gd:264)
+           [2] _colonne_classement (res://ui/contextual/apres_match_classement.gd:19)
+           [3] _reconstruire (res://ui/contextual/apres_match.gd:85)
+           [4] update_frame (res://ui/contextual/apres_match.gd:20)
+           [5] verifier_finisseurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.gd:228)
+    Après-match Godot · 3 échec(s) sur 269
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9398.781712
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=7.69 system_s=0.62 wall_s=9.42 cpu_pct=88% max_rss_kb=603768
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 10 s, limite 900s
+::endgroup::
+::group::tests/godot-blason.cjs
+TAP version 13
+# Subtest: Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+not ok 1 - Blason du club créé : dessin, clubs existants intacts, écran sans défilement
+  ---
+  duration_ms: 18069.324565
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_menu.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_bandeau.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    ERROR: Failed to load script "res://ui/contextual/live_view.gd" with error "Compilation failed".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+       GDScript backtrace (most recent call first):
+           [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+           [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+           [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+              at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              GDScript backtrace (most recent call first):
+                  [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+                  [1] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:121)
+                  [2] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Cannot call method 'get_child' on a null value.
+              at: corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:122)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:122)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    WARNING: 1 RID of type "CanvasItem" was leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+    WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 12 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    BLASON {"checks":2041,"failures":[]}
+    SCRIPT ERROR: Parse Error: Too many arguments for "crest()" call. Expected at most 2 but received 3.
+              at: GDScript::reload (res://ui/contextual/blason_club.gd:24)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_socle.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_outils.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_joueurs.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_bandeau.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_verdict.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_bilan.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_classement.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match_finisseurs.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/apres_match.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_constantes.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_widgets.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_etat.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_outils.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_plaques.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_fenetres.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_fenetres_fait.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_fenetres_stat.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_journal.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_menu.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view_bandeau.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (res://ui/contextual/live_view.gd:0)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    ERROR: Failed to load script "res://ui/contextual/live_view.gd" with error "Compilation failed".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+       GDScript backtrace (most recent call first):
+           [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:119)
+           [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+           [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+              at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              GDScript backtrace (most recent call first):
+                  [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+                  [1] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:121)
+                  [2] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    SCRIPT ERROR: Cannot call method 'get_child' on a null value.
+              at: corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:122)
+              GDScript backtrace (most recent call first):
+                  [0] corrections (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:122)
+                  [1] toutes_les_valeurs (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:99)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.gd:330)
+    WARNING: 1 RID of type "CanvasItem" was leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+    WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 12 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-blason.cjs:25:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18075.605191
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-blason.cjs user_s=14.40 system_s=1.30 wall_s=18.10 cpu_pct=86% max_rss_kb=783648
+::error file=tests/godot-blason.cjs::Godot : ECHEC (1), durée 18 s, limite 900s
+::endgroup::
+::group::tests/godot-match-direct-da.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Too many arguments for "crest()" call. Expected at most 2 but received 3.
+          at: GDScript::reload (res://ui/contextual/blason_club.gd:24)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_socle.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_outils.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_joueurs.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_bandeau.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_verdict.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_bilan.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_classement.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_finisseurs.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_constantes.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_widgets.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_etat.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_outils.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_plaques.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_fenetres.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_fenetres_fait.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_fenetres_stat.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_journal.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_menu.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_bandeau.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:0)
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] update_frame (res://ui/contextual/live_view.gd:235)
+              [4] sync (res://ui/contextual/director.gd:266)
+              [5] receive (res://main_moteur.gd:219)
+              [6] _receive_model (res://main.gd:182)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] update_frame (res://ui/contextual/live_view.gd:235)
+              [3] sync (res://ui/contextual/director.gd:266)
+              [4] receive (res://main_moteur.gd:219)
+              [5] _receive_model (res://main.gd:182)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] update_frame (res://ui/contextual/live_view.gd:235)
+              [4] sync (res://ui/contextual/director.gd:266)
+              [5] receive (res://main_moteur.gd:219)
+              [6] _receive_model (res://main.gd:182)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] update_frame (res://ui/contextual/live_view.gd:235)
+              [3] sync (res://ui/contextual/director.gd:266)
+              [4] receive (res://main_moteur.gd:219)
+              [5] _receive_model (res://main.gd:182)
+ECHEC : Logo 0 à la place de la pastille du sigle, jamais les deux
+ECHEC : Jeu de base : écusson dessiné 0 aux initiales du club, lisibles
+ECHEC : Logo 0 dans la plaque cliquable (clic : fiche du club)
+ECHEC : Logo 1 à la place de la pastille du sigle, jamais les deux
+ECHEC : Jeu de base : écusson dessiné 1 aux initiales du club, lisibles
+ECHEC : Logo 1 dans la plaque cliquable (clic : fiche du club)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+ECHEC : Pack d'identité : son logo à la place de l'écusson dessiné, sans pastille
+SCRIPT ERROR: Attempt to call function 'has_meta' in base 'null instance' on a null instance.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:268)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:268)
+              [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+ECHEC : minuterie de 200 s écoulée, test interrompu
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Too many arguments for "crest()" call. Expected at most 2 but received 3.
+          at: GDScript::reload (res://ui/contextual/blason_club.gd:24)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_socle.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_outils.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_joueurs.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_bandeau.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_verdict.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_bilan.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_classement.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match_finisseurs.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/apres_match.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_constantes.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_widgets.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_etat.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_outils.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_plaques.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_fenetres.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_fenetres_fait.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_fenetres_stat.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_journal.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_menu.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view_bandeau.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/contextual/live_view.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:0)
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] update_frame (res://ui/contextual/live_view.gd:235)
+              [4] sync (res://ui/contextual/director.gd:266)
+              [5] receive (res://main_moteur.gd:219)
+              [6] _receive_model (res://main.gd:182)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] update_frame (res://ui/contextual/live_view.gd:235)
+              [3] sync (res://ui/contextual/director.gd:266)
+              [4] receive (res://main_moteur.gd:219)
+              [5] _receive_model (res://main.gd:182)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] update_frame (res://ui/contextual/live_view.gd:235)
+              [4] sync (res://ui/contextual/director.gd:266)
+              [5] receive (res://main_moteur.gd:219)
+              [6] _receive_model (res://main.gd:182)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] update_frame (res://ui/contextual/live_view.gd:235)
+              [3] sync (res://ui/contextual/director.gd:266)
+              [4] receive (res://main_moteur.gd:219)
+              [5] _receive_model (res://main.gd:182)
+ECHEC : Logo 0 à la place de la pastille du sigle, jamais les deux
+ECHEC : Jeu de base : écusson dessiné 0 aux initiales du club, lisibles
+ECHEC : Logo 0 dans la plaque cliquable (clic : fiche du club)
+ECHEC : Logo 1 à la place de la pastille du sigle, jamais les deux
+ECHEC : Jeu de base : écusson dessiné 1 aux initiales du club, lisibles
+ECHEC : Logo 1 dans la plaque cliquable (clic : fiche du club)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+          at: ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+          GDScript backtrace (most recent call first):
+              [0] ecusson_club (res://ui/contextual/live_view_plaques.gd:72)
+              [1] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:59)
+              [2] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [4] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+          at: _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+          GDScript backtrace (most recent call first):
+              [0] _poser_ecusson (res://ui/contextual/live_view_plaques.gd:60)
+              [1] _poser_plaques (res://ui/contextual/live_view_plaques.gd:29)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:263)
+              [3] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+ECHEC : Pack d'identité : son logo à la place de l'écusson dessiné, sans pastille
+SCRIPT ERROR: Attempt to call function 'has_meta' in base 'null instance' on a null instance.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:268)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:268)
+              [1] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.gd:30)
+ECHEC : minuterie de 200 s écoulée, test interrompu
+
+
+2 !== 0
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-direct-da.cjs:46:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-direct-da.cjs user_s=125.63 system_s=7.66 wall_s=211.82 cpu_pct=62% max_rss_kb=1817352
+::error file=tests/godot-match-direct-da.cjs::Godot : ECHEC (1), durée 211 s, limite 900s
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 18 s
+CRIS_BANC taille (1920, 1080) : terrain 570 / 624 px (91 %), pastilles 9.12 px
+CRIS_BANC taille (2560, 1440) : terrain 764 / 834 px (92 %), pastilles 12.57 px
+CRIS_BANC liste : minutes 26 -> 28, 12 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.
+SCRIPT ERROR: Parse Error: Too many arguments for "crest()" call. Expected at most 2 but received 3.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+ERROR: Failed to load script "res://ui/contextual/director.gd" with error "Compilation failed".
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'creer' in base 'GDScript'.
+SCRIPT ERROR: Invalid assignment of property or key 'name' with value of type 'String' on a base object of type 'Nil'.
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=605.95 system_s=20.32 wall_s=213.29 cpu_pct=293% max_rss_kb=1865692
+::error file=tests/godot-cris-banc.cjs::Godot : ECHEC (1), durée 214 s, limite 1200s
+::endgroup::

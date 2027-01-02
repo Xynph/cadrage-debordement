@@ -1,0 +1,3 @@
+== suites (10) (code 1)
+TypeError: out is not iterable
+::error file=tests/pack-partout.cjs::Godot : ECHEC (1), durée 19 s, limite 900s

@@ -1,0 +1,10 @@
+tests/godot-mesure-courrier-temp.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-courrier-matin.cjs
+tests/courrier-routine-variete.cjs
+tests/courrier-classe.cjs
+tests/club-mail.cjs
+tests/plan-adverse.cjs
+tests/arbitre-veille.cjs
+tests/analyste-video.cjs
+tests/club-mail-enseignements.cjs

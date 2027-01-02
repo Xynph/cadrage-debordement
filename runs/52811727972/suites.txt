@@ -1,0 +1,7 @@
+tests/godot-pastille-cap.cjs
+tests/godot-bureau-da.cjs
+tests/godot-bureau-c2.cjs
+tests/godot-fenetre-blessure.cjs
+tests/godot-entrainement-groupes.cjs
+tests/godot-calendrier-deux-vues.cjs
+tests/godot-reperes-cliquables.cjs

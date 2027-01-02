@@ -1,0 +1,1 @@
+tests/renfort-premiere-ligne-japon.cjs

@@ -1,0 +1,278 @@
+::group::tests/fenetre-promu.cjs
+acheté Ronnie LORD (80000 €) ; achats des autres promus {"28":4} ; première journée le 2027-09-04
+directeur sportif : 6 achats
+TAP version 13
+# Subtest: dates : deux semaines, jamais au-delà de la veille du premier match ; tours des autres promus étalés
+ok 1 - dates : deux semaines, jamais au-delà de la veille du premier match ; tours des autres promus étalés
+  ---
+  duration_ms: 1.903147
+  type: 'test'
+  ...
+# Subtest: à l’ouverture : date de fin, courrier, budgets de la nouvelle division, écran Recrutement
+ok 2 - à l’ouverture : date de fin, courrier, budgets de la nouvelle division, écran Recrutement
+  ---
+  duration_ms: 9221.579943
+  type: 'test'
+  ...
+# Subtest: refus : hors budget de transferts, hors budget des salaires, cadre et groupe de match, vedette, vendeur trop juste
+ok 3 - refus : hors budget de transferts, hors budget des salaires, cadre et groupe de match, vedette, vendeur trop juste
+  ---
+  duration_ms: 11313.131224
+  type: 'test'
+  ...
+# Subtest: salaires : pendant la fenêtre, un achat est jugé sur les salaires de cette saison ; après, sur ceux de la suivante
+ok 4 - salaires : pendant la fenêtre, un achat est jugé sur les salaires de cette saison ; après, sur ceux de la suivante
+  ---
+  duration_ms: 16166.040145
+  type: 'test'
+  ...
+# Subtest: achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée
+ok 5 - achat réussi : arrivée immédiate, vendeur payé et complet ; rechargé au milieu, même suite ; fenêtre fermée ; présent à la première journée
+  ---
+  duration_ms: 192192.991962
+  type: 'test'
+  ...
+# Subtest: achats confiés au directeur sportif : il achète dans les budgets, et s’arrête à la date limite
+ok 6 - achats confiés au directeur sportif : il achète dans les budgets, et s’arrête à la date limite
+  ---
+  duration_ms: 91460.158479
+  type: 'test'
+  ...
+# Subtest: jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats
+ok 7 - jeu coupé pendant la fenêtre : le journal rejoue les mêmes achats
+  ---
+  duration_ms: 38749.32354
+  type: 'test'
+  ...
+# Subtest: club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près
+ok 8 - club qui ne monte pas, et montée sans la règle : même été qu’avant, au bit près
+  ---
+  duration_ms: 61410.914224
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 475179.35488
+CD_CPU_PROFILE suite=tests/fenetre-promu.cjs user_s=524.52 system_s=29.43 wall_s=476.11 cpu_pct=116% max_rss_kb=3569548
+PASS tests/fenetre-promu.cjs (476 s)
+::endgroup::
+::group::tests/budget-salaires-saison.cjs
+TAP version 13
+# Subtest: Refus : la saison jugée est nommée quand ce n’est pas celle en cours
+ok 1 - Refus : la saison jugée est nommée quand ce n’est pas celle en cours
+  ---
+  duration_ms: 0.891918
+  type: 'test'
+  ...
+# Subtest: Achat pour la saison suivante : accepté sur les départs signés, jamais deux fois le même argent
+ok 2 - Achat pour la saison suivante : accepté sur les départs signés, jamais deux fois le même argent
+  ---
+  duration_ms: 102285.472238
+  type: 'test'
+  ...
+# Subtest: Négociation d’un achat : saison jugée, ce qui restera, signature refusée ; vente conclue et prêté rendu déduits
+ok 3 - Négociation d’un achat : saison jugée, ce qui restera, signature refusée ; vente conclue et prêté rendu déduits
+  ---
+  duration_ms: 40967.682678
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143263.2688
+CD_CPU_PROFILE suite=tests/budget-salaires-saison.cjs user_s=169.43 system_s=10.46 wall_s=143.89 cpu_pct=125% max_rss_kb=3619936
+PASS tests/budget-salaires-saison.cjs (144 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 1.145507
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 42998.820291
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 17516.773687
+  type: 'test'
+  ...
+# Subtest: Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+ok 4 - Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+  ---
+  duration_ms: 0.306635
+  type: 'test'
+  ...
+# Subtest: Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+ok 5 - Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+  ---
+  duration_ms: 68853.7819
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129380.152215
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=158.34 system_s=8.43 wall_s=129.99 cpu_pct=128% max_rss_kb=3568732
+PASS tests/budget-salaires.cjs (130 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 110 marques, 2324 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.35 system_s=0.10 wall_s=1.30 cpu_pct=111% max_rss_kb=156676
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.185353
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.209251
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.167224
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 7.521237
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 199818.412849
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199838.561964
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=228.52 system_s=11.78 wall_s=200.42 cpu_pct=119% max_rss_kb=3047160
+PASS tests/courrier-classe.cjs (201 s)
+::endgroup::
+::group::tests/responsabilites.cjs
+OK responsabilites (1/3 : contrats, séances, charges, individuel, personne, consignes en direct, reprendre, import hostile)
+CD_CPU_PROFILE suite=tests/responsabilites.cjs user_s=239.23 system_s=19.32 wall_s=211.48 cpu_pct=122% max_rss_kb=3184180
+PASS tests/responsabilites.cjs (211 s)
+::endgroup::
+::group::tests/godot-fenetre-promu.cjs
+Fenêtre du promu (Godot) : 47 contrôles
+BaseMarcheClubs (2-recrutement à 1280) : Marché entre clubs | Jusqu’au 1er août | 
+BaseMarcheClubs (2-recrutement à 1920) : Marché entre clubs | Jusqu’au 1er août | 
+InterclubWindow (3-marche à 1280) : Achats ouverts jusqu’au 1er août | 
+InterclubWindow (3-marche à 1920) : Achats ouverts jusqu’au 1er août | 
+TAP version 13
+# Subtest: Fenêtre d’achat du promu : courrier, Recrutement, marché, offre, responsabilités
+ok 1 - Fenêtre d’achat du promu : courrier, Recrutement, marché, offre, responsabilités
+  ---
+  duration_ms: 104134.699741
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104141.322325
+CD_CPU_PROFILE suite=tests/godot-fenetre-promu.cjs user_s=118.60 system_s=6.60 wall_s=104.69 cpu_pct=119% max_rss_kb=2885940
+PASS tests/godot-fenetre-promu.cjs (105 s)
+::endgroup::
+::group::tests/godot-salaires-saison.cjs
+Budget salaires de la saison (Godot) : 113 contrôles
+NegoDonnantSalaires (achat-accepte à 1280) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-accepte à 1920) : Salaires 2027-2028 : il restera 10 800 € /sem.
+NegoDonnantSalaires (achat-refuse à 1280) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1280) : Hors budget
+NegoDonnantSalaires (achat-refuse à 1920) : Salaires 2027-2028 : il manque 4 200 € /sem.
+NegoDonnantHorsSalaires (achat-refuse à 1920) : Hors budget
+Demande à 1280 : DEMANDER + 4 500 € AU CONSEIL
+Demande à 1920 : DEMANDER + 4 500 € AU CONSEIL
+BaseSalairesLibres (recrutement à 1280) : Salaires libres
+BaseSalairesSuivants (recrutement à 1280) : Libres 2027-2028
+BaseSalairesLibres (recrutement à 1920) : Salaires libres
+BaseSalairesSuivants (recrutement à 1920) : Libres 2027-2028
+FinanceWagesBudgetDetail (finances-salaires à 1280) : Conseil 199 000 € · 2027-2028 : reste 10 800 € /sem.
+FinanceWagesBudgetValue (finances-salaires à 1280) : Reste 0 € /sem.
+FinanceWagesBudgetDetail (finances-salaires à 1920) : Conseil 199 000 € · 2027-2028 : reste 10 800 € /sem.
+FinanceWagesBudgetValue (finances-salaires à 1920) : Reste 0 € /sem.
+TAP version 13
+# Subtest: Budget salaires de la saison suivante : négociation, Finances et Recrutement
+ok 1 - Budget salaires de la saison suivante : négociation, Finances et Recrutement
+  ---
+  duration_ms: 78979.685217
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78986.16275
+CD_CPU_PROFILE suite=tests/godot-salaires-saison.cjs user_s=89.03 system_s=5.70 wall_s=79.57 cpu_pct=119% max_rss_kb=2706104
+PASS tests/godot-salaires-saison.cjs (79 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.CPS3QnXcNm/suite.trcjAH/rl27-nego-donnant-captures-HbAXti
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 67901.981062
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67908.412789
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=74.40 system_s=4.33 wall_s=68.48 cpu_pct=114% max_rss_kb=2364160
+PASS tests/godot-nego-donnant.cjs (69 s)
+::endgroup::

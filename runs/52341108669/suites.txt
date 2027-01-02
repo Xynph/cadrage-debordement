@@ -1,0 +1,13 @@
+tests/conquete-penalite.cjs
+tests/journal-marques.cjs
+tests/match-conquete.cjs
+tests/godot-cote-terrain.cjs
+tests/godot-match-stats-capture.cjs
+tests/godot-match-stats-direct.cjs
+tests/match-direct.cjs
+tests/match-notes.cjs
+tests/match-notes-agents-libres.cjs
+tests/match-notes-agents-libres-sans-effet.cjs
+tests/match-notes-club-joueur-libre.cjs
+tests/match-notes-effets.cjs
+tests/match-stats-realistes.cjs

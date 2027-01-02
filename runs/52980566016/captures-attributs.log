@@ -1,0 +1,83 @@
+ATTRIBUTS {"failures":["Lignes cachées « Lancements et jeu de ligne : le groupe y progresse plus vite. » Attaque en 720","Lignes cachées « Plaquage et mise en place : le groupe y progresse plus vite. » Défense en 720","Lignes cachées « Mêlée et touche : tes avants y progressent plus vite. » Conquête en 720","Lignes cachées « Jeu au pied : tes botteurs y progressent plus vite. » Jeu au pied en 720","Lignes cachées « Passes et mains : le groupe y progresse plus vite. » Technique en 720","Lignes cachées « Force et vitesse progressent mieux. En renfort : moins de blessures. » Physique en 720","Lignes cachées « Des jeunes plus prometteurs arrivent au centre. » Travail avec les jeunes en 720","Lignes cachées « Gagne plus de niveau avec une clause de formation. » Détermination en 720","Lignes cachées « Moins d’oublis dans les tâches que tu lui confies. » Discipline en 720","Lignes cachées « Trouve plus tôt ses marques quand il arrive au club. » Adaptation en 720","Lignes cachées « Prend mieux tes remarques ; le jeune qu’il suit apprend plus. » Gestion des hommes en 720","Lignes cachées « Juge plus juste tes joueurs et ceux qu’il observe. » Juger le niveau en 720","Lignes cachées « Se trompe moins sur l’avenir d’un joueur observé. » Juger le potentiel en 720","Lignes cachées « Renfort : blessés remis plus vite. Médecin : reprises mieux dosées. » Soins en 720","Lignes cachées « Dossier de l’adversaire plus sûr, fatigue vue plus tôt. » Analyse en 720"]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+not ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 113386.709048
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-attributs-staff.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    15 échecs :
+    Lignes cachées « Lancements et jeu de ligne : le groupe y progresse plus vite. » Attaque en 720
+    Lignes cachées « Plaquage et mise en place : le groupe y progresse plus vite. » Défense en 720
+    Lignes cachées « Mêlée et touche : tes avants y progressent plus vite. » Conquête en 720
+    Lignes cachées « Jeu au pied : tes botteurs y progressent plus vite. » Jeu au pied en 720
+    Lignes cachées « Passes et mains : le groupe y progresse plus vite. » Technique en 720
+    Lignes cachées « Force et vitesse progressent mieux. En renfort : moins de blessures. » Physique en 720
+    Lignes cachées « Des jeunes plus prometteurs arrivent au centre. » Travail avec les jeunes en 720
+    Lignes cachées « Gagne plus de niveau avec une clause de formation. » Détermination en 720
+    Lignes cachées « Moins d’oublis dans les tâches que tu lui confies. » Discipline en 720
+    Lignes cachées « Trouve plus tôt ses marques quand il arrive au club. » Adaptation en 720
+    Lignes cachées « Prend mieux tes remarques ; le jeune qu’il suit apprend plus. » Gestion des hommes en 720
+    Lignes cachées « Juge plus juste tes joueurs et ceux qu’il observe. » Juger le niveau en 720
+    Lignes cachées « Se trompe moins sur l’avenir d’un joueur observé. » Juger le potentiel en 720
+    Lignes cachées « Renfort : blessés remis plus vite. Médecin : reprises mieux dosées. » Soins en 720
+    Lignes cachées « Dossier de l’adversaire plus sûr, fatigue vue plus tôt. » Analyse en 720
+    + actual - expected
+    
+    + [
+    +   'Lignes cachées « Lancements et jeu de ligne : le groupe y progresse plus vite. » Attaque en 720',
+    +   'Lignes cachées « Plaquage et mise en place : le groupe y progresse plus vite. » Défense en 720',
+    +   'Lignes cachées « Mêlée et touche : tes avants y progressent plus vite. » Conquête en 720',
+    +   'Lignes cachées « Jeu au pied : tes botteurs y progressent plus vite. » Jeu au pied en 720',
+    +   'Lignes cachées « Passes et mains : le groupe y progresse plus vite. » Technique en 720',
+    +   'Lignes cachées « Force et vitesse progressent mieux. En renfort : moins de blessures. » Physique en 720',
+    +   'Lignes cachées « Des jeunes plus prometteurs arrivent au centre. » Travail avec les jeunes en 720',
+    +   'Lignes cachées « Gagne plus de niveau avec une clause de formation. » Détermination en 720',
+    +   'Lignes cachées « Moins d’oublis dans les tâches que tu lui confies. » Discipline en 720',
+    +   'Lignes cachées « Trouve plus tôt ses marques quand il arrive au club. » Adaptation en 720',
+    +   'Lignes cachées « Prend mieux tes remarques ; le jeune qu’il suit apprend plus. » Gestion des hommes en 720',
+    +   'Lignes cachées « Juge plus juste tes joueurs et ceux qu’il observe. » Juger le niveau en 720',
+    +   'Lignes cachées « Se trompe moins sur l’avenir d’un joueur observé. » Juger le potentiel en 720',
+    +   'Lignes cachées « Renfort : blessés remis plus vite. Médecin : reprises mieux dosées. » Soins en 720',
+    +   'Lignes cachées « Dossier de l’adversaire plus sûr, fatigue vue plus tôt. » Analyse en 720'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Lignes cachées « Lancements et jeu de ligne : le groupe y progresse plus vite. » Attaque en 720'
+    1: 'Lignes cachées « Plaquage et mise en place : le groupe y progresse plus vite. » Défense en 720'
+    2: 'Lignes cachées « Mêlée et touche : tes avants y progressent plus vite. » Conquête en 720'
+    3: 'Lignes cachées « Jeu au pied : tes botteurs y progressent plus vite. » Jeu au pied en 720'
+    4: 'Lignes cachées « Passes et mains : le groupe y progresse plus vite. » Technique en 720'
+    5: 'Lignes cachées « Force et vitesse progressent mieux. En renfort : moins de blessures. » Physique en 720'
+    6: 'Lignes cachées « Des jeunes plus prometteurs arrivent au centre. » Travail avec les jeunes en 720'
+    7: 'Lignes cachées « Gagne plus de niveau avec une clause de formation. » Détermination en 720'
+    8: 'Lignes cachées « Moins d’oublis dans les tâches que tu lui confies. » Discipline en 720'
+    9: 'Lignes cachées « Trouve plus tôt ses marques quand il arrive au club. » Adaptation en 720'
+    10: 'Lignes cachées « Prend mieux tes remarques ; le jeune qu’il suit apprend plus. » Gestion des hommes en 720'
+    11: 'Lignes cachées « Juge plus juste tes joueurs et ceux qu’il observe. » Juger le niveau en 720'
+    12: 'Lignes cachées « Se trompe moins sur l’avenir d’un joueur observé. » Juger le potentiel en 720'
+    13: 'Lignes cachées « Renfort : blessés remis plus vite. Médecin : reprises mieux dosées. » Soins en 720'
+    14: 'Lignes cachées « Dossier de l’adversaire plus sûr, fatigue vue plus tôt. » Analyse en 720'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-attributs-staff.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113393.135878

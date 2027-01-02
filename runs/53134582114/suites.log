@@ -1,0 +1,122 @@
+::group::tests/native-club-support-ui.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUPPORT UI 402 contrôles ; 0 échec(s)
+
+Preuves support /tmp/tmp.xTrPszq5TK/suite.6MH74V/cd-support-ui-WfQ2dV
+CD_CPU_PROFILE suite=tests/native-club-support-ui.cjs user_s=186.58 system_s=17.48 wall_s=167.28 cpu_pct=121% max_rss_kb=1966668
+PASS tests/native-club-support-ui.cjs (167 s)
+::endgroup::
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 61451.715943
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61459.624823
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=68.90 system_s=2.92 wall_s=61.49 cpu_pct=116% max_rss_kb=1747700
+PASS tests/godot-formation-da.cjs (62 s)
+::endgroup::
+::group::tests/boutons-fermes.cjs
+TAP version 13
+# Subtest: Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+ok 1 - Vocabulaire commun : un mot court par raison, majuscule initiale, sans point
+  ---
+  duration_ms: 1.94036
+  type: 'test'
+  ...
+# Subtest: Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+ok 2 - Toute commande fermée passe par ui/ferme.gd, sauf exemption motivée
+  ---
+  duration_ms: 219.70712
+  type: 'test'
+  ...
+# Subtest: Les clés passées au composant existent dans le vocabulaire commun
+ok 3 - Les clés passées au composant existent dans le vocabulaire commun
+  ---
+  duration_ms: 95.869612
+  type: 'test'
+  ...
+# Subtest: Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+ok 4 - Le composant garde ses garanties : cadenas, mot, 12 px au moins, pas de bulle
+  ---
+  duration_ms: 0.493713
+  type: 'test'
+  ...
+# Subtest: Aucune raison écrite ne disparaît (nombre par fichier)
+ok 5 - Aucune raison écrite ne disparaît (nombre par fichier)
+  ---
+  duration_ms: 86.351174
+  type: 'test'
+  ...
+# Subtest: Une pilule fermable porte sa raison
+ok 6 - Une pilule fermable porte sa raison
+  ---
+  duration_ms: 74.249008
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 491.812157
+CD_CPU_PROFILE suite=tests/boutons-fermes.cjs user_s=0.54 system_s=0.06 wall_s=0.53 cpu_pct=114% max_rss_kb=77956
+PASS tests/boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/espacements-echelle.cjs
+TAP version 13
+# Subtest: l’échelle est celle validée
+ok 1 - l’échelle est celle validée
+  ---
+  duration_ms: 1.553826
+  type: 'test'
+  ...
+# Subtest: le relevé lit les formes d’écriture du projet
+ok 2 - le relevé lit les formes d’écriture du projet
+  ---
+  duration_ms: 1.467886
+  type: 'test'
+  ...
+# Subtest: aucun écart hors échelle dans les écrans
+ok 3 - aucun écart hors échelle dans les écrans
+  ---
+  duration_ms: 262.20555
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 273.885275
+CD_CPU_PROFILE suite=tests/espacements-echelle.cjs user_s=0.30 system_s=0.04 wall_s=0.31 cpu_pct=111% max_rss_kb=65636
+PASS tests/espacements-echelle.cjs (1 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1484 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=8.46 system_s=0.31 wall_s=8.49 cpu_pct=103% max_rss_kb=336568
+PASS tests/textes-jeu-base.cjs (8 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 54/54/52/53/54/53/54/58 -> 39/40/41/43/45/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 93/93/93/95/94/91/92/92 min -> 24×3 39/40/41/43/45/39/40/42 min (estimation, pas une mesure) ; 1836 suites, 482 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=77.20 system_s=4.17 wall_s=79.54 cpu_pct=102% max_rss_kb=155776
+PASS tests/ci-shard-replay.cjs (80 s)
+::endgroup::

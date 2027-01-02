@@ -1,0 +1,4 @@
+tests/sonde-n31-montre.cjs
+tests/sonde-n31-composition.cjs
+tests/deepen-analytics-real-ui.cjs
+tests/godot-guide.cjs

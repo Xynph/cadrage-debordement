@@ -1,0 +1,32 @@
+::group::tests/pack-partout.cjs
+pack partout : aucun nom de base à l’écran, photos à l’effectif, sauvegarde sans nom du pack
+CD_CPU_PROFILE suite=tests/pack-partout.cjs user_s=249.74 system_s=17.75 wall_s=225.66 cpu_pct=118% max_rss_kb=3224876
+PASS tests/pack-partout.cjs (226 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: Pic rejoué trop long : 2724.369565217391 s
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/ci-shard-replay.cjs:65:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=1.48 system_s=0.15 wall_s=1.19 cpu_pct=137% max_rss_kb=109672
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::

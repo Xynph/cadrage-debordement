@@ -1,0 +1,2 @@
+graine 7 club 60 saison 1 : 12 min, confiance 100, renvois 0
+graine 7 club 60 saison 2 : 27 min, confiance 100, renvois 0

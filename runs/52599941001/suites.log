@@ -1,0 +1,340 @@
+::group::tests/jiff.cjs
+TAP version 13
+# Subtest: Barème : retrait de points sous 16 JIFF de moyenne, prime du fonds à partir de 17
+ok 1 - Barème : retrait de points sous 16 JIFF de moyenne, prime du fonds à partir de 17
+  ---
+  duration_ms: 1.428561
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : statuts initiaux, feuilles comptées en Top 14 / Pro D2, projection de la feuille
+ok 2 - Carrière Monde : statuts initiaux, feuilles comptées en Top 14 / Pro D2, projection de la feuille
+  ---
+  duration_ms: 244274.277182
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : la composition automatique de l’ordinateur remonte vers 16 JIFF
+ok 3 - Carrière Monde : la composition automatique de l’ordinateur remonte vers 16 JIFF
+  ---
+  duration_ms: 121141.017541
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le retrait de points JIFF compte au classement Monde
+ok 4 - Carrière Monde : le retrait de points JIFF compte au classement Monde
+  ---
+  duration_ms: 21143.97236
+  type: 'test'
+  ...
+# Subtest: Fin de saison : centre, licence, retrait la saison suivante et prime du fonds
+ok 5 - Fin de saison : centre, licence, retrait la saison suivante et prime du fonds
+  ---
+  duration_ms: 4289.26382
+  type: 'test'
+  ...
+# Subtest: Validation stricte : un état JIFF altéré est refusé
+ok 6 - Validation stricte : un état JIFF altéré est refusé
+  ---
+  duration_ms: 4389.637662
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 395252.258023
+CD_CPU_PROFILE suite=tests/jiff.cjs user_s=433.43 system_s=28.22 wall_s=396.13 cpu_pct=116% max_rss_kb=3378844
+PASS tests/jiff.cjs (396 s)
+::endgroup::
+::group::tests/world-composition-staff.cjs
+TAP version 13
+# Subtest: Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+ok 1 - Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+  ---
+  duration_ms: 15082.560979
+  type: 'test'
+  ...
+# Subtest: Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+ok 2 - Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+  ---
+  duration_ms: 55631.852658
+  type: 'test'
+  ...
+# Subtest: Monde : la composition du staff est déterministe
+ok 3 - Monde : la composition du staff est déterministe
+  ---
+  duration_ms: 29619.707207
+  type: 'test'
+  ...
+# Subtest: Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+ok 4 - Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+  ---
+  duration_ms: 22255.896695
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122600.597297
+CD_CPU_PROFILE suite=tests/world-composition-staff.cjs user_s=149.12 system_s=4.26 wall_s=123.32 cpu_pct=124% max_rss_kb=2996092
+PASS tests/world-composition-staff.cjs (123 s)
+::endgroup::
+::group::tests/jugement-staff-lot2.cjs
+Composition du staff : {"fort":{"ecarts":3,"perte":1,"stable":true},"faible":{"ecarts":4,"perte":9,"stable":true},"reel":{"ecarts":4,"perte":4,"stable":true}}
+TAP version 13
+# Subtest: Composition confiée au staff : proche de l’optimum avec un bon staff, écarts stables avec un staff faible
+ok 1 - Composition confiée au staff : proche de l’optimum avec un bon staff, écarts stables avec un staff faible
+  ---
+  duration_ms: 266.275367
+  type: 'test'
+  ...
+# Subtest: Choix explicites du manager respectés ; IA et matchs anciens inchangés
+ok 2 - Choix explicites du manager respectés ; IA et matchs anciens inchangés
+  ---
+  duration_ms: 5731.354532
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6009.695029
+CD_CPU_PROFILE suite=tests/jugement-staff-lot2.cjs user_s=51.40 system_s=2.13 wall_s=42.68 cpu_pct=125% max_rss_kb=2080524
+PASS tests/jugement-staff-lot2.cjs (43 s)
+::endgroup::
+::group::tests/feuille-fm-2.cjs
+TAP version 13
+# Subtest: Manuel : le blessé du jour sort de la feuille et la séance reste faite
+ok 1 - Manuel : le blessé du jour sort de la feuille et la séance reste faite
+  ---
+  duration_ms: 76600.941304
+  type: 'test'
+  ...
+# Subtest: Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnelle n’est possible
+ok 2 - Manuel : le centre ouvre une sortie lorsqu’aucune feuille professionnelle n’est possible
+  ---
+  duration_ms: 53147.234623
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129757.428256
+CD_CPU_PROFILE suite=tests/feuille-fm-2.cjs user_s=151.50 system_s=8.64 wall_s=130.38 cpu_pct=122% max_rss_kb=3069432
+PASS tests/feuille-fm-2.cjs (130 s)
+::endgroup::
+::group::tests/feuille-fm-3.cjs
+TAP version 13
+# Subtest: Manuel, impasse : feuille vide non déclarée complète, rien n’est écrit, le jeune ne couvre que le poste impossible
+ok 1 - Manuel, impasse : feuille vide non déclarée complète, rien n’est écrit, le jeune ne couvre que le poste impossible
+  ---
+  duration_ms: 56727.345059
+  type: 'test'
+  ...
+# Subtest: Manuel, impasse partielle : le coup d’envoi refusé ne place aucun jeune ni n’envoie de message (simulation rapide intacte)
+ok 2 - Manuel, impasse partielle : le coup d’envoi refusé ne place aucun jeune ni n’envoie de message (simulation rapide intacte)
+  ---
+  duration_ms: 40676.535824
+  type: 'test'
+  ...
+# Subtest: Manuel → staff en cours de saison : le staff compose dès le choix
+ok 3 - Manuel → staff en cours de saison : le staff compose dès le choix
+  ---
+  duration_ms: 24942.946197
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122356.696546
+CD_CPU_PROFILE suite=tests/feuille-fm-3.cjs user_s=148.92 system_s=6.81 wall_s=123.01 cpu_pct=126% max_rss_kb=3459480
+PASS tests/feuille-fm-3.cjs (123 s)
+::endgroup::
+::group::tests/feuille-fm-4.cjs
+TAP version 13
+# Subtest: Manuel, League One : impasse de quota, feuille déclarée complète et le staff complète au coup d’envoi
+ok 1 - Manuel, League One : impasse de quota, feuille déclarée complète et le staff complète au coup d’envoi
+  ---
+  duration_ms: 283124.821598
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283133.283371
+CD_CPU_PROFILE suite=tests/feuille-fm-4.cjs user_s=313.95 system_s=17.11 wall_s=283.68 cpu_pct=116% max_rss_kb=2991332
+PASS tests/feuille-fm-4.cjs (284 s)
+::endgroup::
+::group::tests/feuille-fm-5.cjs
+TAP version 13
+# Subtest: Manuel, League One : impasse de quota et poste impossible ensemble, jamais de carrière bloquée
+ok 1 - Manuel, League One : impasse de quota et poste impossible ensemble, jamais de carrière bloquée
+  ---
+  duration_ms: 283393.468554
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283401.855928
+CD_CPU_PROFILE suite=tests/feuille-fm-5.cjs user_s=315.99 system_s=17.18 wall_s=283.96 cpu_pct=117% max_rss_kb=2919052
+PASS tests/feuille-fm-5.cjs (284 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 78186.906763
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78206.159399
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=91.69 system_s=6.95 wall_s=79.27 cpu_pct=124% max_rss_kb=3271316
+PASS tests/effets-simules-rejeu-main.cjs (79 s)
+::endgroup::
+::group::tests/blocages-carriere.cjs
+TAP version 13
+# Subtest: Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+ok 1 - Club géré au plafond salarial : la promotion d'urgence qui libère un pro complète la feuille, la semaine se joue
+  ---
+  duration_ms: 153929.754339
+  type: 'test'
+  ...
+# Subtest: Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+ok 2 - Retrait JIFF de 12 points : « Nouvelle saison » est acceptée, le club ouvre à -12
+  ---
+  duration_ms: 78966.043145
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 232905.323118
+CD_CPU_PROFILE suite=tests/blocages-carriere.cjs user_s=266.10 system_s=14.96 wall_s=233.57 cpu_pct=120% max_rss_kb=3317124
+PASS tests/blocages-carriere.cjs (234 s)
+::endgroup::
+::group::tests/doublons-liste-elite.cjs
+TAP version 13
+# Subtest: la liste compte 33 joueurs éligibles à la France et se montre sur leur fiche
+ok 1 - la liste compte 33 joueurs éligibles à la France et se montre sur leur fiche
+  ---
+  duration_ms: 24064.866333
+  type: 'test'
+  ...
+# Subtest: fenêtre glissante : au moins 2 repos sur 8 matchs
+ok 2 - fenêtre glissante : au moins 2 repos sur 8 matchs
+  ---
+  duration_ms: 137.422354
+  type: 'test'
+  ...
+# Subtest: les clubs de l’ordinateur laissent hors de la feuille le joueur qui doit souffler
+ok 3 - les clubs de l’ordinateur laissent hors de la feuille le joueur qui doit souffler
+  ---
+  duration_ms: 174.137668
+  type: 'test'
+  ...
+# Subtest: rotation du staff : repos étalés (3 au plus par match), obligatoires toujours, sélection du staff du club aussi
+ok 4 - rotation du staff : repos étalés (3 au plus par match), obligatoires toujours, sélection du staff du club aussi
+  ---
+  duration_ms: 474.59472
+  type: 'test'
+  ...
+# Subtest: le suivi des feuilles distingue repos, sélection et blessure
+ok 5 - le suivi des feuilles distingue repos, sélection et blessure
+  ---
+  duration_ms: 160.377415
+  type: 'test'
+  ...
+# Subtest: alerte de feuille : le joueur de la liste qui doit souffler est signalé avec son remplaçant
+ok 6 - alerte de feuille : le joueur de la liste qui doit souffler est signalé avec son remplaçant
+  ---
+  duration_ms: 143.421451
+  type: 'test'
+  ...
+# Subtest: courrier doublon : chiffre l’impact et propose trois actions aux effets réels
+ok 7 - courrier doublon : chiffre l’impact et propose trois actions aux effets réels
+  ---
+  duration_ms: 7092.489686
+  type: 'test'
+  ...
+# Subtest: courrier doublon : « aligner la plus forte » et « lancer des jeunes » changent la feuille
+ok 8 - courrier doublon : « aligner la plus forte » et « lancer des jeunes » changent la feuille
+  ---
+  duration_ms: 12589.936868
+  type: 'test'
+  ...
+# Subtest: courrier de la cellule FFR-LNR : reposer, aménagement (pas garanti) ou ignorer
+ok 9 - courrier de la cellule FFR-LNR : reposer, aménagement (pas garanti) ou ignorer
+  ---
+  duration_ms: 14150.467031
+  type: 'test'
+  ...
+# Subtest: Bleus : la liste ne joue pas plus de 9 des 12 tests de la France
+ok 10 - Bleus : la liste ne joue pas plus de 9 des 12 tests de la France
+  ---
+  duration_ms: 79.250434
+  type: 'test'
+  ...
+# Subtest: un joueur suspendu ne relaie jamais l’international au repos
+ok 11 - un joueur suspendu ne relaie jamais l’international au repos
+  ---
+  duration_ms: 180.767812
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59266.234031
+CD_CPU_PROFILE suite=tests/doublons-liste-elite.cjs user_s=71.04 system_s=3.35 wall_s=59.89 cpu_pct=124% max_rss_kb=2967300
+PASS tests/doublons-liste-elite.cjs (60 s)
+::endgroup::

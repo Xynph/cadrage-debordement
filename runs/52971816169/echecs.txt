@@ -1,0 +1,16 @@
+== suites (3) (code 1)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@149872 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@149875 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@149878 « 1 » 11.7 px"]
+FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (1) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+    FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@149872 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@149875 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@149878 « 1 » 11.7 px"]
+    FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (1) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧"]
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+  name: 'AssertionError'
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 151 s, limite 900s
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

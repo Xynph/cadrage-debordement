@@ -1,0 +1,266 @@
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=235.20 system_s=8.46 wall_s=189.78 cpu_pct=128% max_rss_kb=3284316
+PASS tests/reprise-journal-barrage-japon.cjs (190 s)
+::endgroup::
+::group::tests/feuille-selection.cjs
+TAP version 13
+# Subtest: Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23
+ok 1 - Sélectionneur seul, « Je fais moi-même » : feuille vide, choix enregistrés, match refusé jusqu’à 23
+  ---
+  duration_ms: 38697.092007
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38703.935165
+CD_CPU_PROFILE suite=tests/feuille-selection.cjs user_s=45.56 system_s=3.46 wall_s=39.13 cpu_pct=125% max_rss_kb=2810360
+PASS tests/feuille-selection.cjs (39 s)
+::endgroup::
+::group::tests/feuille-selection-2.cjs
+TAP version 13
+# Subtest: Double poste : réglage de sélection indépendant du club, feuille vide refusée, trous comblés en « vides »
+ok 1 - Double poste : réglage de sélection indépendant du club, feuille vide refusée, trous comblés en « vides »
+  ---
+  duration_ms: 74405.557512
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74411.472963
+CD_CPU_PROFILE suite=tests/feuille-selection-2.cjs user_s=88.17 system_s=7.78 wall_s=74.83 cpu_pct=128% max_rss_kb=2973708
+PASS tests/feuille-selection-2.cjs (75 s)
+::endgroup::
+::group::tests/selections-groupe.cjs
+PROCHAIN_MATCH_MANQUE false
+TAP version 13
+# Subtest: (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+ok 1 - (a) sélectionneur seul : remplacer un convoqué, refus, match, rejeu du journal
+  ---
+  duration_ms: 42294.866931
+  type: 'test'
+  ...
+# Subtest: (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+ok 2 - (b) double poste : mon joueur appelé quitte la feuille du club, libéré il redevient disponible
+  ---
+  duration_ms: 23534.750555
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65841.882828
+CD_CPU_PROFILE suite=tests/selections-groupe.cjs user_s=84.25 system_s=5.04 wall_s=66.25 cpu_pct=134% max_rss_kb=3079568
+PASS tests/selections-groupe.cjs (66 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 636 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 370 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 164439.703417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 164453.986567
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=185.32 system_s=14.28 wall_s=164.86 cpu_pct=121% max_rss_kb=2818608
+PASS tests/godot-selection-direct.cjs (165 s)
+::endgroup::
+::group::tests/godot-doublon-ecran.cjs
+DOUBLON ECRAN 53 controles, 0 echec(s)
+TAP version 13
+# Subtest: Semaine de doublon (carrière Monde)
+ok 1 - Semaine de doublon (carrière Monde)
+  ---
+  duration_ms: 381562.832575
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381571.636324
+CD_CPU_PROFILE suite=tests/godot-doublon-ecran.cjs user_s=427.15 system_s=15.76 wall_s=381.99 cpu_pct=115% max_rss_kb=2734176
+PASS tests/godot-doublon-ecran.cjs (382 s)
+::endgroup::
+::group::tests/godot-feuille-fm.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-prodige_convoite-1", "choix": "prime" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+FEUILLE FM 254 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de match « comme FM » dans le vrai jeu Godot
+ok 1 - Feuille de match « comme FM » dans le vrai jeu Godot
+  ---
+  duration_ms: 114707.231386
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114712.614876
+CD_CPU_PROFILE suite=tests/godot-feuille-fm.cjs user_s=143.89 system_s=8.61 wall_s=114.73 cpu_pct=132% max_rss_kb=2002888
+PASS tests/godot-feuille-fm.cjs (115 s)
+::endgroup::
+::group::tests/godot-style-de-jeu.cjs
+club 29.0 : lettres ["B-", "A-", "B+", "B-"], états { "correct": 16, "manque": 13, "atout": 11 }
+club 102.0 : lettres ["S-", "B+", "B+", "B+"], états { "atout": 20, "correct": 11, "manque": 9 }
+STYLE_DE_JEU 134 controles, 0 echec(s)
+TAP version 13
+# Subtest: Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+ok 1 - Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+  ---
+  duration_ms: 62512.333303
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62516.794756
+CD_CPU_PROFILE suite=tests/godot-style-de-jeu.cjs user_s=69.53 system_s=3.04 wall_s=62.54 cpu_pct=116% max_rss_kb=1957712
+PASS tests/godot-style-de-jeu.cjs (62 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 50377.908272
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50385.168968
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=57.37 system_s=4.04 wall_s=50.79 cpu_pct=120% max_rss_kb=2671928
+PASS tests/godot-joker-medical.cjs (51 s)
+::endgroup::
+::group::tests/transferts-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+ok 1 - Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+  ---
+  duration_ms: 93555.971052
+  type: 'test'
+  ...
+# Subtest: Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+ok 2 - Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+  ---
+  duration_ms: 49201.808393
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142764.934094
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet.cjs user_s=173.52 system_s=9.70 wall_s=143.21 cpu_pct=127% max_rss_kb=3270536
+PASS tests/transferts-1er-juillet.cjs (143 s)
+::endgroup::

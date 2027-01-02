@@ -1,0 +1,6 @@
+tests/defis-depart.cjs
+tests/club-cree.cjs
+tests/godot-gabi-guidage.cjs
+tests/godot-accueil-carrieres-sans-club.cjs
+tests/godot-creation-da.cjs
+tests/career-slots.cjs

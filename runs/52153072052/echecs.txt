@@ -1,0 +1,4 @@
+Suite inconnue : sauvegarde-precedente
+Suite inconnue : accueil-carrieres-sans-club
+Suite inconnue : plancher-tous-ecrans-720
+Suite inconnue : menu-pause

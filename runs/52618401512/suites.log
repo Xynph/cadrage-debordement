@@ -1,0 +1,125 @@
+::group::tests/world-mutations-promus.cjs
+PASS mutations des promus : 6 achats, niveau des 23 78.0 → 81.4, rang de force 13 → 12.
+CD_CPU_PROFILE suite=tests/world-mutations-promus.cjs user_s=52.34 system_s=2.07 wall_s=45.55 cpu_pct=119% max_rss_kb=2551564
+PASS tests/world-mutations-promus.cjs (46 s)
+::endgroup::
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 11 → 11
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 11 (avant 7 et 11).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=44.36 system_s=1.42 wall_s=38.41 cpu_pct=119% max_rss_kb=1749892
+PASS tests/world-division-changee.cjs (38 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 103 marques, 2177 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.00 system_s=0.10 wall_s=1.00 cpu_pct=111% max_rss_kb=160640
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/prets-entrants-carriere.cjs
+INFO recruteurs 75 écart moyen 2.0
+TAP version 13
+# Subtest: Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué
+ok 1 - Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué
+  ---
+  duration_ms: 112154.536938
+  type: 'test'
+  ...
+# Subtest: 1er juillet : l’emprunté rentre avant les fins de contrat, jamais traité comme un des nôtres
+ok 2 - 1er juillet : l’emprunté rentre avant les fins de contrat, jamais traité comme un des nôtres
+  ---
+  duration_ms: 70338.175304
+  type: 'test'
+  ...
+# Subtest: Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après
+ok 3 - Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après
+  ---
+  duration_ms: 24763.47563
+  type: 'test'
+  ...
+# Subtest: Avant-saison : dates au jour affiché, retour avant la reprise, paie jusqu’à l’échéance, journal rejoué
+ok 4 - Avant-saison : dates au jour affiché, retour avant la reprise, paie jusqu’à l’échéance, journal rejoué
+  ---
+  duration_ms: 80783.79921
+  type: 'test'
+  ...
+# Subtest: Argent : le prêteur paie sa part au même barème et aux mêmes charges que nous, l’audit des flux la connaît
+ok 5 - Argent : le prêteur paie sa part au même barème et aux mêmes charges que nous, l’audit des flux la connaît
+  ---
+  duration_ms: 40128.402292
+  type: 'test'
+  ...
+# Subtest: Emprunté en sélection puis sur la feuille : appelé, rentré, il joue ; un retour de prêt pendant la sélection ne casse rien
+ok 6 - Emprunté en sélection puis sur la feuille : appelé, rentré, il joue ; un retour de prêt pendant la sélection ne casse rien
+  ---
+  duration_ms: 160742.97262
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 488923.11408
+CD_CPU_PROFILE suite=tests/prets-entrants-carriere.cjs user_s=584.44 system_s=34.64 wall_s=489.66 cpu_pct=126% max_rss_kb=4277808
+PASS tests/prets-entrants-carriere.cjs (490 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 30471.21953
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 43133.150137
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73616.129557
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=85.65 system_s=4.77 wall_s=74.51 cpu_pct=121% max_rss_kb=3182200
+PASS tests/rejeu-ancien-journal-juillet.cjs (74 s)
+::endgroup::
+::group::tests/rendez-vous-joueur-parti.cjs
+TAP version 13
+# Subtest: Clôture de la dernière semaine : l’emprunté guéri qui repart ne bloque pas la saison
+ok 1 - Clôture de la dernière semaine : l’emprunté guéri qui repart ne bloque pas la saison
+  ---
+  duration_ms: 72646.514191
+  type: 'test'
+  ...
+# Subtest: Au jour le jour : une carrière déjà bloquée ce jour-là repart, journal en attente compris
+ok 2 - Au jour le jour : une carrière déjà bloquée ce jour-là repart, journal en attente compris
+  ---
+  duration_ms: 290212.326108
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 362867.468462
+CD_CPU_PROFILE suite=tests/rendez-vous-joueur-parti.cjs user_s=399.51 system_s=14.70 wall_s=363.56 cpu_pct=113% max_rss_kb=3710812
+PASS tests/rendez-vous-joueur-parti.cjs (364 s)
+::endgroup::
+::group::tests/world-objectif-effectif.cjs
+avant {"grand":1,"joue":4,"n":14}, après {"grand":7,"joue":9,"n":14}
+PASS objectif selon l’effectif : grand club 1 → 7, club joué 4 → 9.
+CD_CPU_PROFILE suite=tests/world-objectif-effectif.cjs user_s=43.30 system_s=1.42 wall_s=37.69 cpu_pct=118% max_rss_kb=1747356
+PASS tests/world-objectif-effectif.cjs (38 s)
+::endgroup::

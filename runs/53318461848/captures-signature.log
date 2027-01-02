@@ -1,0 +1,17 @@
+Signature d’un joueur (Godot) : 498 contrôles
+TAP version 13
+# Subtest: La signature d’un joueur : contrat, stylo, photo officielle
+ok 1 - La signature d’un joueur : contrat, stylo, photo officielle
+  ---
+  duration_ms: 99248.793499
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99254.278231

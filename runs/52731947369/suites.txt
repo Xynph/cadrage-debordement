@@ -1,0 +1,2 @@
+tests/godot-courrier-matin.cjs
+tests/godot-mesure-courrier-temp.cjs

@@ -1,0 +1,143 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=68
+Carrières partagées du lot : 68 s
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 68448.106083
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    CREATION_DA {"checks":550,"failures":["Dossier chargé defi · (1920, 1080) : palmarès en lignes"]}
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    
+    + actual - expected
+    
+    + [
+    +   'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68453.777293
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=49.71 system_s=1.75 wall_s=68.47 cpu_pct=75% max_rss_kb=1448172
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 69 s, limite 900s
+::endgroup::
+::group::tests/defis-depart.cjs
+douceur : Montpellier Garrigues XV (Top 6, Abordable), Oyonnax Haut-Bugey XV (Top 6, Abordable)
+defis-depart : ok (douceur:2, promu:2, nationale:3, petit-budget:3, geant:3)
+CD_CPU_PROFILE suite=tests/defis-depart.cjs user_s=21.01 system_s=1.13 wall_s=16.53 cpu_pct=133% max_rss_kb=1858328
+PASS tests/defis-depart.cjs (16 s)
+::endgroup::
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1343 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=169.25 system_s=6.79 wall_s=87.92 cpu_pct=200% max_rss_kb=1994140
+PASS tests/godot-gabi-guidage.cjs (88 s)
+::endgroup::
+::group::tests/godot-accueil-carrieres-sans-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+accueil carrières sans club : 16 contrôles, 0 échecs, 3 réponses de liste
+TAP version 13
+# Subtest: Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+  ---
+  duration_ms: 35386.562728
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35391.90628
+CD_CPU_PROFILE suite=tests/godot-accueil-carrieres-sans-club.cjs user_s=36.88 system_s=2.30 wall_s=35.41 cpu_pct=110% max_rss_kb=1751824
+PASS tests/godot-accueil-carrieres-sans-club.cjs (35 s)
+::endgroup::
+::group::tests/career-slots-liste-sans-club.cjs
+Menu des carrières : sans club, la liste répond sans modèle ; avec une carrière ouverte, le modèle reste joint.
+CD_CPU_PROFILE suite=tests/career-slots-liste-sans-club.cjs user_s=14.34 system_s=0.87 wall_s=11.45 cpu_pct=132% max_rss_kb=1323276
+PASS tests/career-slots-liste-sans-club.cjs (12 s)
+::endgroup::
+::group::tests/godot-preparation-tabs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_INITIAL (1280, 720) / (1280.0, 720.0)
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 152.3193), S: (1097.285, 491.0448)]","tab":"Dossier","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 168.4271), S: (1097.285, 474.937)]","tab":"Consignes","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1280.0, 720.0)","section":"[P: (167.0667, 42.98126), S: (1097.285, 600.3828)]","tab":"Entrainement","window":"(1280, 720)","workspace":"[P: (167.0667, 42.98126), S: (1097.285, 621.8599)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 190.643), S: (1369.664, 612.937)]","tab":"Dossier","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 210.7493), S: (1369.664, 592.8306)]","tab":"Consignes","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1600.0, 900.0)","section":"[P: (210.2837, 54.16404), S: (1369.664, 749.416)]","tab":"Entrainement","window":"(1600, 900)","workspace":"[P: (210.2837, 54.16404), S: (1369.664, 789.6285)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 228.9326), S: (1642.145, 734.8743)]","tab":"Dossier","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 253.0388), S: (1642.145, 710.7681)]","tab":"Consignes","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+PREPARATION_GEOMETRY {"canvas":"(1920.0, 1080.0)","section":"[P: (254.2678, 65.30257), S: (1642.145, 898.5044)]","tab":"Entrainement","window":"(1920, 1080)","workspace":"[P: (254.2678, 65.30257), S: (1642.145, 956.4567)]"}
+Préparation : 243 contrôles ; 0 échec(s)
+
+Preuves Préparation : /tmp/tmp.1FoMJxM1Bx/suite.D4cvY2/cd-preparation-tabs-m9lGEr
+CD_CPU_PROFILE suite=tests/godot-preparation-tabs.cjs user_s=68.25 system_s=5.24 wall_s=66.56 cpu_pct=110% max_rss_kb=2038376
+PASS tests/godot-preparation-tabs.cjs (67 s)
+::endgroup::
+::group::tests/godot-amicaux-choix.cjs
+CHOIX DES AMICAUX : 2111 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+ok 1 - Choisir ses adversaires amicaux dans La reprise (carrière Monde)
+  ---
+  duration_ms: 94313.317135
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94317.726993
+CD_CPU_PROFILE suite=tests/godot-amicaux-choix.cjs user_s=106.60 system_s=7.58 wall_s=94.34 cpu_pct=121% max_rss_kb=1964300
+PASS tests/godot-amicaux-choix.cjs (94 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.7 min, préparations comprises), 10 en PR ; 466 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=18.78 system_s=0.89 wall_s=19.04 cpu_pct=103% max_rss_kb=146416
+PASS tests/ci-godot-nuit.cjs (19 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 53/54/51/52/52/51/55/56 -> 40/40/40/43/44/39/40/42 min
+ci-shard-replay PASS : pic rejoué 10×2 89/87/88/94/89/87/89/95 min -> 23×3 40/40/40/43/44/39/40/42 min (estimation, pas une mesure) ; 1768 suites, 466 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=50.20 system_s=2.14 wall_s=51.34 cpu_pct=101% max_rss_kb=153520
+PASS tests/ci-shard-replay.cjs (51 s)
+::endgroup::

@@ -1,0 +1,1 @@
+{"etat":"g4242-c29-s3.br","jours":14,"depuis":"2028-10-05","appuis":15,"genres":{"info:veille":2,"match":2,"info:lendemain":2,"rendez_vous":2,"info:courrier":5,"blessure":1,"info:groupe":1},"medianeMs":2645,"maxMs":11267,"exportOctets":22587424,"refus":[]}

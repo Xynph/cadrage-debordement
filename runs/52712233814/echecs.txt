@@ -1,0 +1,31 @@
+Suite inconnue : match-bonus-fin-de-match
+== suites (8) (code 1)
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+    FAIL: Grand bandeau du score : 237.0 px de haut
+    FAIL: Ligne du classement n° 6
+    FAIL: Ligne du classement n° 7
+    FAIL: Ligne du classement n° 8
+    FAIL: Ligne du classement n° 9
+    FAIL: Ligne du classement n° 10
+    FAIL: Ligne du classement n° 11
+    FAIL: Forme W/D/L affichée V N D
+    FAIL: Classement sans bandes alternées : [0.0, 0.0, 0.0, 0.0, 0.0]
+    FAIL: Club indisponible : lien grisé et raison écrite
+  name: 'AssertionError'
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 12 s, limite 900s
+FAIL: Ligne du classement n° 4
+FAIL: Ligne du classement n° 5
+== captures après-match (code 1)
+# FAIL: 1920 : ligne du classement n° 4
+# FAIL: 1920 : ligne du classement n° 10
+# FAIL: 1920 : ligne du classement n° 11
+# FAIL: 1920 : ligne du classement n° 12
+# FAIL: 1920 : ligne du classement n° 13
+not ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+    ERROR: Parameter "synth" is null.
+    FAIL: 1920 : ligne du classement n° 4
+    FAIL: 1920 : ligne du classement n° 10
+    FAIL: 1920 : ligne du classement n° 11
+    FAIL: 1920 : ligne du classement n° 12
+    FAIL: 1920 : ligne du classement n° 13
+  name: 'AssertionError'

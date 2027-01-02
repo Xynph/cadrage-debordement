@@ -1,0 +1,8 @@
+tests/recit-apres-match.cjs
+tests/recit-apres-match-monde.cjs
+tests/godot-apres-match.cjs
+tests/godot-apres-match-jeu.cjs
+tests/godot-apres-match-bilan.cjs
+tests/godot-match-pourquoi.cjs
+tests/match-notes.cjs
+tests/multiplex-direct.cjs

@@ -1,0 +1,11 @@
+tests/godot-match-bras-lies.cjs
+tests/godot-match-ralenti-essai.cjs
+tests/godot-match-contacts.cjs
+tests/godot-match-formations.cjs
+tests/godot-match-gestes.cjs
+tests/godot-match-gestes-scenes.cjs
+tests/godot-match-gestes-adaptes.cjs
+tests/godot-match-apres-essai.cjs
+tests/godot-match-essai.cjs
+tests/godot-match-choregraphie.cjs
+tests/godot-match-robustesse.cjs

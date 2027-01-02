@@ -1,0 +1,5 @@
+::group::tests/career-slots.cjs
+career-slots : ok
+CD_CPU_PROFILE suite=tests/career-slots.cjs user_s=72.88 system_s=39.25 wall_s=90.21 cpu_pct=124% max_rss_kb=1903128
+PASS tests/career-slots.cjs (90 s)
+::endgroup::

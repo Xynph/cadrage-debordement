@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+    FAIL: Photo au plancher et place insuffisante : le palmarès se replie (photo 75.0)
+  name: 'AssertionError'
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).
+    SCRIPT ERROR: Invalid access to property or key 'visible' on a base object of type 'null instance'.
+    ERROR: Index p_index = 0 is out of bounds ((int)data.children_cache.size() - data.internal_children_front_count_cache - data.internal_children_back_count_cache = 0).

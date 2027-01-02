@@ -1,0 +1,7 @@
+::group::tests/sonde-leviers-1.cjs
+::error file=tests/sonde-leviers-1.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/sonde-leviers-2.cjs
+::error file=tests/sonde-leviers-2.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/sonde-leviers-3.cjs

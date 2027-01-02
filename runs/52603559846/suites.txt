@@ -1,0 +1,10 @@
+tests/world-mutations-promus.cjs
+tests/world-division-changee.cjs
+tests/world-finance-flow-audit.cjs
+tests/world-finance-flow-audit-intersaison.cjs
+tests/journal-marques.cjs
+tests/world-objectif-effectif.cjs
+tests/plafond-clubs-ia.cjs
+tests/salaires-credibles.cjs
+tests/fins-de-contrat-1er-juillet.cjs
+tests/prets-entrants-carriere.cjs

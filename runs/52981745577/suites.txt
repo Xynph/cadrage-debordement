@@ -1,0 +1,5 @@
+tests/attributs-manager.cjs
+tests/attributs-staff.cjs
+tests/godot-creation-identite.cjs
+tests/godot-carriere-fiche.cjs
+tests/godot-creation-passe.cjs

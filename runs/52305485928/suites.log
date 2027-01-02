@@ -1,0 +1,56 @@
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 86310.181533
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    onPhotoVille", true, 73.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@61834", true, 4.0], [&"CreationGabiAdvice", true, 54.0]] liste=123.0
+    SONDE ["mtp", "CreationClub8"] (1280, 720) lower=242.0 more=229.0 [[&"CreationComparison", true, 77.0], [&"CreationPalmaresListe", false, 1711.0], [&"CreationPalmaresBouton", true, 25.0], [&"CreationPresidentWordShort", true, 16.0], [&"CreationRivalsShort", true, 25.0], [&"@Control@62931", true, 0.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@62932", true, 4.0], [&"CreationGabiAdvice", true, 36.0]] liste=1711.0
+    SONDE ["mtp", "CreationClub8"] (1440, 900) lower=429.0 more=407.0 [[&"CreationComparison", true, 77.0], [&"CreationPalmaresListe", true, 111.0], [&"CreationPalmaresBouton", false, 25.0], [&"CreationPresidentWordShort", true, 16.0], [&"CreationRivalsShort", true, 25.0], [&"CreationPhotoVille", true, 87.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@64034", true, 4.0], [&"CreationGabiAdvice", true, 41.0]] liste=111.0
+    SONDE ["mtp", "CreationClub8"] (1920, 1080) lower=417.0 more=324.0 [[&"CreationComparison", true, 83.0], [&"CreationPalmaresListe", false, 123.0], [&"CreationPalmaresBouton", true, 26.0], [&"CreationPresidentWordShort", true, 19.0], [&"CreationRivalsShort", true, 26.0], [&"CreationPhotoVille", true, 73.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@65136", true, 4.0], [&"CreationGabiAdvice", true, 54.0]] liste=123.0
+    SONDE ["toulon", "CreationClub3"] (1280, 720) lower=252.0 more=229.0 [[&"CreationComparison", true, 77.0], [&"CreationPalmaresListe", false, 1711.0], [&"CreationPalmaresBouton", true, 25.0], [&"CreationPresidentWordShort", true, 16.0], [&"CreationRivalsShort", true, 25.0], [&"@Control@67327", true, 0.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@67328", true, 4.0], [&"CreationGabiAdvice", true, 36.0]] liste=1711.0
+    SONDE ["toulon", "CreationClub3"] (1440, 900) lower=429.0 more=407.0 [[&"CreationComparison", true, 77.0], [&"CreationPalmaresListe", true, 111.0], [&"CreationPalmaresBouton", false, 25.0], [&"CreationPresidentWordShort", true, 16.0], [&"CreationRivalsShort", true, 25.0], [&"CreationPhotoVille", true, 87.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@68430", true, 4.0], [&"CreationGabiAdvice", true, 41.0]] liste=111.0
+    SONDE ["toulon", "CreationClub3"] (1920, 1080) lower=466.0 more=442.0 [[&"CreationComparison", true, 83.0], [&"CreationPalmaresListe", true, 123.0], [&"CreationPalmaresBouton", false, 26.0], [&"CreationPresidentWordShort", true, 19.0], [&"CreationRivalsShort", true, 26.0], [&"CreationPhotoVille", true, 73.0], [&"CreationFormatLink", true, 25.0], [&"@HSeparator@69532", true, 4.0], [&"CreationGabiAdvice", true, 54.0]] liste=123.0
+    CREATION_DA {"checks":558,"failures":["Dossier chargé defi · (1920, 1080) : palmarès en lignes","Dossier chargé mtp · (1920, 1080) : palmarès en lignes"]}
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    FAIL: Dossier chargé mtp · (1920, 1080) : palmarès en lignes
+    
+    + actual - expected
+    
+    + [
+    +   'Dossier chargé defi · (1920, 1080) : palmarès en lignes',
+    +   'Dossier chargé mtp · (1920, 1080) : palmarès en lignes'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Dossier chargé defi · (1920, 1080) : palmarès en lignes'
+    1: 'Dossier chargé mtp · (1920, 1080) : palmarès en lignes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-creation-da.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86317.612462
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=68.71 system_s=2.12 wall_s=86.35 cpu_pct=82% max_rss_kb=1445876
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 86 s, limite 900s
+::endgroup::

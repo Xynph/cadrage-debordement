@@ -1,0 +1,16 @@
+== suites (3) (code 1)
+::error file=tests/godot-match-annonces-synchro.cjs::Godot : ECHEC (124), durée 600 s, limite 600s
+ECHEC : ligne d'état = possession, pas le fait : « Alder Fen XV a le ballon dans les 22 mètres adverses » pour plan held-up (Le porteur attaquant de AFN est tenu dans l’en-but sans pouvoir aplatir.)
+ECHEC : ligne d'état sans le fait (held-up) : « Alder Fen XV a le ballon dans les 22 mètres adverses »
+ECHEC : ligne d'état = possession, pas le fait : « Alder Fen XV a le ballon dans les 22 mètres adverses » pour deroule held-up (Le porteur attaquant de AFN est tenu dans l’en-but sans pouvoir aplatir.)
+ECHEC : ligne d'état sans le fait (held-up) : « Alder Fen XV a le ballon dans les 22 mètres adverses »
+ECHEC : ligne d'état = possession, pas le fait : « Meadowbridge Rovers a le ballon dans les 22 mètres adverses » pour deroule ingoal-knock-on (En-avant de l’attaque de MBR dans l’en-but.)
+ECHEC : ligne d'état sans le fait (ingoal-knock-on) : « Meadowbridge Rovers a le ballon dans les 22 mètres adverses »
+ECHEC : ligne d'état = possession, pas le fait : « Meadowbridge Rovers a le ballon dans les 22 mètres adverses » pour plan attacking-kick-grounded (Le coup de pied de l’attaque de MBR est aplati par la défense dans son en-but.)
+ECHEC : ligne d'état sans le fait (attacking-kick-grounded) : « Meadowbridge Rovers a le ballon dans les 22 mètres adverses »
+ECHEC : ligne d'état = possession, pas le fait : « Meadowbridge Rovers a le ballon dans les 22 mètres adverses » pour deroule attacking-kick-grounded (Le coup de pied de l’attaque de MBR est aplati par la défense dans son en-but.)
+ECHEC : ligne d'état sans le fait (attacking-kick-grounded) : « Meadowbridge Rovers a le ballon dans les 22 mètres adverses »
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ECHEC : ligne d'état = possession, pas le fait : « Alder Fen XV a le ballon dans les 22 mètres adverses » pour plan held-up (Le porteur attaquant de AFN est tenu dans l’en-but sans pouvoir aplatir.)
+ECHEC : ligne d'état sans le fait (held-up) : « Alder Fen XV a le ballon dans les 22 mètres adverses »

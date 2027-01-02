@@ -1,0 +1,2 @@
+Suite native-press-invitations EXCLUE, non exécutée (ancien mode de carrière)
+Suite world-press-projection EXCLUE, non exécutée (ancien mode de carrière)

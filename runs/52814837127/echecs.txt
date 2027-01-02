@@ -1,0 +1,10 @@
+Suite inconnue : godot-plancher-720
+Suite inconnue : godot-plancher-1080
+== suites (8) (code 1)
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+not ok 1 - Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+  name: 'AssertionError'
+::error file=tests/godot-pastille-cap.cjs::Godot : ECHEC (1), durée 47 s, limite 900s

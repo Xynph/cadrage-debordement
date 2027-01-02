@@ -1,0 +1,294 @@
+[
+ {
+  "date": "2026-08-31",
+  "type": "arrivee_club",
+  "expediteur": "Aurélien Viguier",
+  "sujet": "Bienvenue au Bourg Bresse XV",
+  "ecran": "Club",
+  "categorie": "direction",
+  "arrivee": {
+   "accroche": "Bienvenue, coach",
+   "stade": {
+    "nom": "Stade des Toits Hauts",
+    "places": 4500
+   },
+   "fonde": 1902,
+   "president": {
+    "id": "pres-100",
+    "nom": "Aurélien Viguier"
+   },
+   "mot": "On est 12e et le banc était vide : tu tombes bien. Je n’ai pas de gros moyens à te promettre. De la patience, si.",
+   "rang": 12,
+   "clubs": 14,
+   "objectif": {
+    "rang": 13
+   },
+   "cap": {
+    "court": "Top 7",
+    "annee": 2029
+   },
+   "palmares": {
+    "texte": "4 titres",
+    "detail": "Le dernier en 2021"
+   },
+   "supporters": {
+    "abonnes": 1561,
+    "detail": "1 770 au stade d’habitude"
+   },
+   "transferts": 50000,
+   "proprietaire": "Association",
+   "sante": {
+    "etiquette": "fragile",
+    "libelle": "Fragile",
+    "caisse": 916830
+   }
+  }
+ },
+ {
+  "date": "2026-08-31",
+  "type": "arrivee_effectif",
+  "expediteur": "Gabi, ton adjoint",
+  "sujet": "Ce que vaut le groupe",
+  "ecran": "Effectif",
+  "categorie": "staff",
+  "arrivee": {
+   "mot": "Notre force : deuxième ligne, 3es du championnat. Le chantier : ailiers, arrière. Et un nom à retenir, MAISURADZE.",
+   "lignes": [
+    {
+     "nom": "Piliers",
+     "rang": 13,
+     "clubs": 14
+    },
+    {
+     "nom": "Talonneur",
+     "rang": 13,
+     "clubs": 14
+    },
+    {
+     "nom": "Deuxième ligne",
+     "rang": 3,
+     "clubs": 14
+    },
+    {
+     "nom": "Troisième ligne",
+     "rang": 14,
+     "clubs": 14
+    },
+    {
+     "nom": "Mêlée",
+     "rang": 12,
+     "clubs": 14
+    },
+    {
+     "nom": "Ouverture",
+     "rang": 14,
+     "clubs": 14
+    },
+    {
+     "nom": "Centres",
+     "rang": 14,
+     "clubs": 14
+    },
+    {
+     "nom": "Ailiers, arrière",
+     "rang": 14,
+     "clubs": 14
+    }
+   ],
+   "xv": [
+    {
+     "numero": 9,
+     "joueur": "world:nat:e0bacab51b81f591a9df"
+    },
+    {
+     "numero": 10,
+     "joueur": "world:nat:efb63667fe4e5da1a036"
+    },
+    {
+     "numero": 2,
+     "joueur": "world:nat:f93d5cec944d5d26e85d"
+    },
+    {
+     "numero": 1,
+     "joueur": "lnr:11953"
+    },
+    {
+     "numero": 3,
+     "joueur": "world:nat:68b9ddb152efafd98ce0"
+    },
+    {
+     "numero": 15,
+     "joueur": "world:nat:1b5cd7cfec0d2bdbb17c"
+    },
+    {
+     "numero": 8,
+     "joueur": "lnr:12669"
+    },
+    {
+     "numero": 4,
+     "joueur": "world:nat:507843d4f3094bad83f7"
+    },
+    {
+     "numero": 5,
+     "joueur": "world:nat:82f83c325fb4a3a7c70b"
+    },
+    {
+     "numero": 6,
+     "joueur": "world:nat:4bc7559ababe83a63acd"
+    },
+    {
+     "numero": 7,
+     "joueur": "world:nat:ee050086267c21b7c399"
+    },
+    {
+     "numero": 12,
+     "joueur": "world:nat:da2ebce0cdb9f84d4291"
+    },
+    {
+     "numero": 13,
+     "joueur": "world:nat:8aa12a31f3d0ec524679"
+    },
+    {
+     "numero": 11,
+     "joueur": "world:nat:02d9fe60b5148d7651f3"
+    },
+    {
+     "numero": 14,
+     "joueur": "world:nat:20528634efda62edff7a"
+    }
+   ],
+   "noms": [
+    {
+     "titre": "Le patron",
+     "joueur": "lnr:12669",
+     "nom": "Davit MAISURADZE",
+     "poste": "Deuxième ligne",
+     "age": 21,
+     "detail": "Fin saison 2026-2027 · À prolonger"
+    },
+    {
+     "titre": "Le jeune à suivre",
+     "joueur": "lnr:11953",
+     "nom": "Nabil LAHLOU",
+     "poste": "Pilier gauche",
+     "age": 21,
+     "detail": "Fin saison 2026-2027 · À prolonger"
+    },
+    {
+     "titre": "À renforcer",
+     "joueur": null,
+     "nom": "Ailiers, arrière",
+     "detail": "14e sur 14. C’est là qu’un renfort change tout."
+    }
+   ]
+  }
+ },
+ {
+  "date": "2026-08-31",
+  "type": "arrivee_vestiaire",
+  "expediteur": "Samiu OTAI, capitaine",
+  "sujet": "Le vestiaire, vu de l’intérieur",
+  "ecran": "Vestiaire",
+  "categorie": "vestiaire",
+  "joueur": "world:nat:8aa12a31f3d0ec524679",
+  "arrivee": {
+   "capitaine": "world:nat:8aa12a31f3d0ec524679",
+   "mot": "On sort d’un mauvais début. Personne ne lâche, mais les gars veulent savoir où on va. Parle aux anciens d’abord, le reste suivra.",
+   "cadres": [
+    {
+     "joueur": "world:nat:49492fdf0cef4f1b984e",
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:4bc7559ababe83a63acd",
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "lnr:12669",
+     "detail": "contrat : juin",
+     "alerte": true
+    },
+    {
+     "joueur": "world:nat:efb63667fe4e5da1a036",
+     "detail": "29 ans",
+     "alerte": false
+    },
+    {
+     "joueur": "world:nat:241cbdcab074cbdd870c",
+     "detail": "33 ans",
+     "alerte": false
+    }
+   ],
+   "relais": [
+    {
+     "joueur": "world:nat:8aa12a31f3d0ec524679",
+     "detail": "25 ans",
+     "alerte": false
+    }
+   ],
+   "moral": 69,
+   "moralCause": "Deux défaites de suite pèsent sur le groupe.",
+   "mecontents": 0,
+   "mecontentsDetail": "Aucune demande de départ",
+   "cadresFin": 3,
+   "cadresFinDetail": "À voir avant l’hiver"
+  }
+ },
+ {
+  "date": "2026-08-31",
+  "type": "arrivee_visite",
+  "expediteur": "Wilfried Granier, intendant",
+  "sujet": "Le tour de la maison",
+  "ecran": "Club",
+  "categorie": "moments",
+  "arrivee": {
+   "stade": {
+    "nom": "Stade des Toits Hauts",
+    "places": 4500
+   },
+   "ville": "Lyonnais-Bresse",
+   "installations": 2,
+   "guide": {
+    "id": "staff-career:reference:world:staff:nat:736903f69238679ee583",
+    "name": "Wilfried Granier",
+    "age": 65,
+    "appearanceId": "world:staff:nat:736903f69238679ee583"
+   },
+   "mot": "Ta clé ouvre tout, sauf la machine à café : celle-là a son caractère. Passe me voir pour ta tenue, je l’ai préparée à ta taille.",
+   "blesses": 1,
+   "jeunes": 60
+  }
+ },
+ {
+  "date": "2026-08-31",
+  "type": "arrivee_promesse",
+  "expediteur": "Aurélien Viguier",
+  "sujet": "Ta première parole",
+  "ecran": "Club",
+  "categorie": "direction",
+  "status": "nouveau",
+  "corps": "Les supporters vont me demander ce qui change avec toi. Donne-moi une chose, une seule, que je puisse leur répéter.\n\nOn en reparle dans trente jours.",
+  "reponses": [
+   {
+    "id": "ecoute",
+    "libelle": "Je verrai chaque cadre",
+    "effets": "Tenue : moral +2 · sinon −2",
+    "genre": "accepter"
+   },
+   {
+    "id": "jeunes",
+    "libelle": "Un jeune du centre jouera",
+    "effets": "Tenue : supporters +2 · sinon −2",
+    "genre": "accepter"
+   },
+   {
+    "id": "cadres",
+    "libelle": "Je garde nos meilleurs",
+    "effets": "Tenue : confiance +2 · sinon −2",
+    "genre": "accepter"
+   }
+  ]
+ }
+]

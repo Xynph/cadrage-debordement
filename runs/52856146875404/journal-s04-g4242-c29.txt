@@ -1,0 +1,10 @@
+g4242 c29 s4 sem. 5, 263 s
+g4242 c29 s4 sem. 10, 490 s
+g4242 c29 s4 sem. 15, 744 s
+g4242 c29 s4 sem. 20, 988 s
+g4242 c29 s4 sem. 25, 1236 s
+g4242 c29 s4 sem. 30, 1545 s
+g4242 c29 s4 sem. 35, 1803 s
+g4242 c29 s4 sem. 40, 2073 s
+g4242 c29 s4 sem. 45, 2286 s
+graine 4242 club 29 saison 4 : 41 min, confiance 24, renvois 1

@@ -1,0 +1,26 @@
+::group::tests/mesure-niveau-tmp-a.cjs
+BLOC {"b":2,"ms":317354,"ref":{"sc":2423,"scW":1462,"tr":2114,"pen":-176,"n":500},"pilier":{"sc":2451,"scW":1414,"tr":1990,"pen":49,"n":500},"ailier":{"sc":2367,"scW":1428,"tr":2039,"pen":-203,"n":500}}
+BLOC {"b":3,"ms":317947,"ref":{"sc":2451,"scW":1509,"tr":2108,"pen":-144,"n":500},"pilier":{"sc":2494,"scW":1446,"tr":1949,"pen":126,"n":500},"ailier":{"sc":2449,"scW":1495,"tr":1978,"pen":-167,"n":500}}
+BLOC {"b":1,"ms":320767,"ref":{"sc":2490,"scW":1528,"tr":2115,"pen":-136,"n":500},"pilier":{"sc":2474,"scW":1434,"tr":1996,"pen":92,"n":500},"ailier":{"sc":2383,"scW":1460,"tr":2015,"pen":-179,"n":500}}
+BLOC {"b":0,"ms":320477,"ref":{"sc":2420,"scW":1492,"tr":2065,"pen":-172,"n":500},"pilier":{"sc":2401,"scW":1427,"tr":2002,"pen":100,"n":500},"ailier":{"sc":2357,"scW":1485,"tr":2021,"pen":-129,"n":500}}
+BLOC {"b":6,"ms":318062,"ref":{"sc":2503,"scW":1575,"tr":2080,"pen":-178,"n":500},"pilier":{"sc":2491,"scW":1487,"tr":2024,"pen":58,"n":500},"ailier":{"sc":2429,"scW":1492,"tr":1997,"pen":-152,"n":500}}
+BLOC {"b":4,"ms":318204,"ref":{"sc":2460,"scW":1490,"tr":2067,"pen":-202,"n":500},"pilier":{"sc":2483,"scW":1457,"tr":1989,"pen":99,"n":500},"ailier":{"sc":2437,"scW":1495,"tr":1984,"pen":-159,"n":500}}
+BLOC {"b":5,"ms":318939,"ref":{"sc":2451,"scW":1477,"tr":2100,"pen":-164,"n":500},"pilier":{"sc":2478,"scW":1426,"tr":1978,"pen":82,"n":500},"ailier":{"sc":2438,"scW":1447,"tr":2008,"pen":-171,"n":500}}
+BLOC {"b":7,"ms":319881,"ref":{"sc":2463,"scW":1490,"tr":2112,"pen":-156,"n":500},"pilier":{"sc":2466,"scW":1446,"tr":2034,"pen":68,"n":500},"ailier":{"sc":2429,"scW":1475,"tr":2042,"pen":-218,"n":500}}
+blocs terminés : 8
+CD_CPU_PROFILE suite=tests/mesure-niveau-tmp-a.cjs user_s=2596.00 system_s=12.97 wall_s=682.57 cpu_pct=382% max_rss_kb=2695028
+PASS tests/mesure-niveau-tmp-a.cjs (683 s)
+::endgroup::
+::group::tests/mesure-niveau-tmp-b.cjs
+BLOC {"b":1001,"ms":325504,"ref":{"sc":2545,"scW":1528,"tr":2097,"pen":-200,"n":500},"pilier":{"sc":2541,"scW":1480,"tr":2024,"pen":57,"n":500},"ailier":{"sc":2564,"scW":1574,"tr":2011,"pen":-212,"n":500}}
+BLOC {"b":1003,"ms":325773,"ref":{"sc":2510,"scW":1511,"tr":2109,"pen":-211,"n":500},"pilier":{"sc":2577,"scW":1479,"tr":2016,"pen":82,"n":500},"ailier":{"sc":2546,"scW":1534,"tr":2021,"pen":-251,"n":500}}
+BLOC {"b":1000,"ms":326468,"ref":{"sc":2450,"scW":1468,"tr":2080,"pen":-251,"n":500},"pilier":{"sc":2520,"scW":1418,"tr":1947,"pen":19,"n":500},"ailier":{"sc":2458,"scW":1496,"tr":1977,"pen":-212,"n":500}}
+BLOC {"b":1002,"ms":328321,"ref":{"sc":2495,"scW":1549,"tr":2116,"pen":-199,"n":500},"pilier":{"sc":2484,"scW":1515,"tr":1962,"pen":69,"n":500},"ailier":{"sc":2487,"scW":1564,"tr":2029,"pen":-255,"n":500}}
+BLOC {"b":1007,"ms":315844,"ref":{"sc":2533,"scW":1516,"tr":2054,"pen":-158,"n":500},"pilier":{"sc":2532,"scW":1476,"tr":2002,"pen":99,"n":500},"ailier":{"sc":2511,"scW":1506,"tr":2027,"pen":-208,"n":500}}
+BLOC {"b":1005,"ms":316463,"ref":{"sc":2448,"scW":1503,"tr":2124,"pen":-247,"n":500},"pilier":{"sc":2502,"scW":1466,"tr":2050,"pen":46,"n":500},"ailier":{"sc":2430,"scW":1463,"tr":2054,"pen":-257,"n":500}}
+BLOC {"b":1004,"ms":317436,"ref":{"sc":2540,"scW":1544,"tr":2102,"pen":-197,"n":500},"pilier":{"sc":2566,"scW":1493,"tr":1994,"pen":58,"n":500},"ailier":{"sc":2634,"scW":1605,"tr":1990,"pen":-203,"n":500}}
+BLOC {"b":1006,"ms":317507,"ref":{"sc":2454,"scW":1502,"tr":2091,"pen":-257,"n":500},"pilier":{"sc":2467,"scW":1433,"tr":2035,"pen":61,"n":500},"ailier":{"sc":2434,"scW":1474,"tr":2028,"pen":-227,"n":500}}
+blocs terminés : 8
+CD_CPU_PROFILE suite=tests/mesure-niveau-tmp-b.cjs user_s=2621.17 system_s=13.63 wall_s=690.09 cpu_pct=381% max_rss_kb=2694876
+PASS tests/mesure-niveau-tmp-b.cjs (690 s)
+::endgroup::

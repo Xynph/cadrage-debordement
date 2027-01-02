@@ -1,0 +1,2 @@
+graine 4242 club 0 saison 2 : 16 min, confiance 35, renvois 0
+graine 4242 club 0 saison 3 : 33 min, confiance 37, renvois 0

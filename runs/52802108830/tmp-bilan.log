@@ -1,0 +1,50 @@
+FAIL: Début de carrière : au moins une arrivée sans fil observée (0)
+FAIL: Préparation : au moins un amical montré, dans la semaine ou « à venir » (0)
+Bilans (moteur) : 2026-11-18 Jeu au pied : On voit Bowers et Boothroyd progresser au pied. | 2026-11-18 Vidéo : Un pas de plus dans la prise de décision pour Abbott. | 2026-11-19 Plaquage : Slingsby et Bloomfield progressent au plaquage. | 2026-11-20 Mise en place : Du mieux dans le placement pour Keeble. | 2026-11-21 Activation : En explosivité, Waring monte.
+BILAN-SEANCE ["Activation : En explosivité, Waring monte.", "Mise en place : Du mieux dans le placement pour Keeble.", "Plaquage : Slingsby et Bloomfield progressent au plaquage.", "Jeu au pied : On voit Bowers et Boothroyd progresser au pied.", "Vidéo : Un pas de plus dans la prise de décision pour Abbott."]
+BILAN-SEANCE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+not ok 1 - Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+  ---
+  duration_ms: 35077.322781
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-traitement-fil-vide.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    FAIL: Début de carrière : au moins une arrivée sans fil observée (0)
+    FAIL: Préparation : au moins un amical montré, dans la semaine ou « à venir » (0)
+    Fil vide Traitement Godot · 2 échec(s) sur 621
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-traitement-fil-vide.cjs:22:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: fil de Continuer : bilan des séances
+ok 2 - fil de Continuer : bilan des séances
+  ---
+  duration_ms: 682539.82424
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 718071.269346

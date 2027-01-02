@@ -1,0 +1,4 @@
+tests/godot-grands-moments.cjs
+tests/grands-moments.cjs
+tests/godot-ce-soir.cjs
+tests/ce-soir.cjs

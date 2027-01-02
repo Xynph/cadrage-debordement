@@ -1,0 +1,11 @@
+tests/poids-leviers.cjs
+tests/journal-marques.cjs
+tests/budget-salaires.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/billetterie-staff-reels.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-projet-sportif.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs

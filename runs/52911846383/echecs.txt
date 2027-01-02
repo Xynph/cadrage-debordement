@@ -1,0 +1,3 @@
+== suites (1) (code 1)
+ERROR: Parameter "synth" is null.
+::error file=tests/godot-menu-joueur-match.cjs::Godot : ECHEC (1), durée 143 s, limite 1200s

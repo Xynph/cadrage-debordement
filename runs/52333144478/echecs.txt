@@ -1,0 +1,23 @@
+Suite godot-readability06 EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-contract-review EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-squad-column-sort EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-squad-secondary EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-player-table-order EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-navigation EXCLUE, non exécutée (ancien mode de carrière)
+Suite rg27-night-navigation EXCLUE, non exécutée (ancien mode de carrière)
+== suites (48) (code 124)
+not ok 1 - Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+    FAIL: Effectif 1280, huit recherches : RosterChip_tous ne chevauche pas SavedSearch_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearch_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_avants ne chevauche pas SavedSearchDelete_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearchDelete_1
+    FAIL: Effectif 1280, huit recherches : RosterChip_arrieres ne chevauche pas SavedSearch_2
+    FAIL: Effectif 1280, huit recherches : RosterChip_indisponibles ne chevauche pas SavedSearch_2
+    FAIL: Effectif 1280, huit recherches : RosterChip_fin ne chevauche pas SavedSearchDelete_2
+  name: 'AssertionError'
+::error file=tests/godot-recherches-gardees-listes.cjs::Godot : ECHEC (1), durée 54 s, limite 900s
+FAIL: Rectangle du gabarit approuvé · RosterSearch · [P: (836.6998, 245.0926), S: (157.7258, 40.89188)] / [P: (836.6998, 245.0926), S: (265.7971, 40.89187)]
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL: Rectangle du gabarit approuvé · RosterSearch · [P: (836.6998, 245.0926), S: (157.7258, 40.89188)] / [P: (836.6998, 245.0926), S: (265.7971, 40.89187)]
+::error file=tests/godot-immersive08.cjs::Godot : ECHEC (1), durée 239 s, limite 600s

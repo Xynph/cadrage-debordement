@@ -1,0 +1,14 @@
+::group::tests/mesure-variete-temp.cjs
+match 1 2026-08-28 119 s, ticks ok, fil 184
+match 2 2026-09-04 188 s, ticks ok, fil 190
+match 3 2026-09-11 260 s, ticks ok, fil 190
+match 4 2026-09-18 337 s, ticks ok, fil 187
+match 5 2026-09-25 422 s, ticks ok, fil 209
+match 6 2026-10-09 531 s, ticks ok, fil 179
+match 7 2026-10-16 630 s, ticks ok, fil 213
+match 8 2026-10-23 715 s, ticks ok, fil 208
+FIN ok jours 105 matchs 8 presse 3
+octets 97338
+CD_CPU_PROFILE suite=tests/mesure-variete-temp.cjs user_s=774.89 system_s=59.05 wall_s=731.32 cpu_pct=114% max_rss_kb=3199668
+PASS tests/mesure-variete-temp.cjs (731 s)
+::endgroup::

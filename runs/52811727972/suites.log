@@ -1,0 +1,186 @@
+::group::tests/godot-pastille-cap.cjs
+PASTILLE CAP : 2 échec(s)
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+TAP version 13
+# Subtest: Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+not ok 1 - Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+  ---
+  duration_ms: 36126.830044
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PASTILLE CAP : 2 échec(s)
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:29:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36132.483801
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-pastille-cap.cjs user_s=35.83 system_s=1.49 wall_s=36.16 cpu_pct=103% max_rss_kb=1413260
+::error file=tests/godot-pastille-cap.cjs::Godot : ECHEC (1), durée 37 s, limite 900s
+::endgroup::
+::group::tests/godot-bureau-da.cjs
+BUREAU DA : 699 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau : DA Affiche et Gabi, éléments cliquables, charte
+ok 1 - Bureau : DA Affiche et Gabi, éléments cliquables, charte
+  ---
+  duration_ms: 219293.403872
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 219298.76383
+CD_CPU_PROFILE suite=tests/godot-bureau-da.cjs user_s=225.07 system_s=10.58 wall_s=219.32 cpu_pct=107% max_rss_kb=1897968
+PASS tests/godot-bureau-da.cjs (219 s)
+::endgroup::
+::group::tests/godot-bureau-c2.cjs
+BUREAU C2 : match en cours, le Bureau n'est pas accessible (route Match) : état non dessiné
+BUREAU C2 : 17939 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau C2 : mise en page, destinations, survol, états
+ok 1 - Bureau C2 : mise en page, destinations, survol, états
+  ---
+  duration_ms: 283704.839769
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283710.201275
+CD_CPU_PROFILE suite=tests/godot-bureau-c2.cjs user_s=414.96 system_s=10.62 wall_s=283.73 cpu_pct=149% max_rss_kb=1924528
+PASS tests/godot-bureau-c2.cjs (284 s)
+::endgroup::
+::group::tests/godot-fenetre-blessure.cjs
+TAP version 13
+# Subtest: Fenêtre blessure : ouverture depuis l’Effectif, jauges du moteur, chaque jauge mène à son écran
+ok 1 - Fenêtre blessure : ouverture depuis l’Effectif, jauges du moteur, chaque jauge mène à son écran
+  ---
+  duration_ms: 36687.665368
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36693.244074
+CD_CPU_PROFILE suite=tests/godot-fenetre-blessure.cjs user_s=38.36 system_s=1.53 wall_s=36.72 cpu_pct=108% max_rss_kb=1420796
+PASS tests/godot-fenetre-blessure.cjs (36 s)
+::endgroup::
+::group::tests/godot-entrainement-groupes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRAINEMENT GROUPES : 150 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+ok 1 - Entraînement › Groupes : flèches, cliqué-déposé, plan du staff, 1280 / 1920 / 2560
+  ---
+  duration_ms: 51635.236889
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51640.582124
+CD_CPU_PROFILE suite=tests/godot-entrainement-groupes.cjs user_s=56.98 system_s=3.33 wall_s=51.66 cpu_pct=116% max_rss_kb=1754120
+PASS tests/godot-entrainement-groupes.cjs (52 s)
+::endgroup::
+::group::tests/godot-calendrier-deux-vues.cjs
+CALENDRIER DEUX VUES : 118 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+  ---
+  duration_ms: 55155.31886
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55160.574098
+CD_CPU_PROFILE suite=tests/godot-calendrier-deux-vues.cjs user_s=66.11 system_s=3.17 wall_s=55.18 cpu_pct=125% max_rss_kb=1981084
+PASS tests/godot-calendrier-deux-vues.cjs (55 s)
+::endgroup::
+::group::tests/godot-reperes-cliquables.cjs
+REPERES : Bureau · OfficeInfirmerie1 → fiche du joueur blessé : ok
+REPERES : Bureau · OfficeClubContrats → Effectif › Contrats, fins de saison : ok
+REPERES : Bureau · OfficeJournalMessage1 → la lettre : ok
+REPERES : Bureau · OfficeXvPorte → composition : ok
+REPERES : Bureau · OfficeGroupPorte → Effectif : ok
+REPERES : Effectif · RosterGroupAvants → filtre Avants : ok
+REPERES : Effectif · RosterSousTitreFond → tous les joueurs : ok
+REPERES : Effectif · RosterSaisonFond → calendrier : ok
+REPERES : Effectif · SanteInfo_ → santé du joueur : ok
+REPERES : Effectif · RosterContractEndFond → contrat du joueur : ok
+REPERES : Préparation · PreparationBriefingTitle_injuriesFond → Effectif : ok
+REPERES CLIQUABLES : 19 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Tuiles et pastilles du lot phrases : chaque repère ouvre son écran
+ok 1 - Tuiles et pastilles du lot phrases : chaque repère ouvre son écran
+  ---
+  duration_ms: 35321.649961
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35326.96494
+CD_CPU_PROFILE suite=tests/godot-reperes-cliquables.cjs user_s=36.73 system_s=1.65 wall_s=35.35 cpu_pct=108% max_rss_kb=1429536
+PASS tests/godot-reperes-cliquables.cjs (36 s)
+::endgroup::

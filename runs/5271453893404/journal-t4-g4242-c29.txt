@@ -1,0 +1,20 @@
+g4242 c29 s7 sem. 5, 202 s
+g4242 c29 s7 sem. 10, 366 s
+g4242 c29 s7 sem. 15, 545 s
+g4242 c29 s7 sem. 20, 740 s
+g4242 c29 s7 sem. 25, 967 s
+g4242 c29 s7 sem. 30, 1192 s
+g4242 c29 s7 sem. 35, 1356 s
+g4242 c29 s7 sem. 40, 1527 s
+g4242 c29 s7 sem. 45, 1691 s
+graine 4242 club 29 saison 7 : 29 min, confiance 67, renvois 0
+g4242 c29 s8 sem. 5, 2013 s
+g4242 c29 s8 sem. 10, 2230 s
+g4242 c29 s8 sem. 15, 2464 s
+g4242 c29 s8 sem. 20, 2671 s
+g4242 c29 s8 sem. 25, 2859 s
+g4242 c29 s8 sem. 30, 3086 s
+g4242 c29 s8 sem. 35, 3287 s
+g4242 c29 s8 sem. 40, 3491 s
+g4242 c29 s8 sem. 45, 3643 s
+graine 4242 club 29 saison 8 : 63 min, confiance 27, renvois 1

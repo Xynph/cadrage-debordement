@@ -1,0 +1,121 @@
+::group::tests/pack-partout.cjs
+pack partout : aucun nom de base à l’écran, photos à l’effectif, sauvegarde sans nom du pack
+CD_CPU_PROFILE suite=tests/pack-partout.cjs user_s=276.58 system_s=18.82 wall_s=245.19 cpu_pct=120% max_rss_kb=3230516
+PASS tests/pack-partout.cjs (245 s)
+::endgroup::
+::group::tests/selection-direct.cjs
+TAP version 13
+# Subtest: Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+ok 1 - Score imposé : résultat canonique, profil relu (victoire, nul hors couperet)
+  ---
+  duration_ms: 72.310274
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+ok 2 - Sélection en direct : rencontre du jour, coup d’envoi, direct, clôture, jour suivant
+  ---
+  duration_ms: 146372.456102
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : « confier la fin », sans double compte des effets
+ok 3 - Sélection en direct : « confier la fin », sans double compte des effets
+  ---
+  duration_ms: 21329.17317
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+ok 4 - Sélection en direct : fermer le jeu pendant le direct reprend avant le coup d’envoi
+  ---
+  duration_ms: 25879.563556
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (simple)
+ok 5 - Sélection en direct : profil relu après la clôture (simple)
+  ---
+  duration_ms: 32290.573108
+  type: 'test'
+  ...
+# Subtest: Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+ok 6 - Sélection en direct : profil relu après la clôture (journal, nul en couperet)
+  ---
+  duration_ms: 32746.875085
+  type: 'test'
+  ...
+# Subtest: Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+ok 7 - Sélection en direct un jour de championnat du club : direct, clôture propre, Continuer
+  ---
+  duration_ms: 79531.20953
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+ok 8 - Le staff s’en charge (double poste) : coup d’envoi délégué, match joué, compte rendu complet
+  ---
+  duration_ms: 19968.639255
+  type: 'test'
+  ...
+# Subtest: Le staff s’en charge : national_play_match inchangé
+ok 9 - Le staff s’en charge : national_play_match inchangé
+  ---
+  duration_ms: 13979.561518
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 372227.833318
+CD_CPU_PROFILE suite=tests/selection-direct.cjs user_s=440.45 system_s=30.48 wall_s=372.89 cpu_pct=126% max_rss_kb=3641300
+PASS tests/selection-direct.cjs (373 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1473 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=6.94 system_s=0.24 wall_s=6.87 cpu_pct=104% max_rss_kb=337016
+PASS tests/textes-jeu-base.cjs (7 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 50/53/54/56/57/49/53/52 -> 40/40/41/42/43/39/41/43 min
+ci-shard-replay PASS : pic rejoué 10×2 90/89/91/94/91/90/92/94 min -> 23×3 40/40/41/42/43/39/41/43 min (estimation, pas une mesure) ; 1824 suites, 479 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=69.00 system_s=2.73 wall_s=70.17 cpu_pct=102% max_rss_kb=152660
+PASS tests/ci-shard-replay.cjs (70 s)
+::endgroup::
+::group::tests/club-cree.cjs
+club-cree : ok
+CD_CPU_PROFILE suite=tests/club-cree.cjs user_s=430.44 system_s=18.35 wall_s=350.87 cpu_pct=127% max_rss_kb=3919344
+PASS tests/club-cree.cjs (351 s)
+::endgroup::
+::group::tests/pack-talents.cjs
+TAP version 13
+# Subtest: Rubrique talents : potentiels relevés et joueurs ajoutés à la création, la note ne bouge pas
+ok 1 - Rubrique talents : potentiels relevés et joueurs ajoutés à la création, la note ne bouge pas
+  ---
+  duration_ms: 92741.486149
+  type: 'test'
+  ...
+# Subtest: Temps forts du match : les panneaux suivent les noms du pack, comme le fil
+ok 2 - Temps forts du match : les panneaux suivent les noms du pack, comme le fil
+  ---
+  duration_ms: 176107.45105
+  type: 'test'
+  ...
+# Subtest: Pack sans rubrique talents : effectifs identiques au jeu de base
+ok 3 - Pack sans rubrique talents : effectifs identiques au jeu de base
+  ---
+  duration_ms: 43281.53763
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 312143.062182
+CD_CPU_PROFILE suite=tests/pack-talents.cjs user_s=354.23 system_s=24.45 wall_s=312.72 cpu_pct=121% max_rss_kb=3485376
+PASS tests/pack-talents.cjs (312 s)
+::endgroup::

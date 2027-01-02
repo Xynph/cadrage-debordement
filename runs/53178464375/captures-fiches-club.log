@@ -1,0 +1,83 @@
+FC infos {"emprunte":"lnr:13489","prete":"lnr:1037","accueil":17}
+FC-OK : comparer-juillet (1280, 720)
+FC-ALERTE : comparer-juillet (1280, 720) : fermée
+FC-ALERTE : voile levé
+FC-OK : comparer-juillet (1440, 900)
+FC-OK : comparer-juillet (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : comparer-juillet (1920, 1080)
+FC-OK : comparer-juillet (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-juillet (1280, 720)
+FC-ALERTE : calendrier-juillet (1280, 720) : fermée
+FC-ALERTE : voile levé
+FC-OK : calendrier-juillet (1440, 900)
+FC-OK : calendrier-juillet (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-juillet (1920, 1080)
+FC-OK : calendrier-juillet (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : tenue (1280, 720)
+FC-ALERTE : tenue (1280, 720) : fermée
+FC-ALERTE : voile levé
+FC-OK : tenue (1440, 900)
+FC-OK : tenue (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : tenue (1920, 1080)
+FC-OK : tenue (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : conseil-avant-bilan (1280, 720)
+FC-OK : conseil-avant-bilan (1440, 900)
+FC-OK : conseil-avant-bilan (1920, 1080)
+FC-ALERTE : emprunte-contrat (1280, 720)
+FC-ALERTE : emprunte-contrat (1440, 900)
+FC-ALERTE : emprunte-contrat (1920, 1080)
+FC-ALERTE : prete-performances-debut (1280, 720)
+FC-ALERTE : prete-performances-debut (1440, 900)
+FC-ALERTE : prete-performances-debut (1920, 1080)
+FC-ALERTE : prete-contrat-debut (1280, 720)
+FC-ALERTE : prete-contrat-debut (1440, 900)
+FC-ALERTE : prete-contrat-debut (1920, 1080)
+FC-ALERTE : prete-performances-saison (1280, 720)
+FC-ALERTE : prete-performances-saison (1440, 900)
+FC-ALERTE : prete-performances-saison (1920, 1080)
+FC-ALERTE : prete-contrat-saison (1280, 720)
+FC-ALERTE : prete-contrat-saison (1440, 900)
+FC-ALERTE : prete-contrat-saison (1920, 1080)
+FC-ALERTE : comparer-saison (1280, 720)
+FC-ALERTE : comparer-saison (1440, 900)
+FC-ALERTE : comparer-saison (1920, 1080)
+FC-ALERTE : calendrier-saison (1280, 720)
+FC-ALERTE : calendrier-saison (1440, 900)
+FC-ALERTE : calendrier-saison (1920, 1080)
+FC-OK : conseil-avec-bilans (1280, 720)
+FC-OK : conseil-avec-bilans (1440, 900)
+FC-OK : conseil-avec-bilans (1920, 1080)
+FC : 36 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/@AcceptDialog@851, parent window: /root, current exclusive child window: /root/CadrageDebordement/ClubSheetComparison
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/ClubSheetComparison, parent window: /root, current exclusive child window: /root/CadrageDebordement/@AcceptDialog@851
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/@AcceptDialog@1408, parent window: /root, current exclusive child window: /root/CadrageDebordement/ClubCalendarDialog
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/ClubCalendarDialog, parent window: /root, current exclusive child window: /root/CadrageDebordement/@AcceptDialog@1408
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/@AcceptDialog@1692, parent window: /root, current exclusive child window: /root/CadrageDebordement/ClubKitDialog
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CadrageDebordement/ClubKitDialog, parent window: /root, current exclusive child window: /root/CadrageDebordement/@AcceptDialog@1692
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+          at: fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-fiches-club.gd:72)
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+          at: fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-fiches-club.gd:72)
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+          at: fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-fiches-club.gd:72)
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+          at: fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-fiches-club.gd:72)
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+          at: fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-fiches-club.gd:72)
+SCRIPT ERROR: Invalid access to property or key 'pressed' on a base object of type 'Nil'.
+          at: fiche (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/captures-fiches-club.gd:72)

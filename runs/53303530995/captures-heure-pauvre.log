@@ -1,0 +1,844 @@
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+ERROR: Parameter "synth" is null.
+HEURE 001 lancement-prologue route=Accueil date= clics=0 att=0 mots=4 bloc={} err=
+HEURE-INTRO carte prologue à 19201 ms, moteur prêt=true
+HEURE 002 lancement-stade route=Accueil date= clics=0 att=0 mots=15 bloc={} err=
+HEURE-INTRO carte stade à 26267 ms, moteur prêt=true
+HEURE 003 lancement-titre route=Accueil date= clics=0 att=0 mots=8 bloc={} err=
+HEURE-INTRO carte titre à 42687 ms, moteur prêt=true
+HEURE 004 accueil-gabi route=Accueil date= clics=1 att=641 mots=37 bloc={} err=
+HEURE-CLIC accueil gabi [AccueilGabiCommencer] Commencer
+HEURE 005 jeu route=Accueil date= clics=2 att=409 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 006 jeu route=Accueil date= clics=3 att=417 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 007 jeu route=Accueil date= clics=4 att=407 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 008 jeu route=Accueil date= clics=5 att=412 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 009 jeu route=Accueil date= clics=6 att=400 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 010 jeu route=Accueil date= clics=7 att=419 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 011 jeu route=Accueil date= clics=8 att=405 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 012 jeu route=Accueil date= clics=9 att=413 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 013 jeu route=Accueil date= clics=10 att=410 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 014 jeu route=Accueil date= clics=11 att=416 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 015 jeu route=Accueil date= clics=12 att=405 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 016 jeu route=Accueil date= clics=13 att=420 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 017 jeu route=Accueil date= clics=14 att=407 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 018 jeu route=Accueil date= clics=15 att=414 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 019 jeu route=Accueil date= clics=16 att=412 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 020 jeu route=Accueil date= clics=17 att=420 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 021 jeu route=Accueil date= clics=18 att=411 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 022 jeu route=Accueil date= clics=19 att=425 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 023 jeu route=Accueil date= clics=20 att=409 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 024 jeu route=Accueil date= clics=21 att=414 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 025 jeu route=Accueil date= clics=22 att=396 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 026 jeu route=Accueil date= clics=23 att=418 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 027 jeu route=Accueil date= clics=24 att=401 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 028 jeu route=Accueil date= clics=25 att=415 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 029 jeu route=Accueil date= clics=26 att=404 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 030 jeu route=Accueil date= clics=27 att=413 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 031 jeu route=Accueil date= clics=28 att=412 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 032 jeu route=Accueil date= clics=29 att=416 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 033 jeu route=Accueil date= clics=30 att=410 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 034 jeu route=Accueil date= clics=31 att=414 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 035 jeu route=Accueil date= clics=32 att=411 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 036 jeu route=Accueil date= clics=33 att=420 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 037 jeu route=Accueil date= clics=34 att=404 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 038 jeu route=Accueil date= clics=35 att=426 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 039 jeu route=Accueil date= clics=36 att=408 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 040 jeu route=Accueil date= clics=37 att=410 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 041 jeu route=Accueil date= clics=38 att=407 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 042 jeu route=Accueil date= clics=39 att=420 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 043 jeu route=Accueil date= clics=40 att=401 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 044 jeu route=Accueil date= clics=41 att=407 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 045 jeu route=Accueil date= clics=42 att=407 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 046 jeu route=Accueil date= clics=43 att=424 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 047 jeu route=Accueil date= clics=44 att=415 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 048 jeu route=Accueil date= clics=45 att=434 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 049 jeu route=Accueil date= clics=46 att=418 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 050 jeu route=Accueil date= clics=47 att=427 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 051 jeu route=Accueil date= clics=48 att=416 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 052 jeu route=Accueil date= clics=49 att=428 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 053 jeu route=Accueil date= clics=50 att=416 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 054 jeu route=Accueil date= clics=51 att=425 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 055 jeu route=Accueil date= clics=52 att=419 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 056 jeu route=Accueil date= clics=53 att=433 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 057 jeu route=Accueil date= clics=54 att=420 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 058 jeu route=Accueil date= clics=55 att=428 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 059 jeu route=Accueil date= clics=56 att=415 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 060 jeu route=Accueil date= clics=57 att=424 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 061 jeu route=Accueil date= clics=58 att=421 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 062 jeu route=Accueil date= clics=59 att=425 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 063 jeu route=Accueil date= clics=60 att=419 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 064 jeu route=Accueil date= clics=61 att=428 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 065 jeu route=Accueil date= clics=62 att=418 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 066 jeu route=Accueil date= clics=63 att=435 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 067 jeu route=Accueil date= clics=64 att=425 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 068 jeu route=Accueil date= clics=65 att=435 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 069 jeu route=Accueil date= clics=66 att=423 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 070 jeu route=Accueil date= clics=67 att=431 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 071 jeu route=Accueil date= clics=68 att=422 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 072 jeu route=Accueil date= clics=69 att=428 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 073 jeu route=Accueil date= clics=70 att=418 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 074 jeu route=Accueil date= clics=71 att=431 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 075 jeu route=Accueil date= clics=72 att=417 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 076 jeu route=Accueil date= clics=73 att=431 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 077 jeu route=Accueil date= clics=74 att=423 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 078 jeu route=Accueil date= clics=75 att=431 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 079 jeu route=Accueil date= clics=76 att=440 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 080 jeu route=Accueil date= clics=77 att=432 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 081 jeu route=Accueil date= clics=78 att=427 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 082 jeu route=Accueil date= clics=79 att=436 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 083 jeu route=Accueil date= clics=80 att=424 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 084 jeu route=Accueil date= clics=81 att=435 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 085 jeu route=Accueil date= clics=82 att=426 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 086 jeu route=Accueil date= clics=83 att=437 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 087 jeu route=Accueil date= clics=84 att=424 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 088 jeu route=Accueil date= clics=85 att=439 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 089 jeu route=Accueil date= clics=86 att=428 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 090 jeu route=Accueil date= clics=87 att=435 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 091 jeu route=Accueil date= clics=88 att=426 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 092 jeu route=Accueil date= clics=89 att=434 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 093 jeu route=Accueil date= clics=90 att=429 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 094 jeu route=Accueil date= clics=91 att=437 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 095 jeu route=Accueil date= clics=92 att=429 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 096 jeu route=Accueil date= clics=93 att=436 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 097 jeu route=Accueil date= clics=94 att=425 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 098 jeu route=Accueil date= clics=95 att=431 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 099 jeu route=Accueil date= clics=96 att=426 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 100 jeu route=Accueil date= clics=97 att=438 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 101 jeu route=Accueil date= clics=98 att=425 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 102 jeu route=Accueil date= clics=99 att=446 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 103 jeu route=Accueil date= clics=100 att=432 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 104 jeu route=Accueil date= clics=101 att=444 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 105 jeu route=Accueil date= clics=102 att=429 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 106 jeu route=Accueil date= clics=103 att=441 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 107 jeu route=Accueil date= clics=104 att=428 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 108 jeu route=Accueil date= clics=105 att=438 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 109 jeu route=Accueil date= clics=106 att=433 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 110 jeu route=Accueil date= clics=107 att=445 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 111 jeu route=Accueil date= clics=108 att=431 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 112 jeu route=Accueil date= clics=109 att=442 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 113 jeu route=Accueil date= clics=110 att=430 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 114 jeu route=Accueil date= clics=111 att=443 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 115 jeu route=Accueil date= clics=112 att=431 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 116 jeu route=Accueil date= clics=113 att=444 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 117 jeu route=Accueil date= clics=114 att=433 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 118 jeu route=Accueil date= clics=115 att=444 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 119 jeu route=Accueil date= clics=116 att=432 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 120 jeu route=Accueil date= clics=117 att=430 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 121 jeu route=Accueil date= clics=118 att=428 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 122 jeu route=Accueil date= clics=119 att=441 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 123 jeu route=Accueil date= clics=120 att=432 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 124 jeu route=Accueil date= clics=121 att=448 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 125 jeu route=Accueil date= clics=122 att=431 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 126 jeu route=Accueil date= clics=123 att=443 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 127 jeu route=Accueil date= clics=124 att=431 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 128 jeu route=Accueil date= clics=125 att=442 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 129 jeu route=Accueil date= clics=126 att=434 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 130 jeu route=Accueil date= clics=127 att=445 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 131 jeu route=Accueil date= clics=128 att=435 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 132 jeu route=Accueil date= clics=129 att=445 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 133 jeu route=Accueil date= clics=130 att=434 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 134 jeu route=Accueil date= clics=131 att=444 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 135 jeu route=Accueil date= clics=132 att=435 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 136 jeu route=Accueil date= clics=133 att=440 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 137 jeu route=Accueil date= clics=134 att=425 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 138 jeu route=Accueil date= clics=135 att=439 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 139 jeu route=Accueil date= clics=136 att=429 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 140 jeu route=Accueil date= clics=137 att=433 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 141 jeu route=Accueil date= clics=138 att=427 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 142 jeu route=Accueil date= clics=139 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 143 jeu route=Accueil date= clics=140 att=440 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 144 jeu route=Accueil date= clics=141 att=448 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 145 jeu route=Accueil date= clics=142 att=444 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 146 jeu route=Accueil date= clics=143 att=447 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 147 jeu route=Accueil date= clics=144 att=435 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 148 jeu route=Accueil date= clics=145 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 149 jeu route=Accueil date= clics=146 att=443 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 150 jeu route=Accueil date= clics=147 att=449 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 151 jeu route=Accueil date= clics=148 att=442 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 152 jeu route=Accueil date= clics=149 att=450 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 153 jeu route=Accueil date= clics=150 att=430 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 154 jeu route=Accueil date= clics=151 att=446 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 155 jeu route=Accueil date= clics=152 att=437 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 156 jeu route=Accueil date= clics=153 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 157 jeu route=Accueil date= clics=154 att=435 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 158 jeu route=Accueil date= clics=155 att=449 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 159 jeu route=Accueil date= clics=156 att=439 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 160 jeu route=Accueil date= clics=157 att=445 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 161 jeu route=Accueil date= clics=158 att=442 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 162 jeu route=Accueil date= clics=159 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 163 jeu route=Accueil date= clics=160 att=441 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 164 jeu route=Accueil date= clics=161 att=452 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 165 jeu route=Accueil date= clics=162 att=440 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 166 jeu route=Accueil date= clics=163 att=448 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 167 jeu route=Accueil date= clics=164 att=443 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 168 jeu route=Accueil date= clics=165 att=447 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 169 jeu route=Accueil date= clics=166 att=440 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 170 jeu route=Accueil date= clics=167 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 171 jeu route=Accueil date= clics=168 att=444 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 172 jeu route=Accueil date= clics=169 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 173 jeu route=Accueil date= clics=170 att=443 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 174 jeu route=Accueil date= clics=171 att=450 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 175 jeu route=Accueil date= clics=172 att=443 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 176 jeu route=Accueil date= clics=173 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 177 jeu route=Accueil date= clics=174 att=447 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 178 jeu route=Accueil date= clics=175 att=458 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 179 jeu route=Accueil date= clics=176 att=443 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 180 jeu route=Accueil date= clics=177 att=454 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 181 jeu route=Accueil date= clics=178 att=447 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 182 jeu route=Accueil date= clics=179 att=452 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 183 jeu route=Accueil date= clics=180 att=435 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 184 jeu route=Accueil date= clics=181 att=453 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 185 jeu route=Accueil date= clics=182 att=446 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 186 jeu route=Accueil date= clics=183 att=460 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 187 jeu route=Accueil date= clics=184 att=450 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 188 jeu route=Accueil date= clics=185 att=461 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 189 jeu route=Accueil date= clics=186 att=449 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 190 jeu route=Accueil date= clics=187 att=460 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 191 jeu route=Accueil date= clics=188 att=449 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 192 jeu route=Accueil date= clics=189 att=462 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 193 jeu route=Accueil date= clics=190 att=454 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 194 jeu route=Accueil date= clics=191 att=460 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 195 jeu route=Accueil date= clics=192 att=452 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 196 jeu route=Accueil date= clics=193 att=466 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 197 jeu route=Accueil date= clics=194 att=452 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 198 jeu route=Accueil date= clics=195 att=462 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 199 jeu route=Accueil date= clics=196 att=456 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 200 jeu route=Accueil date= clics=197 att=466 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 201 jeu route=Accueil date= clics=198 att=453 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 202 jeu route=Accueil date= clics=199 att=463 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 203 jeu route=Accueil date= clics=200 att=454 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 204 jeu route=Accueil date= clics=201 att=463 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 205 jeu route=Accueil date= clics=202 att=451 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 206 jeu route=Accueil date= clics=203 att=471 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 207 jeu route=Accueil date= clics=204 att=447 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 208 jeu route=Accueil date= clics=205 att=461 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 209 jeu route=Accueil date= clics=206 att=449 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 210 jeu route=Accueil date= clics=207 att=461 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 211 jeu route=Accueil date= clics=208 att=456 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 212 jeu route=Accueil date= clics=209 att=470 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 213 jeu route=Accueil date= clics=210 att=453 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 214 jeu route=Accueil date= clics=211 att=465 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 215 jeu route=Accueil date= clics=212 att=453 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 216 jeu route=Accueil date= clics=213 att=470 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 217 jeu route=Accueil date= clics=214 att=456 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 218 jeu route=Accueil date= clics=215 att=493 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 219 jeu route=Accueil date= clics=216 att=458 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 220 jeu route=Accueil date= clics=217 att=470 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 221 jeu route=Accueil date= clics=218 att=458 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 222 jeu route=Accueil date= clics=219 att=471 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 223 jeu route=Accueil date= clics=220 att=462 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 224 jeu route=Accueil date= clics=221 att=469 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 225 jeu route=Accueil date= clics=222 att=458 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 226 jeu route=Accueil date= clics=223 att=467 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 227 jeu route=Accueil date= clics=224 att=459 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 228 jeu route=Accueil date= clics=225 att=467 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 229 jeu route=Accueil date= clics=226 att=462 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 230 jeu route=Accueil date= clics=227 att=472 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 231 jeu route=Accueil date= clics=228 att=462 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 232 jeu route=Accueil date= clics=229 att=469 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 233 jeu route=Accueil date= clics=230 att=457 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 234 jeu route=Accueil date= clics=231 att=472 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 235 jeu route=Accueil date= clics=232 att=469 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 236 jeu route=Accueil date= clics=233 att=475 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 237 jeu route=Accueil date= clics=234 att=460 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 238 jeu route=Accueil date= clics=235 att=471 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 239 jeu route=Accueil date= clics=236 att=462 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 240 jeu route=Accueil date= clics=237 att=471 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 241 jeu route=Accueil date= clics=238 att=463 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 242 jeu route=Accueil date= clics=239 att=479 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 243 jeu route=Accueil date= clics=240 att=460 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 244 jeu route=Accueil date= clics=241 att=473 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 245 jeu route=Accueil date= clics=242 att=470 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 246 jeu route=Accueil date= clics=243 att=477 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 247 jeu route=Accueil date= clics=244 att=469 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 248 jeu route=Accueil date= clics=245 att=473 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 249 jeu route=Accueil date= clics=246 att=465 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 250 jeu route=Accueil date= clics=247 att=481 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 251 jeu route=Accueil date= clics=248 att=462 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 252 jeu route=Accueil date= clics=249 att=478 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 253 jeu route=Accueil date= clics=250 att=462 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 254 jeu route=Accueil date= clics=251 att=474 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 255 jeu route=Accueil date= clics=252 att=461 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 256 jeu route=Accueil date= clics=253 att=477 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 257 jeu route=Accueil date= clics=254 att=459 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 258 jeu route=Accueil date= clics=255 att=478 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 259 jeu route=Accueil date= clics=256 att=471 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 260 jeu route=Accueil date= clics=257 att=477 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 261 jeu route=Accueil date= clics=258 att=467 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 262 jeu route=Accueil date= clics=259 att=478 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 263 jeu route=Accueil date= clics=260 att=471 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 264 jeu route=Accueil date= clics=261 att=478 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 265 jeu route=Accueil date= clics=262 att=470 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 266 jeu route=Accueil date= clics=263 att=482 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 267 jeu route=Accueil date= clics=264 att=473 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 268 jeu route=Accueil date= clics=265 att=481 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 269 jeu route=Accueil date= clics=266 att=470 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 270 jeu route=Accueil date= clics=267 att=481 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 271 jeu route=Accueil date= clics=268 att=471 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 272 jeu route=Accueil date= clics=269 att=484 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 273 jeu route=Accueil date= clics=270 att=465 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 274 jeu route=Accueil date= clics=271 att=481 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 275 jeu route=Accueil date= clics=272 att=475 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 276 jeu route=Accueil date= clics=273 att=483 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 277 jeu route=Accueil date= clics=274 att=470 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 278 jeu route=Accueil date= clics=275 att=489 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 279 jeu route=Accueil date= clics=276 att=472 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 280 jeu route=Accueil date= clics=277 att=480 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 281 jeu route=Accueil date= clics=278 att=473 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 282 jeu route=Accueil date= clics=279 att=487 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 283 jeu route=Accueil date= clics=280 att=472 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 284 jeu route=Accueil date= clics=281 att=480 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 285 jeu route=Accueil date= clics=282 att=474 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 286 jeu route=Accueil date= clics=283 att=485 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 287 jeu route=Accueil date= clics=284 att=475 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 288 jeu route=Accueil date= clics=285 att=487 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 289 jeu route=Accueil date= clics=286 att=471 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 290 jeu route=Accueil date= clics=287 att=485 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 291 jeu route=Accueil date= clics=288 att=476 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 292 jeu route=Accueil date= clics=289 att=488 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 293 jeu route=Accueil date= clics=290 att=474 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 294 jeu route=Accueil date= clics=291 att=485 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 295 jeu route=Accueil date= clics=292 att=478 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 296 jeu route=Accueil date= clics=293 att=481 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 297 jeu route=Accueil date= clics=294 att=478 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 298 jeu route=Accueil date= clics=295 att=495 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 299 jeu route=Accueil date= clics=296 att=475 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 300 jeu route=Accueil date= clics=297 att=492 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 301 jeu route=Accueil date= clics=298 att=477 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 302 jeu route=Accueil date= clics=299 att=496 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 303 jeu route=Accueil date= clics=300 att=479 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 304 jeu route=Accueil date= clics=301 att=488 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 305 jeu route=Accueil date= clics=302 att=476 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 306 jeu route=Accueil date= clics=303 att=489 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 307 jeu route=Accueil date= clics=304 att=478 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 308 jeu route=Accueil date= clics=305 att=492 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 309 jeu route=Accueil date= clics=306 att=482 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 310 jeu route=Accueil date= clics=307 att=494 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 311 jeu route=Accueil date= clics=308 att=480 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 312 jeu route=Accueil date= clics=309 att=492 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 313 jeu route=Accueil date= clics=310 att=481 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 314 jeu route=Accueil date= clics=311 att=486 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 315 jeu route=Accueil date= clics=312 att=484 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 316 jeu route=Accueil date= clics=313 att=495 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 317 jeu route=Accueil date= clics=314 att=482 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 318 jeu route=Accueil date= clics=315 att=494 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 319 jeu route=Accueil date= clics=316 att=486 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 320 jeu route=Accueil date= clics=317 att=497 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 321 jeu route=Accueil date= clics=318 att=483 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 322 jeu route=Accueil date= clics=319 att=494 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 323 jeu route=Accueil date= clics=320 att=492 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 324 jeu route=Accueil date= clics=321 att=498 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 325 jeu route=Accueil date= clics=322 att=485 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 326 jeu route=Accueil date= clics=323 att=496 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 327 jeu route=Accueil date= clics=324 att=487 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 328 jeu route=Accueil date= clics=325 att=500 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 329 jeu route=Accueil date= clics=326 att=487 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 330 jeu route=Accueil date= clics=327 att=496 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 331 jeu route=Accueil date= clics=328 att=488 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 332 jeu route=Accueil date= clics=329 att=499 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 333 jeu route=Accueil date= clics=330 att=490 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 334 jeu route=Accueil date= clics=331 att=500 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 335 jeu route=Accueil date= clics=332 att=486 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 336 jeu route=Accueil date= clics=333 att=497 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 337 jeu route=Accueil date= clics=334 att=487 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 338 jeu route=Accueil date= clics=335 att=501 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 339 jeu route=Accueil date= clics=336 att=488 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 340 jeu route=Accueil date= clics=337 att=503 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 341 jeu route=Accueil date= clics=338 att=485 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 342 jeu route=Accueil date= clics=339 att=491 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 343 jeu route=Accueil date= clics=340 att=493 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 344 jeu route=Accueil date= clics=341 att=497 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 345 jeu route=Accueil date= clics=342 att=488 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 346 jeu route=Accueil date= clics=343 att=498 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 347 jeu route=Accueil date= clics=344 att=488 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 348 jeu route=Accueil date= clics=345 att=504 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 349 jeu route=Accueil date= clics=346 att=489 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 350 jeu route=Accueil date= clics=347 att=504 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 351 jeu route=Accueil date= clics=348 att=495 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 352 jeu route=Accueil date= clics=349 att=500 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 353 jeu route=Accueil date= clics=350 att=488 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 354 jeu route=Accueil date= clics=351 att=502 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 355 jeu route=Accueil date= clics=352 att=495 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 356 jeu route=Accueil date= clics=353 att=499 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 357 jeu route=Accueil date= clics=354 att=495 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 358 jeu route=Accueil date= clics=355 att=501 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 359 jeu route=Accueil date= clics=356 att=490 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 360 jeu route=Accueil date= clics=357 att=505 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 361 jeu route=Accueil date= clics=358 att=496 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 362 jeu route=Accueil date= clics=359 att=511 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 363 jeu route=Accueil date= clics=360 att=496 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 364 jeu route=Accueil date= clics=361 att=513 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 365 jeu route=Accueil date= clics=362 att=499 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 366 jeu route=Accueil date= clics=363 att=508 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 367 jeu route=Accueil date= clics=364 att=498 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 368 jeu route=Accueil date= clics=365 att=510 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 369 jeu route=Accueil date= clics=366 att=501 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 370 jeu route=Accueil date= clics=367 att=508 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 371 jeu route=Accueil date= clics=368 att=499 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 372 jeu route=Accueil date= clics=369 att=509 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 373 jeu route=Accueil date= clics=370 att=499 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 374 jeu route=Accueil date= clics=371 att=512 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 375 jeu route=Accueil date= clics=372 att=490 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 376 jeu route=Accueil date= clics=373 att=492 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 377 jeu route=Accueil date= clics=374 att=507 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 378 jeu route=Accueil date= clics=375 att=517 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 379 jeu route=Accueil date= clics=376 att=501 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 380 jeu route=Accueil date= clics=377 att=510 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 381 jeu route=Accueil date= clics=378 att=505 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 382 jeu route=Accueil date= clics=379 att=512 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 383 jeu route=Accueil date= clics=380 att=496 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 384 jeu route=Accueil date= clics=381 att=511 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 385 jeu route=Accueil date= clics=382 att=502 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 386 jeu route=Accueil date= clics=383 att=519 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 387 jeu route=Accueil date= clics=384 att=501 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 388 jeu route=Accueil date= clics=385 att=519 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 389 jeu route=Accueil date= clics=386 att=495 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 390 jeu route=Accueil date= clics=387 att=511 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 391 jeu route=Accueil date= clics=388 att=504 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 392 jeu route=Accueil date= clics=389 att=515 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 393 jeu route=Accueil date= clics=390 att=510 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 394 jeu route=Accueil date= clics=391 att=515 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 395 jeu route=Accueil date= clics=392 att=505 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 396 jeu route=Accueil date= clics=393 att=517 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 397 jeu route=Accueil date= clics=394 att=511 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 398 jeu route=Accueil date= clics=395 att=513 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 399 jeu route=Accueil date= clics=396 att=506 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 400 jeu route=Accueil date= clics=397 att=516 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 401 jeu route=Accueil date= clics=398 att=509 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 402 jeu route=Accueil date= clics=399 att=514 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 403 jeu route=Accueil date= clics=400 att=508 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 404 jeu route=Accueil date= clics=401 att=514 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 405 jeu route=Accueil date= clics=402 att=513 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 406 jeu route=Accueil date= clics=403 att=522 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 407 jeu route=Accueil date= clics=404 att=509 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 408 jeu route=Accueil date= clics=405 att=523 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 409 jeu route=Accueil date= clics=406 att=521 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 410 jeu route=Accueil date= clics=407 att=518 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 411 jeu route=Accueil date= clics=408 att=509 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 412 jeu route=Accueil date= clics=409 att=519 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 413 jeu route=Accueil date= clics=410 att=514 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 414 jeu route=Accueil date= clics=411 att=525 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 415 jeu route=Accueil date= clics=412 att=515 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 416 jeu route=Accueil date= clics=413 att=520 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 417 jeu route=Accueil date= clics=414 att=513 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 418 jeu route=Accueil date= clics=415 att=520 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 419 jeu route=Accueil date= clics=416 att=501 mots=46 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 420 jeu route=Accueil date= clics=417 att=516 mots=65 bloc={} err=
+HEURE-CLIC suivant [GuideOptions] ···
+HEURE 421 fin route=Accueil date= clics=418 att=260 mots=46 bloc={} err=
+HEURE-FIN profil=pauvre images=421 clics=418 attente_totale_ms=192754 duree_ms=1595002 jours=0 match=false depart= fin=

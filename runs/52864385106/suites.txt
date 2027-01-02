@@ -1,0 +1,10 @@
+tests/causeries-variete.cjs
+tests/godot-gabi-variete.cjs
+tests/mesure-gabi-temp.cjs
+tests/gabi-repliques.cjs
+tests/ce-soir.cjs
+tests/match-commentaire.cjs
+tests/match-pourquoi.cjs
+tests/native-match-talks.cjs
+tests/avant-match-donnees.cjs
+tests/godot-gabi-avis-varie.cjs

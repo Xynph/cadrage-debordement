@@ -1,0 +1,8 @@
+tests/season-recap.cjs
+tests/godot-boutons-fermes.cjs
+tests/godot-creation-da.cjs
+tests/godot-tris-lettre-bilan.cjs
+tests/godot-reception-lus-ordre.cjs
+tests/godot-formation-preparation-robustesse.cjs
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-prolongation-attente.cjs

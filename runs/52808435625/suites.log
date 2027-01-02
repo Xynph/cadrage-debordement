@@ -1,0 +1,136 @@
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 1.400029
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 0.778868
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 1.849496
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 13148.826966
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 39048.937378
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+ok 6 - Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+  ---
+  duration_ms: 25842.229301
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78053.687783
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=97.87 system_s=5.60 wall_s=78.86 cpu_pct=131% max_rss_kb=3430548
+PASS tests/courrier-routine-variete.cjs (79 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=231.95 system_s=8.24 wall_s=186.22 cpu_pct=128% max_rss_kb=3286160
+PASS tests/reprise-journal-barrage-japon.cjs (186 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 222 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 233 s {"creation":21994,"reponses":17107,"controles":5881,"partie":221953}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.71275
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.946915
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 233882.95106
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234108.100686
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=267.89 system_s=17.76 wall_s=234.51 cpu_pct=121% max_rss_kb=3357068
+PASS tests/club-mail.cjs (235 s)
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 12 prévus, 2 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.
+MATIN premier jour : 7 lettres
+MATIN 442 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 118780.718472
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118787.026328
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=137.96 system_s=8.58 wall_s=119.19 cpu_pct=122% max_rss_kb=2952716
+PASS tests/godot-courrier-matin.cjs (119 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 45923.757542
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45929.351619
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=55.75 system_s=2.27 wall_s=45.95 cpu_pct=126% max_rss_kb=1864504
+PASS tests/godot-regle-courrier.cjs (46 s)
+::endgroup::

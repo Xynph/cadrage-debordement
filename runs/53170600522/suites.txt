@@ -1,0 +1,13 @@
+tests/attributs-visibles.cjs
+tests/tmp-identite-attributs.cjs
+tests/courrier-classe.cjs
+tests/native-player-knowledge-worker.cjs
+tests/godot-comparateur-joueurs.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-rapport-recruteur.cjs
+tests/godot-meteo-vent.cjs
+tests/godot-apres-match.cjs
+tests/godot-apres-match-jeu.cjs
+tests/godot-avant-match-bilan.cjs
+tests/godot-tris-lettre.cjs
+tests/godot-style-de-jeu.cjs

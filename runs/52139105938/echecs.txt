@@ -1,0 +1,6 @@
+== suites (33) (code 137)
+FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (page false, choisi lnr:1052, attendu lnr:1052)
+not ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+    FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (page false, choisi lnr:1052, attendu lnr:1052)
+  name: 'AssertionError'
+::error file=tests/godot-prets.cjs::Godot : ECHEC (1), durée 88 s, limite 600s

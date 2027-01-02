@@ -1,0 +1,189 @@
+::group::tests/formation-prodiges-15ans.cjs
+OK prodiges de 15 ans : sans contrat à 15 ans, règle commune à 16 ans, ancien rejeu inchangé
+CD_CPU_PROFILE suite=tests/formation-prodiges-15ans.cjs user_s=31.63 system_s=2.49 wall_s=28.47 cpu_pct=119% max_rss_kb=2625696
+PASS tests/formation-prodiges-15ans.cjs (28 s)
+::endgroup::
+::group::tests/choix-formation.cjs
+Vrais choix : semaine, accompagnement, spécialisation, stage, convoités, éducateurs ; anciennes carrières inchangées.
+CD_CPU_PROFILE suite=tests/choix-formation.cjs user_s=461.18 system_s=35.17 wall_s=400.82 cpu_pct=123% max_rss_kb=4147008
+PASS tests/choix-formation.cjs (401 s)
+::endgroup::
+::group::tests/renfort-vieillissement-monde.cjs
+TAP version 13
+# Subtest: Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+ok 1 - Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+  ---
+  duration_ms: 11821.005746
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11826.333479
+CD_CPU_PROFILE suite=tests/renfort-vieillissement-monde.cjs user_s=15.02 system_s=0.65 wall_s=12.27 cpu_pct=127% max_rss_kb=717328
+PASS tests/renfort-vieillissement-monde.cjs (12 s)
+::endgroup::
+::group::tests/bilan-declin-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+ok 1 - Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+  ---
+  duration_ms: 16990.1417
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16995.473934
+CD_CPU_PROFILE suite=tests/bilan-declin-reprise-monde.cjs user_s=20.84 system_s=0.94 wall_s=17.47 cpu_pct=124% max_rss_kb=1008028
+PASS tests/bilan-declin-reprise-monde.cjs (18 s)
+::endgroup::
+::group::tests/bilan-entrainement-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette la note de reprise avec la préparation au pied du club
+ok 1 - Le Bilan projette la note de reprise avec la préparation au pied du club
+  ---
+  duration_ms: 30134.018693
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30139.54662
+CD_CPU_PROFILE suite=tests/bilan-entrainement-reprise-monde.cjs user_s=35.21 system_s=2.12 wall_s=30.67 cpu_pct=121% max_rss_kb=1780768
+PASS tests/bilan-entrainement-reprise-monde.cjs (30 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 33816.490241
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 47182.4076
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81014.260133
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=93.92 system_s=6.13 wall_s=81.93 cpu_pct=122% max_rss_kb=3310516
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (82 s)
+::endgroup::
+::group::tests/world-academy-intake-prodigy.cjs
+TAP version 13
+# Subtest: La génération plafonnée conserve le prodige tiré parmi tous les candidats
+ok 1 - La génération plafonnée conserve le prodige tiré parmi tous les candidats
+  ---
+  duration_ms: 12284.777539
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12289.982559
+CD_CPU_PROFILE suite=tests/world-academy-intake-prodigy.cjs user_s=15.51 system_s=0.68 wall_s=12.71 cpu_pct=127% max_rss_kb=762656
+PASS tests/world-academy-intake-prodigy.cjs (13 s)
+::endgroup::
+::group::tests/vitesse-commandes-monde.cjs
+décision (médiane de 3) : 323 ms · jour : 668 ms
+TAP version 13
+# Subtest: Décision courante : réponse sans sérialisation ni écriture, profil écrit ensuite ; un jour est écrit avant sa réponse
+ok 1 - Décision courante : réponse sans sérialisation ni écriture, profil écrit ensuite ; un jour est écrit avant sa réponse
+  ---
+  duration_ms: 14499.025747
+  type: 'test'
+  ...
+# Subtest: Écriture différée : mêmes modèles et même profil final qu'avec l'écriture immédiate
+ok 2 - Écriture différée : mêmes modèles et même profil final qu'avec l'écriture immédiate
+  ---
+  duration_ms: 27160.060058
+  type: 'test'
+  ...
+# Subtest: Coupure brutale avant l'écriture différée : profil intact, seule la dernière décision courante est perdue
+ok 3 - Coupure brutale avant l'écriture différée : profil intact, seule la dernière décision courante est perdue
+  ---
+  duration_ms: 17270.484356
+  type: 'test'
+  ...
+# Subtest: Échec de l'écriture différée : décision annulée et signalée à la commande suivante
+ok 4 - Échec de l'écriture différée : décision annulée et signalée à la commande suivante
+  ---
+  duration_ms: 11778.099135
+  type: 'test'
+  ...
+# Subtest: Avance du calendrier juste après une décision : décision regroupée, validée et écrite avec elle
+ok 5 - Avance du calendrier juste après une décision : décision regroupée, validée et écrite avec elle
+  ---
+  duration_ms: 13752.144699
+  type: 'test'
+  ...
+stdio : jour après décision 1807 ms ; phases {"garde":3.4,"copie_annulation":0.2,"commande":27.8,"validation_sauvegarde":124.9,"p.model":191.1,"p.versions":37.8,"p.visibility":0.3,"p.catalogues":0.1,"p.france":0.2,"p.reports":0.2,"p.decisions":25.6,"p.clubLife":65.1,"p.national":48.2,"p.staff":0,"p.packs":6.2,"p.presentation":0,"p.coupes":0,"p.tirages":0,"p.calendar":18.6,"p.selection":0.8,"projection":395.7,"ecriture_disque":1.1,"prochain_arret":15.8,"p.portraits":3.8,"p.knowledge":20.4,"p.planning":3.4,"p.textes":6.7,"connaissance":34.7,"reste":0,"total":603.6}
+stdio : shutdown après décision, sortie en 2192 ms
+# Subtest: Worker stdio réel : jour aussitôt après une décision, puis fermeture aussitôt après une décision
+ok 6 - Worker stdio réel : jour aussitôt après une décision, puis fermeture aussitôt après une décision
+  ---
+  duration_ms: 14071.047494
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 173495.798094
+CD_CPU_PROFILE suite=tests/vitesse-commandes-monde.cjs user_s=132.60 system_s=12.40 wall_s=173.89 cpu_pct=83% max_rss_kb=3729000
+PASS tests/vitesse-commandes-monde.cjs (174 s)
+::endgroup::
+::group::tests/sauvegarde-idempotente.cjs
+TAP version 13
+# Subtest: Monde : export -> import -> export identique à la création (avant-saison, reprise)
+ok 1 - Monde : export -> import -> export identique à la création (avant-saison, reprise)
+  ---
+  duration_ms: 34861.192948
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35010.574063
+CD_CPU_PROFILE suite=tests/sauvegarde-idempotente.cjs user_s=39.32 system_s=3.57 wall_s=35.53 cpu_pct=120% max_rss_kb=2936292
+PASS tests/sauvegarde-idempotente.cjs (36 s)
+::endgroup::

@@ -1,0 +1,10 @@
+== suites (11) (code 1)
+FAIL: 2560 : Suivi, colonne Saison d'après les lettres, cran 2 (23 / 27)
+not ok 1 - Pastilles de tendance : composant, fiche, Développement, Formation, Effectif
+    FAIL: 2560 : Suivi, colonne Saison d'après les lettres, cran 2 (23 / 27)
+  name: 'AssertionError'
+::error file=tests/godot-chevrons.cjs::Godot : ECHEC (1), durée 35 s, limite 900s
+not ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+    FAIL: Pastille de la Formation à la taille de l'Effectif (23.0 px, attendu 24.0)
+  name: 'AssertionError'
+::error file=tests/godot-formation-da.cjs::Godot : ECHEC (1), durée 49 s, limite 900s

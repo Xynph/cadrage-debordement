@@ -1,0 +1,29 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+COUPE moyen 4242 s1 semaine 21
+COUPE moyen 7 s1 semaine 22
+COUPE sans 7 s1 semaine 22
+COUPE sans 4242 s1 semaine 23
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2818.02 system_s=62.93 wall_s=756.96 cpu_pct=380% max_rss_kb=2249304
+PASS tests/tmp-mesure-attributs-1.cjs (757 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+COUPE sans 4242 s1 semaine 40
+COUPE sans 7 s1 semaine 39
+COUPE moyen 4242 s1 semaine 38
+COUPE moyen 7 s1 semaine 39
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2874.83 system_s=57.92 wall_s=778.71 cpu_pct=376% max_rss_kb=2303688
+PASS tests/tmp-mesure-attributs-2.cjs (779 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+ATTR {"g":4242,"cas":"sans","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":9,"sur":16,"points":71,"masse":40340,"monde":{"n75":653,"n80":620,"n85":338,"n90":57,"moy":67.75,"dettes":1,"ecart":13.8,"domination":1.44},"blesses":134,"gains":[2,1.56,0.5,-0.75]}
+ATTR {"g":7,"cas":"moyen","s":1,"note":"","pct":{"avants":0.839,"arrieres":0.735},"rang":12,"sur":16,"points":59,"masse":41580,"monde":{"n75":659,"n80":632,"n85":326,"n90":58,"moy":67.84,"dettes":1,"ecart":12.6,"domination":1.49},"blesses":169,"gains":[3,1.2,0.25,-0.69]}
+ATTR {"g":7,"cas":"sans","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":13,"sur":16,"points":51,"masse":41960,"monde":{"n75":663,"n80":630,"n85":326,"n90":58,"moy":67.85,"dettes":1,"ecart":12.6,"domination":1.46},"blesses":196,"gains":[3,1.4,0.38,-0.69]}
+ATTR {"g":4242,"cas":"moyen","s":1,"note":"","pct":{"avants":0.839,"arrieres":0.735},"rang":13,"sur":16,"points":58,"masse":40320,"monde":{"n75":653,"n80":620,"n85":338,"n90":57,"moy":67.75,"dettes":1,"ecart":13.8,"domination":1.45},"blesses":159,"gains":[2,1.78,0.38,-0.75]}
+COUPE moyen 4242 s2 semaine 10
+COUPE moyen 7 s2 semaine 12
+COUPE sans 7 s2 semaine 10
+COUPE sans 4242 s2 semaine 13
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=2871.36 system_s=59.93 wall_s=773.75 cpu_pct=378% max_rss_kb=2529092
+PASS tests/tmp-mesure-attributs-3.cjs (774 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-4.cjs

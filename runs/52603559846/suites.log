@@ -1,0 +1,200 @@
+::group::tests/world-mutations-promus.cjs
+PASS mutations des promus : 4 achats, niveau des 23 82.0 → 83.0, rang de force 11 → 9.
+CD_CPU_PROFILE suite=tests/world-mutations-promus.cjs user_s=65.73 system_s=1.91 wall_s=55.63 cpu_pct=121% max_rss_kb=2539688
+PASS tests/world-mutations-promus.cjs (56 s)
+::endgroup::
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 11 → 11
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 11 (avant 7 et 11).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=55.70 system_s=1.38 wall_s=47.17 cpu_pct=121% max_rss_kb=1748312
+PASS tests/world-division-changee.cjs (47 s)
+::endgroup::
+::group::tests/world-finance-flow-audit.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro, every week, under the season budget
+ok 1 - Every managed club reconciles to the euro, every week, under the season budget
+  ---
+  duration_ms: 478060.8521
+  type: 'test'
+  ...
+# Subtest: Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+ok 2 - Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+  ---
+  duration_ms: 0.64164
+  type: 'test'
+  ...
+# Subtest: Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+ok 3 - Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+  ---
+  duration_ms: 0.128328
+  type: 'test'
+  ...
+# Subtest: A constructed week with billing and an accord reconciles
+ok 4 - A constructed week with billing and an accord reconciles
+  ---
+  duration_ms: 1.339915
+  type: 'test'
+  ...
+# Subtest: Loaned-in players: the lender billed wage includes the share it keeps, and only that
+ok 5 - Loaned-in players: the lender billed wage includes the share it keeps, and only that
+  ---
+  duration_ms: 1.589777
+  type: 'test'
+  ...
+# Subtest: July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out
+ok 6 - July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out
+  ---
+  duration_ms: 1.094284
+  type: 'test'
+  ...
+# Subtest: A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)
+ok 7 - A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)
+  ---
+  duration_ms: 0.618337
+  type: 'test'
+  ...
+# Subtest: A valued free agent signed by a managed club reconciles as the recruitment window does
+ok 8 - A valued free agent signed by a managed club reconciles as the recruitment window does
+  ---
+  duration_ms: 0.655118
+  type: 'test'
+  ...
+# Subtest: Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+ok 9 - Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+  ---
+  duration_ms: 3.567377
+  type: 'test'
+  ...
+# Subtest: A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+ok 10 - A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+  ---
+  duration_ms: 2.284088
+  type: 'test'
+  ...
+# Subtest: Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record
+ok 11 - Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record
+  ---
+  duration_ms: 1.43449
+  type: 'test'
+  ...
+# Subtest: Players bought by a promoted club from other clubs reconcile, only against their own record
+ok 12 - Players bought by a promoted club from other clubs reconcile, only against their own record
+  ---
+  duration_ms: 0.727011
+  type: 'test'
+  ...
+# Subtest: Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+ok 13 - Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+  ---
+  duration_ms: 1.709312
+  type: 'test'
+  ...
+# Subtest: Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+ok 14 - Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+  ---
+  duration_ms: 0.677988
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 478097.681537
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit.cjs user_s=530.88 system_s=17.97 wall_s=478.67 cpu_pct=114% max_rss_kb=3008048
+PASS tests/world-finance-flow-audit.cjs (479 s)
+::endgroup::
+::group::tests/world-finance-flow-audit-intersaison.cjs
+::error file=tests/world-finance-flow-audit-intersaison.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 103 marques, 2177 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.26 system_s=0.10 wall_s=1.22 cpu_pct=111% max_rss_kb=160816
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/world-objectif-effectif.cjs
+avant {"grand":1,"joue":4,"n":14}, après {"grand":7,"joue":9,"n":14}
+PASS objectif selon l’effectif : grand club 1 → 7, club joué 4 → 9.
+CD_CPU_PROFILE suite=tests/world-objectif-effectif.cjs user_s=56.08 system_s=1.40 wall_s=47.68 cpu_pct=120% max_rss_kb=1753940
+PASS tests/world-objectif-effectif.cjs (48 s)
+::endgroup::
+::group::tests/plafond-clubs-ia.cjs
+plafond-clubs-ia : OK {"liberation":2,"contrat-plancher":1,"renouvellement-baisse":81,"urgence-limite-club":37,"complement-remplace":1,"pret-prolonge":1}
+CD_CPU_PROFILE suite=tests/plafond-clubs-ia.cjs user_s=25.88 system_s=1.38 wall_s=21.81 cpu_pct=124% max_rss_kb=1903848
+PASS tests/plafond-clubs-ia.cjs (22 s)
+::endgroup::
+::group::tests/salaires-credibles.cjs
+TAP version 13
+# Subtest: À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+ok 1 - À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+  ---
+  duration_ms: 3.216474
+  type: 'test'
+  ...
+# Subtest: Plancher de championnat : posé sur les nouvelles carrières seulement
+ok 2 - Plancher de championnat : posé sur les nouvelles carrières seulement
+  ---
+  duration_ms: 1.730887
+  type: 'test'
+  ...
+# Subtest: Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+ok 3 - Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+  ---
+  duration_ms: 0.940776
+  type: 'test'
+  ...
+# Subtest: Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+ok 4 - Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+  ---
+  duration_ms: 0.796036
+  type: 'test'
+  ...
+# Subtest: Vrai moteur : nouvelle carrière, promotion et reprise identiques
+ok 5 - Vrai moteur : nouvelle carrière, promotion et reprise identiques
+  ---
+  duration_ms: 27716.779209
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27731.592944
+CD_CPU_PROFILE suite=tests/salaires-credibles.cjs user_s=34.73 system_s=1.84 wall_s=28.29 cpu_pct=129% max_rss_kb=2273448
+PASS tests/salaires-credibles.cjs (28 s)
+::endgroup::
+::group::tests/fins-de-contrat-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+ok 1 - Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+  ---
+  duration_ms: 165176.922414
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+ok 2 - Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+  ---
+  duration_ms: 78402.120019
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243588.938609
+CD_CPU_PROFILE suite=tests/fins-de-contrat-1er-juillet.cjs user_s=292.19 system_s=14.41 wall_s=244.21 cpu_pct=125% max_rss_kb=3226760
+PASS tests/fins-de-contrat-1er-juillet.cjs (244 s)
+::endgroup::
+::group::tests/prets-entrants-carriere.cjs
+ARRET : phase interrompue après 40 min

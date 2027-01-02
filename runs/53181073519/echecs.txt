@@ -1,0 +1,9 @@
+== suites (17) (code 1)
+not ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+    FAIL: Dossier : onglets et retour au catalogue (["Profil", "Observation", "Qualités", "Contrat", "Ton effectif"])
+  name: 'AssertionError'
+::error file=tests/godot-recrutement-da.cjs::Godot : ECHEC (1), durée 113 s, limite 900s
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).

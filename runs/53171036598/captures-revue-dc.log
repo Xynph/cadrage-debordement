@@ -1,0 +1,42 @@
+== confirmations
+REVUED image confirm-liberer-staff
+REVUED image confirm-retraite-staff
+REVUED image confirm-liberer-feuille
+REVUED image confirm-nouvelle-saison
+REVUED : 4 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+== sponsor
+REVUED image club-vue
+REVUED image strategie-0
+REVUED image confirm-sponsor
+REVUED : 3 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+== conseil
+REVUED image conseil-sans-bilan
+REVUED image conseil-bilans
+REVUED : 2 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+== ficheclub
+REVUED image classements
+REVUED image fiche-club
+REVUED image fiche-clubsheetcalendar
+REVUED image fiche-clubsheetcompare
+REVUED-ALERTE bouton fiche club ClubSheet*Kit*
+REVUED-ALERTE bouton fiche club ClubSheet*Tenue*
+REVUED image fiche-tenue
+REVUED : 5 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+== conversations
+REVUED sujets joueurs 1
+REVUED image conversation-joueur
+REVUED image conversation-joueur-fin
+REVUED : 2 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+== staff
+REVUED staff cles ["version", "context", "discussions", "invitations", "courante"]
+REVUED image conversation-staff
+REVUED : 1 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+   at: cleanup (core/object/object.cpp:2536)
+total 17

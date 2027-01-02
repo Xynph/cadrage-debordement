@@ -1,0 +1,199 @@
+::group::tests/vraies-decisions.cjs
+TAP version 13
+# Subtest: arrivée : amicaux et stage restent à décider le 13 juillet
+ok 1 - arrivée : amicaux et stage restent à décider le 13 juillet
+  ---
+  duration_ms: 13392.020647
+  type: 'test'
+  ...
+# Subtest: la feuille se compose pendant que la conférence de presse attend
+ok 2 - la feuille se compose pendant que la conférence de presse attend
+  ---
+  duration_ms: 6087.589923
+  type: 'test'
+  ...
+# Subtest: matin du match : la séance est faite avant la feuille, une seule fois
+ok 3 - matin du match : la séance est faite avant la feuille, une seule fois
+  ---
+  duration_ms: 37522.003292
+  type: 'test'
+  ...
+# Subtest: vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+ok 4 - vidéo d’avant-match : le conseil de Gabi suit la faiblesse annoncée, « d’ » devant une voyelle
+  ---
+  duration_ms: 1.313844
+  type: 'test'
+  ...
+# Subtest: rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+ok 5 - rumeur de départ et prolongation : jamais sur un joker médical ou un joueur prêté
+  ---
+  duration_ms: 1032.482876
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58768.436919
+CD_CPU_PROFILE suite=tests/vraies-decisions.cjs user_s=69.09 system_s=3.67 wall_s=60.26 cpu_pct=120% max_rss_kb=2473724
+PASS tests/vraies-decisions.cjs (61 s)
+::endgroup::
+::group::tests/delegue-composition-staff.cjs
+feuille confiée au staff : condition au coup d'envoi par journée : 97 96 98 93 96 97 96 95 95 97 ; moyenne 95.9 %
+alerte de fatigue à la journée 5 : 10 titulaire(s) sous 70 %, 10 conseil(s), 0 sans solution
+TAP version 13
+# Subtest: Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+ok 1 - Délégation : case « Confier aussi la composition au staff » cochée, la feuille est refaite chaque journée
+  ---
+  duration_ms: 257592.789535
+  type: 'test'
+  ...
+# Subtest: Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+ok 2 - Délégation : case décochée, la feuille du joueur reste inchangée ; alerte de fatigue sous 70 % et conseil valide
+  ---
+  duration_ms: 86232.983945
+  type: 'test'
+  ...
+# Subtest: Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+ok 3 - Délégation : paramètres invalides refusés, ancien format de sauvegarde toléré
+  ---
+  duration_ms: 51061.17101
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 394895.985544
+CD_CPU_PROFILE suite=tests/delegue-composition-staff.cjs user_s=458.24 system_s=25.63 wall_s=395.26 cpu_pct=122% max_rss_kb=3096620
+PASS tests/delegue-composition-staff.cjs (395 s)
+::endgroup::
+::group::tests/dilemmes-carriere.cjs
+TAP version 13
+# Subtest: Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+ok 1 - Carrière sans marque (parties déjà commencées) : aucun dilemme, aucun bloc ajouté
+  ---
+  duration_ms: 28565.299366
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+ok 2 - Carrière marquée : un dilemme s’ouvre sur la situation, « Continuer » s’arrête, le choix agit et le courrier suit
+  ---
+  duration_ms: 183275.915852
+  type: 'test'
+  ...
+# Subtest: Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+ok 3 - Carrière marquée : le temps s’arrête une fois à l’ouverture, et le défaut s’applique sans réponse
+  ---
+  duration_ms: 29523.748167
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+ok 4 - Satisfaction et sauvegarde, au-dessus de 95 : la décision est acceptée
+  ---
+  duration_ms: 14451.524167
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+ok 5 - Satisfaction et sauvegarde, sous 20 : la décision est acceptée
+  ---
+  duration_ms: 14208.48256
+  type: 'test'
+  ...
+# Subtest: Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+ok 6 - Satisfaction et sauvegarde, passage au-dessus de 95 puis retour : la décision est acceptée
+  ---
+  duration_ms: 15904.574541
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 285938.724521
+CD_CPU_PROFILE suite=tests/dilemmes-carriere.cjs user_s=332.00 system_s=19.20 wall_s=286.40 cpu_pct=122% max_rss_kb=3684560
+PASS tests/dilemmes-carriere.cjs (286 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 52605.727406
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52619.340109
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=65.19 system_s=4.87 wall_s=53.28 cpu_pct=131% max_rss_kb=3297100
+PASS tests/effets-simules-rejeu-main.cjs (54 s)
+::endgroup::
+::group::tests/opposition.cjs
+{"passed":true,"neutralIdenticalTeams":{"sample":2000,"firstSideWinRate":0.5655,"averageTotal":53.333},"unequalTeams":{"sample":800,"strongSideWinRate":0.87375,"draws":14,"upsetsHomeAway":[66,21],"averageTotal":57.4525},"checks":["eligible rotation","no attribute mutation","no difficulty modifier in physics","weather-aware tactics","score-aware penalty decisions","paced legal substitutions","user lineup preserved","saved match level locked","legacy match compatibility"]}
+CD_CPU_PROFILE suite=tests/opposition.cjs user_s=96.16 system_s=0.31 wall_s=91.76 cpu_pct=105% max_rss_kb=188972
+PASS tests/opposition.cjs (91 s)
+::endgroup::
+::group::tests/match-consignes-direct.cjs
+192 matchs par consigne, même graine, consigne posée à la 50e (club 102, après la 50e) :
+piedJeu=moins      suite changée  68 %  coups de pied -1.20  actions -0.05  touches gagnées 68 %  pénalités 0.35  tirs 0.03  portés -0.01  marge -0.96
+piedJeu=plus       suite changée  47 %  coups de pied 0.55  actions -0.16  touches gagnées 68 %  pénalités 0.04  tirs 0.02  portés 0.01  marge -0.87
+rythme=lent        suite changée  74 %  coups de pied -0.15  actions 0.20  touches gagnées 68 %  pénalités 0.05  tirs 0.03  portés 0.04  marge -0.90
+rythme=rapide      suite changée  76 %  coups de pied -0.20  actions -0.42  touches gagnées 68 %  pénalités 0.39  tirs 0.01  portés -0.02  marge -1.01
+relance=degager    suite changée  32 %  coups de pied 0.27  actions -0.28  touches gagnées 69 %  pénalités 0.03  tirs 0.01  portés 0.01  marge -0.18
+relance=relancer   suite changée  54 %  coups de pied -0.44  actions -0.30  touches gagnées 66 %  pénalités 0.19  tirs -0.01  portés -0.01  marge -0.68
+finDeMatch=montre  suite changée 100 %  coups de pied -0.25  actions -1.77  touches gagnées 67 %  pénalités -0.33  tirs 0.00  portés 0.01  marge 0.60
+finDeMatch=tout    suite changée 100 %  coups de pied -0.14  actions 0.60  touches gagnées 68 %  pénalités 0.34  tirs 0.02  portés 0.00  marge -0.92
+rucks=prudente     suite changée  95 %  coups de pied -0.11  actions -0.20  touches gagnées 69 %  pénalités -0.13  tirs -0.04  portés 0.02  marge -1.71
+rucks=agressive    suite changée  96 %  coups de pied -0.26  actions -0.45  touches gagnées 71 %  pénalités 1.14  tirs 0.04  portés 0.03  marge 0.55
+discipline=stricte suite changée  96 %  coups de pied -0.06  actions 0.05  touches gagnées 71 %  pénalités -0.58  tirs 0.01  portés 0.03  marge -0.91
+discipline=limite  suite changée  95 %  coups de pied -0.10  actions -0.32  touches gagnées 70 %  pénalités 0.93  tirs -0.02  portés 0.04  marge 0.63
+touche=sure        suite changée  29 %  coups de pied 0.05  actions 0.01  touches gagnées 72 %  pénalités -0.04  tirs 0.01  portés 0.04  marge -0.34
+touche=risquee     suite changée  69 %  coups de pied -0.04  actions -0.20  touches gagnées 63 %  pénalités -0.13  tirs -0.03  portés 0.03  marge -0.18
+maul=jamais        suite changée  29 %  coups de pied 0.05  actions 0.03  touches gagnées 68 %  pénalités 0.01  tirs 0.09  portés -0.03  marge -0.24
+maul=souvent       suite changée  46 %  coups de pied -0.06  actions -0.20  touches gagnées 69 %  pénalités -0.03  tirs -0.04  portés 0.09  marge 0.31
+melee=vite         suite changée  37 %  coups de pied 0.06  actions 0.37  touches gagnées 67 %  pénalités -0.22  tirs -0.03  portés 0.00  marge 0.15
+melee=pousser      suite changée  43 %  coups de pied -0.16  actions -0.55  touches gagnées 68 %  pénalités 0.34  tirs 0.06  portés 0.03  marge -0.34
+coupsEnvoi=longs   suite changée  96 %  coups de pied -0.12  actions -0.17  touches gagnées 70 %  pénalités 0.28  tirs 0.02  portés 0.03  marge 0.15
+coupsEnvoi=courts  suite changée  96 %  coups de pied -0.04  actions -0.20  touches gagnées 69 %  pénalités 0.08  tirs -0.05  portés -0.02  marge -1.65
+cible=aile         suite changée  82 %  coups de pied 0.02  actions -0.54  touches gagnées 68 %  pénalités -0.13  tirs -0.05  portés 0.02  marge 0.55
+cible=ouvreur      suite changée  58 %  coups de pied 0.11  actions -0.28  touches gagnées 69 %  pénalités 0.18  tirs -0.05  portés 0.00  marge 0.56
+plan=occupation    suite changée 100 %  coups de pied 1.64  actions 0.39  touches gagnées 66 %  pénalités 0.17  tirs 0.03  portés 0.05  marge -1.91
+base : 2.07 coups de pied, 31.3 actions, touches 67 %
+TAP version 13
+# Subtest: Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  ---
+  duration_ms: 774371.534577
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 774381.085974
+CD_CPU_PROFILE suite=tests/match-consignes-direct.cjs user_s=819.21 system_s=15.20 wall_s=774.77 cpu_pct=107% max_rss_kb=2976312
+PASS tests/match-consignes-direct.cjs (775 s)
+::endgroup::

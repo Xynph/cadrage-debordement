@@ -1,0 +1,3 @@
+Suite career-variation-worker EXCLUE, non exécutée (ancien mode de carrière)
+Suite native-academy EXCLUE, non exécutée (ancien mode de carrière)
+Suite native-academy-validation EXCLUE, non exécutée (ancien mode de carrière)

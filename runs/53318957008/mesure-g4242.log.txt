@@ -1,0 +1,44 @@
+avec 0 2026-07-14 14 s 4
+sans 0 2026-07-14 14 s 4
+sans 30 2026-08-13 34 s 12
+avec 30 2026-08-13 34 s 0
+sans 60 2026-09-10 101 s 55
+avec 60 2026-09-10 101 s 36
+sans 90 2026-10-07 205 s 113
+avec 90 2026-10-07 206 s 25
+sans 120 2026-11-02 321 s 172
+avec 120 2026-11-02 324 s 47
+sans 150 2026-11-29 442 s 172
+avec 150 2026-11-29 446 s 38
+sans 180 2026-12-26 557 s 172
+avec 180 2026-12-26 563 s 34
+sans 210 2027-01-22 678 s 172
+avec 210 2027-01-22 685 s 47
+sans 240 2027-02-19 789 s 172
+avec 240 2027-02-19 798 s 34
+sans 270 2027-03-18 913 s 172
+avec 270 2027-03-18 923 s 34
+sans 300 2027-04-14 1051 s 172
+avec 300 2027-04-14 1063 s 54
+sans 330 2027-05-11 1204 s 172
+avec 330 2027-05-11 1215 s 34
+sans 360 2027-06-09 1315 s 172
+avec 360 2027-06-09 1327 s 18
+CD_COURRIER 4242 {"avec":{"journees":387,"fin":"2027-07-05","lettres":712,"boite":15,"max":61,"octetsCourrier":30970,"traces":2658,"selections":438,"carriere":31791977},"sans":{"journees":387,"fin":"2027-07-05","lettres":712,"boite":172,"max":172,"octetsCourrier":114402,"traces":4,"selections":5388,"carriere":31880359}}
+CD_COURRIER lettres identiques (712)
+CD_COURRIER étape 2026-07-14 identique (118 sections)
+CD_COURRIER étape 2026-08-13 identique (117 sections)
+CD_COURRIER étape 2026-09-10 identique (137 sections)
+CD_COURRIER étape 2026-10-07 identique (140 sections)
+CD_COURRIER étape 2026-11-02 identique (142 sections)
+CD_COURRIER étape 2026-11-29 identique (141 sections)
+CD_COURRIER étape 2026-12-26 identique (143 sections)
+CD_COURRIER étape 2027-01-22 identique (143 sections)
+CD_COURRIER étape 2027-02-19 identique (143 sections)
+CD_COURRIER étape 2027-03-18 identique (144 sections)
+CD_COURRIER étape 2027-04-14 identique (144 sections)
+CD_COURRIER étape 2027-05-11 identique (146 sections)
+CD_COURRIER étape 2027-06-09 identique (145 sections)
+CD_COURRIER étape 2027-07-05 identique (146 sections)
+CD_COURRIER avec 2027-05-01 {"temps":[2703,9917,2499,2908,2608,3706,1996,1961,10840,2634,2664,3070],"median":2703,"modeleCourrier":28227,"fichiers":[["donnees-precedentes.json",35207717],["donnees.json",35207717]]}
+CD_COURRIER sans 2027-05-01 {"temps":[2604,9503,2871,2740,2669,3989,1967,1985,10775,2729,2775,3175],"median":2775,"modeleCourrier":70143,"fichiers":[["donnees-precedentes.json",35296037],["donnees.json",35296037]]}

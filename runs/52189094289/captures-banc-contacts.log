@@ -1,0 +1,52 @@
+== lent-15ips.log
+BANC_CONTACTS melee couples=6580 bras_bras=0.035/0 bras_corps=0.196/1 bustes_tetes=0.0/0 jambes=0.11/5
+BANC_CONTACTS maul couples=16220 bras_bras=0.031/0 bras_corps=0.08/0 bustes_tetes=0.093/2 jambes=0.136/25
+BANC_CONTACTS plaquage couples=30 bras_bras=0.0/0 bras_corps=0.0/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS touche couples=1726 bras_bras=0.025/0 bras_corps=0.016/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=734 bras_bras=0.058/2 bras_corps=0.057/0 bustes_tetes=0.0/0 jambes=0.113/3
+BANC_CONTACTS_MAINS {"maul":[0.906,2845,0.429,14010],"melee":[0.639,292,0.279,2686]}
+BANC_CONTACTS_FIN images=472 calcul_ms_par_image=21.53 duree_s=20.808
+== maul-a.log
+BANC_CONTACTS maul couples=94663 bras_bras=0.056/3 bras_corps=0.102/3 bustes_tetes=0.0/0 jambes=0.159/217
+BANC_CONTACTS touche couples=10270 bras_bras=0.0/0 bras_corps=0.018/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=1047 bras_bras=0.108/23 bras_corps=0.039/0 bustes_tetes=0.0/0 jambes=0.128/6
+BANC_CONTACTS_MAINS {"maul":[0.633,9448,0.26,83532]}
+BANC_CONTACTS_FIN images=1887 calcul_ms_par_image=16.45 duree_s=59.735
+== maul-b.log
+BANC_CONTACTS maul couples=95029 bras_bras=0.056/2 bras_corps=0.196/1 bustes_tetes=0.0/0 jambes=0.16/254
+BANC_CONTACTS touche couples=10248 bras_bras=0.0/0 bras_corps=0.019/0 bustes_tetes=0.0/0 jambes=0.023/0
+BANC_CONTACTS debout couples=1290 bras_bras=0.09/13 bras_corps=0.076/0 bustes_tetes=0.0/0 jambes=0.126/2
+BANC_CONTACTS_MAINS {"maul":[0.58,9491,0.238,83532]}
+BANC_CONTACTS_FIN images=1887 calcul_ms_par_image=17.32 duree_s=63.699
+== maul-c.log
+BANC_CONTACTS maul couples=93621 bras_bras=0.056/4 bras_corps=0.153/1 bustes_tetes=0.0/0 jambes=0.138/93
+BANC_CONTACTS touche couples=10243 bras_bras=0.053/1 bras_corps=0.02/0 bustes_tetes=0.0/0 jambes=0.037/0
+BANC_CONTACTS debout couples=1203 bras_bras=0.108/22 bras_corps=0.069/0 bustes_tetes=0.0/0 jambes=0.117/6
+BANC_CONTACTS_MAINS {"maul":[0.523,9289,0.192,83532]}
+BANC_CONTACTS_FIN images=1887 calcul_ms_par_image=15.78 duree_s=59.086
+== maul-d.log
+BANC_CONTACTS maul couples=95265 bras_bras=0.056/4 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.159/210
+BANC_CONTACTS touche couples=10291 bras_bras=0.0/0 bras_corps=0.019/0 bustes_tetes=0.0/0 jambes=0.05/0
+BANC_CONTACTS debout couples=1232 bras_bras=0.096/13 bras_corps=0.056/0 bustes_tetes=0.0/0 jambes=0.107/2
+BANC_CONTACTS_MAINS {"maul":[0.647,9333,0.26,83532]}
+BANC_CONTACTS_FIN images=1887 calcul_ms_par_image=17.41 duree_s=62.551
+== melee-a.log
+BANC_CONTACTS melee couples=39625 bras_bras=0.066/4 bras_corps=0.197/3 bustes_tetes=0.0/0 jambes=0.155/40
+BANC_CONTACTS plaquage couples=272 bras_bras=0.089/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=3338 bras_bras=0.111/20 bras_corps=0.08/0 bustes_tetes=0.0/0 jambes=0.139/6
+BANC_CONTACTS_MAINS {"melee":[0.533,988,0.116,16218]}
+BANC_CONTACTS_FIN images=930 calcul_ms_par_image=21.51 duree_s=36.193
+== melee-b.log
+BANC_CONTACTS melee couples=39657 bras_bras=0.052/4 bras_corps=0.197/2 bustes_tetes=0.0/0 jambes=0.133/25
+BANC_CONTACTS plaquage couples=374 bras_bras=0.0/0 bras_corps=0.0/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=4086 bras_bras=0.106/5 bras_corps=0.077/0 bustes_tetes=0.0/0 jambes=0.12/4
+BANC_CONTACTS_MAINS {"melee":[0.467,973,0.112,16218]}
+BANC_CONTACTS_FIN images=930 calcul_ms_par_image=21.03 duree_s=36.222
+== rapide-60ips.log
+BANC_CONTACTS melee couples=26336 bras_bras=0.1/8 bras_corps=0.186/15 bustes_tetes=0.222/12 jambes=0.194/316
+BANC_CONTACTS maul couples=64546 bras_bras=0.089/7 bras_corps=0.147/6 bustes_tetes=0.0/0 jambes=0.157/286
+BANC_CONTACTS plaquage couples=120 bras_bras=0.0/0 bras_corps=0.0/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS touche couples=6866 bras_bras=0.0/0 bras_corps=0.019/0 bustes_tetes=0.0/0 jambes=0.0/0
+BANC_CONTACTS debout couples=2970 bras_bras=0.117/17 bras_corps=0.07/0 bustes_tetes=0.0/0 jambes=0.139/8
+BANC_CONTACTS_MAINS {"maul":[0.476,1817,0.219,55630],"melee":[0.393,231,0.252,10812]}
+BANC_CONTACTS_FIN images=1877 calcul_ms_par_image=19.0 duree_s=62.686

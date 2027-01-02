@@ -1,0 +1,40 @@
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 5473.911485
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5478.41377
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=4.97 system_s=0.44 wall_s=5.50 cpu_pct=98% max_rss_kb=598384
+PASS tests/godot-match-pourquoi.cjs (6 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 11146.533183
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11151.014948
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=6.97 system_s=0.49 wall_s=11.17 cpu_pct=66% max_rss_kb=641396
+PASS tests/godot-match-entracte-da.cjs (11 s)
+::endgroup::

@@ -1,0 +1,275 @@
+::group::tests/attributs-manager.cjs
+TAP version 13
+# Subtest: réglages : la grille commune, dix-sept attributs avec un effet et une raison, deux sans ; copie de l’écran identique
+ok 1 - réglages : la grille commune, dix-sept attributs avec un effet et une raison, deux sans ; copie de l’écran identique
+  ---
+  duration_ms: 1.339378
+  type: 'test'
+  ...
+# Subtest: départ : même total pour tous les passés, postes, rugbys et caractères ; seul le diplôme le change ; rien du genre
+ok 2 - départ : même total pour tous les passés, postes, rugbys et caractères ; seul le diplôme le change ; rien du genre
+  ---
+  duration_ms: 126.566792
+  type: 'test'
+  ...
+# Subtest: chaque attribut agit dans les deux sens, borné ; à dix, exactement comme sans la règle
+ok 3 - chaque attribut agit dans les deux sens, borné ; à dix, exactement comme sans la règle
+  ---
+  duration_ms: 7882.070811
+  type: 'test'
+  ...
+# Subtest: à dix partout : agents, avis, fourchettes, réactions identiques à une carrière sans attributs
+ok 4 - à dix partout : agents, avis, fourchettes, réactions identiques à une carrière sans attributs
+  ---
+  duration_ms: 398.215995
+  type: 'test'
+  ...
+# Subtest: progression : des actes vrais, une raison, trois hausses par saison, plafond du diplôme, jamais de baisse
+ok 5 - progression : des actes vrais, une raison, trois hausses par saison, plafond du diplôme, jamais de baisse
+  ---
+  duration_ms: 372.412949
+  type: 'test'
+  ...
+# Subtest: diplôme obtenu : sept points, une lettre, plafond relevé ; le bonus d’entraînement ne compte pas deux fois
+ok 6 - diplôme obtenu : sept points, une lettre, plafond relevé ; le bonus d’entraînement ne compte pas deux fois
+  ---
+  duration_ms: 112.89389
+  type: 'test'
+  ...
+# Subtest: fiche : l’effet écrit suit la valeur, 19 valeurs montrées ; sans la règle, rien
+ok 7 - fiche : l’effet écrit suit la valeur, 19 valeurs montrées ; sans la règle, rien
+  ---
+  duration_ms: 218.15937
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9291.435348
+CD_CPU_PROFILE suite=tests/attributs-manager.cjs user_s=33.10 system_s=2.48 wall_s=26.12 cpu_pct=136% max_rss_kb=2675264
+PASS tests/attributs-manager.cjs (26 s)
+::endgroup::
+::group::tests/attributs-staff.cjs
+TAP version 13
+# Subtest: grille : 19 attributs, une importance par fonction, quatre groupes
+ok 1 - grille : 19 attributs, une importance par fonction, quatre groupes
+  ---
+  duration_ms: 1.774727
+  type: 'test'
+  ...
+# Subtest: écran et moteur : même grille, même ordre, même importance
+ok 2 - écran et moteur : même grille, même ordre, même importance
+  ---
+  duration_ms: 1.12179
+  type: 'test'
+  ...
+# Subtest: valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques
+ok 3 - valeurs : de 1 à 20, moyenne pondérée du métier = niveau / 5, deux collègues jamais identiques
+  ---
+  duration_ms: 10.882217
+  type: 'test'
+  ...
+# Subtest: effets existants : un staff moyen rend son niveau, écart borné à 4
+ok 4 - effets existants : un staff moyen rend son niveau, écart borné à 4
+  ---
+  duration_ms: 3.872826
+  type: 'test'
+  ...
+# Subtest: l'âge change le profil, jamais la moyenne du métier
+ok 5 - l'âge change le profil, jamais la moyenne du métier
+  ---
+  duration_ms: 1.940475
+  type: 'test'
+  ...
+# Subtest: entraîneurs en place : ±3 % au plus, neutre en moyenne dans le Monde, sans avantage de grandeur
+ok 6 - entraîneurs en place : ±3 % au plus, neutre en moyenne dans le Monde, sans avantage de grandeur
+  ---
+  duration_ms: 36.929433
+  type: 'test'
+  ...
+# Subtest: un meilleur entraîneur des avants fait mieux travailler les avants, pas les arrières autant
+ok 7 - un meilleur entraîneur des avants fait mieux travailler les avants, pas les arrières autant
+  ---
+  duration_ms: 221.206044
+  type: 'test'
+  ...
+# Subtest: séance : la progression suit le facteur, club par club
+ok 8 - séance : la progression suit le facteur, club par club
+  ---
+  duration_ms: 2.02849
+  type: 'test'
+  ...
+# Subtest: nouveau venu : son écart compte à moitié, de 2 à 8 semaines
+ok 9 - nouveau venu : son écart compte à moitié, de 2 à 8 semaines
+  ---
+  duration_ms: 1.034218
+  type: 'test'
+  ...
+# Subtest: écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs
+ok 10 - écran : tout le monde en valeurs exactes ; hors du club en fourchette seulement avec le réglage des joueurs
+  ---
+  duration_ms: 745.143141
+  type: 'test'
+  ...
+# Subtest: sans la règle : niveau et facteurs d’avant, rien à l’écran
+ok 11 - sans la règle : niveau et facteurs d’avant, rien à l’écran
+  ---
+  duration_ms: 141.047567
+  type: 'test'
+  ...
+# Subtest: centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant
+ok 12 - centre : le responsable de la formation compte par « Travail avec les jeunes », dans la borne d’avant
+  ---
+  duration_ms: 143.207969
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1595.148556
+CD_CPU_PROFILE suite=tests/attributs-staff.cjs user_s=22.65 system_s=0.99 wall_s=18.79 cpu_pct=125% max_rss_kb=1084272
+PASS tests/attributs-staff.cjs (19 s)
+::endgroup::
+::group::tests/attributs-reprise.cjs
+TAP version 13
+# Subtest: attributs : réouverture, rejeu et carrière d’avant
+ok 1 - attributs : réouverture, rejeu et carrière d’avant
+  ---
+  duration_ms: 74509.609561
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74518.69451
+CD_CPU_PROFILE suite=tests/attributs-reprise.cjs user_s=89.63 system_s=5.73 wall_s=75.17 cpu_pct=126% max_rss_kb=3034428
+PASS tests/attributs-reprise.cjs (75 s)
+::endgroup::
+::group::tests/godot-attributs-staff.cjs
+ATTRIBUTS {"failures":[]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 61701.742791
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61709.284645
+CD_CPU_PROFILE suite=tests/godot-attributs-staff.cjs user_s=117.93 system_s=4.57 wall_s=61.74 cpu_pct=198% max_rss_kb=1851504
+PASS tests/godot-attributs-staff.cjs (62 s)
+::endgroup::
+::group::tests/godot-carriere-fiche.cjs
+Contrôles : 3008
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 70703.209732
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70711.147935
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=77.98 system_s=3.30 wall_s=70.74 cpu_pct=114% max_rss_kb=1730620
+PASS tests/godot-carriere-fiche.cjs (71 s)
+::endgroup::
+::group::tests/godot-creation-identite.cjs
+CREATION_CATEGORIE f 30-39 : manager-f01 manager-f02 manager-f03 manager-f04 manager-f05 manager-f06 manager-f07 manager-f08
+CREATION_CATEGORIE f 40-49 : manager-f09 manager-f10 manager-f11 manager-f12 manager-f13 manager-f14 manager-f15 manager-f16
+CREATION_CATEGORIE f 50-59 : manager-f17 manager-f18 manager-f19 manager-f20 manager-f21 manager-f22 manager-f23 manager-f24
+CREATION_CATEGORIE f 60-69 : manager-f25 manager-f26 manager-f27 manager-f28 manager-f29 manager-f30 manager-f31 manager-f32
+CREATION_CATEGORIE h 30-39 : manager-h01 manager-h02 manager-h03 manager-h04 manager-h05 manager-h06 manager-h07 manager-h08
+CREATION_CATEGORIE h 40-49 : manager-h09 manager-h10 manager-h11 manager-h12 manager-h13 manager-h14 manager-h15 manager-h16
+CREATION_CATEGORIE h 50-59 : manager-h17 manager-h18 manager-h19 manager-h20 manager-h21 manager-h22 manager-h23 manager-h24
+CREATION_CATEGORIE h 60-69 : manager-h25 manager-h26 manager-h27 manager-h28 manager-h29 manager-h30 manager-h31 manager-h32
+TAP version 13
+# Subtest: Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+ok 1 - Création, quatre écrans Identité, Visage, Ton passé, Ta fiche : visages par genre et âge, fiche, identité dans la carrière
+  ---
+  duration_ms: 61994.973352
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62002.578355
+CD_CPU_PROFILE suite=tests/godot-creation-identite.cjs user_s=87.00 system_s=3.58 wall_s=62.03 cpu_pct=146% max_rss_kb=1322312
+PASS tests/godot-creation-identite.cjs (62 s)
+::endgroup::
+::group::tests/godot-staff-fiche.cjs
+Fiche du staff (Godot) : 6119 contrôles
+Captures : /tmp/tmp.P4i3QzzhaT/suite.NKicza/rl27-staff-fiche-captures-wDLFH7
+TAP version 13
+# Subtest: Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+ok 1 - Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+  ---
+  duration_ms: 64849.095346
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64857.813963
+CD_CPU_PROFILE suite=tests/godot-staff-fiche.cjs user_s=63.34 system_s=4.54 wall_s=65.42 cpu_pct=103% max_rss_kb=2645008
+PASS tests/godot-staff-fiche.cjs (65 s)
+::endgroup::
+::group::tests/memo-projection-monde.cjs
+{"marche":{"avec":1,"sans":15},"modele":15512632,"profil":25237764,"decisionMs":[361,1406],"decisionSansMs":[2194,3186],"jourMs":[750,1671,1656],"jourSansMs":[2341,3252,3146]}
+TAP version 13
+# Subtest: Mémoire des projections : mêmes modèles et même profil, moins de calculs, seuils larges
+ok 1 - Mémoire des projections : mêmes modèles et même profil, moins de calculs, seuils larges
+  ---
+  duration_ms: 141359.046887
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141367.792245
+CD_CPU_PROFILE suite=tests/memo-projection-monde.cjs user_s=156.43 system_s=12.50 wall_s=141.99 cpu_pct=118% max_rss_kb=3275636
+PASS tests/memo-projection-monde.cjs (142 s)
+::endgroup::

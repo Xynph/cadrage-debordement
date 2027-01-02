@@ -1,0 +1,5 @@
+tests/visages-jeunes.cjs
+tests/visages-clubs.cjs
+tests/visages-partout.cjs
+tests/journal-marques.cjs
+tests/youth-portraits-origin.cjs

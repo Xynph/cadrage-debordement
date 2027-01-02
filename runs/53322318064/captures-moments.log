@@ -1,0 +1,78 @@
+CLUB rouge Newcastle Tyne XV chevron
+CAPTURE habit-rouge-titre-1.7
+CAPTURE habit-rouge-titre-3.6
+CAPTURE habit-rouge-titre-7.0
+CAPTURE habit-rouge-montee-0.9
+CAPTURE habit-rouge-finale_perdue-4.2
+CLUB cerceaux-banque Bayonne Nive Rugby cerceaux
+CAPTURE habit-cerceaux-banque-titre-1.7
+CAPTURE habit-cerceaux-banque-titre-3.6
+CAPTURE habit-cerceaux-banque-titre-7.0
+CAPTURE habit-cerceaux-banque-montee-0.9
+CAPTURE habit-cerceaux-banque-finale_perdue-4.2
+CAPTURE habit-fonce-titre-1.7
+CAPTURE habit-fonce-titre-3.6
+CAPTURE habit-fonce-titre-7.0
+CAPTURE habit-fonce-montee-0.9
+CAPTURE habit-fonce-finale_perdue-4.2
+CAPTURE habit-fonce-double-0.9
+CAPTURE habit-fonce-double-3.6
+CAPTURE habit-cerceaux-titre-1.7
+CAPTURE habit-cerceaux-titre-3.6
+CAPTURE habit-cerceaux-titre-7.0
+CAPTURE habit-cerceaux-montee-0.9
+CAPTURE habit-cerceaux-finale_perdue-4.2
+CAPTURE habit-cerceaux-double-0.9
+CAPTURE habit-cerceaux-double-3.6
+CAPTURE habit-rayures-titre-1.7
+CAPTURE habit-rayures-titre-3.6
+CAPTURE habit-rayures-titre-7.0
+CAPTURE habit-rayures-montee-0.9
+CAPTURE habit-rayures-finale_perdue-4.2
+CAPTURE habit-blanc-titre-1.7
+CAPTURE habit-blanc-titre-3.6
+CAPTURE habit-blanc-titre-7.0
+CAPTURE habit-blanc-montee-0.9
+CAPTURE habit-blanc-finale_perdue-4.2
+CAPTURE souvenir-titre
+CAPTURE souvenir-titre-long
+CAPTURE souvenir-montee
+CAPTURE souvenir-montee-long
+CAPTURE souvenir-finale
+CAPTURE souvenir-finale-long
+CAPTURE souvenir-finale_perdue
+CAPTURE souvenir-finale_perdue-long
+CAPTURE souvenir-titre-720
+CAPTURE souvenir-montee-720
+CAPTURE souvenir-finale-720
+CAPTURE souvenir-finale_perdue-720
+CLUB rouge Newcastle Tyne XV chevron
+CLUB rouge Newcastle Tyne XV chevron
+FILM FIN
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+FFMPEG film-finale-rouge 0 crf 20 1194769
+FFMPEG film-finale-rouge 0 crf 22 892366
+FFMPEG film-finale_perdue-cerceaux 0 crf 20 1600327
+FFMPEG film-finale_perdue-cerceaux 0 crf 22 1139491
+FFMPEG film-finale_perdue-cerceaux 0 crf 24 824109
+FFMPEG film-finale_perdue-fonce 0 crf 20 1520510
+FFMPEG film-finale_perdue-fonce 0 crf 22 1086744
+FFMPEG film-finale_perdue-fonce 0 crf 24 794958
+FFMPEG film-montee-fonce 0 crf 20 2433088
+FFMPEG film-montee-fonce 0 crf 22 1760883
+FFMPEG film-montee-fonce 0 crf 24 1288778
+FFMPEG film-montee-fonce 0 crf 25 1107488
+FFMPEG film-montee-fonce 0 crf 27 837543
+FFMPEG film-titre-cerceaux 0 crf 20 4329861
+FFMPEG film-titre-cerceaux 0 crf 22 3183502
+FFMPEG film-titre-cerceaux 0 crf 24 2386269
+FFMPEG film-titre-cerceaux 0 crf 25 2081968
+FFMPEG film-titre-cerceaux 0 crf 27 1606094
+FFMPEG film-titre-cerceaux 0 crf 29 1266086
+FFMPEG film-titre-cerceaux 0 crf 31 1008350
+FFMPEG film-titre-rouge 0 crf 20 3143858
+FFMPEG film-titre-rouge 0 crf 22 2364973
+FFMPEG film-titre-rouge 0 crf 24 1809083
+FFMPEG film-titre-rouge 0 crf 25 1590720
+FFMPEG film-titre-rouge 0 crf 27 1235616
+FFMPEG film-titre-rouge 0 crf 29 972579

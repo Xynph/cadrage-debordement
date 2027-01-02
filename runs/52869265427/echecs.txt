@@ -1,0 +1,16 @@
+== suites (10) (code 1)
+FAIL: La scène finie, Gabi explique le courrier
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_VESTIAIRE \d+ controles, 0 echec/. Input:
+  'FAIL: La scène finie, Gabi explique le courrier\n'
+    'FAIL: La scène finie, Gabi explique le courrier\n',
+::error file=tests/godot-gabi-vestiaire.cjs::Godot : ECHEC (1), durée 72 s, limite 900s
+FAIL: Effectif : Gabi explique au premier passage
+FAIL: Action directe proposée
+FAIL: L'action mène à la composition
+FAIL: Composition : explication même sur un écran de décision
+FAIL: « Le staff compose pour moi » envoie la composition
+SCRIPT ERROR: Invalid access to property or key 'date' on a base object of type 'Nil'.
+FAIL: délai dépassé (route Effectif, attente false)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL: Effectif : Gabi explique au premier passage

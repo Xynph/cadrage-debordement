@@ -1,0 +1,4 @@
+== suites (3) (code 1)
+  const check=(ok,detail)=>{if(!ok)throw Error('Causerie de match incohérente : '+detail+'.');};
+Error: Causerie de match incohérente : faits archivés de phase.
+::error file=tests/zz-am-j1.cjs::Godot : ECHEC (1), durée 498 s, limite 900s

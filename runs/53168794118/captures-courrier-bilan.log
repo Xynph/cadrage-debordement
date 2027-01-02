@@ -1,0 +1,21 @@
+CAPTURE bilan (2560, 1440)
+CAPTURE bilan (1280, 720)
+CAPTURE bilan (1920, 1080)
+COURRIER_BILAN 75 controles, 0 echec(s)
+ERROR: Parameter "synth" is null.
+TAP version 13
+# Subtest: Courrier bilan du championnat : fiche à la place de la lettre (carrière Monde)
+ok 1 - Courrier bilan du championnat : fiche à la place de la lettre (carrière Monde)
+  ---
+  duration_ms: 59490.240115
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59494.695043

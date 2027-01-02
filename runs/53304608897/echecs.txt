@@ -1,0 +1,8 @@
+== film de la signature (code 1)
+not ok 1 - La signature d’un joueur : contrat, stylo, photo officielle
+    SCRIPT ERROR: Invalid access to property or key 'jeune' on a base object of type 'Dictionary'.
+  name: 'AssertionError'
+    FAIL: « Contrat signé » est déjà derrière
+    FAIL: la photo sait où aller
+    FAIL: un jeune a signé : Active les parcours de formation.
+    SCRIPT ERROR: Invalid access to property or key 'jeune' on a base object of type 'Dictionary'.

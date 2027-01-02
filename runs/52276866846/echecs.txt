@@ -1,0 +1,2 @@
+Suite world-academy-aging EXCLUE, non exécutée (ancien mode de carrière)
+Suite potential-evolution-season EXCLUE, non exécutée (ancien mode de carrière)

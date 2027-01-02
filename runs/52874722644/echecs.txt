@@ -1,0 +1,3 @@
+== suites (2) (code 1)
+AssertionError [ERR_ASSERTION]: Pic rejoué trop long : 2724.369565217391 s
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 1 s, limite 900s

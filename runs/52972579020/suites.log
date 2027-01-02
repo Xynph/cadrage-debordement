@@ -1,0 +1,231 @@
+::group::tests/godot-creation-passe.cjs
+TAP version 13
+# Subtest: Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+ok 1 - Création, « Ton passé » et « Ta fiche » : appui et poids du choix, rien de coupé
+  ---
+  duration_ms: 13382.712497
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13388.15469
+CD_CPU_PROFILE suite=tests/godot-creation-passe.cjs user_s=15.17 system_s=0.68 wall_s=13.41 cpu_pct=118% max_rss_kb=672292
+PASS tests/godot-creation-passe.cjs (14 s)
+::endgroup::
+::group::tests/godot-carriere-fiche.cjs
+Contrôles : 2570
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 48888.774702
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48894.039676
+CD_CPU_PROFILE suite=tests/godot-carriere-fiche.cjs user_s=53.44 system_s=2.02 wall_s=48.92 cpu_pct=113% max_rss_kb=1842232
+PASS tests/godot-carriere-fiche.cjs (48 s)
+::endgroup::
+::group::tests/passe-manager.cjs
+TAP version 13
+# Subtest: sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+ok 1 - sans la règle : rien n’est posé et aucun effet, quel que soit le passé
+  ---
+  duration_ms: 207.910493
+  type: 'test'
+  ...
+# Subtest: causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+ok 2 - causeries : le ton du caractère porte, le ton contraire moins ; il s’use moins vite
+  ---
+  duration_ms: 1050.835128
+  type: 'test'
+  ...
+# Subtest: international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+ok 3 - international : écouté au premier match seulement ; analyste : vestiaire réservé jusqu’à la confiance
+  ---
+  duration_ms: 310.745781
+  type: 'test'
+  ...
+# Subtest: rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+ok 4 - rugby défendu : les lignes concernées suivent jusqu’à la trêve, l’équilibre ne donne rien
+  ---
+  duration_ms: 228.529842
+  type: 'test'
+  ...
+# Subtest: pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+ok 5 - pro : un entraîneur du championnat écrit, son plan est lu à coup sûr, son banc lit plus vite ; plus rien s’il part
+  ---
+  duration_ms: 78.140179
+  type: 'test'
+  ...
+# Subtest: première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+ok 6 - première lettre : chaque passé, quelqu’un qui existe, quatre tournures au moins, aucune variable oubliée
+  ---
+  duration_ms: 1873.743045
+  type: 'test'
+  ...
+# Subtest: entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+ok 7 - entretiens : amateur testé par les cadres une fois, formateur écouté des jeunes, franc jugé sur sa parole
+  ---
+  duration_ms: 392.011038
+  type: 'test'
+  ...
+# Subtest: préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+ok 8 - préparateur : fatigue signalée plus tôt, préparateur en place susceptible ; formateur et poste : un match de patience en moins
+  ---
+  duration_ms: 244.071844
+  type: 'test'
+  ...
+# Subtest: poste : le premier rapport sur un joueur du poste suffit
+ok 9 - poste : le premier rapport sur un joueur du poste suffit
+  ---
+  duration_ms: 354.643177
+  type: 'test'
+  ...
+# Subtest: presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+ok 10 - presse : l’international questionné dès deux défaites, le club de cœur, le rugby annoncé ; trois scènes au plus
+  ---
+  duration_ms: 486.206397
+  type: 'test'
+  ...
+# Subtest: matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+ok 11 - matchs : style joué compté une fois, défaite contre le club de cœur ressentie, club de cœur en tête l’été
+  ---
+  duration_ms: 78.43837
+  type: 'test'
+  ...
+# Subtest: veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+ok 12 - veille de match : retrouvailles et club de cœur, une lettre chacun par saison
+  ---
+  duration_ms: 145.323459
+  type: 'test'
+  ...
+# Subtest: genre et nationalité ne changent aucun effet
+ok 13 - genre et nationalité ne changent aucun effet
+  ---
+  duration_ms: 420.632542
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5997.378835
+CD_CPU_PROFILE suite=tests/passe-manager.cjs user_s=21.34 system_s=1.51 wall_s=16.27 cpu_pct=140% max_rss_kb=2617360
+PASS tests/passe-manager.cjs (17 s)
+::endgroup::
+::group::tests/diplomes-manager.cjs
+TAP version 13
+# Subtest: accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+ok 1 - accord : le club paie le montant annoncé, cours répartis, examen daté, une lettre
+  ---
+  duration_ms: 75.400311
+  type: 'test'
+  ...
+# Subtest: refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+ok 2 - refus : une raison vraie, dite, sans rien coûter ; nouvelle demande plus tard
+  ---
+  duration_ms: 403.650593
+  type: 'test'
+  ...
+# Subtest: blocages dits : arrivée récente, diplôme maximum, demande invalide
+ok 3 - blocages dits : arrivée récente, diplôme maximum, demande invalide
+  ---
+  duration_ms: 240.499312
+  type: 'test'
+  ...
+# Subtest: cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+ok 4 - cours : l’adjoint écrit, la progression baisse cette semaine-là seulement ; examen, diplôme inscrit, effet acquis
+  ---
+  duration_ms: 923.303058
+  type: 'test'
+  ...
+# Subtest: partir tout en haut se paie, y monter non
+ok 5 - partir tout en haut se paie, y monter non
+  ---
+  duration_ms: 153.048727
+  type: 'test'
+  ...
+# Subtest: sans la règle : rien
+ok 6 - sans la règle : rien
+  ---
+  duration_ms: 79.339231
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1991.758421
+CD_CPU_PROFILE suite=tests/diplomes-manager.cjs user_s=16.13 system_s=0.91 wall_s=12.28 cpu_pct=138% max_rss_kb=1388564
+PASS tests/diplomes-manager.cjs (12 s)
+::endgroup::
+::group::tests/passe-manager-mots.cjs
+ok passe-manager-mots : 134 textes
+CD_CPU_PROFILE suite=tests/passe-manager-mots.cjs user_s=0.02 system_s=0.00 wall_s=0.02 cpu_pct=103% max_rss_kb=47588
+PASS tests/passe-manager-mots.cjs (0 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 62/57/59/60/61/61/66/62 -> 41/40/42/42/44/40/41/45 min
+ci-shard-replay PASS : pic rejoué 10×2 91/89/90/93/93/88/91/94 min -> 23×3 41/40/42/42/44/40/41/45 min (estimation, pas une mesure) ; 1831 suites, 481 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=53.37 system_s=2.25 wall_s=54.64 cpu_pct=101% max_rss_kb=154224
+PASS tests/ci-shard-replay.cjs (55 s)
+::endgroup::
+::group::tests/espacements-echelle.cjs
+TAP version 13
+# Subtest: l’échelle est celle validée
+ok 1 - l’échelle est celle validée
+  ---
+  duration_ms: 1.100246
+  type: 'test'
+  ...
+# Subtest: le relevé lit les formes d’écriture du projet
+ok 2 - le relevé lit les formes d’écriture du projet
+  ---
+  duration_ms: 1.085898
+  type: 'test'
+  ...
+# Subtest: aucun écart hors échelle dans les écrans
+ok 3 - aucun écart hors échelle dans les écrans
+  ---
+  duration_ms: 175.057401
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.02269
+CD_CPU_PROFILE suite=tests/espacements-echelle.cjs user_s=0.22 system_s=0.01 wall_s=0.21 cpu_pct=112% max_rss_kb=65044
+PASS tests/espacements-echelle.cjs (0 s)
+::endgroup::
+::group::tests/native-press.cjs
+Presse native : lecture pure, semaines34/26, effets, contexte, historique strict, divisions et faits futurs exclus PASS.
+CD_CPU_PROFILE suite=tests/native-press.cjs user_s=0.04 system_s=0.00 wall_s=0.04 cpu_pct=104% max_rss_kb=58916
+PASS tests/native-press.cjs (0 s)
+::endgroup::

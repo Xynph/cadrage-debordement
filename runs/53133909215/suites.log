@@ -1,0 +1,217 @@
+::group::tests/godot-une-seule-note.cjs
+NOTE_UNIQUE Effectif : 72 lettres, 0 doubles
+NOTE_UNIQUE Composition : 102 lettres, 0 doubles
+NOTE_UNIQUE Carte joueur : 5 lettres, 0 doubles
+NOTE_UNIQUE Mini-fiche : 2 lettres, 0 doubles
+NOTE_UNIQUE Fiche joueur : 8 lettres, 0 doubles
+NOTE_UNIQUE Recherche ciblée (joueurs observés) : 17 lettres, 0 doubles
+Une seule note (Godot) : 18 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+ok 1 - Une seule note par joueur, même quand le staff le connaît mal (carrière Monde en fourchette)
+  ---
+  duration_ms: 182370.940434
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182378.43002
+CD_CPU_PROFILE suite=tests/godot-une-seule-note.cjs user_s=186.36 system_s=19.48 wall_s=182.91 cpu_pct=112% max_rss_kb=2877984
+PASS tests/godot-une-seule-note.cjs (183 s)
+::endgroup::
+::group::tests/godot-tris-lettre.cjs
+TRIS_LETTRE Effectif, ordre par défaut (groupe 0) : 15 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 1) : 8 lignes, 0 écarts
+TRIS_LETTRE Effectif, ordre par défaut (groupe 2) : 13 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Recherche ciblée : 60 pistes, 37 voisins de même lettre à valeurs cachées différentes, 5 recherches à ordre différent
+TRIS_LETTRE Marché entre clubs, colonne Niv. décroissante : 5925 lignes, 0 écarts
+TRIS_LETTRE Marché entre clubs, colonne Niv. croissante : 5925 lignes, 0 écarts
+TRIS_LETTRE Centre, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Formation, potentiel montré puis nom : 36 lignes, 0 écarts
+TRIS_LETTRE Planificateur : 58 égalités comparées, 0 écarts
+TRIS_LETTRE Recrutement, couleur du Niveau : 16 cellules, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Niveau croissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel décroissante : 36 lignes, 0 écarts
+TRIS_LETTRE Effectif de série, colonne Potentiel croissante : 36 lignes, 0 écarts
+Tris sur la lettre (Godot) : 73 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+ok 1 - Tris, comparateurs et filtres sur la lettre affichée (carrière Monde en fourchette)
+  ---
+  duration_ms: 190452.097493
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190459.822765
+CD_CPU_PROFILE suite=tests/godot-tris-lettre.cjs user_s=194.88 system_s=20.22 wall_s=191.03 cpu_pct=112% max_rss_kb=2814708
+PASS tests/godot-tris-lettre.cjs (191 s)
+::endgroup::
+::group::tests/godot-boutons-fermes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOUTONS FERMÉS : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+ok 1 - Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+  ---
+  duration_ms: 344.356227
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 350.112176
+CD_CPU_PROFILE suite=tests/godot-boutons-fermes.cjs user_s=0.22 system_s=0.06 wall_s=0.37 cpu_pct=76% max_rss_kb=126864
+PASS tests/godot-boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/godot-recherches-gardees.cjs
+garder 1718 contrôles
+relancer 9 contrôles
+TAP version 13
+# Subtest: Recherches gardées : garder, rappeler, supprimer, retrouver après fermeture
+ok 1 - Recherches gardées : garder, rappeler, supprimer, retrouver après fermeture
+  ---
+  duration_ms: 74637.488834
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74642.678839
+CD_CPU_PROFILE suite=tests/godot-recherches-gardees.cjs user_s=81.10 system_s=5.08 wall_s=74.67 cpu_pct=115% max_rss_kb=1844048
+PASS tests/godot-recherches-gardees.cjs (75 s)
+::endgroup::
+::group::tests/godot-recherches-gardees-listes.cjs
+garder 1207 contrôles
+relancer 15 contrôles
+TAP version 13
+# Subtest: Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+ok 1 - Recherches gardées, Effectif et Statistiques : garder, rappeler, supprimer, retrouver après fermeture
+  ---
+  duration_ms: 78481.104544
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78486.654002
+CD_CPU_PROFILE suite=tests/godot-recherches-gardees-listes.cjs user_s=84.38 system_s=5.25 wall_s=78.52 cpu_pct=114% max_rss_kb=1831060
+PASS tests/godot-recherches-gardees-listes.cjs (78 s)
+::endgroup::
+::group::tests/godot-joker-medical.cjs
+JOKER_MEDICAL 35 controles, 0 echec(s)
+TAP version 13
+# Subtest: Joker médical : courrier, onglet, négociation, signature
+ok 1 - Joker médical : courrier, onglet, négociation, signature
+  ---
+  duration_ms: 64168.36391
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64176.141599
+CD_CPU_PROFILE suite=tests/godot-joker-medical.cjs user_s=67.92 system_s=5.73 wall_s=64.76 cpu_pct=113% max_rss_kb=2684852
+PASS tests/godot-joker-medical.cjs (65 s)
+::endgroup::
+::group::tests/godot-marche-besoins.cjs
+Marché par besoin de poste (Godot 1280) : 1427 contrôles
+TAP version 13
+# Subtest: Marché entre clubs par besoin de poste · 1280
+ok 1 - Marché entre clubs par besoin de poste · 1280
+  ---
+  duration_ms: 80268.10055
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80273.762353
+CD_CPU_PROFILE suite=tests/godot-marche-besoins.cjs user_s=92.68 system_s=3.75 wall_s=80.30 cpu_pct=120% max_rss_kb=1790980
+PASS tests/godot-marche-besoins.cjs (80 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 49959.830228
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49965.654834
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=50.93 system_s=2.90 wall_s=49.99 cpu_pct=107% max_rss_kb=1558052
+PASS tests/godot-plancher-12px.cjs (50 s)
+::endgroup::
+::group::tests/godot-calendrier-mutations.cjs
+Calendrier du recrutement (Godot) : {"controles":122,"failures":[]}
+Captures : /tmp/tmp.crYj6QnV5H/suite.XJOdJT/rl27-calendrier-captures-Guh8Nq
+TAP version 13
+# Subtest: Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+ok 1 - Calendrier du recrutement : périodes, pré-contrats et courrier d’approche dans le vrai jeu
+  ---
+  duration_ms: 129565.638918
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129576.16807
+CD_CPU_PROFILE suite=tests/godot-calendrier-mutations.cjs user_s=134.45 system_s=12.98 wall_s=130.13 cpu_pct=113% max_rss_kb=2911072
+PASS tests/godot-calendrier-mutations.cjs (130 s)
+::endgroup::

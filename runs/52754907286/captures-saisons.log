@@ -1,0 +1,51 @@
+APRÈS relevé 1007 courriers 84 moments 123 octets, valide true 157 s
+COMPARE saison 1007 : 101 sections (graine comprise), écarts : aucun
+AVANT relevé 1007 courriers 84 moments 2 octets, valide true 159 s
+APRÈS relevé 1013 courriers 164 moments 243 octets, valide true 317 s
+AVANT relevé 1013 courriers 164 moments 2 octets, valide true 318 s
+COMPARE saison 1013 : 102 sections (graine comprise), écarts : aucun
+APRÈS relevé 1020 courriers 252 moments 243 octets, valide true 504 s
+AVANT relevé 1020 courriers 252 moments 2 octets, valide true 506 s
+COMPARE saison 1020 : 103 sections (graine comprise), écarts : aucun
+APRÈS relevé 1025 courriers 321 moments 427 octets, valide true 645 s
+AVANT relevé 1025 courriers 321 moments 2 octets, valide true 648 s
+COMPARE saison 1025 : 103 sections (graine comprise), écarts : aucun
+APRÈS relevé 1031 courriers 399 moments 427 octets, valide true 819 s
+AVANT relevé 1031 courriers 399 moments 2 octets, valide true 820 s
+COMPARE saison 1031 : 103 sections (graine comprise), écarts : aucun
+APRÈS relevé 1037 courriers 483 moments 547 octets, valide true 1006 s
+AVANT relevé 1037 courriers 483 moments 2 octets, valide true 1007 s
+COMPARE saison 1037 : 105 sections (graine comprise), écarts : aucun
+AVANT relevé 1900 courriers 546 moments 2 octets, valide true 1218 s
+APRÈS relevé 1900 courriers 546 moments 547 octets, valide true 1219 s
+APRÈS moments [[1,3,"arrachee","",34,31,null],[1,11,"large","",51,24,null],[1,24,"selection","GEO",null,null,"Luka CHKHEIDZE"],[1,32,"large","",34,14,null]]
+COMPARE saison 1900 : 106 sections (graine comprise), écarts : aucun
+AVANT relevé 1990 courriers 546 moments 2 octets, valide true 1246 s
+APRÈS relevé 1990 courriers 546 moments 547 octets, valide true 1247 s
+COMPARE saison 1990 : 115 sections (graine comprise), écarts : aucun
+AVANT lettre 2027-08-16 Le service communication · Il y a un an, Léo HAMIDI partait · Léo HAMIDI quittait le club à cette époque. | Il avait raccroché les crampons.
+APRÈS lettre 2027-08-23 Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Dax Adour XV, 34-31. | Il y a un an. Je n’ai toujours pas tout digéré.
+AVANT relevé 2006 courriers 629 moments 2 octets, valide true 1488 s
+COMPARE saison 2006 : 113 sections (graine comprise), écarts : aucun
+APRÈS relevé 2006 courriers 629 moments 1033 octets, valide true 1490 s
+AVANT lettre 2027-10-18 Gabi, ton adjoint · Il y a un an, 51-24 · 51-24 face à Nevers Loire XV, à cette époque l’an dernier. | Notre plus large victoire de la saison.
+AVANT relevé 2012 courriers 709 moments 2 octets, valide true 1696 s
+APRÈS relevé 2012 courriers 708 moments 1033 octets, valide true 1699 s
+COMPARE saison 2012 : 113 sections (graine comprise), écarts : aucun
+AVANT relevé 2018 courriers 796 moments 2 octets, valide true 1905 s
+COMPARE saison 2018 : 113 sections (graine comprise), écarts : aucun
+APRÈS relevé 2018 courriers 795 moments 1153 octets, valide true 1907 s
+APRÈS lettre 2028-01-17 Gabi, ton adjoint · La première de Luka CHKHEIDZE · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Géorgie, il y a un an.
+AVANT relevé 2024 courriers 869 moments 2 octets, valide true 2117 s
+COMPARE saison 2024 : 113 sections (graine comprise), écarts : aucun
+APRÈS relevé 2024 courriers 869 moments 1276 octets, valide true 2119 s
+AVANT relevé 2030 courriers 980 moments 2 octets, valide true 2362 s
+COMPARE saison 2030 : 113 sections (graine comprise), écarts : aucun
+APRÈS relevé 2030 courriers 980 moments 1274 octets, valide true 2365 s
+AVANT relevé 2036 courriers 1061 moments 2 octets, valide true 2588 s
+COMPARE saison 2036 : 113 sections (graine comprise), écarts : aucun
+APRÈS relevé 2036 courriers 1061 moments 1274 octets, valide true 2592 s
+AVANT relevé 2900 courriers 1130 moments 2 octets, valide true 2833 s
+APRÈS relevé 2900 courriers 1130 moments 1274 octets, valide true 2838 s
+APRÈS moments [[1,3,"arrachee","",34,31,null],[1,11,"large","",51,24,null],[1,24,"selection","GEO",null,null,"Luka CHKHEIDZE"],[1,32,"large","",34,14,null],[2,0,"selection","FIJ",null,null,"Taniela RAVOUVOU"],[2,6,"selection","AUS",null,null,"Lachlan PIKE"],[2,13,"large","",35,8,null],[2,19,"arrachee","",24,23,null],[2,29,"derby","",20,10,null]]
+COMPARE saison 2900 : 113 sections (graine comprise), écarts : aucun

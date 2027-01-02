@@ -1,0 +1,2 @@
+tests/godot-formation-da.cjs
+tests/godot-fiche-joueur.cjs

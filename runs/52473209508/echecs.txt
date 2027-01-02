@@ -1,0 +1,3 @@
+== suites (4) (code 137)
+::error file=tests/sonde-leviers-1.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::error file=tests/sonde-leviers-2.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

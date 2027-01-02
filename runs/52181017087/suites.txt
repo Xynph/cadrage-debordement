@@ -1,0 +1,4 @@
+tests/recuperation-semaine.cjs
+tests/intensite-auto.cjs
+tests/godot-intensite-auto.cjs
+tests/godot-entrainement-groupes.cjs

@@ -1,0 +1,129 @@
+::group::tests/arrivee-club-boite-pleine.cjs
+TAP version 13
+# Subtest: Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+not ok 1 - Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+  ---
+  duration_ms: 179164.048008
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/arrivee-club-boite-pleine.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: 'lettres réglées et en attente : 12'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/arrivee-club-boite-pleine.cjs:18:40)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 179173.729338
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/arrivee-club-boite-pleine.cjs user_s=203.12 system_s=7.09 wall_s=179.83 cpu_pct=116% max_rss_kb=2195804
+::error file=tests/arrivee-club-boite-pleine.cjs::Godot : ECHEC (1), durée 180 s, limite 900s
+::endgroup::
+::group::tests/arrivee-club-saison-entiere.cjs
+::error file=tests/arrivee-club-saison-entiere.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/arrivee-club-saison-entiere-2.cjs
+::error file=tests/arrivee-club-saison-entiere-2.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 2.076951
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 2 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 1.178618
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 3 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 36827.795038
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 4 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 132828.373419
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 5 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 36945.360668
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 206615.868445
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=242.42 system_s=11.61 wall_s=207.33 cpu_pct=122% max_rss_kb=3101460
+PASS tests/arrivee-club.cjs (207 s)
+::endgroup::
+::group::tests/continuer-courrier.cjs
+TAP version 13
+# Subtest: courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+ok 1 - courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+  ---
+  duration_ms: 2.744322
+  type: 'test'
+  ...
+# Subtest: jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+ok 2 - jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+  ---
+  duration_ms: 0.338042
+  type: 'test'
+  ...
+# Subtest: réglage invalide refusé
+ok 3 - réglage invalide refusé
+  ---
+  duration_ms: 0.424464
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.26218
+CD_CPU_PROFILE suite=tests/continuer-courrier.cjs user_s=0.06 system_s=0.01 wall_s=0.08 cpu_pct=106% max_rss_kb=68248
+PASS tests/continuer-courrier.cjs (0 s)
+::endgroup::
+::group::tests/ci-poids-complets.cjs
+ci-poids-complets PASS : 1852 suites JS et 485 suites Godot pesées, défaut de répartition 60 s
+CD_CPU_PROFILE suite=tests/ci-poids-complets.cjs user_s=20.37 system_s=1.10 wall_s=20.61 cpu_pct=104% max_rss_kb=149748
+PASS tests/ci-poids-complets.cjs (21 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 59/59/59/62/60/57/66/58 -> 41/40/41/43/45/39/40/44 min
+ci-shard-replay PASS : pic rejoué 10×2 92/91/92/95/94/90/95/95 min -> 24×3 41/40/41/43/45/39/40/44 min (estimation, pas une mesure) ; 1852 suites, 485 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=78.35 system_s=4.35 wall_s=80.94 cpu_pct=102% max_rss_kb=149508
+PASS tests/ci-shard-replay.cjs (81 s)
+::endgroup::
+::group::tests/courrier-sans-limite-decisions.cjs

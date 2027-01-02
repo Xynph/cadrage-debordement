@@ -1,0 +1,12 @@
+tests/godot-presse-arrivee.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-continuer.cjs
+tests/godot-traitement-fenetre.cjs
+tests/godot-traitement-fil-vide.cjs
+tests/godot-effectif-juillet.cjs
+tests/godot-amicaux-calendrier.cjs
+tests/godot-vue-direct.cjs
+tests/presse-arrivee.cjs
+tests/journal-marques.cjs
+tests/boutons-fermes.cjs
+tests/ci-poids-complets.cjs

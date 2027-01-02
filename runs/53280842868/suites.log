@@ -1,0 +1,931 @@
+::group::tests/visages-jeunes.cjs
+moins de 20 ans : 6444 ; centre du club : 60 jeunes, 53 de moins de 20 ans, 40 visages (41 jeunes, 12 jeunes adultes), 0 partagés avec l’effectif
+TAP version 13
+# Subtest: L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+ok 1 - L’âge apparent des 160 portraits est dans les données, le même dans le catalogue et la copie du moteur
+  ---
+  duration_ms: 1.141987
+  type: 'test'
+  ...
+# Subtest: Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+ok 2 - Un centre français : aucun portrait adulte, aucun doublon tant que la banque suffit, puis doublons répartis
+  ---
+  duration_ms: 8.778958
+  type: 'test'
+  ...
+# Subtest: Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+ok 3 - Teinte : celle du portrait déjà orienté, sinon une teinte courante du pays
+  ---
+  duration_ms: 0.923066
+  type: 'test'
+  ...
+# Subtest: Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+ok 4 - Le visage reste : 20 ans passés, promotion, nouvelles arrivées ; les pros ne prennent pas le visage d’un jeune du centre
+  ---
+  duration_ms: 3.166068
+  type: 'test'
+  ...
+# Subtest: Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+ok 5 - Photo réelle d’un pack et carrière sans la règle : rien n’est écrit
+  ---
+  duration_ms: 0.256067
+  type: 'test'
+  ...
+# Subtest: Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+ok 6 - Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante
+  ---
+  duration_ms: 71043.052314
+  type: 'test'
+  ...
+# Subtest: Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+ok 7 - Un jeune a le même visage dans toutes les lectures ; la règle suit la carrière et son journal
+  ---
+  duration_ms: 50992.216856
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122057.476731
+CD_CPU_PROFILE suite=tests/visages-jeunes.cjs user_s=153.40 system_s=6.86 wall_s=122.68 cpu_pct=130% max_rss_kb=3660016
+PASS tests/visages-jeunes.cjs (123 s)
+::endgroup::
+::group::tests/visages-clubs.cjs
+TAP version 13
+# Subtest: Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+ok 1 - Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+  ---
+  duration_ms: 7754.007978
+  type: 'test'
+  ...
+# Subtest: Déterministe : même graine, mêmes visages
+ok 2 - Déterministe : même graine, mêmes visages
+  ---
+  duration_ms: 15125.454711
+  type: 'test'
+  ...
+# Subtest: Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+ok 3 - Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+  ---
+  duration_ms: 7297.55317
+  type: 'test'
+  ...
+# Subtest: Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+ok 4 - Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+  ---
+  duration_ms: 7618.31063
+  type: 'test'
+  ...
+# Subtest: Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+ok 5 - Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+  ---
+  duration_ms: 8578.29857
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46383.113247
+CD_CPU_PROFILE suite=tests/visages-clubs.cjs user_s=59.25 system_s=1.93 wall_s=46.94 cpu_pct=130% max_rss_kb=2474032
+PASS tests/visages-clubs.cjs (47 s)
+::endgroup::
+::group::tests/visages-partout.cjs
+un joueur, un visage : 5962 joueurs comparés, sans et avec pack
+CD_CPU_PROFILE suite=tests/visages-partout.cjs user_s=26.11 system_s=1.73 wall_s=22.21 cpu_pct=125% max_rss_kb=1917036
+PASS tests/visages-partout.cjs (22 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 131 marques, 2765 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.29 system_s=0.09 wall_s=1.28 cpu_pct=108% max_rss_kb=168076
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/youth-portraits-origin.cjs
+TAP version 13
+# Subtest: La table de teintes embarquée suit le catalogue de la banque v2
+ok 1 - La table de teintes embarquée suit le catalogue de la banque v2
+  ---
+  duration_ms: 823.874108
+  type: 'test'
+  ...
+# Subtest: Teintes par origine : pays du Pacifique et d’Afrique australe orientés, Europe majoritairement claire, variété gardée
+ok 2 - Teintes par origine : pays du Pacifique et d’Afrique australe orientés, Europe majoritairement claire, variété gardée
+  ---
+  duration_ms: 798.304092
+  type: 'test'
+  ...
+# Subtest: Un jeune formé en France : la teinte suit son origine tirée par youthHeritage
+ok 3 - Un jeune formé en France : la teinte suit son origine tirée par youthHeritage
+  ---
+  duration_ms: 9598.031642
+  type: 'test'
+  ...
+# Subtest: Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)
+ok 4 - Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)
+  ---
+  duration_ms: 8927.694946
+  type: 'test'
+  ...
+# Subtest: Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)
+ok 5 - Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)
+  ---
+  duration_ms: 1809.676057
+  type: 'test'
+  ...
+# Subtest: Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé
+ok 6 - Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé
+  ---
+  duration_ms: 70.363669
+  type: 'test'
+  ...
+# Subtest: Un identifiant renommé après la création garde son portrait : l’appearanceId salé reste la racine stable
+ok 7 - Un identifiant renommé après la création garde son portrait : l’appearanceId salé reste la racine stable
+  ---
+  duration_ms: 83.384813
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22120.86215
+CD_CPU_PROFILE suite=tests/youth-portraits-origin.cjs user_s=27.22 system_s=1.65 wall_s=22.74 cpu_pct=127% max_rss_kb=2367840
+PASS tests/youth-portraits-origin.cjs (22 s)
+::endgroup::
+::group::tests/regen-portraits.cjs
+TAP version 13
+# Subtest: portrait identity is deterministic and independent from names, clubs and match state
+ok 1 - portrait identity is deterministic and independent from names, clubs and match state
+  ---
+  duration_ms: 1.214438
+  type: 'test'
+  ...
+# Subtest: player-to-staff conversion preserves the visual origin and face geometry
+ok 2 - player-to-staff conversion preserves the visual origin and face geometry
+  ---
+  duration_ms: 0.251431
+  type: 'test'
+  ...
+# Subtest: staff appearance age anchors the crop; current age only changes the age treatment
+ok 3 - staff appearance age anchors the crop; current age only changes the age treatment
+  ---
+  duration_ms: 0.183868
+  type: 'test'
+  ...
+# Subtest: variation ranges remain subtle and outputs never copy private fields
+ok 4 - variation ranges remain subtle and outputs never copy private fields
+  ---
+  duration_ms: 2.842291
+  type: 'test'
+  ...
+# Subtest: portrait source manifest names the pre-generated AI assets and exact source bytes
+ok 5 - portrait source manifest names the pre-generated AI assets and exact source bytes
+  ---
+  duration_ms: 4.7333
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14.945662
+CD_CPU_PROFILE suite=tests/regen-portraits.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=54820
+PASS tests/regen-portraits.cjs (0 s)
+::endgroup::
+::group::tests/regen-portraits-bank-v2.cjs
+TAP version 13
+# Subtest: Legacy descriptors remain byte-for-byte identical without an explicit bank version
+ok 1 - Legacy descriptors remain byte-for-byte identical without an explicit bank version
+  ---
+  duration_ms: 1.95011
+  type: 'test'
+  ...
+# Subtest: Bank2 reaches exactly160 player bases and40 staff bases in four stable age bands
+ok 2 - Bank2 reaches exactly160 player bases and40 staff bases in four stable age bands
+  ---
+  duration_ms: 23.197365
+  type: 'test'
+  ...
+# Subtest: Bank2 never changes face geometry or bank on promotion, renaming or player-to-staff conversion
+ok 3 - Bank2 never changes face geometry or bank on promotion, renaming or player-to-staff conversion
+  ---
+  duration_ms: 0.780731
+  type: 'test'
+  ...
+# Subtest: The200-base catalogue counts original files, cells and exact immutable asset bytes
+ok 4 - The200-base catalogue counts original files, cells and exact immutable asset bytes
+  ---
+  duration_ms: 25.420458
+  type: 'test'
+  ...
+# Subtest: Visual trait receipts separate observations from prompts and retain uncertainty for eye colours
+ok 5 - Visual trait receipts separate observations from prompts and retain uncertainty for eye colours
+  ---
+  duration_ms: 0.477152
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57.073828
+CD_CPU_PROFILE suite=tests/regen-portraits-bank-v2.cjs user_s=0.09 system_s=0.02 wall_s=0.08 cpu_pct=131% max_rss_kb=86444
+PASS tests/regen-portraits-bank-v2.cjs (1 s)
+::endgroup::
+::group::tests/regen-portrait-persistence.cjs
+TAP version 13
+# Subtest: Real worker persists new academy portraits through promotion/reopen and never writes a legacy upgrade on consultation (Monde projects bank v2, decision of 2026-11-13)
+ok 1 - Real worker persists new academy portraits through promotion/reopen and never writes a legacy upgrade on consultation (Monde projects bank v2, decision of 2026-11-13)
+  ---
+  duration_ms: 48587.767734
+  type: 'test'
+  ...
+# Subtest: New fictional staff use bank2, references keep legacy, conversions inherit source bank without remapping
+ok 2 - New fictional staff use bank2, references keep legacy, conversions inherit source bank without remapping
+  ---
+  duration_ms: 25.317337
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48618.933367
+CD_CPU_PROFILE suite=tests/regen-portrait-persistence.cjs user_s=52.90 system_s=5.88 wall_s=49.11 cpu_pct=119% max_rss_kb=3281764
+PASS tests/regen-portrait-persistence.cjs (49 s)
+::endgroup::
+::group::tests/portrait-adverse-projection.cjs
+TAP version 13
+# Subtest: Opponent threats inherit the real new player bank and public age without mutation or legacy upgrade
+ok 1 - Opponent threats inherit the real new player bank and public age without mutation or legacy upgrade
+  ---
+  duration_ms: 44364.514703
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44369.560735
+CD_CPU_PROFILE suite=tests/portrait-adverse-projection.cjs user_s=50.53 system_s=4.73 wall_s=44.88 cpu_pct=123% max_rss_kb=2831824
+PASS tests/portrait-adverse-projection.cjs (45 s)
+::endgroup::
+::group::tests/native-academy-appearance-bank.cjs
+TAP version 13
+# Subtest: Carrière Monde : tous les Espoirs portent la banque 2 et la projection garde les portraits sans consommer le RNG
+ok 1 - Carrière Monde : tous les Espoirs portent la banque 2 et la projection garde les portraits sans consommer le RNG
+  ---
+  duration_ms: 33126.923852
+  type: 'test'
+  ...
+# Subtest: Marqueur de banque, centre de l’ordinateur : absence et valeurs 1/2 font l’aller-retour ; banque 3, 0, null et types erronés refusent atomiquement
+ok 2 - Marqueur de banque, centre de l’ordinateur : absence et valeurs 1/2 font l’aller-retour ; banque 3, 0, null et types erronés refusent atomiquement
+  ---
+  duration_ms: 53614.788427
+  type: 'test'
+  ...
+# Subtest: Marqueur de banque, Espoirs du club : absence et valeurs 1/2 font l’aller-retour ; banque 3, 0, null et types erronés refusent atomiquement
+ok 3 - Marqueur de banque, Espoirs du club : absence et valeurs 1/2 font l’aller-retour ; banque 3, 0, null et types erronés refusent atomiquement
+  ---
+  duration_ms: 54564.729728
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141312.985649
+CD_CPU_PROFILE suite=tests/native-academy-appearance-bank.cjs user_s=150.76 system_s=16.75 wall_s=141.91 cpu_pct=118% max_rss_kb=3705748
+PASS tests/native-academy-appearance-bank.cjs (142 s)
+::endgroup::
+::group::tests/native-academy-groups.cjs
+TAP version 13
+# Subtest: Les deux effectifs atteignent leur minimum avant les postes supplémentaires
+ok 1 - Les deux effectifs atteignent leur minimum avant les postes supplémentaires
+  ---
+  duration_ms: 2.251943
+  type: 'test'
+  ...
+# Subtest: Effectifs disjoints de tous les centres · world-champ
+ok 2 - Effectifs disjoints de tous les centres · world-champ
+  ---
+  duration_ms: 45394.76788
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45403.047473
+CD_CPU_PROFILE suite=tests/native-academy-groups.cjs user_s=51.32 system_s=5.13 wall_s=45.91 cpu_pct=122% max_rss_kb=2727356
+PASS tests/native-academy-groups.cjs (45 s)
+::endgroup::
+::group::tests/centre-toujours-actif.cjs
+centre toujours actif : OK
+CD_CPU_PROFILE suite=tests/centre-toujours-actif.cjs user_s=64.22 system_s=4.32 wall_s=53.10 cpu_pct=129% max_rss_kb=3316488
+PASS tests/centre-toujours-actif.cjs (54 s)
+::endgroup::
+::group::tests/centre-generations-riviere.cjs
+TAP version 13
+# Subtest: Générations : départs et total notés au fil de la carrière
+ok 1 - Générations : départs et total notés au fil de la carrière
+  ---
+  duration_ms: 45557.518123
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45562.19461
+CD_CPU_PROFILE suite=tests/centre-generations-riviere.cjs user_s=54.19 system_s=2.90 wall_s=46.03 cpu_pct=124% max_rss_kb=2363036
+PASS tests/centre-generations-riviere.cjs (46 s)
+::endgroup::
+::group::tests/academy-intake.cjs
+TAP version 13
+# Subtest: Départ : deux joueurs par poste en Crabos (16-17) et en Espoirs (18-21), sans génération la première saison
+ok 1 - Départ : deux joueurs par poste en Crabos (16-17) et en Espoirs (18-21), sans génération la première saison
+  ---
+  duration_ms: 3.161448
+  type: 'test'
+  ...
+# Subtest: Intersaison : 12 à 20 jeunes de 16 ans proposés, les centres IA choisissent seuls sous le plafond Crabos
+ok 2 - Intersaison : 12 à 20 jeunes de 16 ans proposés, les centres IA choisissent seuls sous le plafond Crabos
+  ---
+  duration_ms: 10.99116
+  type: 'test'
+  ...
+# Subtest: Choix du joueur : il faut libérer des Crabos avant de dépasser 35 places
+ok 3 - Choix du joueur : il faut libérer des Crabos avant de dépasser 35 places
+  ---
+  duration_ms: 5.12789
+  type: 'test'
+  ...
+# Subtest: Sans décision, le responsable de la formation choisit à la première journée
+ok 4 - Sans décision, le responsable de la formation choisit à la première journée
+  ---
+  duration_ms: 6.228603
+  type: 'test'
+  ...
+# Subtest: Commande academy_intake_confirm : contexte vérifié et retour arrière en cas de refus
+ok 5 - Commande academy_intake_confirm : contexte vérifié et retour arrière en cas de refus
+  ---
+  duration_ms: 5.263755
+  type: 'test'
+  ...
+# Subtest: Sur vingt saisons, les centres gardent des Crabos à chaque poste sans dépasser leurs plafonds
+ok 6 - Sur vingt saisons, les centres gardent des Crabos à chaque poste sans dépasser leurs plafonds
+  ---
+  duration_ms: 53.490347
+  type: 'test'
+  ...
+# Subtest: Rapport mensuel du responsable : progrès, jeunes au niveau pro, blessures longues
+ok 7 - Rapport mensuel du responsable : progrès, jeunes au niveau pro, blessures longues
+  ---
+  duration_ms: 1.676012
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.987835
+CD_CPU_PROFILE suite=tests/academy-intake.cjs user_s=0.15 system_s=0.01 wall_s=0.12 cpu_pct=139% max_rss_kb=63436
+PASS tests/academy-intake.cjs (0 s)
+::endgroup::
+::group::tests/world-academy-centre.cjs
+TAP version 13
+# Subtest: Centre Monde : centre du temps 1 complété
+ok 1 - Centre Monde : centre du temps 1 complété
+  ---
+  duration_ms: 14806.119076
+  type: 'test'
+  ...
+# Subtest: Centre : prix historiques hors Monde et à 4 M€
+ok 2 - Centre : prix historiques hors Monde et à 4 M€
+  ---
+  duration_ms: 10878.818687
+  type: 'test'
+  ...
+# Subtest: Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+ok 3 - Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+  ---
+  duration_ms: 101180.891732
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 102 (activation, décisions)
+ok 4 - Centre Monde : club 102 (activation, décisions)
+  ---
+  duration_ms: 49180.621666
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 91 (activation, décisions)
+ok 5 - Centre Monde : club 91 (activation, décisions)
+  ---
+  duration_ms: 156168.870641
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 0 (activation, décisions)
+ok 6 - Centre Monde : club 0 (activation, décisions)
+  ---
+  duration_ms: 52135.618526
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 384361.05232
+CD_CPU_PROFILE suite=tests/world-academy-centre.cjs user_s=412.13 system_s=43.80 wall_s=384.96 cpu_pct=118% max_rss_kb=3336564
+PASS tests/world-academy-centre.cjs (385 s)
+::endgroup::
+::group::tests/world-catalogue-dedup.cjs
+TAP version 13
+# Subtest: Le catalogue actif retire réellement les six doublons, seul le lecteur de compatibilité les conserve
+ok 1 - Le catalogue actif retire réellement les six doublons, seul le lecteur de compatibilité les conserve
+  ---
+  duration_ms: 114.360331
+  type: 'test'
+  ...
+# Subtest: Le vrai lecteur conserve les six fiches présentes dans un ancien export : état, RNG et reprise exacts
+ok 2 - Le vrai lecteur conserve les six fiches présentes dans un ancien export : état, RNG et reprise exacts
+  ---
+  duration_ms: 57413.597417
+  type: 'test'
+  ...
+# Subtest: Un pack historique complet à 5 884 IDs reste accepté, sans autoriser un ID inconnu
+ok 3 - Un pack historique complet à 5 884 IDs reste accepté, sans autoriser un ID inconnu
+  ---
+  duration_ms: 43.796651
+  type: 'test'
+  ...
+# Subtest: Ancien pack : ID historique accepté, photo reliée au canonique et aucune carrière modifiée
+ok 4 - Ancien pack : ID historique accepté, photo reliée au canonique et aucune carrière modifiée
+  ---
+  duration_ms: 46514.688344
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104093.768053
+CD_CPU_PROFILE suite=tests/world-catalogue-dedup.cjs user_s=116.24 system_s=11.25 wall_s=104.45 cpu_pct=122% max_rss_kb=3893976
+PASS tests/world-catalogue-dedup.cjs (104 s)
+::endgroup::
+::group::tests/staff-career.cjs
+{"staffRegistrySmoke":true,"people":3134,"pages":13,"bytes":1752960}
+TAP version 13
+# Subtest: Activation explicite, sources intactes, âges estimés/publiés et absence de coût
+ok 1 - Activation explicite, sources intactes, âges estimés/publiés et absence de coût
+  ---
+  duration_ms: 25.309629
+  type: 'test'
+  ...
+# Subtest: Vraies commandes du domaine : recrutement, renouvellement, libération et refus contexte périmé
+ok 2 - Vraies commandes du domaine : recrutement, renouvellement, libération et refus contexte périmé
+  ---
+  duration_ms: 35.811955
+  type: 'test'
+  ...
+# Subtest: Vieillissement, retraite et renouvellement IA sont idempotents et les visages initiaux restent fixes
+ok 3 - Vieillissement, retraite et renouvellement IA sont idempotents et les visages initiaux restent fixes
+  ---
+  duration_ms: 159.722041
+  type: 'test'
+  ...
+# Subtest: Reconversion dédoublonnée : source joueur et visage exacts, aucun médecin ni diplôme déduit
+ok 4 - Reconversion dédoublonnée : source joueur et visage exacts, aucun médecin ni diplôme déduit
+  ---
+  duration_ms: 24.002747
+  type: 'test'
+  ...
+# Subtest: Reconversion : le staff garde exactement le visage affiché du joueur (variante de portrait-looks, banque, carrure)
+ok 5 - Reconversion : le staff garde exactement le visage affiché du joueur (variante de portrait-looks, banque, carrure)
+  ---
+  duration_ms: 297.672818
+  type: 'test'
+  ...
+# Subtest: Registre complet : texte compatible sauvegarde, pages bornées et annuaire immuable
+ok 6 - Registre complet : texte compatible sauvegarde, pages bornées et annuaire immuable
+  ---
+  duration_ms: 436.559223
+  type: 'test'
+  ...
+# Subtest: Import : une horloge individuelle gelée ou une transition globale manquante sont refusées
+ok 7 - Import : une horloge individuelle gelée ou une transition globale manquante sont refusées
+  ---
+  duration_ms: 20.419264
+  type: 'test'
+  ...
+# Subtest: Un nom de joueur hérité avec guillemets ou esperluette ne bloque pas la retraite
+ok 8 - Un nom de joueur hérité avec guillemets ou esperluette ne bloque pas la retraite
+  ---
+  duration_ms: 16.336532
+  type: 'test'
+  ...
+# Subtest: Fiction et France sans catalogue : quinze fonctions fictives sans référence officielle inventée
+ok 9 - Fiction et France sans catalogue : quinze fonctions fictives sans référence officielle inventée
+  ---
+  duration_ms: 217.065812
+  type: 'test'
+  ...
+# Subtest: Import : cibles IA exactes dérivées des références, sans inflation ni perte de rôles
+ok 10 - Import : cibles IA exactes dérivées des références, sans inflation ni perte de rôles
+  ---
+  duration_ms: 33.404594
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1291.127982
+CD_CPU_PROFILE suite=tests/staff-career.cjs user_s=1.52 system_s=0.14 wall_s=1.33 cpu_pct=125% max_rss_kb=182300
+PASS tests/staff-career.cjs (2 s)
+::endgroup::
+::group::tests/staff-visages-uniques.cjs
+TAP version 13
+# Subtest: Un staff de 18 : aucun visage en double après la correction, identité intacte
+ok 1 - Un staff de 18 : aucun visage en double après la correction, identité intacte
+  ---
+  duration_ms: 1.521096
+  type: 'test'
+  ...
+# Subtest: Un staff de 26 dans la même tranche d'âge : visages tous différents
+ok 2 - Un staff de 26 dans la même tranche d'âge : visages tous différents
+  ---
+  duration_ms: 5.116529
+  type: 'test'
+  ...
+# Subtest: Le premier garde son visage et le résultat est stable d'un appel à l'autre
+ok 3 - Le premier garde son visage et le résultat est stable d'un appel à l'autre
+  ---
+  duration_ms: 0.964262
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.848904
+CD_CPU_PROFILE suite=tests/staff-visages-uniques.cjs user_s=0.04 system_s=0.02 wall_s=0.06 cpu_pct=110% max_rss_kb=62024
+PASS tests/staff-visages-uniques.cjs (0 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=238.89 system_s=10.08 wall_s=197.41 cpu_pct=126% max_rss_kb=3290412
+PASS tests/reprise-journal-barrage-japon.cjs (197 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 24453.28037
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 36114.495679
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60580.09154
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=73.15 system_s=4.48 wall_s=61.41 cpu_pct=126% max_rss_kb=3275196
+PASS tests/rejeu-ancien-journal-juillet.cjs (62 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 5.590764
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 8308.2683
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 8008.832224
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 28147.056675
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55676.589059
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=71.01 system_s=5.69 wall_s=56.15 cpu_pct=136% max_rss_kb=2355552
+PASS tests/sauvegarde-journal-monde.cjs (56 s)
+::endgroup::
+::group::tests/reprise-direct-journal-monde.cjs
+Reprise du journal en direct Monde · PASS
+CD_CPU_PROFILE suite=tests/reprise-direct-journal-monde.cjs user_s=55.43 system_s=3.91 wall_s=46.87 cpu_pct=126% max_rss_kb=2946288
+PASS tests/reprise-direct-journal-monde.cjs (47 s)
+::endgroup::
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 29 lettres sur 8 saisons (3.6 par saison), 26 tournures, la plus reprise 2 fois, écart mini 16, 6 expéditeurs, 7 sortes
+  S2 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S2 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S3 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S3 · 1 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune2 · Premier essai, il y a un an. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S3 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S4 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S4 · 1 an(s) · large · Le service communication · 48-7, sans trembler · Vannes Morbihan XV n’avait pas vu le jour. | C’était à cette époque, il y a un an.
+  S4 · 2 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a deux ans. | Italie.
+  S4 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S5 · 3 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a trois ans, et on en parle encore.
+  S5 · 2 an(s) · debut · Le service communication · L’album de Théo Jeune3 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a deux ans.
+  S5 · 1 an(s) · selection · Le président · Une fierté du club · Sacha Cape débutait en sélection, il y a un an : Italie.
+  S5 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S6 · 3 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a trois ans. Je n’ai toujours pas tout digéré.
+  S6 · 5 an(s) · large · Les supporters · Un match sans stress · On s’était régalés : 46-7 contre Paris Deux-Rives XV, il y a cinq ans.
+  S6 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capf · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Italie, il y a un an.
+  S6 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S7 · 3 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a trois ans. J’aimerais bien en revoir un comme ça.
+  S7 · 2 an(s) · debut · Le centre de formation · Théo Jeune5, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S7 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capg en sélection · Premier match avec son pays : Italie.
+  S7 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S8 · 3 an(s) · arrachee · Le président · Mes nerfs s’en souviennent · 21-20. Montpellier Garrigues XV y a cru, il y a trois ans, et c’est nous qui avons gagné.
+  S8 · 2 an(s) · large · Le président · J’ai retrouvé une feuille de match · 51 pour nous, 7 pour Brive Corrèze XV. | Elle date d’il y a deux ans.
+  S8 · 5 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capd a connu sa première sélection en jouant ici. Il y a cinq ans. | Italie.
+  S8 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 3 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a trois ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 5 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune4. Premier essai, il y a cinq ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 2 an(s) · selection · Le président · Une fierté du club · Sacha Caph débutait en sélection, il y a deux ans : Italie.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+huit saisons : 903 octets de repères
+dix saisons : 50 moments, 6589 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 575.256539
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 341.19379
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 2479.455174
+  type: 'test'
+  ...
+# Subtest: Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+ok 4 - Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+  ---
+  duration_ms: 1874.63393
+  type: 'test'
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 5 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 202.537277
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 6 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 224.485142
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22068.019578
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=28.84 system_s=2.23 wall_s=23.39 cpu_pct=132% max_rss_kb=2042888
+PASS tests/memoire-longue.cjs (23 s)
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.535451
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 2 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 0.846669
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 3 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 22840.580534
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 4 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 88014.640067
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 5 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 24211.371398
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 135076.241083
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=161.90 system_s=9.48 wall_s=135.63 cpu_pct=126% max_rss_kb=3095424
+PASS tests/arrivee-club.cjs (136 s)
+::endgroup::
+::group::tests/godot-regen-bank-v2.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+{"checks":6402,"failures":[]}
+Preuves banque200 : /tmp/tmp.T7yBQA37tH/suite.DfP5Pm/cd-regen-bank-v8O7Il
+TAP version 13
+# Subtest: Godot loads all200 catalogued bases with exact source crops and bounded caches
+ok 1 - Godot loads all200 catalogued bases with exact source crops and bounded caches
+  ---
+  duration_ms: 1489.338938
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1493.624193
+CD_CPU_PROFILE suite=tests/godot-regen-bank-v2.cjs user_s=1.39 system_s=0.13 wall_s=1.52 cpu_pct=100% max_rss_kb=268792
+PASS tests/godot-regen-bank-v2.cjs (1 s)
+::endgroup::
+::group::tests/godot-regen-portraits.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Portraits hors ligne : 853 contrôles ; 0 échec(s)
+Preuves portraits : /tmp/tmp.T7yBQA37tH/suite.hZzutx/cd-regen-portraits-jzvmAZ
+TAP version 13
+# Subtest: Portraits hors ligne : profils partagés, continuité joueur/staff, cache borné et vrais crops
+ok 1 - Portraits hors ligne : profils partagés, continuité joueur/staff, cache borné et vrais crops
+  ---
+  duration_ms: 349.173332
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 353.420689
+CD_CPU_PROFILE suite=tests/godot-regen-portraits.cjs user_s=0.30 system_s=0.04 wall_s=0.38 cpu_pct=92% max_rss_kb=126628
+PASS tests/godot-regen-portraits.cjs (1 s)
+::endgroup::
+::group::tests/godot-centre-generations.cjs
+Générations : {"checks":3699,"failures":[],"mesures":{"sept-generations-1280x720 panneau":{"cible":24.4,"texte":13},"sept-generations-1280x720 rivière":{"cible":24.4,"texte":13},"sept-generations-1920x1080 panneau":{"cible":29.2,"texte":13},"sept-generations-1920x1080 rivière":{"cible":26.3,"texte":13},"sept-generations-2560x1440 panneau":{"cible":38.9,"texte":17},"sept-generations-2560x1440 rivière":{"cible":35.1,"texte":15},"une-generation-1280x720 panneau":{"cible":24.4,"texte":13},"une-generation-1280x720 rivière":{"cible":24.4,"texte":13},"une-generation-1920x1080 panneau":{"cible":29.2,"texte":13},"une-generation-1920x1080 rivière":{"cible":26.3,"texte":13},"une-generation-2560x1440 panneau":{"cible":38.9,"texte":17},"une-generation-2560x1440 rivière":{"cible":35.1,"texte":15}}}
+TAP version 13
+# Subtest: Centre › Générations : la rivière, avec une génération comme avec sept
+ok 1 - Centre › Générations : la rivière, avec une génération comme avec sept
+  ---
+  duration_ms: 42189.619172
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42194.233545
+CD_CPU_PROFILE suite=tests/godot-centre-generations.cjs user_s=44.85 system_s=3.41 wall_s=42.69 cpu_pct=113% max_rss_kb=2096980
+PASS tests/godot-centre-generations.cjs (42 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 709 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 64682.755286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64688.007846
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=54.41 system_s=2.37 wall_s=64.71 cpu_pct=87% max_rss_kb=1624224
+PASS tests/godot-courrier-arrivee.cjs (65 s)
+::endgroup::

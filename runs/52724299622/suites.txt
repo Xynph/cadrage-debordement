@@ -1,0 +1,5 @@
+tests/fenetre-promu.cjs
+tests/godot-responsabilites.cjs
+tests/affaires-transferts.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-vente-joueurs.cjs

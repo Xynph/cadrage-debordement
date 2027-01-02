@@ -1,0 +1,215 @@
+CD_PREPARATION groupe=jour-de-match wall_s=119
+Carrières partagées du lot : 119 s
+::group::tests/godot-equipe-type.cjs
+XV type (Godot) : {"journee":{"cartes":15,"ecussons":{"jeu":17,"pack":0}},"saison":{"cartes":15,"ecussons":{"jeu":16,"pack":0}}} · pack : {"journee":{"cartes":15,"ecussons":{"jeu":0,"pack":17}},"saison":{"cartes":15,"ecussons":{"jeu":0,"pack":16}}} · captures : /tmp/tmp.C92w2dYp2X/suite.MVnlS6/rl27-xv-ui-p68GcB
+TAP version 13
+# Subtest: XV type : journée et saison dans le vrai jeu, écusson du jeu sans pack, logo avec pack
+ok 1 - XV type : journée et saison dans le vrai jeu, écusson du jeu sans pack, logo avec pack
+  ---
+  duration_ms: 222607.520244
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222614.948194
+CD_CPU_PROFILE suite=tests/godot-equipe-type.cjs user_s=260.95 system_s=16.82 wall_s=223.01 cpu_pct=124% max_rss_kb=3245308
+PASS tests/godot-equipe-type.cjs (223 s)
+::endgroup::
+::group::tests/godot-banc-lisible.cjs
+Banc lisible (Godot) : {"controles":513,"failures":[],"rapport":{"marqueurs_vus":["naturel","hors","depanne"],"message":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche.","restants_moteur":8,"retours_moteur":0}}
+Captures : /tmp/tmp.C92w2dYp2X/suite.tMQ95i/rl27-banc-captures-zqE5bX
+TAP version 13
+# Subtest: Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+ok 1 - Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+  ---
+  duration_ms: 29058.708712
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29063.166944
+CD_CPU_PROFILE suite=tests/godot-banc-lisible.cjs user_s=32.55 system_s=1.79 wall_s=29.08 cpu_pct=118% max_rss_kb=1519620
+PASS tests/godot-banc-lisible.cjs (29 s)
+::endgroup::
+::group::tests/godot-jauges-reglement.cjs
+JAUGES 4019 contrôles, 0 échec(s)
+JAUGES 386 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Jauges plafond et JIFF dans la barre (Godot, Monde)
+ok 1 - Jauges plafond et JIFF dans la barre (Godot, Monde)
+  ---
+  duration_ms: 109882.132572
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109893.99451
+CD_CPU_PROFILE suite=tests/godot-jauges-reglement.cjs user_s=120.91 system_s=6.41 wall_s=110.26 cpu_pct=115% max_rss_kb=2752852
+PASS tests/godot-jauges-reglement.cjs (111 s)
+::endgroup::
+::group::tests/godot-lettre-centree.cjs
+LETTRE_ECART Banc d'essai @ densité 0.5 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max +0.25 px, dy moyen +0.02 px, pire 1.8 % du rond (« E »), rond 11.6-35.4 px
+LETTRE_ECART Banc d'essai @ densité 0.75 : 234 lettres, 0 hors tolérance, dy max -0.25 px, dx max -0.25 px, dy moyen -0.02 px, pire 1.2 % du rond (« E »), rond 17.6-52.5 px
+LETTRE_ECART Banc d'essai @ densité 1.0 : 234 lettres, 0 hors tolérance, dy max +0.25 px, dx max +0.26 px, dy moyen -0.01 px, pire 1.1 % du rond (« C- »), rond 23.5-70.5 px
+LETTRE_ECART Carte joueur @ 1280x720 : 5 lettres, 0 hors tolérance, dy max -0.25 px, dx max +0.23 px, dy moyen -0.15 px, pire 2.0 % du rond (« C+ »), rond 11.8-16.5 px
+LETTRE_ECART Carte joueur @ 1920x1080 : 5 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.01 px, pire 1.3 % du rond (« C+ »), rond 18.2-26.8 px
+LETTRE_ECART Carte joueur @ 2560x1440 : 5 lettres, 0 hors tolérance, dy max +0.13 px, dx max -0.13 px, dy moyen +0.05 px, pire 0.5 % du rond (« E »), rond 24.7-34.9 px
+LETTRE_ECART Composition @ 1280x720 : 32 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.23 px, dy moyen -0.05 px, pire 1.5 % du rond (« B+ »), rond 15.2-20.0 px
+LETTRE_ECART Composition @ 1920x1080 : 28 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.07 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Composition @ 2560x1440 : 28 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen +0.04 px, pire 0.7 % du rond (« E+ »), rond 30.8-31.6 px
+LETTRE_ECART Composition banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.03 px, pire 1.2 % du rond (« C+ »), rond 19.2-20.0 px
+LETTRE_ECART Composition banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max +0.24 px, dx max -0.24 px, dy moyen +0.03 px, pire 1.1 % du rond (« C- »), rond 22.9-23.8 px
+LETTRE_ECART Composition banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.04 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Composition terrain @ 1280x720 : 15 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.09 px, pire 1.0 % du rond (« D »), rond 23.0-23.9 px
+LETTRE_ECART Composition terrain @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max -0.21 px, dx max +0.21 px, dy moyen +0.04 px, pire 0.6 % du rond (« D+ »), rond 34.4-35.9 px
+LETTRE_ECART Composition terrain @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max -0.22 px, dx max +0.23 px, dy moyen +0.03 px, pire 0.5 % du rond (« S »), rond 46.4-47.2 px
+LETTRE_ECART Effectif @ 1280x720 : 36 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.23 px, dy moyen -0.05 px, pire 1.5 % du rond (« B+ »), rond 15.2-16.1 px
+LETTRE_ECART Effectif @ 1920x1080 : 72 lettres, 0 hors tolérance, dy max -0.24 px, dx max -0.24 px, dy moyen -0.02 px, pire 1.1 % du rond (« E+ »), rond 22.9-23.9 px
+LETTRE_ECART Effectif @ 2560x1440 : 72 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen +0.02 px, pire 0.7 % du rond (« C- »), rond 30.8-31.6 px
+LETTRE_ECART Fiche club effectif @ 1280x720 : 22 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.06 px, pire 1.5 % du rond (« C+ »), rond 15.7-17.5 px
+LETTRE_ECART Fiche club effectif @ 1920x1080 : 22 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.06 px, pire 1.0 % du rond (« B- »), rond 24.1-24.8 px
+LETTRE_ECART Fiche club effectif @ 2560x1440 : 22 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.11 px, pire 0.7 % du rond (« D »), rond 32.2-34.0 px
+LETTRE_ECART Fiche joueur @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.10 px, pire 1.7 % du rond (« C+ »), rond 13.8-31.2 px
+LETTRE_ECART Fiche joueur @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.23 px, dy moyen -0.14 px, pire 1.1 % du rond (« C+ »), rond 21.5-47.1 px
+LETTRE_ECART Fiche joueur @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.23 px, dx max +0.24 px, dy moyen -0.04 px, pire 0.6 % du rond (« C »), rond 27.9-61.8 px
+LETTRE_ECART Match · banc @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.03 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.04 px, pire 0.4 % du rond (« D+ »), rond 44.1-45.8 px
+LETTRE_ECART Match · banc incertain @ 1280x720 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.03 px, pire 1.1 % du rond (« C+ »), rond 21.6-22.5 px
+LETTRE_ECART Match · banc incertain @ 1920x1080 : 8 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.24 px, dy moyen -0.04 px, pire 0.7 % du rond (« C- »), rond 33.6-34.5 px
+LETTRE_ECART Match · banc incertain @ 2560x1440 : 8 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.04 px, pire 0.4 % du rond (« D+ »), rond 44.1-45.8 px
+LETTRE_ECART Match · médaillons @ 1280x720 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 22.4-22.4 px
+LETTRE_ECART Match · médaillons @ 1920x1080 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 33.6-33.6 px
+LETTRE_ECART Match · médaillons @ 2560x1440 : 15 lettres, 0 hors tolérance, dy max +0.00 px, dx max +0.00 px, dy moyen +0.00 px, pire 0.0 % du rond («  »), rond 44.8-44.8 px
+LETTRE_ECART Mini-fiche @ 1280x720 : 2 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.06 px, pire 1.7 % du rond (« C+ »), rond 14.5-27.7 px
+LETTRE_ECART Mini-fiche @ 1920x1080 : 2 lettres, 0 hors tolérance, dy max -0.24 px, dx max +0.23 px, dy moyen -0.22 px, pire 1.2 % du rond (« C+ »), rond 20.5-41.4 px
+LETTRE_ECART Mini-fiche @ 2560x1440 : 2 lettres, 0 hors tolérance, dy max -0.18 px, dx max +0.19 px, dy moyen -0.03 px, pire 0.5 % du rond (« C+ »), rond 27.7-54.4 px
+Lettre centrée (Godot) : 2490 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+ok 1 - Lettre de Niveau centrée dans son rond, partout et à toute taille (carrière Monde)
+  ---
+  duration_ms: 191722.511203
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191729.238083
+CD_CPU_PROFILE suite=tests/godot-lettre-centree.cjs user_s=213.44 system_s=18.45 wall_s=192.14 cpu_pct=120% max_rss_kb=2971096
+PASS tests/godot-lettre-centree.cjs (192 s)
+::endgroup::
+::group::tests/blessures-repos-complet-reprise.cjs
+Monde : repos complet, 0 nouvelle blessure, 1 semaine ajoutée, sauvegarde et export/import OK.
+CD_CPU_PROFILE suite=tests/blessures-repos-complet-reprise.cjs user_s=60.45 system_s=4.44 wall_s=51.52 cpu_pct=125% max_rss_kb=2917232
+PASS tests/blessures-repos-complet-reprise.cjs (51 s)
+::endgroup::
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 10303.038945
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 9822.458273
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 50672.78417
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 4 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 6764.718436
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 5 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 5372.310137
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 6 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 12459.565369
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 7 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 12708.849402
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 8 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 7680.258218
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 9 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 5973.426868
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 10 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 225.70371
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 11 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 4096.332557
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 12 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 65498.689424
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192860.669771
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=250.87 system_s=11.95 wall_s=202.43 cpu_pct=129% max_rss_kb=4295224
+PASS tests/courrier-changement-club.cjs (203 s)
+::endgroup::

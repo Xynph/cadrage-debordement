@@ -1,0 +1,16 @@
+Suite godot-preparation-briefing EXCLUE, non exécutée (ancien mode de carrière)
+== suites (8) (code 1)
+SCRIPT ERROR: Parse Error: Expected variable name after "var".
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd" with error "Parse error".
+AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error/. Input:
+  'SCRIPT ERROR: Parse Error: Expected variable name after "var".\n' +
+  'ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd" with error "Parse error".\n' +
+    'SCRIPT ERROR: Parse Error: Expected variable name after "var".\n' +
+    'ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.gd" with error "Parse error".\n' +
+  expected: /SCRIPT ERROR|Parse Error/,
+::error file=tests/godot-gabi-guidage.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+FAIL: Accueil avec carrière : « Nouvelle carrière »
+not ok 1 - Accueil sans carrière : « Mes carrières » ne redemande pas la liste en boucle
+    FAIL: Accueil avec carrière : « Nouvelle carrière »
+  name: 'AssertionError'
+::error file=tests/godot-accueil-carrieres-sans-club.cjs::Godot : ECHEC (1), durée 30 s, limite 900s

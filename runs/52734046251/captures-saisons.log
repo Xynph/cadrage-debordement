@@ -1,0 +1,16 @@
+phase ended 46
+APRÈS fin saison 1 courriers 546
+APRÈS moments [{"saison":1,"club":29,"semaine":3,"date":"2026-09-11","genre":"arrachee","info":"","adversaire":26,"pour":34,"contre":31},
+{"saison":1,"club":29,"semaine":11,"date":"2026-11-06","genre":"large","info":"","adversaire":28,"pour":51,"contre":24},
+{"saison":1,"club":29,"semaine":24,"date":"2027-02-06","genre":"selection","info":"GEO","adversaire":null,"pour":null,"contre":null,"joueur":{"id":"lnr:12522","nom":"Luka CHKHEIDZE"}},
+{"saison":1,"club":29,"semaine":32,"date":"2027-04-02","genre":"large","info":"","adversaire":26,"pour":34,"contre":14}]
+[{"saison":1,"club":29,"semaine":3,"date":"2026-09-11","genre":"arrachee","info":"","adversaire":26,"pour":34,"contre":31},
+{"saison":1,"club":29,"semaine":11,"date":"2026-11-06","genre":"large","info":"","adversaire":28,"pour":51,"contre":24},
+{"saison":1,"club":29,"semaine":24,"date":"2027-02-06","genre":"selection","info":"GEO","adversaire":null,"pour":null,"contre":null,"joueur":{"id":"lnr:12522","nom":"Luka CHKHEIDZE"}},
+{"saison":1,"club":29,"semaine":32,"date":"2027-04-02","genre":"large","info":"","adversaire":26,"pour":34,"contre":14}] valide true
+semaine 6 2135 s
+semaine 12 2445 s
+semaine 18 2739 s
+semaine 24 3040 s
+semaine 30 3397 s
+semaine 36 3730 s

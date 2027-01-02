@@ -1,0 +1,9 @@
+tests/godot-arrivee-groupe.cjs
+tests/godot-courrier-arrivee.cjs
+tests/espacements-echelle.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-credits.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-coque-commune.cjs
+tests/textes-jeu-base.cjs
+tests/godot-assets.cjs

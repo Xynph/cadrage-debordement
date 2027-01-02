@@ -1,0 +1,231 @@
+CD_PREPARATION groupe=jour-de-match wall_s=111
+Carrières partagées du lot : 111 s
+::group::tests/godot-traitement-fil-vide.cjs
+Fil vide Traitement Godot · 1900 contrôles réussis
+Bilans (moteur) : 2026-11-18 Jeu au pied : On voit Bowers et Boothroyd progresser au pied. | 2026-11-18 Vidéo : Un pas de plus dans la prise de décision pour Abbott. | 2026-11-19 Plaquage : Slingsby et Bloomfield progressent au plaquage. | 2026-11-20 Mise en place : Du mieux dans le placement pour Keeble. | 2026-11-21 Activation : En explosivité, Waring monte.
+BILAN-SEANCE ["Activation : En explosivité, Waring monte.", "Mise en place : Du mieux dans le placement pour Keeble.", "Plaquage : Slingsby et Bloomfield progressent au plaquage.", "Jeu au pied : On voit Bowers et Boothroyd progresser au pied.", "Vidéo : Un pas de plus dans la prise de décision pour Abbott."]
+BILAN-SEANCE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+ok 1 - Fenêtre Traitement : fil vide rempli, courriers du départ et de l'arrêt, amicaux
+  ---
+  duration_ms: 27733.15618
+  type: 'test'
+  ...
+# Subtest: fil de Continuer : bilan des séances
+ok 2 - fil de Continuer : bilan des séances
+  ---
+  duration_ms: 390386.591899
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418411.469521
+CD_CPU_PROFILE suite=tests/godot-traitement-fil-vide.cjs user_s=477.67 system_s=31.25 wall_s=418.54 cpu_pct=121% max_rss_kb=3214368
+PASS tests/godot-traitement-fil-vide.cjs (419 s)
+::endgroup::
+::group::tests/godot-avis-staff.cjs
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":34,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"],"raisons":{"1280":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"],"1920":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"],"2560":["3 Plus aguerri que Smart","5 Place au métier","7 30 ans, Slingsby 18","17 Plus expérimenté"]}}
+Captures : /tmp/tmp.oFSbldyvPb/suite.U1bzqr/rl27-avis-captures-2NoeCp
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 27620.725142
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27625.297589
+CD_CPU_PROFILE suite=tests/godot-avis-staff.cjs user_s=30.59 system_s=2.14 wall_s=27.99 cpu_pct=116% max_rss_kb=1630268
+PASS tests/godot-avis-staff.cjs (28 s)
+::endgroup::
+::group::tests/godot-reperes-cliquables.cjs
+REPERES : Bureau · OfficeInfirmerie1 → fiche du joueur blessé : ok
+REPERES : Bureau · OfficeClubContrats → Effectif › Contrats, fins de saison : ok
+REPERES : Bureau · OfficeJournalMessage1 → la lettre : ok
+REPERES : Bureau · OfficeXvPorte → composition : ok
+REPERES : Bureau · OfficeGroupPorte → Effectif : ok
+REPERES : Effectif · RosterGroupAvants → filtre Avants : ok
+REPERES : Effectif · RosterSousTitreFond → tous les joueurs : ok
+REPERES : Effectif · RosterSaisonFond → calendrier : ok
+REPERES : Effectif · SanteInfo_ → santé du joueur : ok
+REPERES : Effectif · RosterContractEndFond → contrat du joueur : ok
+REPERES : Préparation · PreparationBriefingTitle_injuriesFond → Effectif : ok
+REPERES CLIQUABLES : 19 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Tuiles et pastilles du lot phrases : chaque repère ouvre son écran
+ok 1 - Tuiles et pastilles du lot phrases : chaque repère ouvre son écran
+  ---
+  duration_ms: 33057.379405
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33062.590162
+CD_CPU_PROFILE suite=tests/godot-reperes-cliquables.cjs user_s=33.94 system_s=1.54 wall_s=33.08 cpu_pct=107% max_rss_kb=1431652
+PASS tests/godot-reperes-cliquables.cjs (33 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 103200.108731
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103204.59515
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=89.66 system_s=2.17 wall_s=103.22 cpu_pct=88% max_rss_kb=1422644
+PASS tests/godot-plancher-tous-ecrans-720.cjs (103 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 105054.827309
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105060.142632
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=91.41 system_s=2.03 wall_s=105.08 cpu_pct=88% max_rss_kb=1422024
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (105 s)
+::endgroup::
+::group::tests/godot-effectif-1366.cjs
+Effectif filtres (Godot) : 138 contrôles
+TAP version 13
+# Subtest: Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+ok 1 - Effectif : filtres sans chevauchement à 1366×768, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 33926.974133
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33934.161305
+CD_CPU_PROFILE suite=tests/godot-effectif-1366.cjs user_s=37.50 system_s=2.42 wall_s=34.31 cpu_pct=116% max_rss_kb=2136984
+PASS tests/godot-effectif-1366.cjs (34 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 54010.064133
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54015.350754
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=55.42 system_s=2.68 wall_s=54.04 cpu_pct=107% max_rss_kb=1793296
+PASS tests/godot-composition.cjs (54 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1799 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 32023.40997
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32028.745326
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=37.11 system_s=2.15 wall_s=32.05 cpu_pct=122% max_rss_kb=1759464
+PASS tests/godot-fiche-joueur.cjs (32 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 75.414 ms
+RECRUTEMENT_BASE 103 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 44876.509447
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44881.755426
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=47.40 system_s=2.52 wall_s=44.90 cpu_pct=111% max_rss_kb=1770636
+PASS tests/godot-recrutement-base.cjs (45 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=227.30 system_s=7.95 wall_s=182.92 cpu_pct=128% max_rss_kb=3274992
+PASS tests/reprise-journal-barrage-japon.cjs (183 s)
+::endgroup::

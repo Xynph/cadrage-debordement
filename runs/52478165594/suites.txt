@@ -1,0 +1,11 @@
+tests/godot-textes-coupes-lot2.cjs
+tests/godot-alternance-partout.cjs
+tests/godot-chevrons.cjs
+tests/godot-imprevu-fenetre.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/godot-engine.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-recrutement-ancien.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-formation-da.cjs
+tests/godot-match-temps-forts.cjs

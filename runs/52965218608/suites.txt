@@ -1,0 +1,9 @@
+tests/godot-creation-passe.cjs
+tests/godot-creation-identite.cjs
+tests/godot-conversations-staff-ecran.cjs
+tests/godot-courrier-club.cjs
+tests/godot-carriere-fiche.cjs
+tests/native-systems.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs

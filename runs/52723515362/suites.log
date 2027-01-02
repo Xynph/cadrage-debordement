@@ -1,0 +1,206 @@
+::group::tests/recit-apres-match.cjs
+TAP version 13
+# Subtest: Victoires : chaque scénario a son cas
+ok 1 - Victoires : chaque scénario a son cas
+  ---
+  duration_ms: 2.43918
+  type: 'test'
+  ...
+# Subtest: Défaites et nuls
+ok 2 - Défaites et nuls
+  ---
+  duration_ms: 0.502912
+  type: 'test'
+  ...
+# Subtest: Priorités, départage, prolongation, aller-retour et fil incomplet
+ok 3 - Priorités, départage, prolongation, aller-retour et fil incomplet
+  ---
+  duration_ms: 0.359036
+  type: 'test'
+  ...
+# Subtest: Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+ok 4 - Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+  ---
+  duration_ms: 2.152966
+  type: 'test'
+  ...
+# Subtest: Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+ok 5 - Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+  ---
+  duration_ms: 1.372313
+  type: 'test'
+  ...
+# Subtest: Souvenir : le plus rare d’abord, rien quand il n’y a rien
+ok 6 - Souvenir : le plus rare d’abord, rien quand il n’y a rien
+  ---
+  duration_ms: 2.256683
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.57148
+CD_CPU_PROFILE suite=tests/recit-apres-match.cjs user_s=0.05 system_s=0.01 wall_s=0.06 cpu_pct=100% max_rss_kb=49552
+PASS tests/recit-apres-match.cjs (0 s)
+::endgroup::
+::group::tests/recit-apres-match-monde.cjs
+1 5-32 large | Submergés : 27 points d’écart | - 
+2 35-36 bonusArrache | Accrochés jusqu’au bout : un point après la sirène | - 
+3 24-30 bonusPerdu | Il restait un point à sauver. Perdu à la 78e | - 
+TAP version 13
+# Subtest: Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+ok 1 - Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+  ---
+  duration_ms: 74029.502011
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74035.811558
+CD_CPU_PROFILE suite=tests/recit-apres-match-monde.cjs user_s=91.81 system_s=2.77 wall_s=74.60 cpu_pct=126% max_rss_kb=2097044
+PASS tests/recit-apres-match-monde.cjs (74 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 12370.432742
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12377.447061
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=10.89 system_s=0.36 wall_s=12.41 cpu_pct=90% max_rss_kb=581404
+PASS tests/godot-apres-match.cjs (13 s)
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+Après-match jeu Godot · 274 contrôles réussis
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 191691.048384
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191698.070269
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=240.47 system_s=14.35 wall_s=191.73 cpu_pct=132% max_rss_kb=1914192
+PASS tests/godot-apres-match-jeu.cjs (192 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 327 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 198559.366616
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 198566.225361
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=246.53 system_s=14.98 wall_s=198.60 cpu_pct=131% max_rss_kb=1900156
+PASS tests/godot-apres-match-bilan.cjs (198 s)
+::endgroup::
+::group::tests/bonus-fin-de-match.cjs
+# offensif, 100 fins de match : {"base":{"victoire":0.69,"nul":0.11,"defaite":0.2,"bonusOffensif":0.29,"bonusDefensif":0.16,"points":3.43,"essaisMarques":0.94,"essaisEncaisses":0.85,"ballonsPerdus":1.79,"actions":21.61},"viser":{"victoire":0.71,"nul":0.14,"defaite":0.15,"bonusOffensif":0.42,"bonusDefensif":0.11,"points":3.65,"essaisMarques":1.3,"essaisEncaisses":0.84,"ballonsPerdus":2.11,"actions":21.4},"securiser":{"victoire":0.67,"nul":0.07,"defaite":0.26,"bonusOffensif":0.29,"bonusDefensif":0.24,"points":3.35,"essaisMarques":0.72,"essaisEncaisses":0.67,"ballonsPerdus":1.44,"actions":22.08}}
+TAP version 13
+# Subtest: barème du bonus lu dans les classements, situations et choix de l’IA
+ok 1 - barème du bonus lu dans les classements, situations et choix de l’IA
+  ---
+  duration_ms: 54234.214649
+  type: 'test'
+  ...
+# Subtest: consignes de fin de match : gain et risque mesurés
+ok 2 - consignes de fin de match : gain et risque mesurés
+  ---
+  duration_ms: 102766.502365
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157014.956505
+CD_CPU_PROFILE suite=tests/bonus-fin-de-match.cjs user_s=200.16 system_s=8.78 wall_s=157.64 cpu_pct=132% max_rss_kb=3034188
+PASS tests/bonus-fin-de-match.cjs (158 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=321.57 system_s=11.09 wall_s=261.41 cpu_pct=127% max_rss_kb=3283668
+PASS tests/reprise-journal-barrage-japon.cjs (261 s)
+::endgroup::
+::group::tests/model-lecture-pure.cjs
+TAP version 13
+# Subtest: graine 4242 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 1 - graine 4242 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 174144.300243
+  type: 'test'
+  ...
+# Subtest: graine 77 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 2 - graine 77 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 182299.95658
+  type: 'test'
+  ...
+# Subtest: graine 2026 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+ok 3 - graine 2026 : des snapshots aux journées 3, 7, 11 ne changent pas la suite de la carrière
+  ---
+  duration_ms: 188782.921269
+  type: 'test'
+  ...
+# Subtest: le programme de la semaine calculé d’après la carrière est celui de l’écran Entraînement
+ok 4 - le programme de la semaine calculé d’après la carrière est celui de l’écran Entraînement
+  ---
+  duration_ms: 208158.244476
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 753398.778867
+CD_CPU_PROFILE suite=tests/model-lecture-pure.cjs user_s=874.30 system_s=25.38 wall_s=754.07 cpu_pct=119% max_rss_kb=4180344
+PASS tests/model-lecture-pure.cjs (754 s)
+::endgroup::

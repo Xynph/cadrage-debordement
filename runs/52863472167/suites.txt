@@ -1,0 +1,8 @@
+tests/godot-finances-ecran.cjs
+tests/godot-courrier-club.cjs
+tests/godot-courrier-replie.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-reception-liste-a.cjs
+tests/godot-reception-medicale.cjs
+tests/godot-infirmerie-reprise.cjs

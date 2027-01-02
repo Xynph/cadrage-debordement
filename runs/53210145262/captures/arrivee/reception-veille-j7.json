@@ -1,0 +1,152 @@
+[
+ {
+  "cat": "Compétitions",
+  "de": "Sélections",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Les postes de sélectionneur",
+  "statut": "",
+  "texte": "Consulte les sélections ouvertes aux candidatures. Tu peux garder ton club ou te consacrer à une sélection.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Service de presse",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Présentation à la presse",
+  "statut": "",
+  "texte": "Valence Romans Drôme XV · Saison 2026-2027 · Semaine 2.\n\nTes réponses ont été publiées.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Entretien · Lionel Puech",
+  "statut": "",
+  "texte": "Le nouveau manager prend ses fonctions : faites connaissance et répartissez le travail du staff.\n\nEntretien avec Lionel Puech.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Entretien · Geoffrey CHATELAIN",
+  "statut": "",
+  "texte": "Le nouveau manager prend ses fonctions : Geoffrey CHATELAIN veut connaître ta façon de travailler.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Le directeur du centre de formation",
+  "heure": "17:35",
+  "jour": "2026-08-28",
+  "objet": "Les nouvelles du centre",
+  "statut": "info",
+  "texte": "À regarder si tu passes : Samuel Mounier (centre, 18 ans), Adrien Dubois (troisième ligne, 19 ans), Nathan Mas (talonneur, 19 ans). En tout, 60 jeunes au travail.\n\n— Le directeur du centre de formation",
+  "type": "rapport_centre"
+ },
+ {
+  "cat": "Staff",
+  "de": "Julien Chauvin, directeur sportif",
+  "heure": "12:30",
+  "jour": "2026-08-28",
+  "objet": "Mouvements dans le staff",
+  "statut": "nouveau",
+  "texte": "Point rapide sur l’encadrement.\n\nArrivés au club : Romain Lefort (Entraîneur coordinateur).\n\nC’est mon jugement, pas une vérité : l’écran du staff te permet de revenir sur un choix. Et si tu préfères que je dépense moins, donne-moi la consigne.\n\n— Julien Chauvin, directeur sportif",
+  "type": "ds_staff"
+ },
+ {
+  "cat": "Météo",
+  "de": "Le staff technique",
+  "heure": "08:55",
+  "jour": "2026-08-28",
+  "objet": "Les buteurs sont prévenus",
+  "statut": "nouveau",
+  "texte": "Du vent contre Brive Corrèze XV aujourd’hui : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Brive Corrèze XV ; à nous de tenir jusqu’à la pause.\n\n— Le staff technique",
+  "type": "meteo"
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Staff : Romain Lefort rejoint l’équipe",
+  "statut": "",
+  "texte": "Le directeur sportif a engagé Romain Lefort (entraîneur coordinateur).",
+  "type": ""
+ },
+ {
+  "cat": "Staff",
+  "de": "Staff technique",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Fin de la préparation",
+  "statut": "",
+  "texte": "Fin de la préparation : 3 matchs amicaux, 2 jeunes du centre lancés.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Le responsable de la formation a repéré 2 cracks au centre",
+  "statut": "",
+  "texte": "Le responsable de la formation a repéré 2 cracks au centre : Adrien Dubois (Troisième ligne, 19 ans) et Samuel Mounier (Centre, 18 ans). Leur potentiel est très élevé.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "Le groupe actionnaire a voté son budget",
+  "statut": "",
+  "texte": "Le groupe actionnaire a voté son budget : il comblera jusqu’à 500 000 € de déficit cette saison, pas un euro de plus.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "",
+  "jour": "",
+  "objet": "Le centre accueille 45 jeunes de plus",
+  "statut": "",
+  "texte": "Le centre accueille 45 jeunes de plus. Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2026-08-27",
+  "objet": "7 contrats expirent à la fin de cette saison",
+  "statut": "",
+  "texte": "7 contrats expirent à la fin de cette saison. Consulte les fiches des joueurs dans Effectif pour anticiper les départs.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "",
+  "jour": "",
+  "objet": "Quinze nouveaux Espoirs rejoignent le centre de formation",
+  "statut": "",
+  "texte": "Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes. Évalue leur potentiel et prépare leur promotion.",
+  "type": ""
+ },
+ {
+  "cat": "Staff",
+  "de": "Staff technique",
+  "heure": "",
+  "jour": "",
+  "objet": "Le vestiaire t’attend",
+  "statut": "",
+  "texte": "Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle saison.",
+  "type": ""
+ }
+]

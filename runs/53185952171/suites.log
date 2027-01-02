@@ -1,0 +1,260 @@
+::group::tests/visages-partout.cjs
+un joueur, un visage : 5962 joueurs comparés, sans et avec pack
+CD_CPU_PROFILE suite=tests/visages-partout.cjs user_s=32.55 system_s=2.04 wall_s=28.56 cpu_pct=121% max_rss_kb=1901304
+PASS tests/visages-partout.cjs (28 s)
+::endgroup::
+::group::tests/visages-clubs.cjs
+TAP version 13
+# Subtest: Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+ok 1 - Carrière neuve : aucun doublon de visage dans les 30 clubs d’Élite et de 2e division, ni ailleurs
+  ---
+  duration_ms: 9976.513502
+  type: 'test'
+  ...
+# Subtest: Déterministe : même graine, mêmes visages
+ok 2 - Déterministe : même graine, mêmes visages
+  ---
+  duration_ms: 19011.699072
+  type: 'test'
+  ...
+# Subtest: Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+ok 3 - Carrières existantes (sans marque) : rien n’est écrit, visages d’avant
+  ---
+  duration_ms: 9439.063851
+  type: 'test'
+  ...
+# Subtest: Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+ok 4 - Arrivée dans un club (recrue, prêt) : le visage du joueur et ceux de l’effectif ne bougent pas
+  ---
+  duration_ms: 9594.648588
+  type: 'test'
+  ...
+# Subtest: Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+ok 5 - Effectif de plus de 160 joueurs : repli sur le doublon le plus rare
+  ---
+  duration_ms: 10689.633258
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58718.784131
+CD_CPU_PROFILE suite=tests/visages-clubs.cjs user_s=72.22 system_s=2.17 wall_s=59.31 cpu_pct=125% max_rss_kb=2467072
+PASS tests/visages-clubs.cjs (59 s)
+::endgroup::
+::group::tests/portrait-adverse-projection.cjs
+TAP version 13
+# Subtest: Opponent threats inherit the real new player bank and public age without mutation or legacy upgrade
+ok 1 - Opponent threats inherit the real new player bank and public age without mutation or legacy upgrade
+  ---
+  duration_ms: 57352.087616
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57358.054653
+CD_CPU_PROFILE suite=tests/portrait-adverse-projection.cjs user_s=62.67 system_s=5.28 wall_s=57.91 cpu_pct=117% max_rss_kb=2825736
+PASS tests/portrait-adverse-projection.cjs (58 s)
+::endgroup::
+::group::tests/regen-portraits-bank-v2.cjs
+TAP version 13
+# Subtest: Legacy descriptors remain byte-for-byte identical without an explicit bank version
+ok 1 - Legacy descriptors remain byte-for-byte identical without an explicit bank version
+  ---
+  duration_ms: 2.275483
+  type: 'test'
+  ...
+# Subtest: Bank2 reaches exactly160 player bases and40 staff bases in four stable age bands
+ok 2 - Bank2 reaches exactly160 player bases and40 staff bases in four stable age bands
+  ---
+  duration_ms: 28.794385
+  type: 'test'
+  ...
+# Subtest: Bank2 never changes face geometry or bank on promotion, renaming or player-to-staff conversion
+ok 3 - Bank2 never changes face geometry or bank on promotion, renaming or player-to-staff conversion
+  ---
+  duration_ms: 0.872002
+  type: 'test'
+  ...
+# Subtest: The200-base catalogue counts original files, cells and exact immutable asset bytes
+ok 4 - The200-base catalogue counts original files, cells and exact immutable asset bytes
+  ---
+  duration_ms: 30.139619
+  type: 'test'
+  ...
+# Subtest: Visual trait receipts separate observations from prompts and retain uncertainty for eye colours
+ok 5 - Visual trait receipts separate observations from prompts and retain uncertainty for eye colours
+  ---
+  duration_ms: 0.650869
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.64767
+CD_CPU_PROFILE suite=tests/regen-portraits-bank-v2.cjs user_s=0.10 system_s=0.03 wall_s=0.10 cpu_pct=131% max_rss_kb=86408
+PASS tests/regen-portraits-bank-v2.cjs (0 s)
+::endgroup::
+::group::tests/regen-portrait-persistence.cjs
+TAP version 13
+# Subtest: Real worker persists new academy portraits through promotion/reopen and never writes a legacy upgrade on consultation (Monde projects bank v2, decision of 2026-11-13)
+ok 1 - Real worker persists new academy portraits through promotion/reopen and never writes a legacy upgrade on consultation (Monde projects bank v2, decision of 2026-11-13)
+  ---
+  duration_ms: 61980.618461
+  type: 'test'
+  ...
+# Subtest: New fictional staff use bank2, references keep legacy, conversions inherit source bank without remapping
+ok 2 - New fictional staff use bank2, references keep legacy, conversions inherit source bank without remapping
+  ---
+  duration_ms: 31.446032
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62018.781867
+CD_CPU_PROFILE suite=tests/regen-portrait-persistence.cjs user_s=66.51 system_s=6.44 wall_s=62.57 cpu_pct=116% max_rss_kb=3282384
+PASS tests/regen-portrait-persistence.cjs (63 s)
+::endgroup::
+::group::tests/club-preview-pack.cjs
+vestiaire de création : mêmes joueurs, noms et photos que la carrière
+CD_CPU_PROFILE suite=tests/club-preview-pack.cjs user_s=16.41 system_s=0.93 wall_s=13.63 cpu_pct=127% max_rss_kb=1090888
+PASS tests/club-preview-pack.cjs (14 s)
+::endgroup::
+::group::tests/projection-minimale-identique.cjs
+TAP version 13
+# Subtest: projection minimale : même carrière au bit près, modèle allégé
+ok 1 - projection minimale : même carrière au bit près, modèle allégé
+  ---
+  duration_ms: 67090.328785
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67095.841298
+CD_CPU_PROFILE suite=tests/projection-minimale-identique.cjs user_s=83.41 system_s=2.85 wall_s=67.62 cpu_pct=127% max_rss_kb=2099600
+PASS tests/projection-minimale-identique.cjs (67 s)
+::endgroup::
+::group::tests/projection-marche-memo.cjs
+TAP version 13
+# Subtest: marché : une demande de salaire de base par joueur et par passe
+ok 1 - marché : une demande de salaire de base par joueur et par passe
+  ---
+  duration_ms: 12377.99345
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12383.188856
+CD_CPU_PROFILE suite=tests/projection-marche-memo.cjs user_s=15.33 system_s=0.67 wall_s=12.82 cpu_pct=124% max_rss_kb=744284
+PASS tests/projection-marche-memo.cjs (13 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.983659
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.042048
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.1196
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.542911
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 191258.546114
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191271.46084
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=209.46 system_s=11.54 wall_s=191.83 cpu_pct=115% max_rss_kb=3054812
+PASS tests/courrier-classe.cjs (192 s)
+::endgroup::
+::group::tests/staff-visages-uniques.cjs
+TAP version 13
+# Subtest: Un staff de 18 : aucun visage en double après la correction, identité intacte
+ok 1 - Un staff de 18 : aucun visage en double après la correction, identité intacte
+  ---
+  duration_ms: 1.689741
+  type: 'test'
+  ...
+# Subtest: Un staff de 26 dans la même tranche d'âge : visages tous différents
+ok 2 - Un staff de 26 dans la même tranche d'âge : visages tous différents
+  ---
+  duration_ms: 5.245649
+  type: 'test'
+  ...
+# Subtest: Le premier garde son visage et le résultat est stable d'un appel à l'autre
+ok 3 - Le premier garde son visage et le résultat est stable d'un appel à l'autre
+  ---
+  duration_ms: 0.874195
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13.597128
+CD_CPU_PROFILE suite=tests/staff-visages-uniques.cjs user_s=0.03 system_s=0.01 wall_s=0.05 cpu_pct=109% max_rss_kb=61796
+PASS tests/staff-visages-uniques.cjs (0 s)
+::endgroup::

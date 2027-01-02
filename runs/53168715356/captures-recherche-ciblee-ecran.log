@@ -1,0 +1,21 @@
+RECHERCHE connus=3 lignes=2
+RECHERCHE ECRAN 138 controles, 0 echec(s)
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+TAP version 13
+# Subtest: Recherche ciblée en fenêtre dessinée (carrière Monde)
+ok 1 - Recherche ciblée en fenêtre dessinée (carrière Monde)
+  ---
+  duration_ms: 67774.639939
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67785.322853

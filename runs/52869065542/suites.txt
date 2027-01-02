@@ -1,0 +1,4 @@
+tests/godot-formation-da.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-da.cjs

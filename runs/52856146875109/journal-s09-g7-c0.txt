@@ -1,0 +1,10 @@
+g7 c0 s9 sem. 5, 270 s
+g7 c0 s9 sem. 10, 546 s
+g7 c0 s9 sem. 15, 837 s
+g7 c0 s9 sem. 20, 1162 s
+g7 c0 s9 sem. 25, 1463 s
+g7 c0 s9 sem. 30, 1785 s
+g7 c0 s9 sem. 35, 2126 s
+g7 c0 s9 sem. 40, 2435 s
+g7 c0 s9 sem. 45, 2710 s
+graine 7 club 0 saison 9 : 48 min, confiance 100, renvois 0

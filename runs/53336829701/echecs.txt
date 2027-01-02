@@ -1,0 +1,7 @@
+== suites (1) (code 1)
+not ok 2 - Décisions, journées, changement de club, rechargement, autre carrière : liste gardée = calcul complet
+  code: 'ERR_TEST_FAILURE'
+    saveError (core/saves.js:42:35)
+not ok 4 - Deux appuis collés puis arrêt brutal juste après la réponse : rien de perdu à la relance
+  name: 'AssertionError'
+::error file=tests/continuer-listes-gardees.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

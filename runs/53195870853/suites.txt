@@ -1,0 +1,14 @@
+tests/godot-calendrier-da.cjs
+tests/godot-agenda-calendrier.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-immersive-reception.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-bouton-rouge-courrier.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-selections-robustesse.cjs
+tests/native-international-mail.cjs
+tests/finitions-renvoi.cjs
+tests/selection-direct.cjs
+tests/selectionneur-seul-arrets.cjs
+tests/international-avant-saison.cjs
+tests/boutons-fermes.cjs

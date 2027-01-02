@@ -1,0 +1,60 @@
+[
+ {
+  "id": "mail-900000013",
+  "type": "arrivee_bilan",
+  "date": "2026-09-30",
+  "categorie": "direction",
+  "categorieLabel": "Conseil",
+  "expediteur": "Tanguy Teulière",
+  "sujet": "Trente jours plus tard",
+  "corps": "J’ai vérifié : c’est fait. Continue comme ça et je te suivrai loin.\n\nVictoire 37-10 contre Angoulême Charente XV. Confiance du conseil : +2.",
+  "arret": false,
+  "nature": "routine",
+  "classe": "savoir",
+  "importance": 982,
+  "ecran": "Club",
+  "joueur": null,
+  "club": null,
+  "affaireId": null,
+  "status": "info",
+  "choice": null,
+  "resultat": null,
+  "reponses": [],
+  "delegue": false,
+  "reponse": null,
+  "arrivee": {
+   "president": {
+    "id": "pres-29",
+    "nom": "Tanguy Teulière"
+   },
+   "choix": "domicile",
+   "tenue": true,
+   "detail": [
+    {
+     "club": 24,
+     "nom": "Angoulême Charente XV",
+     "date": "2026-09-04",
+     "pour": 37,
+     "contre": 10,
+     "fait": true
+    }
+   ],
+   "effet": {
+    "jauge": "confiance",
+    "valeur": 2
+   },
+   "avant": {
+    "rang": 16,
+    "moral": 75,
+    "confiance": 71
+   },
+   "apres": {
+    "rang": 4,
+    "moral": 79,
+    "confiance": 71
+   },
+   "mot": "J’ai vérifié : c’est fait. Continue comme ça et je te suivrai loin.",
+   "texte": "Victoire 37-10 contre Angoulême Charente XV."
+  }
+ }
+]

@@ -1,0 +1,82 @@
+[
+ {
+  "cat": "Compétitions",
+  "de": "Service de presse",
+  "heure": "09:00",
+  "jour": "2026-07-13",
+  "objet": "Présentation à la presse",
+  "statut": "",
+  "texte": "Alder Fen XV · Saison 2026-2027 · Semaine 1.\n\nLes journalistes t’attendent. Publie tes réponses pour poursuivre.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "",
+  "jour": "",
+  "objet": "Entretien · Rhys Ormerod",
+  "statut": "",
+  "texte": "Le nouveau manager prend ses fonctions : faites connaissance et répartissez le travail du staff.\n\nEntretien avec Rhys Ormerod.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "",
+  "jour": "",
+  "objet": "Entretien · Alasdair MCCULLOCH",
+  "statut": "",
+  "texte": "Le nouveau manager prend ses fonctions : Alasdair MCCULLOCH veut connaître ta façon de travailler.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "",
+  "jour": "",
+  "objet": "Le président finance le club sur sa fortune",
+  "statut": "",
+  "texte": "Le président finance le club sur sa fortune. Il te l’a dit en face : cette saison, il comblera jusqu’à 400 000 € de pertes. Au-delà, il te demandera des comptes.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "",
+  "jour": "",
+  "objet": "Le centre accueille 45 jeunes de plus",
+  "statut": "",
+  "texte": "Le centre accueille 45 jeunes de plus. Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "",
+  "jour": "",
+  "objet": "8 contrats expirent à la fin de cette saison",
+  "statut": "",
+  "texte": "8 contrats expirent à la fin de cette saison. Consulte les fiches des joueurs dans Effectif pour anticiper les départs.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "",
+  "jour": "",
+  "objet": "Quinze nouveaux Espoirs rejoignent le centre de formation",
+  "statut": "",
+  "texte": "Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes. Évalue leur potentiel et prépare leur promotion.",
+  "type": ""
+ },
+ {
+  "cat": "Staff",
+  "de": "Staff technique",
+  "heure": "",
+  "jour": "",
+  "objet": "Le vestiaire t’attend",
+  "statut": "",
+  "texte": "Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle saison.",
+  "type": ""
+ }
+]

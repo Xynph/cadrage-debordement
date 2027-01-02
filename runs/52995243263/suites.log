@@ -1,0 +1,40 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+ATTR {"g":4242,"cas":"seance-faible","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":47,"masse":41120,"monde":{"n75":679,"n80":623,"n85":341,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.47},"blesses":171,"gains":[2,1.6,0.5,-0.69]}
+ATTR {"g":7,"cas":"seance-fort","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":54,"masse":41350,"monde":{"n75":673,"n80":637,"n85":327,"n90":58,"moy":67.47,"dettes":1,"ecart":12.6,"domination":1.47},"blesses":152,"gains":[2,1.2,0.44,-0.69]}
+ATTR {"g":4242,"cas":"seance-fort","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":47,"masse":41120,"monde":{"n75":679,"n80":623,"n85":341,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.47},"blesses":171,"gains":[2,2,0.56,-0.69]}
+ATTR {"g":7,"cas":"seance-faible","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":54,"masse":41350,"monde":{"n75":673,"n80":637,"n85":327,"n90":58,"moy":67.47,"dettes":1,"ecart":12.6,"domination":1.47},"blesses":152,"gains":[2,1,0.44,-0.69]}
+ATTR {"g":7,"cas":"seance-faible","s":2,"note":"","pct":{"avants":0,"arrieres":0},"rang":1,"sur":14,"points":88,"masse":35780,"monde":{"n75":657,"n80":577,"n85":372,"n90":55,"moy":68.38,"dettes":1,"ecart":11.3,"domination":1.45},"blesses":209,"gains":[null,0.75,-0.14,-0.67]}
+ATTR {"g":7,"cas":"seance-fort","s":2,"note":"","pct":{"avants":0,"arrieres":0},"rang":1,"sur":14,"points":84,"masse":35780,"monde":{"n75":657,"n80":577,"n85":372,"n90":55,"moy":68.37,"dettes":1,"ecart":11.3,"domination":1.44},"blesses":186,"gains":[null,1,-0.14,-0.67]}
+ATTR {"g":4242,"cas":"seance-faible","s":2,"note":"","pct":{"avants":0,"arrieres":0},"rang":5,"sur":14,"points":74,"masse":35430,"monde":{"n75":635,"n80":610,"n85":347,"n90":52,"moy":68.2,"dettes":2,"ecart":14.2,"domination":1.48},"blesses":206,"gains":[null,0.67,-0.23,-0.67]}
+ATTR {"g":4242,"cas":"seance-fort","s":2,"note":"","pct":{"avants":0,"arrieres":0},"rang":1,"sur":14,"points":83,"masse":35590,"monde":{"n75":635,"n80":610,"n85":347,"n90":52,"moy":68.21,"dettes":2,"ecart":14.2,"domination":1.49},"blesses":195,"gains":[null,0.89,-0.15,-0.67]}
+ATTR {"g":7,"cas":"seance-faible","s":3,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":31,"masse":42720,"monde":{"n75":679,"n80":573,"n85":367,"n90":57,"moy":69.13,"dettes":3,"ecart":12.1,"domination":1.5},"blesses":198,"gains":[null,0.67,-0.14,-0.69]}
+ATTR {"g":7,"cas":"seance-fort","s":3,"note":"","pct":{"avants":0,"arrieres":0},"rang":2,"sur":14,"points":84,"masse":39750,"monde":{"n75":681,"n80":568,"n85":366,"n90":57,"moy":69.12,"dettes":1,"ecart":12.3,"domination":1.48},"blesses":188,"gains":[null,0.83,-0.36,-0.69]}
+ATTR {"g":4242,"cas":"seance-faible","s":3,"note":"","pct":{"avants":0,"arrieres":0},"rang":6,"sur":14,"points":63,"masse":34730,"monde":{"n75":662,"n80":588,"n85":346,"n90":52,"moy":68.94,"dettes":4,"ecart":14.5,"domination":1.45},"blesses":295,"gains":[null,0.29,-0.36,-0.64]}
+ATTR {"g":4242,"cas":"seance-fort","s":3,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":30,"masse":38720,"monde":{"n75":670,"n80":581,"n85":351,"n90":50,"moy":68.94,"dettes":3,"ecart":13.9,"domination":1.49},"blesses":236,"gains":[null,0.43,-0.36,-0.64]}
+COUPE effectif-faible 7 s1 semaine 12
+COUPE effectif-faible 4242 s1 semaine 11
+COUPE effectif-fort 4242 s1 semaine 12
+COUPE effectif-fort 7 s1 semaine 13
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2847.12 system_s=16.68 wall_s=742.97 cpu_pct=385% max_rss_kb=2155312
+PASS tests/tmp-mesure-attributs-1.cjs (743 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ATTR {"g":7,"cas":"effectif-faible","s":1,"note":"effectif 71.9 -> 68.9","pct":{"avants":0.839,"arrieres":0.735},"rang":16,"sur":16,"points":43,"masse":37110,"monde":{"n75":672,"n80":636,"n85":330,"n90":58,"moy":67.47,"dettes":2,"ecart":12.6,"domination":1.48},"blesses":217,"gains":[3.13,1.33,0.45,-0.85]}
+ATTR {"g":7,"cas":"effectif-fort","s":1,"note":"effectif 71.9 -> 76.9","pct":{"avants":0.839,"arrieres":0.735},"rang":2,"sur":16,"points":86,"masse":100250,"monde":{"n75":671,"n80":636,"n85":329,"n90":58,"moy":67.48,"dettes":2,"ecart":12.6,"domination":1.47},"blesses":158,"gains":[2.65,1,-0.12,-0.44]}
+ATTR {"g":4242,"cas":"effectif-fort","s":1,"note":"effectif 71.7 -> 77.4","pct":{"avants":0.839,"arrieres":0.735},"rang":4,"sur":16,"points":78,"masse":100280,"monde":{"n75":682,"n80":624,"n85":339,"n90":57,"moy":67.42,"dettes":1,"ecart":13.5,"domination":1.46},"blesses":149,"gains":[2.65,1.25,0.12,-0.44]}
+ATTR {"g":4242,"cas":"effectif-faible","s":1,"note":"effectif 71.7 -> 69.0","pct":{"avants":0.839,"arrieres":0.735},"rang":15,"sur":16,"points":51,"masse":37100,"monde":{"n75":680,"n80":624,"n85":340,"n90":57,"moy":67.42,"dettes":1,"ecart":13.5,"domination":1.45},"blesses":180,"gains":[2.63,1.2,0.55,-0.85]}
+ATTR {"g":4242,"cas":"effectif-fort","s":2,"note":"effectif 71.7 -> 77.4","pct":{"avants":0.839,"arrieres":0.735},"rang":15,"sur":16,"points":51,"masse":64220,"monde":{"n75":630,"n80":610,"n85":348,"n90":53,"moy":68.24,"dettes":2,"ecart":13.9,"domination":1.47},"blesses":279,"gains":[2.63,1.33,0,-0.4]}
+ATTR {"g":4242,"cas":"effectif-faible","s":2,"note":"effectif 71.7 -> 69.0","pct":{"avants":0.839,"arrieres":0.735},"rang":16,"sur":16,"points":42,"masse":27360,"monde":{"n75":636,"n80":608,"n85":343,"n90":53,"moy":68.22,"dettes":2,"ecart":14.3,"domination":1.46},"blesses":154,"gains":[2,0.93,0.23,-0.45]}
+ATTR {"g":7,"cas":"effectif-faible","s":2,"note":"effectif 71.9 -> 68.9","pct":{"avants":0.693,"arrieres":0.708},"rang":4,"sur":14,"points":68,"masse":28040,"monde":{"n75":658,"n80":582,"n85":364,"n90":55,"moy":68.35,"dettes":2,"ecart":11.7,"domination":1.42},"blesses":181,"gains":[2,0.73,0,-0.5]}
+ATTR {"g":7,"cas":"effectif-fort","s":2,"note":"effectif 71.9 -> 76.9","pct":{"avants":0.839,"arrieres":0.735},"rang":12,"sur":14,"points":43,"masse":95920,"monde":{"n75":645,"n80":582,"n85":362,"n90":54,"moy":68.33,"dettes":2,"ecart":12.1,"domination":1.42},"blesses":177,"gains":[2.88,1.2,0.08,-0.42]}
+ATTR {"g":4242,"cas":"effectif-fort","s":3,"note":"effectif 71.7 -> 77.4","pct":{"avants":1.635,"arrieres":1.16},"rang":3,"sur":14,"points":69,"masse":37990,"monde":{"n75":659,"n80":580,"n85":351,"n90":53,"moy":68.94,"dettes":2,"ecart":12.7,"domination":1.52},"blesses":148,"gains":[1.83,0.44,-0.6,-0.5]}
+ATTR {"g":4242,"cas":"effectif-faible","s":3,"note":"effectif 71.7 -> 69.0","pct":{"avants":1.91,"arrieres":1.91},"rang":6,"sur":14,"points":64,"masse":22520,"monde":{"n75":672,"n80":577,"n85":354,"n90":49,"moy":68.91,"dettes":2,"ecart":14.3,"domination":1.49},"blesses":122,"gains":[null,0.36,0,-0.92]}
+ATTR {"g":7,"cas":"effectif-faible","s":3,"note":"effectif 71.9 -> 68.9","pct":{"avants":2.221,"arrieres":1.358},"rang":16,"sur":16,"points":51,"masse":37110,"monde":{"n75":689,"n80":571,"n85":361,"n90":55,"moy":69.06,"dettes":3,"ecart":11.8,"domination":1.47},"blesses":133,"gains":[3,1,0.21,-0.83]}
+ATTR {"g":7,"cas":"effectif-fort","s":3,"note":"effectif 71.9 -> 76.9","pct":{"avants":2.221,"arrieres":1.358},"rang":10,"sur":14,"points":48,"masse":89480,"monde":{"n75":677,"n80":569,"n85":361,"n90":52,"moy":69.09,"dettes":4,"ecart":11.7,"domination":1.49},"blesses":224,"gains":[1.8,0.67,-0.25,-0.67]}
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2488.97 system_s=12.56 wall_s=663.92 cpu_pct=376% max_rss_kb=2211072
+PASS tests/tmp-mesure-attributs-2.cjs (664 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=0.00 system_s=0.01 wall_s=0.01 cpu_pct=94% max_rss_kb=45960
+PASS tests/tmp-mesure-attributs-3.cjs (0 s)
+::endgroup::

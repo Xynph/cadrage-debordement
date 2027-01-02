@@ -1,0 +1,312 @@
+CD_PREPARATION groupe=direct wall_s=90
+Carrières partagées du lot : 90 s
+::group::tests/godot-gabi-variete.cjs
+GABI VARIETE {"Bureau":{"affiches":159,"distincts":77,"plusRepete":7,"ecartMin":2,"deSuite":0},"Classements":{"affiches":159,"distincts":18,"plusRepete":23,"ecartMin":2,"deSuite":0},"Club":{"affiches":159,"distincts":7,"plusRepete":23,"ecartMin":6,"deSuite":0},"Effectif":{"affiches":159,"distincts":61,"plusRepete":23,"ecartMin":2,"deSuite":0},"Finances":{"affiches":159,"distincts":7,"plusRepete":23,"ecartMin":6,"deSuite":0},"Formation":{"affiches":159,"distincts":8,"plusRepete":21,"ecartMin":2,"deSuite":0},"Préparation":{"affiches":159,"distincts":47,"plusRepete":18,"ecartMin":2,"deSuite":0},"Recrutement":{"affiches":159,"distincts":15,"plusRepete":21,"ecartMin":2,"deSuite":0},"Réception":{"affiches":159,"distincts":56,"plusRepete":10,"ecartMin":2,"deSuite":0},"conseil":{"affiches":159,"distincts":72,"plusRepete":6,"ecartMin":12,"deSuite":0}}
+TAP version 13
+# Subtest: Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+ok 1 - Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+  ---
+  duration_ms: 2128.007178
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2132.420649
+CD_CPU_PROFILE suite=tests/godot-gabi-variete.cjs user_s=1.94 system_s=0.19 wall_s=2.15 cpu_pct=99% max_rss_kb=283236
+PASS tests/godot-gabi-variete.cjs (2 s)
+::endgroup::
+::group::tests/causeries-variete.cjs
+CAUSERIES 468 phrases, 261 différentes, la plus répétée 4 fois
+TAP version 13
+# Subtest: Données : huit phrases par ton et par situation (quatre à égalité), courtes, sans doublon
+ok 1 - Données : huit phrases par ton et par situation (quatre à égalité), courtes, sans doublon
+  ---
+  duration_ms: 2.284616
+  type: 'test'
+  ...
+# Subtest: Saison de 26 matchs : une phrase générale ne revient jamais avant huit matchs, un fait avant trois ; faits exacts
+ok 2 - Saison de 26 matchs : une phrase générale ne revient jamais avant huit matchs, un fait avant trois ; faits exacts
+  ---
+  duration_ms: 11.081065
+  type: 'test'
+  ...
+# Subtest: Faits : revanche, première victoire, large écart, match couperet, amical ordinaire
+ok 3 - Faits : revanche, première victoire, large écart, match couperet, amical ordinaire
+  ---
+  duration_ms: 0.191439
+  type: 'test'
+  ...
+# Subtest: Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match
+ok 4 - Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match
+  ---
+  duration_ms: 34308.193408
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34326.867509
+CD_CPU_PROFILE suite=tests/causeries-variete.cjs user_s=40.30 system_s=2.85 wall_s=34.58 cpu_pct=124% max_rss_kb=2760268
+PASS tests/causeries-variete.cjs (34 s)
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 5948.387441
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5953.2496
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=5.42 system_s=0.44 wall_s=5.98 cpu_pct=98% max_rss_kb=598860
+PASS tests/godot-match-pourquoi.cjs (6 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 11804.57935
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11809.251812
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=7.68 system_s=0.49 wall_s=11.83 cpu_pct=69% max_rss_kb=641200
+PASS tests/godot-match-entracte-da.cjs (12 s)
+::endgroup::
+::group::tests/godot-planche-direct-2d.cjs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D (1280, 720) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_2D 161 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-2d.cjs user_s=350.33 system_s=11.21 wall_s=124.56 cpu_pct=290% max_rss_kb=1813256
+PASS tests/godot-planche-direct-2d.cjs (125 s)
+::endgroup::
+::group::tests/godot-point-de-crise.cjs
+POINT_CRISE 205 controles, 0 echec
+TAP version 13
+# Subtest: Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+ok 1 - Point de crise : le courrier de Gabi se lit et se règle dans la Réception
+  ---
+  duration_ms: 115864.715025
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115870.56023
+CD_CPU_PROFILE suite=tests/godot-point-de-crise.cjs user_s=129.35 system_s=9.73 wall_s=116.31 cpu_pct=119% max_rss_kb=3020876
+PASS tests/godot-point-de-crise.cjs (116 s)
+::endgroup::
+::group::tests/godot-gabi-adjoint.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AVIS creation.json Réception : Commence par les messages du staff : une décision sur le groupe mérite ton attention avant le courrier des partenaires.
+AVIS creation.json Bureau : Du temps devant nous. Pense à un poste où tu n'es pas tranquille, et règle-le.
+AVIS creation.json Effectif : 8 fins de contrat, autant de conversations. La première est la plus facile, lance-toi.
+AVIS creation.json Composition : En pilier droit, Atherton ne vaut que D à ce poste, mais Smart est à 94 % et vaut B- au poste ; devant, je ne transige pas sur la conquête. Je ferais ce changement.
+AVIS creation.json Préparation : Le groupe est frais. Une bonne séance de touche, les sauteurs et les lanceurs ensemble : c'est là qu'on gagne les ballons qui comptent.
+AVIS creation.json Recrutement : Pas besoin de courir, il reste 6 places libres. Le premier poste à regarder : demi d’ouverture (8 fin(s) de contrat cette saison).
+AVIS creation.json Club : Rien ne grince. Un bon club, c'est celui où on n'a pas besoin de parler du club.
+AVIS creation.json Finances : La semaine nous coûte 12 000 €. Une affiche à guichets fermés aide, mais ça ne fait pas tout.
+AVIS creation.json Classements : Pas encore de classement : personne n'a joué. Le premier match dira qui a bien préparé l'été.
+AVIS creation.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+AVIS apres-match.json Réception : 29-43, ça se lit dans l'épaisseur du courrier. Réponds aux joueurs avant tout le monde.
+AVIS apres-match.json Bureau : Ne tire pas sur la corde, fais souffler 6 des 10 titulaires fatigués : Chandler (97 %) pour Downes, Bond (97 %) pour Booth et 4 autres.
+AVIS apres-match.json Effectif : Downes est à 58 % de condition et il n'est pas le seul (14 sous 75 %). Une séance sans contact et il devrait repartir.
+AVIS apres-match.json Composition : En arrière, Booth est à 60 % de condition et tourne à 4,9 de moyenne, mais Bond est frais (97 %) et vaut B- au poste. En centre, Downes est à 58 % de condition et tourne à 4,5 de moyenne, mais Chandler est frais (97 %) et vaut D au poste. Je ferais ces deux changements.
+AVIS apres-match.json Préparation : Laisse-les tranquilles : ce qui n'est pas appris ne le sera pas ce soir.
+AVIS apres-match.json Recrutement : Pas besoin de courir, il reste 6 places libres. Le premier poste à regarder : demi de mêlée (8 fin(s) de contrat cette saison).
+AVIS apres-match.json Club : Tout est en ordre. Un club calme, ça se cultive : garde le contact avec les dirigeants.
+AVIS apres-match.json Finances : 12 000 € de moins chaque semaine dans la caisse. Regarde la masse salariale avant le reste.
+AVIS apres-match.json Classements : 12e sur 14. Les bonus feront la différence à la fin, va les chercher.
+AVIS apres-match.json Formation : On a 2 pépites. Sécurise-les par un contrat, mais ne les jette pas en pro trop tôt : j'en ai brûlé un comme ça, je m'en veux encore.
+SEMAINE creation.json match : Samedi 19/09, Meadowbridge Rovers chez eux : dans 68 jours. On a le temps de bien construire.
+SEMAINE creation.json groupe : 36 disponibles, 0 blessé, 94 % de condition, moral à 75. Le groupe est frais.
+SEMAINE creation.json alerte : 8 contrats s'arrêtent en fin de saison. Il faudra trancher avant l'hiver.
+SEMAINE creation.json conseil : Regarde jouer Meadowbridge Rovers avant de décider quoi que ce soit : on travaillera ce qui les gêne. -> Préparation
+SEMAINE apres-match.json match : Samedi 26/09, Trentwood Archers à la maison : dans 5 jours. Cette semaine compte.
+SEMAINE apres-match.json groupe : 34 disponibles, 2 blessés, 82 % de condition, moral à 76. Mais 10 titulaires de la feuille sous 70 % : à ménager.
+SEMAINE apres-match.json alerte : 10 titulaires de la feuille sous 70 % de condition. Il faut les faire souffler.
+SEMAINE apres-match.json conseil : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur. -> Effectif
+GABI_ADJOINT 176 controles, 0 echec
+TAP version 13
+# Subtest: Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+ok 1 - Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+  ---
+  duration_ms: 77784.568741
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77795.261777
+CD_CPU_PROFILE suite=tests/godot-gabi-adjoint.cjs user_s=84.21 system_s=6.12 wall_s=78.25 cpu_pct=115% max_rss_kb=2945848
+PASS tests/godot-gabi-adjoint.cjs (78 s)
+::endgroup::
+::group::tests/match-commentaire.cjs
+TAP version 13
+phrases 10361 {"routines.reception":1159,"routines.enAvant":854,"routines.melee":653,"essais.ouvre":38,"routines.renvoi":800,"routines.maulBloque":224,"essais.creuse":125,"routines.toucheCourte":285,"routines.penaltouche":966,"routines.touche":1213,"routines.passeAvant":163,"essais.double":36,"routines.volTouche":158,"routines.enAvantMelee":509,"routines.pousse":130,"routines.coupFranc":235,"buts.reduit":115,"routines.vol":856,"buts.creuse":185,"essais.reduit":73,"routines.aplati":52,"routines.renvoiLigne":78,"routines.toucheLongue":206,"routines.tropLong":109,"routines.renvoi22":217,"routines.toucheLigne":115,"routines.passeAvantMelee":99,"essais.devant":54,"buts.devant":20,"autres.jaune":150,"autres.manque":143,"essais.bonus":53,"autres.essaiPenalite":9,"routines.volMelee":62,"buts.ouvre":48,"buts.egal":12,"buts.drop":3,"essais.devantFin":2,"essais.melee":26,"essais.maul":48,"autres.rouge":10,"routines.rasant":43,"essais.egal":12,"essais.course":3,"essais.triple":4,"essais.egalFin":1,"buts.egalFin":2,"buts.devantFin":3}
+fins serrées 29/96, enjeux 484, minutes ralenties par match serré 9.2
+CVX-VMX (camp 0) 71′ 10,13 « VMX n’a que 3 points d’avance, un essai renverse tout »
+CVX-VMX (camp 0) 73′ 13,13 « Un drop, une pénalité : tout peut se jouer au pied »
+CVX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 71′ 20,13 « Un essai transformé, et tout serait à refaire »
+PCX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 80′ 20,13 « Plus de chrono, il reste à finir proprement »
+VMX-NCX (camp 1) 74′ 17,24 « 7 points d’avance, trois de plus nous mettraient à l’abri d’un essai transformé »
+VMX-NCX (camp 1) 78′ 17,24 « Nous tenons 7 points, VMX peut encore égaliser »
+VMX-NCX (camp 1) 81′ 17,24 « Temps écoulé, 7 points d’avance : encore une action à tenir »
+LOX-VMX (camp 0) 70′ 20,20 « Une pénalité suffirait à faire la différence »
+LOX-VMX (camp 0) 78′ 20,20 « À égalité, la moindre faute peut coûter le match »
+LOX-VMX (camp 0) 80′ 20,20 « Dernier ballon, et personne devant »
+MGX-VMX (camp 0) 70′ 16,9 « VMX est à un essai transformé de l’égalité »
+LCX-VMX (camp 0) 70′ 23,24 « 1 point de retard, un coup de pied peut tout renverser »
+VMX-MGX (camp 1) 70′ 24,17 « Un essai transformé pour égaliser »
+CTR-VMX (camp 0) 70′ 15,19 « 4 points de retard : une pénalité ne suffira pas »
+CTR-VMX (camp 0) 77′ 15,19 « VMX mène de 4 points, un essai renverse tout »
+PDX-NCX (camp 1) 71′ 30,27 « PDX n’a que 3 points d’avance, un essai renverse tout »
+PDX-NCX (camp 1) 77′ 30,27 « Menés de 3 points : un tir réussi et c’est l’égalité »
+PDX-NCX (camp 1) 80′ 30,27 « Temps écoulé, 3 points de retard : dernière chance »
+BER-TCX (camp 0) 70′ 28,22 « TCX doit marquer et transformer pour passer devant »
+BER-TCX (camp 0) 77′ 28,22 « Une pénalité de plus, et TCX devrait marquer deux fois »
+BER-TCX (camp 0) 80′ 28,22 « La sirène a sonné : un ballon mort et nous gagnons »
+LOX-BER (camp 1) 72′ 30,27 « 3 points à refaire : au pied pour égaliser, à la main pour mener »
+LOX-BER (camp 1) 78′ 37,34 « Une pénalité pour égaliser, un essai pour passer devant »
+LOX-BER (camp 1) 80′ 37,34 « Temps écoulé, 3 points de retard : dernière chance »
+CVX-BNR (camp 1) 74′ 19,17 « Il nous manque 2 points : un tir réussi et nous menons »
+CVX-BNR (camp 1) 77′ 24,17 « CVX a tout juste un essai transformé d’avance »
+PCX-TCX (camp 0) 70′ 25,29 « Trois points ne suffisent plus, il faut viser la ligne »
+PCX-TCX (camp 0) 73′ 30,29 « Une pénalité nous ferait passer derrière »
+# Subtest: Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+ok 1 - Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+  ---
+  duration_ms: 14863.154612
+  type: 'test'
+  ...
+# Subtest: Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+ok 2 - Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+  ---
+  duration_ms: 161.027508
+  type: 'test'
+  ...
+# Subtest: Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+ok 3 - Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+  ---
+  duration_ms: 31.204451
+  type: 'test'
+  ...
+# Subtest: Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+ok 4 - Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+  ---
+  duration_ms: 91.906072
+  type: 'test'
+  ...
+# Subtest: Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+ok 5 - Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+  ---
+  duration_ms: 11.960389
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15168.242074
+CD_CPU_PROFILE suite=tests/match-commentaire.cjs user_s=36.37 system_s=1.58 wall_s=15.21 cpu_pct=249% max_rss_kb=1081528
+PASS tests/match-commentaire.cjs (16 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.743043
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.767329
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.086411
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.165561
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 138962.378762
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138972.039992
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=153.75 system_s=10.01 wall_s=139.41 cpu_pct=117% max_rss_kb=3050320
+PASS tests/courrier-classe.cjs (139 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 46/47/48/51/52/48/53/49 -> 40/40/42/42/44/39/41/43 min
+ci-shard-replay PASS : pic rejoué 10×2 90/89/90/94/91/90/91/94 min -> 23×3 40/40/42/42/44/39/41/43 min (estimation, pas une mesure) ; 1825 suites, 480 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=41.79 system_s=3.36 wall_s=44.09 cpu_pct=102% max_rss_kb=156408
+PASS tests/ci-shard-replay.cjs (44 s)
+::endgroup::

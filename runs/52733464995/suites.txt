@@ -1,0 +1,7 @@
+tests/godot-creation-tenue.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/godot-reprise.cjs
+tests/godot-presse-rapide.cjs
+tests/godot-presse-arrivee.cjs
+tests/godot-accueil-gabi.cjs
+tests/godot-presse-da.cjs

@@ -1,0 +1,10 @@
+tests/jeunes-avant-renforts.cjs
+tests/godot-delegue-composition.cjs
+tests/godot-feuille-espoir.cjs
+tests/godot-jeunes-feuille.cjs
+tests/godot-renforts-texte.cjs
+tests/godot-renforts-signature.cjs
+tests/renfort-joker-qualifie.cjs
+tests/devis-renfort-signe-monde.cjs
+tests/delegue-composition-staff.cjs
+tests/reprise-journal-barrage-japon.cjs

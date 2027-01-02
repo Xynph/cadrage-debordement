@@ -1,0 +1,9 @@
+tests/pro-d2-equilibre.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs
+tests/rejeu-journal-accord.cjs
+tests/reprise-journal-prolongations-parent.cjs
+tests/salaires-credibles.cjs
+tests/salaires-joker-recalage-plafond.cjs
+tests/urgence-sous-limite.cjs
+tests/world-division-changee.cjs

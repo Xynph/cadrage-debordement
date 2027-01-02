@@ -1,0 +1,368 @@
+::group::tests/godot-courrier-matin.cjs
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+MATIN arrivee · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+MATIN premier jour : 7 lettres
+MATIN 182 controles, 13 echec(s)
+FAIL: matin 1080p : textes non superposés (Les buteurs sont prévenus)
+FAIL: matin 1080p : textes non superposés (La pelouse pour Trentwood Archers)
+FAIL: matin 1080p : textes non superposés (Chez les jeunes ce mois-ci)
+FAIL: matin 720p : textes non superposés (Les buteurs sont prévenus)
+FAIL: matin 720p : textes non superposés (Du vent contre Trentwood Archers demain )
+FAIL: matin 720p : textes non superposés (La pelouse pour Trentwood Archers)
+FAIL: matin 720p : textes non superposés (Tour du terrain fait ce matin : elle est)
+FAIL: matin 720p : textes non superposés (Chez les jeunes ce mois-ci)
+FAIL: matin 720p : textes non superposés (Des noms reviennent dans les réunions : )
+FAIL: Titre de la note
+FAIL: arrivee 1080p : 3 lignes sur 4
+FAIL: arrivee 1440p : 3 lignes sur 4
+FAIL: arrivee 720p : 3 lignes sur 4
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+not ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 117357.779781
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-matin.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN arrivee · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN premier jour : 7 lettres
+    MATIN 182 controles, 13 echec(s)
+    FAIL: matin 1080p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 1080p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 1080p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 720p : textes non superposés (Du vent contre Trentwood Archers demain )
+    FAIL: matin 720p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 720p : textes non superposés (Tour du terrain fait ce matin : elle est)
+    FAIL: matin 720p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Des noms reviennent dans les réunions : )
+    FAIL: Titre de la note
+    FAIL: arrivee 1080p : 3 lignes sur 4
+    FAIL: arrivee 1440p : 3 lignes sur 4
+    FAIL: arrivee 720p : 3 lignes sur 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN arrivee · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant.
+    MATIN premier jour : 7 lettres
+    MATIN 182 controles, 13 echec(s)
+    FAIL: matin 1080p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 1080p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 1080p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Les buteurs sont prévenus)
+    FAIL: matin 720p : textes non superposés (Du vent contre Trentwood Archers demain )
+    FAIL: matin 720p : textes non superposés (La pelouse pour Trentwood Archers)
+    FAIL: matin 720p : textes non superposés (Tour du terrain fait ce matin : elle est)
+    FAIL: matin 720p : textes non superposés (Chez les jeunes ce mois-ci)
+    FAIL: matin 720p : textes non superposés (Des noms reviennent dans les réunions : )
+    FAIL: Titre de la note
+    FAIL: arrivee 1080p : 3 lignes sur 4
+    FAIL: arrivee 1440p : 3 lignes sur 4
+    FAIL: arrivee 720p : 3 lignes sur 4
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-matin.cjs:41:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117364.627836
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=134.99 system_s=8.50 wall_s=118.07 cpu_pct=121% max_rss_kb=2945804
+::error file=tests/godot-courrier-matin.cjs::Godot : ECHEC (1), durée 118 s, limite 900s
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 46478.8286
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46484.375983
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=56.43 system_s=2.28 wall_s=46.50 cpu_pct=126% max_rss_kb=1859504
+PASS tests/godot-regle-courrier.cjs (46 s)
+::endgroup::
+::group::tests/godot-rythme-avancee.cjs
+TAP version 13
+# Subtest: Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+ok 1 - Rythme d’avancée : préférence, avance, courrier et trois écrans de Réglages
+  ---
+  duration_ms: 37073.341521
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37078.755939
+CD_CPU_PROFILE suite=tests/godot-rythme-avancee.cjs user_s=44.78 system_s=1.98 wall_s=37.10 cpu_pct=126% max_rss_kb=1839232
+PASS tests/godot-rythme-avancee.cjs (38 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 74565.51063
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74570.944007
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=89.50 system_s=3.65 wall_s=74.59 cpu_pct=124% max_rss_kb=2156204
+PASS tests/godot-courrier-club.cjs (74 s)
+::endgroup::
+::group::tests/godot-reception-tout-lu.cjs
+TAP version 13
+# Subtest: Réception : Tout marquer comme lu ne touche que les informations
+ok 1 - Réception : Tout marquer comme lu ne touche que les informations
+  ---
+  duration_ms: 37358.127783
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37363.594557
+CD_CPU_PROFILE suite=tests/godot-reception-tout-lu.cjs user_s=44.99 system_s=1.89 wall_s=37.39 cpu_pct=125% max_rss_kb=1828876
+PASS tests/godot-reception-tout-lu.cjs (38 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 37631.782198
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37637.417277
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=45.75 system_s=1.97 wall_s=37.66 cpu_pct=126% max_rss_kb=1831600
+PASS tests/godot-reception-da.cjs (37 s)
+::endgroup::
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 33 contrôles, 0 échecs
+Preuves réception : /tmp/tmp.uY8KwW0QZ8/suite.m6QztY/cd-reception-ui-71Rz5u
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 44481.336477
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44486.644274
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=47.44 system_s=3.14 wall_s=44.51 cpu_pct=113% max_rss_kb=1701636
+PASS tests/godot-immersive-reception.cjs (45 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1081 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+Parcours de Continuer · 1185 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 116 arrivées, Bureau 44 %, Réception 9 % des occasionnelles, ailleurs 51 %, 6 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 869958.779598
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 689451.853306
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1741.948815
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 35868.45069
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 26951.350625
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 56981.921397
+      type: 'test'
+      ...
+ERROR: The process 78599 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 1990 ms
+ERROR: The process 80412 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 71859.812476
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 0.687506
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 882859.921959
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 882863.857274
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2126.24 system_s=103.45 wall_s=882.88 cpu_pct=252% max_rss_kb=2309148
+PASS tests/godot-continuer.cjs (883 s)
+::endgroup::
+::group::tests/meteo-veille.cjs
+TAP version 13
+# Subtest: Rien avant la veille ; annonce la veille, gardée dans la sauvegarde
+ok 1 - Rien avant la veille ; annonce la veille, gardée dans la sauvegarde
+  ---
+  duration_ms: 717.77142
+  type: 'test'
+  ...
+# Subtest: Un seul courrier « Bulletin météo » (routine de la veille), qui ouvre la composition
+ok 2 - Un seul courrier « Bulletin météo » (routine de la veille), qui ouvre la composition
+  ---
+  duration_ms: 0.885618
+  type: 'test'
+  ...
+# Subtest: Tirage sans aléa : même prévision, aléa du moteur intact
+ok 3 - Tirage sans aléa : même prévision, aléa du moteur intact
+  ---
+  duration_ms: 28.599917
+  type: 'test'
+  ...
+# Subtest: Ancienne sauvegarde arrivée à la veille : l’annonce est fixée à la commande suivante
+ok 4 - Ancienne sauvegarde arrivée à la veille : l’annonce est fixée à la commande suivante
+  ---
+  duration_ms: 1549.021021
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : la météo annoncée est celle du match, vent compris ; rien ne bouge ensuite
+ok 5 - Coup d’envoi : la météo annoncée est celle du match, vent compris ; rien ne bouge ensuite
+  ---
+  duration_ms: 6091.060645
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96129.464432
+CD_CPU_PROFILE suite=tests/meteo-veille.cjs user_s=110.11 system_s=8.04 wall_s=97.38 cpu_pct=121% max_rss_kb=2887740
+PASS tests/meteo-veille.cjs (97 s)
+::endgroup::
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 1.471429
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 2 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 40819.444017
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41072.684104
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=51.61 system_s=3.08 wall_s=41.46 cpu_pct=131% max_rss_kb=3083768
+PASS tests/courrier-routine-variete.cjs (42 s)
+::endgroup::

@@ -1,0 +1,8 @@
+tests/budget-salaires.cjs
+tests/player-population-worker.cjs
+tests/world-nouvelle-saison-rapide.cjs
+tests/world-objectif-effectif.cjs
+tests/transfert-journal-ancien.cjs
+tests/world-direction-journal-main.cjs
+tests/lifecycle-native.cjs
+tests/world-finance-flow-audit-intersaison.cjs

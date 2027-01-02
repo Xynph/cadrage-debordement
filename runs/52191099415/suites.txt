@@ -1,0 +1,6 @@
+tests/recuperation-semaine.cjs
+tests/club-mail.cjs
+tests/finitions-renvoi.cjs
+tests/reprise-ancien-journal-semaine.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/courrier-changement-club.cjs

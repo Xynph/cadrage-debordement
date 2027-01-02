@@ -1,0 +1,270 @@
+CD_PREPARATION groupe=jour-de-match wall_s=118
+Carrières partagées du lot : 118 s
+::group::tests/raisons-staff.cjs
+TAP version 13
+# Subtest: plus frais : sans la fatigue, le rival passerait devant
+ok 1 - plus frais : sans la fatigue, le rival passerait devant
+  ---
+  duration_ms: 112.316613
+  type: 'test'
+  ...
+# Subtest: la qualité citée est celle qui pèse le plus au poste
+ok 2 - la qualité citée est celle qui pèse le plus au poste
+  ---
+  duration_ms: 199.094578
+  type: 'test'
+  ...
+# Subtest: avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+ok 3 - avis du staff : quand seul son jugement fait la différence, aucune qualité inventée
+  ---
+  duration_ms: 101.477692
+  type: 'test'
+  ...
+# Subtest: penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  ---
+  duration_ms: 203.682566
+  type: 'test'
+  ...
+# Subtest: jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+ok 5 - jamais « plus expérimenté » pour le plus jeune, ni « meilleure forme » sans forme connue
+  ---
+  duration_ms: 204.186451
+  type: 'test'
+  ...
+# Subtest: plusieurs causes à la fois : la plus lourde est dite, pas le détail
+ok 6 - plusieurs causes à la fois : la plus lourde est dite, pas le détail
+  ---
+  duration_ms: 99.821125
+  type: 'test'
+  ...
+# Subtest: rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+ok 7 - rien à dire : joueurs à égalité, ou le rival mieux placé sans cause connue
+  ---
+  duration_ms: 212.269408
+  type: 'test'
+  ...
+# Subtest: obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  ---
+  duration_ms: 302.485326
+  type: 'test'
+  ...
+# Subtest: projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+ok 9 - projection : des raisons seulement aux places où la feuille suit le staff, jamais pour un joueur de la feuille
+  ---
+  duration_ms: 3415.39182
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4896.788761
+CD_CPU_PROFILE suite=tests/raisons-staff.cjs user_s=34.99 system_s=1.42 wall_s=27.35 cpu_pct=133% max_rss_kb=2607924
+PASS tests/raisons-staff.cjs (27 s)
+::endgroup::
+::group::tests/avis-staff-feuille.cjs
+Staff 45 / 85 : [{"xv":3.9166666666666665,"pl":0.8333333333333334,"perte":12.916666666666666},{"xv":0.9166666666666666,"pl":0,"perte":0.08333333333333333}]
+Avis : Ton entraîneur adjoint, Graham Penrose, préfère David BLAKELEY à Linden SIMMONS sur le banc (pilier gauche) : il fait confiance à l’expérience de David BLAKELEY. | Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Callum BOND à Joel BOOTH au poste d’arrière : il fait confiance à l’expérience de Callum BOND. | Ton entraîneur adjoint, Graham Penrose, préfère Sebastian ATHERTON à Logan SMART au poste de pilier droit : il fait confiance à l’expérience de Sebastian ATHERTON. | Ton entraîneur adjoint, Graham Penrose, préfère Alasdair MCCULLOCH à Linden NORTH au poste de numéro 8 : il fait confiance à l’expérience d’Alasdair MCCULLOCH.
+Perte avant / après 10 matchs : 12.92 3.17
+TAP version 13
+# Subtest: Staff faible : erreurs visibles dans le XV et en première ligne ; staff excellent fiable
+ok 1 - Staff faible : erreurs visibles dans le XV et en première ligne ; staff excellent fiable
+  ---
+  duration_ms: 367.118331
+  type: 'test'
+  ...
+# Subtest: Feuille toujours valide, même choix d’une semaine à l’autre, IA inchangée
+ok 2 - Feuille toujours valide, même choix d’une semaine à l’autre, IA inchangée
+  ---
+  duration_ms: 127.245703
+  type: 'test'
+  ...
+# Subtest: Avis du staff : conseils par poste litigieux, raison et tutoiement ; rien quand le staff est d’accord
+ok 3 - Avis du staff : conseils par poste litigieux, raison et tutoiement ; rien quand le staff est d’accord
+  ---
+  duration_ms: 147.696263
+  type: 'test'
+  ...
+# Subtest: Le staff apprend à connaître ses joueurs : erreurs corrigées avec le temps
+ok 4 - Le staff apprend à connaître ses joueurs : erreurs corrigées avec le temps
+  ---
+  duration_ms: 4024.775151
+  type: 'test'
+  ...
+# Subtest: Moteur versionné : rencontres nouvelles en version 2, anciennes inchangées
+ok 5 - Moteur versionné : rencontres nouvelles en version 2, anciennes inchangées
+  ---
+  duration_ms: 155.799601
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4833.254772
+CD_CPU_PROFILE suite=tests/avis-staff-feuille.cjs user_s=33.91 system_s=1.45 wall_s=27.32 cpu_pct=129% max_rss_kb=2255468
+PASS tests/avis-staff-feuille.cjs (28 s)
+::endgroup::
+::group::tests/godot-avis-staff.cjs
+Avis (moteur) : Ton entraîneur de l’attaque, Aleki Afamasaga, préfère Angus FORBES à Samuel KEEBLE au poste de centre : il voit Angus FORBES plus solide à ce poste.
+Avis (Godot) : {"controles":25,"failures":[],"lignes":["Angus FORBES plutôt que Samuel KEEBLE (centre) · plus solide"],"raisons":{"1280":["3 Plus expérimenté","5 Plus expérimenté","7 Plus expérimenté","17 Plus expérimenté"],"1920":["3 Plus expérimenté","5 Plus expérimenté","7 Plus expérimenté","17 Plus expérimenté"]}}
+Captures : /tmp/tmp.am3PepdZDN/suite.7whN2S/rl27-avis-captures-6r0guq
+TAP version 13
+# Subtest: Composition : avis du staff affiché sur la feuille
+ok 1 - Composition : avis du staff affiché sur la feuille
+  ---
+  duration_ms: 27289.396741
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27293.930997
+CD_CPU_PROFILE suite=tests/godot-avis-staff.cjs user_s=30.58 system_s=2.15 wall_s=27.66 cpu_pct=118% max_rss_kb=1845864
+PASS tests/godot-avis-staff.cjs (27 s)
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 56254.362974
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56259.806716
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=58.43 system_s=2.70 wall_s=56.28 cpu_pct=108% max_rss_kb=1784272
+PASS tests/godot-composition.cjs (57 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 24944.756808
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24950.202973
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=29.58 system_s=1.76 wall_s=24.97 cpu_pct=125% max_rss_kb=1592320
+PASS tests/godot-composition-designations.cjs (25 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=169.08 system_s=11.54 wall_s=146.47 cpu_pct=123% max_rss_kb=2953448
+PASS tests/godot-delegue-composition.cjs (146 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 137939.257973
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137943.843179
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=126.84 system_s=2.50 wall_s=137.96 cpu_pct=93% max_rss_kb=1236128
+PASS tests/godot-plancher-tous-ecrans-720.cjs (138 s)
+::endgroup::
+::group::tests/world-composition-staff.cjs
+TAP version 13
+# Subtest: Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+ok 1 - Monde : la sélection du staff du club du manager est complète et place les meilleurs, dès le début de carrière
+  ---
+  duration_ms: 9353.702545
+  type: 'test'
+  ...
+# Subtest: Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+ok 2 - Monde : la composition reste complète après quelques journées, club du manager et échantillon de clubs IA
+  ---
+  duration_ms: 34324.640041
+  type: 'test'
+  ...
+# Subtest: Monde : la composition du staff est déterministe
+ok 3 - Monde : la composition du staff est déterministe
+  ---
+  duration_ms: 17919.433509
+  type: 'test'
+  ...
+# Subtest: Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+ok 4 - Monde : après l'attribution optimale des postes, un club français respecte toujours le seuil JIFF de la feuille
+  ---
+  duration_ms: 14380.269297
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75985.181128
+CD_CPU_PROFILE suite=tests/world-composition-staff.cjs user_s=98.62 system_s=2.96 wall_s=76.42 cpu_pct=132% max_rss_kb=3474952
+PASS tests/world-composition-staff.cjs (76 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.6 min, préparations comprises), 10 en PR ; 465 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=18.48 system_s=0.67 wall_s=18.57 cpu_pct=103% max_rss_kb=143216
+PASS tests/ci-godot-nuit.cjs (19 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 52/58/55/57/59/51/56/53 -> 40/39/40/43/44/39/40/43 min
+ci-shard-replay PASS : pic rejoué 10×2 89/89/88/94/90/87/89/95 min -> 23×3 40/39/40/43/44/39/40/43 min (estimation, pas une mesure) ; 1763 suites, 465 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=50.12 system_s=2.03 wall_s=51.22 cpu_pct=101% max_rss_kb=154424
+PASS tests/ci-shard-replay.cjs (51 s)
+::endgroup::

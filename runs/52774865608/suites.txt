@@ -1,0 +1,8 @@
+tests/season-recap.cjs
+tests/godot-carriere-fiche.cjs
+tests/courrier-classe.cjs
+tests/jugement-saison.cjs
+tests/journal-marques.cjs
+tests/textes-jeu-base.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/reputation-manager.cjs

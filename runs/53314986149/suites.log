@@ -1,0 +1,80 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 39861.759011
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39867.218455
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=35.52 system_s=1.82 wall_s=39.89 cpu_pct=93% max_rss_kb=1618240
+PASS tests/godot-enveloppe-lettre.cjs (40 s)
+::endgroup::
+::group::tests/sons-enveloppe.cjs
+TAP version 13
+# Subtest: Sons de l’enveloppe : sourcés, doux, bornés
+ok 1 - Sons de l’enveloppe : sourcés, doux, bornés
+  ---
+  duration_ms: 15.971671
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20.204193
+CD_CPU_PROFILE suite=tests/sons-enveloppe.cjs user_s=0.04 system_s=0.00 wall_s=0.04 cpu_pct=112% max_rss_kb=61968
+PASS tests/sons-enveloppe.cjs (0 s)
+::endgroup::
+::group::tests/godot-soundscape06-assets.cjs
+TAP version 13
+# Subtest: Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+ok 1 - Sons originaux : WAV déterministes, doux, bornés et fondus sans dépendance
+  ---
+  duration_ms: 121.246817
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.039906
+CD_CPU_PROFILE suite=tests/godot-soundscape06-assets.cjs user_s=0.18 system_s=0.01 wall_s=0.15 cpu_pct=128% max_rss_kb=70848
+PASS tests/godot-soundscape06-assets.cjs (0 s)
+::endgroup::
+::group::tests/godot-credits.cjs
+TAP version 13
+# Subtest: Crédits : générique complet, sans coupe, commandes actives
+ok 1 - Crédits : générique complet, sans coupe, commandes actives
+  ---
+  duration_ms: 14965.272269
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14970.628362
+CD_CPU_PROFILE suite=tests/godot-credits.cjs user_s=11.42 system_s=0.65 wall_s=14.99 cpu_pct=80% max_rss_kb=674796
+PASS tests/godot-credits.cjs (15 s)
+::endgroup::

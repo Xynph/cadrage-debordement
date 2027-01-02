@@ -1,0 +1,294 @@
+::group::tests/world-finance-flow-audit.cjs
+TAP version 13
+# Subtest: Every managed club reconciles to the euro, every week, under the season budget
+ok 1 - Every managed club reconciles to the euro, every week, under the season budget
+  ---
+  duration_ms: 427419.099996
+  type: 'test'
+  ...
+# Subtest: Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+ok 2 - Interclub transfer fees are traced outside the weekly billing and match the recorded accord
+  ---
+  duration_ms: 0.658115
+  type: 'test'
+  ...
+# Subtest: Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+ok 3 - Isolated replay of the real billing preserves RNG and results; one extra wage costs what the budget says
+  ---
+  duration_ms: 0.127602
+  type: 'test'
+  ...
+# Subtest: A constructed week with billing and an accord reconciles
+ok 4 - A constructed week with billing and an accord reconciles
+  ---
+  duration_ms: 1.413748
+  type: 'test'
+  ...
+# Subtest: Loaned-in players: the lender billed wage includes the share it keeps, and only that
+ok 5 - Loaned-in players: the lender billed wage includes the share it keeps, and only that
+  ---
+  duration_ms: 1.182374
+  type: 'test'
+  ...
+# Subtest: July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out
+ok 6 - July 1 renewals in an ordinary week reconcile against their declared fees, with a provision that cancels out
+  ---
+  duration_ms: 0.906496
+  type: 'test'
+  ...
+# Subtest: A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)
+ok 7 - A free agent signed in the season recruitment window reconciles against its declared fee (piste C2)
+  ---
+  duration_ms: 0.531311
+  type: 'test'
+  ...
+# Subtest: A valued free agent signed by a managed club reconciles as the recruitment window does
+ok 8 - A valued free agent signed by a managed club reconciles as the recruitment window does
+  ---
+  duration_ms: 0.417013
+  type: 'test'
+  ...
+# Subtest: Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+ok 9 - Unexplained cash, unknown engine flows or a forged billing stay unknown, never attributed to a made-up flow
+  ---
+  duration_ms: 2.28397
+  type: 'test'
+  ...
+# Subtest: A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+ok 10 - A constructed interseason reconciles closing, owner loan, facilities, dividend, renewals, formation fees and JIFF
+  ---
+  duration_ms: 2.268308
+  type: 'test'
+  ...
+# Subtest: Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record
+ok 11 - Players sold by a relegated club and free agents signed by a promoted one reconcile, only against their own record
+  ---
+  duration_ms: 1.426556
+  type: 'test'
+  ...
+# Subtest: Players bought by a promoted club from other clubs reconcile, only against their own record
+ok 12 - Players bought by a promoted club from other clubs reconcile, only against their own record
+  ---
+  duration_ms: 0.715116
+  type: 'test'
+  ...
+# Subtest: Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+ok 13 - Interseason flows without their own record, or a loan the owner did not grant, stay unknown
+  ---
+  duration_ms: 1.532864
+  type: 'test'
+  ...
+# Subtest: Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+ok 14 - Reinvested surpluses are replayed as one line per project, same total, only when the club invests this season
+  ---
+  duration_ms: 0.519987
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 427448.888569
+CD_CPU_PROFILE suite=tests/world-finance-flow-audit.cjs user_s=486.08 system_s=19.57 wall_s=428.03 cpu_pct=118% max_rss_kb=3059964
+PASS tests/world-finance-flow-audit.cjs (428 s)
+::endgroup::
+::group::tests/masse-clubs-geres.cjs
+masse des clubs gérés : OK (44 dépassements avant la règle, 0 après, 36 recrues d’hiver)
+CD_CPU_PROFILE suite=tests/masse-clubs-geres.cjs user_s=28.49 system_s=1.57 wall_s=24.21 cpu_pct=124% max_rss_kb=1978468
+PASS tests/masse-clubs-geres.cjs (24 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 105 marques, 2219 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.25 system_s=0.09 wall_s=1.20 cpu_pct=111% max_rss_kb=161276
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 11 → 11
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 11 (avant 7 et 11).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=52.66 system_s=1.39 wall_s=44.35 cpu_pct=121% max_rss_kb=1753008
+PASS tests/world-division-changee.cjs (45 s)
+::endgroup::
+::group::tests/plafond-clubs-ia.cjs
+plafond-clubs-ia : OK {"liberation":6,"contrat-plancher":1,"renouvellement-baisse":8,"urgence-limite-club":1,"complement-remplace":4,"pret-prolonge":1}
+CD_CPU_PROFILE suite=tests/plafond-clubs-ia.cjs user_s=22.50 system_s=1.46 wall_s=18.97 cpu_pct=126% max_rss_kb=1909084
+PASS tests/plafond-clubs-ia.cjs (19 s)
+::endgroup::
+::group::tests/fins-de-contrat-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+ok 1 - Le 1er juillet : fins de contrat libérées, prêts du centre et des clubs gérés rentrés, rien refait à la bascule
+  ---
+  duration_ms: 153506.437162
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+ok 2 - Ligne de journal sans la marque `finsJuillet` : fins de contrat et prêts attendent la bascule, comme avant
+  ---
+  duration_ms: 63040.756516
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 216556.832998
+CD_CPU_PROFILE suite=tests/fins-de-contrat-1er-juillet.cjs user_s=260.38 system_s=15.66 wall_s=217.19 cpu_pct=127% max_rss_kb=3138076
+PASS tests/fins-de-contrat-1er-juillet.cjs (217 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 31293.365107
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 45510.201842
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76817.303263
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=94.23 system_s=4.70 wall_s=77.82 cpu_pct=127% max_rss_kb=3193124
+PASS tests/rejeu-ancien-journal-juillet.cjs (78 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+Renouvellement sans prêt après une libération : OK
+Titulaire d’un club géré prolongé (règle du 21/12), libre avec l’ancienne règle : OK
+Libre repéré par la cellule d’un club géré (règle du 21/12), salaire seul avec l’ancienne règle : OK
+Marge de 3 % de la fenêtre appliquée au choix des clubs gérés (5 clubs) : OK
+Garde des deux meilleurs libres pendant la fenêtre : OK
+Libres de valeur signés par les clubs gérés (57, 59, 52 joueurs) : OK
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=19.62 system_s=0.76 wall_s=15.78 cpu_pct=129% max_rss_kb=841292
+PASS tests/marche-ia-renouvellement-sans-pret.cjs (15 s)
+::endgroup::
+::group::tests/renfort-premiere-ligne-japon.cjs
+ok renfort-premiere-ligne-japon : 68 +20, 69 +1, 70 +4, 71 +1, 72 +1, 73 +1, 74 +3, 75 +1, 76 +8, 77 +1, 78 +1, 79 +1
+CD_CPU_PROFILE suite=tests/renfort-premiere-ligne-japon.cjs user_s=25.08 system_s=0.71 wall_s=21.26 cpu_pct=121% max_rss_kb=661996
+PASS tests/renfort-premiere-ligne-japon.cjs (22 s)
+::endgroup::
+::group::tests/japan-quota-runtime.cjs
+TAP version 13
+# Subtest: registration keeps all locals, ten B/C and no more than three C; official declarations get priority
+ok 1 - registration keeps all locals, ten B/C and no more than three C; official declarations get priority
+  ---
+  duration_ms: 8.354475
+  type: 'test'
+  ...
+# Subtest: a partial manual sheet cannot grow beyond nomination or on-field maxima
+ok 2 - a partial manual sheet cannot grow beyond nomination or on-field maxima
+  ---
+  duration_ms: 0.261794
+  type: 'test'
+  ...
+# Subtest: substitutions and a card-related vacant place cannot exceed field cap
+ok 3 - substitutions and a card-related vacant place cannot exceed field cap
+  ---
+  duration_ms: 1.311345
+  type: 'test'
+  ...
+# Subtest: the opponent keeps legal tactical picks and repairs only a Japanese nomination outside quotas
+ok 4 - the opponent keeps legal tactical picks and repairs only a Japanese nomination outside quotas
+  ---
+  duration_ms: 6.039456
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23.147533
+CD_CPU_PROFILE suite=tests/japan-quota-runtime.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=100% max_rss_kb=54692
+PASS tests/japan-quota-runtime.cjs (0 s)
+::endgroup::
+::group::tests/japan-quota-frontrow.cjs
+TAP version 13
+# Subtest: Retour de jaune et rouge temporisés en première ligne sans dépasser les quotas
+ok 1 - Retour de jaune et rouge temporisés en première ligne sans dépasser les quotas
+  ---
+  duration_ms: 113796.527391
+  type: 'test'
+  ...
+# Subtest: Retour du jaune après carence en première ligne valide au chargement
+ok 2 - Retour du jaune après carence en première ligne valide au chargement
+  ---
+  duration_ms: 215.560348
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114023.257939
+CD_CPU_PROFILE suite=tests/japan-quota-frontrow.cjs user_s=131.42 system_s=2.55 wall_s=114.59 cpu_pct=116% max_rss_kb=2650264
+PASS tests/japan-quota-frontrow.cjs (114 s)
+::endgroup::
+::group::tests/japan-youth-categories.cjs
+TAP version 13
+# Subtest: un jeune d’un centre japonais : origine japonaise = A-1, origine étrangère = B puis A-2 après 48 mois
+ok 1 - un jeune d’un centre japonais : origine japonaise = A-1, origine étrangère = B puis A-2 après 48 mois
+  ---
+  duration_ms: 12874.607107
+  type: 'test'
+  ...
+# Subtest: 48 mois : saison d’arrivée + 4 pour une génération ordinaire, âge − 16 ans pour la génération initiale
+ok 2 - 48 mois : saison d’arrivée + 4 pour une génération ordinaire, âge − 16 ans pour la génération initiale
+  ---
+  duration_ms: 12132.622254
+  type: 'test'
+  ...
+# Subtest: autres identifiants : promus de secours japonais A-1, recrues non vérifiées C, centres hors Japon C
+ok 3 - autres identifiants : promus de secours japonais A-1, recrues non vérifiées C, centres hors Japon C
+  ---
+  duration_ms: 12128.164123
+  type: 'test'
+  ...
+# Subtest: terrain : jamais plus de 4 joueurs B ensemble (règlement 2026-27)
+ok 4 - terrain : jamais plus de 4 joueurs B ensemble (règlement 2026-27)
+  ---
+  duration_ms: 0.895214
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37146.520629
+CD_CPU_PROFILE suite=tests/japan-youth-categories.cjs user_s=47.43 system_s=1.95 wall_s=37.92 cpu_pct=130% max_rss_kb=2426504
+PASS tests/japan-youth-categories.cjs (38 s)
+::endgroup::
+::group::tests/world-objectif-effectif.cjs
+avant {"grand":1,"joue":4,"n":14}, après {"grand":7,"joue":9,"n":14}
+PASS objectif selon l’effectif : grand club 1 → 7, club joué 4 → 9.
+CD_CPU_PROFILE suite=tests/world-objectif-effectif.cjs user_s=52.11 system_s=1.49 wall_s=44.00 cpu_pct=121% max_rss_kb=1748564
+PASS tests/world-objectif-effectif.cjs (44 s)
+::endgroup::

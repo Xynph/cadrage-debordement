@@ -1,0 +1,307 @@
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=217.90 system_s=9.29 wall_s=179.78 cpu_pct=126% max_rss_kb=3272944
+PASS tests/reprise-journal-barrage-japon.cjs (180 s)
+::endgroup::
+::group::tests/memoire-longue.cjs
+1 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+2 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a deux ans. En finale : 27-20 contre Bayonne Nive Rugby.
+3 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a trois ans. En finale : 27-20 contre Bayonne Nive Rugby.
+5 an(s) · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a cinq ans. En finale : 27-20 contre Bayonne Nive Rugby.
+AVANT : 25 lettres sur 8 saisons (3.1 par saison), 8 tournures, la plus reprise 6 fois, écart mini 3, 4 expéditeurs, 4 sortes
+APRÈS : 29 lettres sur 8 saisons (3.6 par saison), 26 tournures, la plus reprise 2 fois, écart mini 16, 6 expéditeurs, 7 sortes
+  S2 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capb en sélection · Premier match avec son pays : Italie.
+  S2 · 1 an(s) · titre · Le président · Le trophée est toujours en vitrine · Je suis passé devant ce matin. | Élite française, il y a un an. En finale : 27-20 contre Bayonne Nive Rugby.
+  S3 · 2 an(s) · derby · Le service communication · Un derby dans la boîte à souvenirs · Il y a deux ans : 24-18. La Rochelle Océan XV sortait battu.
+  S3 · 1 an(s) · debut · Gabi, ton adjoint · Tu avais fait confiance à Théo Jeune2 · Premier essai, il y a un an. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S3 · 1 an(s) · record_equipe · Gabi, ton adjoint · 62-5, ça te parle ? · Il y a un an, contre Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là.
+  S4 · 3 an(s) · arrachee · Le service communication · Il y a trois ans, à un souffle près · 21-20 face à Pau Béarn XV : une victoire qui tenait à presque rien.
+  S4 · 1 an(s) · large · Le service communication · 48-7, sans trembler · Vannes Morbihan XV n’avait pas vu le jour. | C’était à cette époque, il y a un an.
+  S4 · 2 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capc a connu sa première sélection en jouant ici. Il y a deux ans. | Italie.
+  S4 · 1 an(s) · titre · Gabi, ton adjoint · Il y a un an, champions · Champions, Élite française. En finale : 27-20 contre Bayonne Nive Rugby. | Je voulais juste te le rappeler.
+  S5 · 3 an(s) · derby · Les supporters · Ce derby-là · 24-19 contre La Rochelle Océan XV. | Il y a trois ans, et on en parle encore.
+  S5 · 2 an(s) · debut · Le service communication · L’album de Théo Jeune3 · Une photo à garder : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby | Il y a deux ans.
+  S5 · 1 an(s) · selection · Le président · Une fierté du club · Sacha Cape débutait en sélection, il y a un an : Italie.
+  S5 · 1 an(s) · record_equipe · Le président · Une page de nos records · Ta plus large victoire au club, ce jour-là. | 62-5 contre Lyon Confluences XV, il y a un an.
+  S6 · 3 an(s) · arrachee · Gabi, ton adjoint · Celui-là, on l’a gagné au bout · Clermont-Ferrand Volcans XV, 21-20. | Il y a trois ans. Je n’ai toujours pas tout digéré.
+  S6 · 5 an(s) · large · Les supporters · Un match sans stress · On s’était régalés : 46-7 contre Paris Deux-Rives XV, il y a cinq ans.
+  S6 · 1 an(s) · selection · Gabi, ton adjoint · La première de Sacha Capf · Il quittait notre vestiaire pour sa sélection, et il y jouait. | Italie, il y a un an.
+  S6 · 1 an(s) · titre · Gabi, ton adjoint · Tu te souviens de ce titre ? · Moi oui. Élite française, premiers, et personne au-dessus. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S7 · 3 an(s) · derby · Le président · Un derby, ça reste · 24-18 contre La Rochelle Océan XV, il y a trois ans. J’aimerais bien en revoir un comme ça.
+  S7 · 2 an(s) · debut · Le centre de formation · Théo Jeune5, ce jour-là · Il y a deux ans : premier essai. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S7 · 1 an(s) · selection · Le service communication · Il y a un an, Sacha Capg en sélection · Premier match avec son pays : Italie.
+  S7 · 1 an(s) · record_equipe · Les supporters · On en a encore des frissons · 62-5 face à Lyon Confluences XV, il y a un an. | Ta plus large victoire au club, ce jour-là.
+  S8 · 3 an(s) · arrachee · Le président · Mes nerfs s’en souviennent · 21-20. Montpellier Garrigues XV y a cru, il y a trois ans, et c’est nous qui avons gagné.
+  S8 · 2 an(s) · large · Le président · J’ai retrouvé une feuille de match · 51 pour nous, 7 pour Brive Corrèze XV. | Elle date d’il y a deux ans.
+  S8 · 5 an(s) · selection · Le directeur sportif · Un international chez nous · Sacha Capd a connu sa première sélection en jouant ici. Il y a cinq ans. | Italie.
+  S8 · 1 an(s) · titre · Le service communication · Ce jour-là, le titre · Élite française : à cette époque, il y a un an, le club était sacré. | En finale : 27-20 contre Bayonne Nive Rugby.
+  S9 · 3 an(s) · derby · Gabi, ton adjoint · La Rochelle Océan XV, il y a trois ans · Le derby était pour nous, 24-17. | Ça fait toujours du bien d’y repenser.
+  S9 · 5 an(s) · debut · Le centre de formation · Un gamin du centre · C’était Théo Jeune4. Premier essai, il y a cinq ans. | 63e minute · 24-10 · face à Bordeaux Estuaire Rugby
+  S9 · 2 an(s) · selection · Le président · Une fierté du club · Sacha Caph débutait en sélection, il y a deux ans : Italie.
+  S9 · 1 an(s) · record_equipe · Le service communication · Un score à encadrer · 62 points pour nous, 5 pour Lyon Confluences XV. | Ta plus large victoire au club, ce jour-là. | C’était il y a un an.
+huit saisons : 903 octets de repères
+dix saisons : 50 moments, 6589 octets
+TAP version 13
+# Subtest: Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+ok 1 - Un souvenir à 1, 2, 3 et 5 ans : bon délai, fait exact
+  ---
+  duration_ms: 519.7981
+  type: 'test'
+  ...
+# Subtest: Joueur parti, retraité, toujours là : ce qui est dit est vrai
+ok 2 - Joueur parti, retraité, toujours là : ce qui est dit est vrai
+  ---
+  duration_ms: 289.85726
+  type: 'test'
+  ...
+# Subtest: Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+ok 3 - Rareté et variété sur sept saisons : quatre par saison, sortes et tournures qui tournent, aucun fait redit
+  ---
+  duration_ms: 2188.700682
+  type: 'test'
+  ...
+# Subtest: Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+ok 4 - Partie rechargée au milieu : mêmes lettres, même mémoire, même hasard
+  ---
+  duration_ms: 1668.308303
+  type: 'test'
+  ...
+# Subtest: Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+ok 5 - Beaux moments : jamais deux fois, trois victoires par saison, finale dans le titre, soixante au plus, taille sur dix ans
+  ---
+  duration_ms: 167.308841
+  type: 'test'
+  ...
+# Subtest: Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+ok 6 - Relevé dans la partie : titre, première sélection, victoire marquante ; ni courrier ni hasard ; journal d’avant : rien
+  ---
+  duration_ms: 203.166886
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20182.061472
+CD_CPU_PROFILE suite=tests/memoire-longue.cjs user_s=26.21 system_s=2.04 wall_s=21.40 cpu_pct=131% max_rss_kb=2048776
+PASS tests/memoire-longue.cjs (21 s)
+::endgroup::
+::group::tests/souvenir-an.cjs
+TAP version 13
+# Subtest: Il y a un an : aucun courrier sans historique
+ok 1 - Il y a un an : aucun courrier sans historique
+  ---
+  duration_ms: 27167.290436
+  type: 'test'
+  ...
+# Subtest: Il y a un an : le bon souvenir, une fois par mois, jamais deux fois le même, lien vers la fiche ou l’Histoire
+ok 2 - Il y a un an : le bon souvenir, une fois par mois, jamais deux fois le même, lien vers la fiche ou l’Histoire
+  ---
+  duration_ms: 27047.058753
+  type: 'test'
+  ...
+# Subtest: Il y a un an : journal d’avant la marque — aucun souvenir, rien d’écrit
+ok 3 - Il y a un an : journal d’avant la marque — aucun souvenir, rien d’écrit
+  ---
+  duration_ms: 27510.563357
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81733.935605
+CD_CPU_PROFILE suite=tests/souvenir-an.cjs user_s=97.67 system_s=4.05 wall_s=82.31 cpu_pct=123% max_rss_kb=3307988
+PASS tests/souvenir-an.cjs (82 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 214 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 224 s {"creation":20358,"reponses":17138,"controles":5565,"partie":213881}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.711281
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.006664
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 225550.739645
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225559.264359
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=249.29 system_s=20.39 wall_s=226.11 cpu_pct=119% max_rss_kb=3282228
+PASS tests/club-mail.cjs (227 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.968206
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.858992
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.098518
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.272344
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 150019.636862
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150030.061272
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=166.98 system_s=10.38 wall_s=150.50 cpu_pct=117% max_rss_kb=3054980
+PASS tests/courrier-classe.cjs (150 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 112 marques, 2366 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.89 system_s=0.09 wall_s=0.87 cpu_pct=112% max_rss_kb=158756
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/godot-memoire-longue.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MÉMOIRE LONGUE : 731 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+ok 1 - Mémoire longue : lettres, page Souvenirs et bande Reprise, à 1280, 1920 et 2560
+  ---
+  duration_ms: 49657.616921
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49661.936897
+CD_CPU_PROFILE suite=tests/godot-memoire-longue.cjs user_s=52.26 system_s=3.24 wall_s=49.84 cpu_pct=111% max_rss_kb=1883460
+PASS tests/godot-memoire-longue.cjs (50 s)
+::endgroup::
+::group::tests/godot-souvenir-an.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUVENIR AN : 69 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+ok 1 - Courrier « Il y a un an » : lien vers l’Histoire et vers la fiche, à 1280 et 1920
+  ---
+  duration_ms: 53634.855102
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53639.476373
+CD_CPU_PROFILE suite=tests/godot-souvenir-an.cjs user_s=58.45 system_s=3.89 wall_s=53.83 cpu_pct=115% max_rss_kb=2624896
+PASS tests/godot-souvenir-an.cjs (54 s)
+::endgroup::
+::group::tests/godot-defaite-recit.cjs
+RECIT 425 controles, 0 echec
+RECIT 825 controles, 0 echec
+TAP version 13
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+ok 1 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (normal)
+  ---
+  duration_ms: 33892.823013
+  type: 'test'
+  ...
+# Subtest: Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+ok 2 - Défaite : le récit s’affiche dans le courrier et dans les souvenirs du club (plein)
+  ---
+  duration_ms: 34382.998417
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68280.80821
+CD_CPU_PROFILE suite=tests/godot-defaite-recit.cjs user_s=78.06 system_s=5.87 wall_s=68.71 cpu_pct=122% max_rss_kb=2740396
+PASS tests/godot-defaite-recit.cjs (68 s)
+::endgroup::
+::group::tests/godot-carte-reprise-bureau.cjs
+CARTE-REPRISE lecture du résumé : 1.49 ms
+CARTE-REPRISE-BUREAU : 107 contrôles ; 0 échec(s)
+CARTE-REPRISE-BUREAU vide : visible=true resume={"adversaire_club":{"abbr":"BCV","cash":3600000.0,"color":"#d6d8d9","goal":"Jouer le titre","id":16.0,"name":"Brive Corrèze XV","points":0.0,"presentation":{"abbr":"BCV","base":74.0,"cashMillions":3.6,"city":"Brive-la-Gaillarde","cityImage":"assets/club-atlas/brive-city.webp","color":"#d6d8d9","color2":"#1b1d20","country":"FR","division":"accession","financialBasis":"fictional-game-parameter","goa vide=true
+CARTE-REPRISE-BUREAU : 13 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bande Reprise du Bureau : états normal, plein et vide, 720p à 1440p
+ok 1 - Bande Reprise du Bureau : états normal, plein et vide, 720p à 1440p
+  ---
+  duration_ms: 105064.346155
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105071.817112
+CD_CPU_PROFILE suite=tests/godot-carte-reprise-bureau.cjs user_s=107.86 system_s=12.67 wall_s=105.22 cpu_pct=114% max_rss_kb=2805140
+PASS tests/godot-carte-reprise-bureau.cjs (106 s)
+::endgroup::

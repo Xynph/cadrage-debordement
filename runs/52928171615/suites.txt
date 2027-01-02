@@ -1,0 +1,5 @@
+tests/courrier-classe.cjs
+tests/godot-retouches-coherence.cjs
+tests/godot-joker-medical.cjs
+tests/godot-delegue-composition.cjs
+tests/deepen-analytics-real-ui.cjs

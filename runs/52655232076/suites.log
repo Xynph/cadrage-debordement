@@ -1,0 +1,170 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=44
+Carrières partagées du lot : 44 s
+::group::tests/elite-stable.cjs
+TAP version 13
+# Subtest: Un point de niveau vaut un point de note, jusqu’au sommet
+ok 1 - Un point de niveau vaut un point de note, jusqu’au sommet
+  ---
+  duration_ms: 7707.916865
+  type: 'test'
+  ...
+# Subtest: Rien ne change pour un joueur loin du plafond
+ok 2 - Rien ne change pour un joueur loin du plafond
+  ---
+  duration_ms: 7590.678312
+  type: 'test'
+  ...
+# Subtest: Les derniers points sont plus longs à partir de 88, pas en dessous
+ok 3 - Les derniers points sont plus longs à partir de 88, pas en dessous
+  ---
+  duration_ms: 1.088926
+  type: 'test'
+  ...
+# Subtest: Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+ok 4 - Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+  ---
+  duration_ms: 23.338439
+  type: 'test'
+  ...
+# Subtest: Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans toucher à leur niveau
+ok 5 - Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans toucher à leur niveau
+  ---
+  duration_ms: 12.338526
+  type: 'test'
+  ...
+# Subtest: Une création rejouée sans la marque garde le monde de départ d’avant
+ok 6 - Une création rejouée sans la marque garde le monde de départ d’avant
+  ---
+  duration_ms: 7164.834332
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29316.78663
+CD_CPU_PROFILE suite=tests/elite-stable.cjs user_s=34.42 system_s=0.88 wall_s=30.43 cpu_pct=116% max_rss_kb=1056312
+PASS tests/elite-stable.cjs (31 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 104 marques, 2198 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.74 system_s=0.08 wall_s=0.73 cpu_pct=112% max_rss_kb=160684
+PASS tests/journal-marques.cjs (0 s)
+::endgroup::
+::group::tests/career-variation.cjs
+TAP version 13
+# Subtest: bounded variations are concentrated around zero and stable by ID independent of iteration order
+ok 1 - bounded variations are concentrated around zero and stable by ID independent of iteration order
+  ---
+  duration_ms: 31.87508
+  type: 'test'
+  ...
+# Subtest: disabling current-level variation keeps every quality unchanged but still changes potential
+ok 2 - disabling current-level variation keeps every quality unchanged but still changes potential
+  ---
+  duration_ms: 0.480606
+  type: 'test'
+  ...
+# Subtest: actual full and compact qualities move with the level, with caps above the current ability
+ok 3 - actual full and compact qualities move with the level, with caps above the current ability
+  ---
+  duration_ms: 0.689222
+  type: 'test'
+  ...
+# Subtest: initial populations, market copies and coaching references vary once without any RNG draw
+ok 4 - initial populations, market copies and coaching references vary once without any RNG draw
+  ---
+  duration_ms: 0.847752
+  type: 'test'
+  ...
+# Subtest: manifest types, bounds, unknown fields and creation phase are strictly checked
+ok 5 - manifest types, bounds, unknown fields and creation phase are strictly checked
+  ---
+  duration_ms: 0.259873
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.032777
+CD_CPU_PROFILE suite=tests/career-variation.cjs user_s=0.08 system_s=0.01 wall_s=0.06 cpu_pct=155% max_rss_kb=64036
+PASS tests/career-variation.cjs (0 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 8874.350625
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8878.425134
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=11.59 system_s=0.58 wall_s=9.28 cpu_pct=131% max_rss_kb=766040
+PASS tests/pyramide-stable.cjs (10 s)
+::endgroup::
+::group::tests/native-academy-potential.cjs
+{"u21":[87,89,81,75,81,77,77,68,86,76,89,75,80,77,89,80,84,82,78,85,76,78,79,79,87,82,87,86,76,82],"publicRanges":[{"min":86,"max":90},{"min":86,"max":90},{"min":80,"max":84},{"min":71,"max":75},{"min":77,"max":81},{"min":73,"max":77},{"min":76,"max":80},{"min":68,"max":72},{"min":82,"max":86},{"min":75,"max":79},{"min":88,"max":92},{"min":75,"max":79},{"min":77,"max":81},{"min":74,"max":78},{"min":88,"max":92},{"min":76,"max":80},{"min":83,"max":87},{"min":81,"max":85},{"min":75,"max":79},{"min":85,"max":89},{"min":75,"max":79},{"min":77,"max":81},{"min":79,"max":83},{"min":76,"max":80},{"min":86,"max":90},{"min":78,"max":82},{"min":84,"max":88},{"min":82,"max":86},{"min":73,"max":77},{"min":78,"max":82}]}
+{"sample":5400,"min":64,"p10":68,"median":77,"p90":87,"max":94,"elite":138}
+{"0":{"weight":6,"elite":122,"prospects":437,"max":94},"3":{"weight":3.5,"elite":71,"prospects":377,"max":94},"25":{"weight":4.5,"elite":76,"prospects":394,"max":94},"26":{"weight":0,"elite":37,"prospects":268,"max":94},"generatedPerClub":1500}
+{"france":{"weight":1,"mean":76.71888888888888,"prospects":177},"japan":{"weight":0,"mean":76.28111111111112,"prospects":154},"goodStaff":{"weight":2.5,"mean":77.45,"prospects":204},"weakStaff":{"weight":0,"mean":76.28111111111112,"prospects":154},"bounded":[5.5,0]}
+TAP version 13
+# Subtest: Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+ok 1 - Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+  ---
+  duration_ms: 8041.083504
+  type: 'test'
+  ...
+# Subtest: Génération : la queue supérieure est rare à travers postes, clubs et saisons
+ok 2 - Génération : la queue supérieure est rare à travers postes, clubs et saisons
+  ---
+  duration_ms: 8261.275073
+  type: 'test'
+  ...
+# Subtest: Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+ok 3 - Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+  ---
+  duration_ms: 8832.336815
+  type: 'test'
+  ...
+# Subtest: Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+ok 4 - Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+  ---
+  duration_ms: 9078.872991
+  type: 'test'
+  ...
+# Subtest: Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+ok 5 - Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+  ---
+  duration_ms: 8771.483082
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42992.838279
+CD_CPU_PROFILE suite=tests/native-academy-potential.cjs user_s=53.54 system_s=2.73 wall_s=43.71 cpu_pct=128% max_rss_kb=3214668
+PASS tests/native-academy-potential.cjs (43 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs

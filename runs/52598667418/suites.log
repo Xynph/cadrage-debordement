@@ -1,0 +1,343 @@
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 49293.821049
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49306.669657
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=60.38 system_s=4.65 wall_s=50.22 cpu_pct=129% max_rss_kb=3270876
+PASS tests/effets-simules-rejeu-main.cjs (51 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5549.294047
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5388.523378
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 4820.472918
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 8634.527557
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36242.512288
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=45.43 system_s=3.48 wall_s=36.65 cpu_pct=133% max_rss_kb=3714204
+PASS tests/rejeu-journal-accord.cjs (36 s)
+::endgroup::
+::group::tests/player-population.cjs
+TAP version 13
+# Subtest: new careers enable player renewal; old AI roster saves remain unchanged until explicit opt-in
+ok 1 - new careers enable player renewal; old AI roster saves remain unchanged until explicit opt-in
+  ---
+  duration_ms: 127.934723
+  type: 'test'
+  ...
+# Subtest: academy graduates stay available with their identity and retain development history
+ok 2 - academy graduates stay available with their identity and retain development history
+  ---
+  duration_ms: 61.802801
+  type: 'test'
+  ...
+# Subtest: small-club emergence fills missing positions once and persists across market refreshes
+ok 3 - small-club emergence fills missing positions once and persists across market refreshes
+  ---
+  duration_ms: 43.392822
+  type: 'test'
+  ...
+# Subtest: renewal promotes qualified academy depth with real wage constraints
+ok 4 - renewal promotes qualified academy depth with real wage constraints
+  ---
+  duration_ms: 63.525537
+  type: 'test'
+  ...
+# Subtest: new policy rejects corrupt origin, duplicated pool ownership and unbounded pool state
+ok 5 - new policy rejects corrupt origin, duplicated pool ownership and unbounded pool state
+  ---
+  duration_ms: 32.73609
+  type: 'test'
+  ...
+# Subtest: available population is bounded, compensates departures and records excess returning to the small-club pool
+ok 6 - available population is bounded, compensates departures and records excess returning to the small-club pool
+  ---
+  duration_ms: 108.368457
+  type: 'test'
+  ...
+# Subtest: human academy graduates retain their identity and become recruitable at 22
+ok 7 - human academy graduates retain their identity and become recruitable at 22
+  ---
+  duration_ms: 47.320931
+  type: 'test'
+  ...
+# Subtest: market identities are canonical and minor reserves are not accessible adults
+ok 8 - market identities are canonical and minor reserves are not accessible adults
+  ---
+  duration_ms: 55.596623
+  type: 'test'
+  ...
+# Subtest: retired IDs cannot coexist with player populations and reordered JSON keys stay valid
+ok 9 - retired IDs cannot coexist with player populations and reordered JSON keys stay valid
+  ---
+  duration_ms: 51.856487
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 600.227838
+CD_CPU_PROFILE suite=tests/player-population.cjs user_s=0.82 system_s=0.05 wall_s=0.62 cpu_pct=139% max_rss_kb=130904
+PASS tests/player-population.cjs (1 s)
+::endgroup::
+::group::tests/development.cjs
+{"passed":true,"offseasons":10,"checks":["potential ceilings","actual minutes and appearances","idempotent experience","training and injury effects","prospect promotion and wages","cohort uniqueness","legacy live-save migration","decline and history","retirement removal and payroll","retirement contract limits","AI renewal and positional cover"]}
+CD_CPU_PROFILE suite=tests/development.cjs user_s=1.60 system_s=0.05 wall_s=1.32 cpu_pct=124% max_rss_kb=139832
+PASS tests/development.cjs (1 s)
+::endgroup::
+::group::tests/renfort-vieillissement-monde.cjs
+TAP version 13
+# Subtest: Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+ok 1 - Un renfort sans expérience ne gagne ni niveau ni potentiel en vieillissant
+  ---
+  duration_ms: 8950.03746
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8954.479059
+CD_CPU_PROFILE suite=tests/renfort-vieillissement-monde.cjs user_s=11.85 system_s=0.43 wall_s=9.28 cpu_pct=132% max_rss_kb=723748
+PASS tests/renfort-vieillissement-monde.cjs (10 s)
+::endgroup::
+::group::tests/dernier-jour-mutations.cjs
+TAP version 13
+# Subtest: branché : actif, chargé par le moteur (worker.cjs), derrière le marqueur posé à la création
+ok 1 - branché : actif, chargé par le moteur (worker.cjs), derrière le marqueur posé à la création
+  ---
+  duration_ms: 1.952466
+  type: 'test'
+  ...
+# Subtest: dates limites = celles du jeu (vente, sans club, supplémentaires, jokers, prêts élite)
+ok 2 - dates limites = celles du jeu (vente, sans club, supplémentaires, jokers, prêts élite)
+  ---
+  duration_ms: 1.223091
+  type: 'test'
+  ...
+# Subtest: ouverture des transferts le 1er mai, fermeture le 30 juin
+ok 3 - ouverture des transferts le 1er mai, fermeture le 30 juin
+  ---
+  duration_ms: 1.643428
+  type: 'test'
+  ...
+# Subtest: autres dates limites et prochaines échéances (pastilles de l’écran)
+ok 4 - autres dates limites et prochaines échéances (pastilles de l’écran)
+  ---
+  duration_ms: 0.488767
+  type: 'test'
+  ...
+# Subtest: paliers : bornes J-3 et J-7
+ok 5 - paliers : bornes J-3 et J-7
+  ---
+  duration_ms: 0.209264
+  type: 'test'
+  ...
+# Subtest: date mal formée refusée
+ok 6 - date mal formée refusée
+  ---
+  duration_ms: 0.506736
+  type: 'test'
+  ...
+# Subtest: clôture de semaine qui contient le dernier jour
+ok 7 - clôture de semaine qui contient le dernier jour
+  ---
+  duration_ms: 0.139994
+  type: 'test'
+  ...
+# Subtest: entrées obligatoires : garde de vente, caisse, masse, places
+ok 8 - entrées obligatoires : garde de vente, caisse, masse, places
+  ---
+  duration_ms: 0.498144
+  type: 'test'
+  ...
+# Subtest: offres : déterministes, bornées, montant = indemnité ordinaire, graine prise en compte
+ok 9 - offres : déterministes, bornées, montant = indemnité ordinaire, graine prise en compte
+  ---
+  duration_ms: 5.202815
+  type: 'test'
+  ...
+# Subtest: offres : joueurs exclus (fin de contrat, retraité, engagé, invendable)
+ok 10 - offres : joueurs exclus (fin de contrat, retraité, engagé, invendable)
+  ---
+  duration_ms: 7.476347
+  type: 'test'
+  ...
+# Subtest: offres : acheteur sans caisse, sans masse, sans place ou sans besoin suffisant écarté
+ok 11 - offres : acheteur sans caisse, sans masse, sans place ou sans besoin suffisant écarté
+  ---
+  duration_ms: 3.249218
+  type: 'test'
+  ...
+# Subtest: offres : un club une seule fois
+ok 12 - offres : un club une seule fois
+  ---
+  duration_ms: 0.704339
+  type: 'test'
+  ...
+# Subtest: rumeurs : déterministes, jamais le club du joueur, vraies seulement si l’intéressé peut conclure
+ok 13 - rumeurs : déterministes, jamais le club du joueur, vraies seulement si l’intéressé peut conclure
+  ---
+  duration_ms: 6.897334
+  type: 'test'
+  ...
+# Subtest: bilan du dernier jour : bornes du et au comprises
+ok 14 - bilan du dernier jour : bornes du et au comprises
+  ---
+  duration_ms: 0.217144
+  type: 'test'
+  ...
+# Subtest: rumeurs : part de vraies pistes proche de tauxRealisation quand des clubs peuvent conclure
+ok 15 - rumeurs : part de vraies pistes proche de tauxRealisation quand des clubs peuvent conclure
+  ---
+  duration_ms: 1.665481
+  type: 'test'
+  ...
+# Subtest: besoin du club en fonction (jeu branché) : même règle que la table par poste
+ok 16 - besoin du club en fonction (jeu branché) : même règle que la table par poste
+  ---
+  duration_ms: 1.837599
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41.515004
+CD_CPU_PROFILE suite=tests/dernier-jour-mutations.cjs user_s=0.08 system_s=0.01 wall_s=0.07 cpu_pct=132% max_rss_kb=64196
+PASS tests/dernier-jour-mutations.cjs (0 s)
+::endgroup::
+::group::tests/effectif-juillet-saison.cjs
+TAP version 13
+# Subtest: Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé
+ok 1 - Saison avec un trou, prépare : saison 1 jouée jusqu’au 1er mai, trou posé, point gardé # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.520536
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois
+ok 2 - Saison avec un trou, A : un arrêt à 6 semaines, un rappel à 2 semaines tant que le trou reste, jamais deux fois # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.122703
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif
+ok 3 - Saison avec un trou, B : arrêts d’info ignorés, aucun arrêt de l’effectif # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.062055
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel
+ok 4 - Saison avec un trou, C : trou comblé au premier arrêt, pas de rappel # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.059271
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel
+ok 5 - Saison avec un trou, D : « +1 j » sur le 20/05 puis partie rechargée : l’alerte reste due, vient une fois, ne revient pas avant le rappel # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.112709
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, E : fenêtre fermée pendant l’avance (jamais confirmée) : l’alerte n’est pas marquée vue, elle revient, puis ne revient plus une fois confirmée
+ok 6 - Saison avec un trou, E : fenêtre fermée pendant l’avance (jamais confirmée) : l’alerte n’est pas marquée vue, elle revient, puis ne revient plus une fois confirmée # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.052562
+  type: 'test'
+  ...
+# Subtest: Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt
+ok 7 - Saison avec un trou, A/B : état de la carrière et graine identiques au 02/07 avec ou sans l’arrêt # SKIP EFFECTIF_JUILLET_SAISON=1 requis (une saison)
+  ---
+  duration_ms: 0.08528
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 7
+# todo 0
+# duration_ms 6.818343
+CD_CPU_PROFILE suite=tests/effectif-juillet-saison.cjs user_s=0.32 system_s=0.06 wall_s=0.31 cpu_pct=122% max_rss_kb=152004
+PASS tests/effectif-juillet-saison.cjs (0 s)
+::endgroup::
+::group::tests/bilan-declin-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+ok 1 - Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+  ---
+  duration_ms: 12997.194257
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13002.097613
+CD_CPU_PROFILE suite=tests/bilan-declin-reprise-monde.cjs user_s=16.57 system_s=0.61 wall_s=13.33 cpu_pct=128% max_rss_kb=1003300
+PASS tests/bilan-declin-reprise-monde.cjs (13 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=231.60 system_s=8.47 wall_s=185.16 cpu_pct=129% max_rss_kb=3801692
+PASS tests/reprise-journal-barrage-japon.cjs (185 s)
+::endgroup::

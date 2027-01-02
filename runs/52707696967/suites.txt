@@ -1,0 +1,6 @@
+tests/godot-nego-donnant.cjs
+tests/godot-staff-negociation.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-dernier-jour-transferts.cjs
+tests/godot-transferts-rival.cjs
+tests/godot-jauges-reglement.cjs

@@ -1,0 +1,197 @@
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 34 controles, 1 echec
+FAIL: Après la scène, Gabi explique le courrier
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_VESTIAIRE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_VESTIAIRE 34 controles, 1 echec\n' +
+  'FAIL: Après la scène, Gabi explique le courrier\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-vestiaire.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_VESTIAIRE 34 controles, 1 echec\n' +
+    'FAIL: Après la scène, Gabi explique le courrier\n',
+  expected: /GABI_VESTIAIRE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=50.78 system_s=3.27 wall_s=54.50 cpu_pct=99% max_rss_kb=1717216
+::error file=tests/godot-gabi-vestiaire.cjs::Godot : ECHEC (1), durée 54 s, limite 900s
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 56 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=50.46 system_s=2.71 wall_s=46.70 cpu_pct=113% max_rss_kb=1831528
+PASS tests/godot-premiere-heure.cjs (47 s)
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 12 prévus, 2 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs. | Staff technique | Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés
+MATIN premier jour : 13 lettres
+MATIN 478 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 134644.980301
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134651.536021
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=157.71 system_s=9.02 wall_s=135.07 cpu_pct=123% max_rss_kb=2950440
+PASS tests/godot-courrier-matin.cjs (135 s)
+::endgroup::
+::group::tests/godot-bureau-da.cjs
+BUREAU DA : 699 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Bureau : DA Affiche et Gabi, éléments cliquables, charte
+ok 1 - Bureau : DA Affiche et Gabi, éléments cliquables, charte
+  ---
+  duration_ms: 218109.637677
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218115.017435
+CD_CPU_PROFILE suite=tests/godot-bureau-da.cjs user_s=223.51 system_s=10.52 wall_s=218.14 cpu_pct=107% max_rss_kb=1909080
+PASS tests/godot-bureau-da.cjs (218 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 38091.016108
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38096.566731
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=46.48 system_s=1.98 wall_s=38.12 cpu_pct=127% max_rss_kb=1843080
+PASS tests/godot-reception-da.cjs (38 s)
+::endgroup::
+::group::tests/godot-lettre-avis-gabi.cjs
+LETTRE_GABI 47 controles, 0 echec
+TAP version 13
+# Subtest: Lettre de repos : l’avis de Gabi se voit sans défiler
+ok 1 - Lettre de repos : l’avis de Gabi se voit sans défiler
+  ---
+  duration_ms: 70277.790685
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70282.930629
+CD_CPU_PROFILE suite=tests/godot-lettre-avis-gabi.cjs user_s=84.33 system_s=3.99 wall_s=70.68 cpu_pct=124% max_rss_kb=2635128
+PASS tests/godot-lettre-avis-gabi.cjs (71 s)
+::endgroup::
+::group::tests/godot-guide.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TTS RÉEL NON EXÉCUTÉ : aucune voix française sur headless
+LAYOUT coach-1280-etendu-long rect=[P: (359.0, 203.968), S: (492.0, 339.0)] min=(0.0, 0.0) app=(1280.0, 800.0)
+LAYOUT coach-1280-options rect=[P: (770.0, 242.968), S: (492.0, 508.0)] min=(0.0, 0.0) app=(1280.0, 800.0)
+LAYOUT coach-1280-compact rect=[P: (663.0, 564.968), S: (140.0, 34.0)] min=(0.0, 0.0) app=(1280.0, 800.0)
+LAYOUT coach-1440-texte-normal rect=[P: (186.0, 515.3482), S: (492.0, 220.0)] min=(0.0, 0.0) app=(1440.0, 900.0)
+LAYOUT coach-1440-etendu-long rect=[P: (458.0, 276.3482), S: (492.0, 339.0)] min=(0.0, 0.0) app=(1440.0, 900.0)
+LAYOUT coach-1440-compact rect=[P: (906.0, 813.3482), S: (140.0, 34.0)] min=(0.0, 0.0) app=(1440.0, 900.0)
+LAYOUT coach-1920-etendu-long rect=[P: (1370.0, 332.291), S: (492.0, 339.0)] min=(0.0, 0.0) app=(1920.0, 1080.0)
+LAYOUT coach-1920-compact rect=[P: (434.0, 997.291), S: (140.0, 34.0)] min=(0.0, 0.0) app=(1920.0, 1080.0)
+COACH GREEN : 265 contrôles ; 0 échec(s)
+Preuves coach : /tmp/tmp.j6D1XRTzL6/suite.jrwYGD/cd-guide-nWbgBL
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-20" }
+COACH MATCH : 41 contrôles ; 0 échec(s)
+Preuves coach : /tmp/tmp.j6D1XRTzL6/suite.jrwYGD/cd-guide-Z1z4Hd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COACH WRITE ERROR : 51 contrôles ; 0 échec(s)
+Preuves coach : /tmp/tmp.j6D1XRTzL6/suite.jrwYGD/cd-guide-XvGCR2
+TAP version 13
+# Subtest: Coach natif : general (profil, interactions et invariance)
+ok 1 - Coach natif : general (profil, interactions et invariance)
+  ---
+  duration_ms: 35314.96212
+  type: 'test'
+  ...
+# Subtest: Coach natif : match (profil, interactions et invariance)
+ok 2 - Coach natif : match (profil, interactions et invariance)
+  ---
+  duration_ms: 56920.190763
+  type: 'test'
+  ...
+# Subtest: Coach natif : write-error (profil, interactions et invariance)
+ok 3 - Coach natif : write-error (profil, interactions et invariance)
+  ---
+  duration_ms: 28230.799932
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120471.877672
+CD_CPU_PROFILE suite=tests/godot-guide.cjs user_s=142.54 system_s=8.60 wall_s=120.49 cpu_pct=125% max_rss_kb=1973080
+PASS tests/godot-guide.cjs (121 s)
+::endgroup::

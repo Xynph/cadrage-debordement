@@ -1,0 +1,104 @@
+fin 2027-08-16 saison 1 ended
+juillet 2027-08-16 saison 2 league
+saison2 2027-10-04 saison 2 league
+== fin 720
+S2 : 2027-08-16 saison 1.0 phase ended
+S2 après passage : 2027-08-16 saison 2.0
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : icône FinanceWatch/@TextureRect@13953 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-cash] : points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧
+PLANCHER-TOUS-DEFAUT [formation] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+S2 : parcours terminé ; 148 contrôles ; 7 signalement(s)
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["icône FinanceWatch/@TextureRect@13953 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-cash] : aucun défaut de mise en page nouveau (1) ["points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+== fin 1080
+S2 : 2027-08-16 saison 1.0 phase ended
+S2 après passage : 2027-08-16 saison 2.0
+PLANCHER-TOUS-DEFAUT [bureau] : points de suspension « Massy Sud Rugby s’est mis d’accord » ⟦points de suspension | OfficeJournalTitre#⟧
+S2 : parcours terminé ; 149 contrôles ; 1 signalement(s)
+FAIL: [bureau] : aucun défaut de mise en page nouveau (1) ["points de suspension « Massy Sud Rugby s’est mis d’accord » ⟦points de suspension | OfficeJournalTitre#⟧"]
+== juillet 720
+S2 : 2027-08-16 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [effectif-ensemble] : collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : icône FinanceWatch/@TextureRect@11558 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-cash] : points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧
+PLANCHER-TOUS-DEFAUT [formation] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+S2 : parcours terminé ; 141 contrôles ; 7 signalement(s)
+FAIL: [effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["collés : RosterLevel et RosterCap (écart 2.9) ⟦collés | RosterCap | RosterLevel⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["icône FinanceWatch/@TextureRect@11558 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-cash] : aucun défaut de mise en page nouveau (1) ["points de suspension « Semaine 46 · Préparation · Fonds d » ⟦points de suspension | FinanceLedger/Label[73]⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[24] | CalendarSeason/Label[25]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+== juillet 1080
+S2 : 2027-08-16 saison 2.0 phase league
+S2 : parcours terminé ; 142 contrôles ; 0 signalement(s)
+== saison2 720
+S2 : 2027-10-04 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « 1 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[4]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[157] | OfficeXvTerrain/ColorRect[8]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage1/@TextureRect@1135 sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage11/@TextureRect@1215 sur la pastille OfficeXvAbsent11 ⟦icône sur une pastille | OfficeXvAbsent# | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur la pastille OfficeXvAbsent11 ⟦icône sur une pastille | OfficeXvAbsent# | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage1/@TextureRect@1135 sur « 1 » ⟦icône sur un texte | OfficeXvPastille#/Label[0] | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur « 1 » ⟦icône sur un texte | OfficeXvPastille#/Label[0] | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône OfficeXvVisage11/@TextureRect@1215 sur « ! » ⟦icône sur un texte | OfficeXvAbsent#/Label[0] | OfficeXvVisage#/TextureRect[0]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : icône PortraitVoile sur « ! » ⟦icône sur un texte | OfficeXvAbsent#/Label[0] | PortraitVoile⟧
+PLANCHER-TOUS-DEFAUT [club-overview] : points de suspension « Défi · 2 victoires sur les 3 proch » ⟦points de suspension | ClubObjectiveRow#/Label[0]⟧
+PLANCHER-TOUS-DEFAUT [club-overview] : points de suspension « Avant le 25 oct. · 0 victoire sur  » ⟦points de suspension | ClubObjectiveRow#/Label[1]⟧
+PLANCHER-TOUS-DEFAUT [travail-du-club] : « cond. 87 · ch. 3 » collé à la pastille SemaineGestes/@Panel@9057 ⟦texte collé à une pastille | SemaineGestes/Label[40] | SemaineGestes/Panel[39]⟧
+PLANCHER-TOUS-DEFAUT [finances-summary] : icône FinanceWatch/@TextureRect@11776 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧
+PLANCHER-TOUS-DEFAUT [finances-cash] : points de suspension « Infrastructures → » ⟦points de suspension | FinanceJournalTotals/Label[36]⟧
+PLANCHER-TOUS-DEFAUT [classements] : « FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : « FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : CalendarDossier_champ_2027_league_3_2 et CalendarPrepare_champ_2027_league_3_2 (écart 2.9) ⟦collés | CalendarDossier_champ_#_league_#_# | CalendarPrepare_champ_#_league_#_#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-mois] : contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[20] | CalendarSeason/Label[21]⟧
+PLANCHER-TOUS-DEFAUT [formation] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-0] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [formation-onglet-1] : icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-2] : champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧
+PLANCHER-TOUS-DEFAUT [plus-courrier-3] : champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧
+S2 : parcours terminé ; 141 contrôles ; 13 signalement(s)
+FAIL: [bureau] : aucun défaut de mise en page nouveau (10) ["sur un filet « 1 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[4]⟧", "sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[157] | OfficeXvTerrain/ColorRect[8]⟧", "icône OfficeXvVisage1/@TextureRect@1135 sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | OfficeXvVisage#/TextureRect[0]⟧", "icône PortraitVoile sur la pastille OfficeXvPastille1 ⟦icône sur une pastille | OfficeXvPastille# | PortraitVoile⟧", "icône OfficeXvVisage11/@TextureRect@1215 sur la pastille OfficeXvAbsent11 ⟦icône sur une pastille | OfficeXvAbsent# | OfficeXvVisage#/TextureRect[0]⟧"]
+FAIL: [club-overview] : aucun défaut de mise en page nouveau (2) ["points de suspension « Défi · 2 victoires sur les 3 proch » ⟦points de suspension | ClubObjectiveRow#/Label[0]⟧", "points de suspension « Avant le 25 oct. · 0 victoire sur  » ⟦points de suspension | ClubObjectiveRow#/Label[1]⟧"]
+FAIL: [travail-du-club] : aucun défaut de mise en page nouveau (1) ["« cond. 87 · ch. 3 » collé à la pastille SemaineGestes/@Panel@9057 ⟦texte collé à une pastille | SemaineGestes/Label[40] | SemaineGestes/Panel[39]⟧"]
+FAIL: [finances-summary] : aucun défaut de mise en page nouveau (1) ["icône FinanceWatch/@TextureRect@11776 sur la pastille FinanceWatchContractsSeason ⟦icône sur une pastille | FinanceWatch/TextureRect[8] | FinanceWatchContractsSeason⟧"]
+FAIL: [finances-cash] : aucun défaut de mise en page nouveau (1) ["points de suspension « Infrastructures → » ⟦points de suspension | FinanceJournalTotals/Label[36]⟧"]
+FAIL: [classements] : aucun défaut de mise en page nouveau (3) ["« FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧", "collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]
+FAIL: [calendrier-liste] : aucun défaut de mise en page nouveau (4) ["« FORME » collé à la pastille SemanticBadge ⟦texte collé à une pastille | CompetitionNextFixture/Label[11] | SemanticBadge⟧", "collés : CalendarDossier_champ_2027_league_3_2 et CalendarPrepare_champ_2027_league_3_2 (écart 2.9) ⟦collés | CalendarDossier_champ_#_league_#_# | CalendarPrepare_champ_#_league_#_#⟧", "collés : SemanticBadge et SemanticBadge2 (écart 2.0) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.0) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]
+FAIL: [calendrier-mois] : aucun défaut de mise en page nouveau (1) ["contre un filet vertical « AUJOURD’HUI » ⟦contre un filet vertical | CalendarSeason/ColorRect[20] | CalendarSeason/Label[21]⟧"]
+FAIL: [formation] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-0] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [formation-onglet-1] : aucun défaut de mise en page nouveau (1) ["icône CarteJoueurInfo_youth-102-1-10 sur la pastille AcademyDecisionNiveau ⟦icône sur une pastille | AcademyDecisionNiveau | CarteJoueurInfo_youth-#-#-#⟧"]
+FAIL: [plus-courrier-2] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧"]
+FAIL: [plus-courrier-3] : aucun défaut de mise en page nouveau (1) ["champ ou menu coupé « Dossier de préparation · Division  » (309 pour 239) ⟦champ ou menu coupé | InboxPreparation⟧"]
+== saison2 1080
+S2 : 2027-10-04 saison 2.0 phase league
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « 9 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[6]⟧
+PLANCHER-TOUS-DEFAUT [bureau] : sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[186] | OfficeXvTerrain/ColorRect[8]⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [classements] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : « Accession anglaise » collé à la pastille CalendarPrepare_champ_2027_league_3_2 ⟦texte collé à une pastille | CalendarPrepare_champ_#_league_#_# | CompetitionTagName⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧
+PLANCHER-TOUS-DEFAUT [calendrier-liste] : collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧
+S2 : parcours terminé ; 142 contrôles ; 3 signalement(s)
+FAIL: [bureau] : aucun défaut de mise en page nouveau (2) ["sur un filet « 9 » ⟦sur un filet | OfficeXvPastille#/Label[0] | OfficeXvTerrain/ColorRect[6]⟧", "sur un filet « GOODWIN » ⟦sur un filet | OfficeXv/Label[186] | OfficeXvTerrain/ColorRect[8]⟧"]
+FAIL: [classements] : aucun défaut de mise en page nouveau (2) ["collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]
+FAIL: [calendrier-liste] : aucun défaut de mise en page nouveau (3) ["« Accession anglaise » collé à la pastille CalendarPrepare_champ_2027_league_3_2 ⟦texte collé à une pastille | CalendarPrepare_champ_#_league_#_# | CompetitionTagName⟧", "collés : SemanticBadge et SemanticBadge2 (écart 2.9) ⟦collés | SemanticBadge | SemanticBadge#⟧", "collés : SemanticBadge2 et SemanticBadge3 (écart 2.9) ⟦collés | SemanticBadge# | SemanticBadge#⟧"]

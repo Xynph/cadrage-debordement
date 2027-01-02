@@ -1,0 +1,12 @@
+Suite godot-decision-feedback EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-guide-context EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-guide-layout EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-youth-scout-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-management EXCLUE, non exécutée (ancien mode de carrière)
+Suite godot-roster-foundation EXCLUE, non exécutée (ancien mode de carrière)
+== suites (16) (code 1)
+FAIL: Verdict 0 pour { "weeklyIncome": 10, "weeklyCosts": 4, "baseForecast": 5 }
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL: Verdict 0 pour { "weeklyIncome": 10, "weeklyCosts": 4, "baseForecast": 5 }
+::error file=tests/godot-finances-ecran.cjs::Godot : ECHEC (1), durée 147 s, limite 900s

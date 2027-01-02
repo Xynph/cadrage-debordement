@@ -1,0 +1,141 @@
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 1144 contrôles ; 40 échecs
+FAIL: Nom de la fiche « Kilian BAILLET » : absent
+FAIL: Visage de la fiche « Kilian BAILLET »
+FAIL: Nom de la fiche « Benjamin PICARD » : absent
+FAIL: Visage de la fiche « Benjamin PICARD »
+FAIL: Nom de la fiche « Giacomo PELLEGRINI » : absent
+FAIL: Visage de la fiche « Giacomo PELLEGRINI »
+FAIL: Nom de la fiche « Elliot FERRAND » : absent
+FAIL: Visage de la fiche « Elliot FERRAND »
+FAIL: Nom de la fiche « Louis MERCIER » : absent
+FAIL: Visage de la fiche « Louis MERCIER »
+FAIL: Nom de la fiche « Gabriel CHAMBON » : absent
+FAIL: Visage de la fiche « Gabriel CHAMBON »
+FAIL: Nom de la fiche « Jean-Charles ROYER » : absent
+FAIL: Visage de la fiche « Jean-Charles ROYER »
+FAIL: Nom de la fiche « Nolan BELKACEM » : absent
+FAIL: Visage de la fiche « Nolan BELKACEM »
+FAIL: Nom de la fiche « Xan LECONTE » : absent
+FAIL: Visage de la fiche « Xan LECONTE »
+FAIL: Nom de la fiche « Simon LECLERC » : absent
+FAIL: Visage de la fiche « Simon LECLERC »
+FAIL: Nom de la fiche « Édouard BIDEGAIN » : absent
+FAIL: Visage de la fiche « Édouard BIDEGAIN »
+FAIL: Nom de la fiche « Bastien HARISTOY » : absent
+FAIL: Visage de la fiche « Bastien HARISTOY »
+FAIL: Nom de la fiche « Noah FRAYSSE » : absent
+FAIL: Visage de la fiche « Noah FRAYSSE »
+FAIL: Nom de la fiche « Sebastián VALDEZ » : absent
+FAIL: Visage de la fiche « Sebastián VALDEZ »
+FAIL: Nom de la fiche « Eliott BINET » : absent
+FAIL: Visage de la fiche « Eliott BINET »
+FAIL: Nom de la fiche « Diego VERA » : absent
+FAIL: Visage de la fiche « Diego VERA »
+FAIL: Nom de la fiche « Ignacio MANSILLA » : absent
+FAIL: Visage de la fiche « Ignacio MANSILLA »
+FAIL: Nom de la fiche « Leonardo MARTINI » : absent
+FAIL: Visage de la fiche « Leonardo MARTINI »
+FAIL: Nom de la fiche « Marcos RIVERO » : absent
+FAIL: Visage de la fiche « Marcos RIVERO »
+FAIL: Nom de la fiche « Kurt HENDERSON » : absent
+FAIL: Visage de la fiche « Kurt HENDERSON »
+
+Preuves reprise : /tmp/tmp.28w6RfxR52/suite.7A6uRS/oval-reprise-ui-rwDxoV
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+not ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 57061.447887
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    APERÇU DU CLUB : ready
+    REPRISE UI : 1144 contrôles ; 40 échecs
+    FAIL: Nom de la fiche « Kilian BAILLET » : absent
+    FAIL: Visage de la fiche « Kilian BAILLET »
+    FAIL: Nom de la fiche « Benjamin PICARD » : absent
+    FAIL: Visage de la fiche « Benjamin PICARD »
+    FAIL: Nom de la fiche « Giacomo PELLEGRINI » : absent
+    FAIL: Visage de la fiche « Giacomo PELLEGRINI »
+    FAIL: Nom de la fiche « Elliot FERRAND » : absent
+    FAIL: Visage de la fiche « Elliot FERRAND »
+    FAIL: Nom de la fiche « Louis MERCIER » : absent
+    FAIL: Visage de la fiche « Louis MERCIER »
+    FAIL: Nom de la fiche « Gabriel CHAMBON » : absent
+    FAIL: Visage de la fiche « Gabriel CHAMBON »
+    FAIL: Nom de la fiche « Jean-Charles ROYER » : absent
+    FAIL: Visage de la fiche « Jean-Charles ROYER »
+    FAIL: Nom de la fiche « Nolan BELKACEM » : absent
+    FAIL: Visage de la fiche « Nolan BELKACEM »
+    FAIL: Nom de la fiche « Xan LECONTE » : absent
+    FAIL: Visage de la fiche « Xan LECONTE »
+    FAIL: Nom de la fiche « Simon LECLERC » : absent
+    FAIL: Visage de la fiche « Simon LECLERC »
+    FAIL: Nom de la fiche « Édouard BIDEGAIN » : absent
+    FAIL: Visage de la fiche « Édouard BIDEGAIN »
+    FAIL: Nom de la fiche « Bastien HARISTOY » : absent
+    FAIL: Visage de la fiche « Bastien HARISTOY »
+    FAIL: Nom de la fiche « Noah FRAYSSE » : absent
+    FAIL: Visage de la fiche « Noah FRAYSSE »
+    FAIL: Nom de la fiche « Sebastián VALDEZ » : absent
+    FAIL: Visage de la fiche « Sebastián VALDEZ »
+    FAIL: Nom de la fiche « Eliott BINET » : absent
+    FAIL: Visage de la fiche « Eliott BINET »
+    FAIL: Nom de la fiche « Diego VERA » : absent
+    FAIL: Visage de la fiche « Diego VERA »
+    FAIL: Nom de la fiche « Ignacio MANSILLA » : absent
+    FAIL: Visage de la fiche « Ignacio MANSILLA »
+    FAIL: Nom de la fiche « Leonardo MARTINI » : absent
+    FAIL: Visage de la fiche « Leonardo MARTINI »
+    FAIL: Nom de la fiche « Marcos RIVERO » : absent
+    FAIL: Visage de la fiche « Marcos RIVERO »
+    FAIL: Nom de la fiche « Kurt HENDERSON » : absent
+    FAIL: Visage de la fiche « Kurt HENDERSON »
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-reprise.cjs:12:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 64300.087563
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121366.81252
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=111.46 system_s=6.82 wall_s=121.39 cpu_pct=97% max_rss_kb=1812168
+::error file=tests/godot-reprise.cjs::Godot : ECHEC (1), durée 121 s, limite 900s
+::endgroup::

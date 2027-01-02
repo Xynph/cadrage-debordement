@@ -1,0 +1,8 @@
+== c1920x1080 (code 1)
+not ok 1 - Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+    FAIL: Étoile retirée : l'actualité ancienne part
+  name: 'AssertionError'
+== c1280x720 (code 1)
+not ok 1 - Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+    FAIL: Étoile retirée : l'actualité ancienne part
+  name: 'AssertionError'

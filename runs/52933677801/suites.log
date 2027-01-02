@@ -1,0 +1,41 @@
+::group::tests/godot-gabi-vestiaire.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VESTIAIRE 36 controles, 1 echec
+FAIL: Aide du courrier ouverte : pas de flèche vers Club
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_VESTIAIRE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_VESTIAIRE 36 controles, 1 echec\n' +
+  'FAIL: Aide du courrier ouverte : pas de flèche vers Club\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-vestiaire.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_VESTIAIRE 36 controles, 1 echec\n' +
+    'FAIL: Aide du courrier ouverte : pas de flèche vers Club\n',
+  expected: /GABI_VESTIAIRE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-vestiaire.cjs user_s=69.76 system_s=5.03 wall_s=68.82 cpu_pct=108% max_rss_kb=1706780
+::error file=tests/godot-gabi-vestiaire.cjs::Godot : ECHEC (1), durée 68 s, limite 900s
+::endgroup::

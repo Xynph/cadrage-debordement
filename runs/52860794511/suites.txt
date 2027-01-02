@@ -1,0 +1,6 @@
+tests/godot-formation-da.cjs
+tests/godot-fiche-joueur.cjs
+tests/godot-club-da.cjs
+tests/godot-dans-le-monde.cjs
+tests/godot-composition.cjs
+tests/godot-bureau-c2.cjs

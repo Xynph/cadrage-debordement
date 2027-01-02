@@ -1,0 +1,246 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+ATTR {"g":4242,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":7,"sur":16,"points":75,"masse":41120,"monde":{"n75":680,"n80":623,"n85":340,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.46},"blesses":249,"gains":[3,1.8,0.38,-0.69]}
+ATTR {"g":7,"cas":"manager-moyen","s":1,"note":"manager à 10","pct":{"avants":0.839,"arrieres":0.735},"rang":13,"sur":16,"points":54,"masse":41350,"monde":{"n75":671,"n80":640,"n85":326,"n90":58,"moy":67.46,"dettes":0,"ecart":12.6,"domination":1.47},"blesses":165,"gains":[2,1.4,0.25,-0.69]}
+ATTR {"g":7,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":13,"sur":16,"points":54,"masse":41350,"monde":{"n75":671,"n80":640,"n85":326,"n90":58,"moy":67.46,"dettes":0,"ecart":12.6,"domination":1.47},"blesses":165,"gains":[2,1.4,0.25,-0.69]}
+ATTR {"g":7,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":13,"sur":16,"points":54,"masse":41350,"monde":{"n75":671,"n80":640,"n85":326,"n90":58,"moy":67.46,"dettes":0,"ecart":12.6,"domination":1.47},"blesses":165,"gains":[2,1.5,0.25,-0.69]}
+COUPE manager-fort 4242 s2 semaine 43
+COUPE manager-fort 7 s2 semaine 42
+COUPE manager-moyen 7 s2 semaine 43
+COUPE manager-faible 7 s2 semaine 43
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2873.22 system_s=15.22 wall_s=750.66 cpu_pct=384% max_rss_kb=2199048
+PASS tests/tmp-mesure-attributs-1.cjs (751 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ERREUR manager-fort,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-faible,7 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-fort,7 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-moyen,7 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ATTR {"g":4242,"cas":"manager-moyen","s":1,"note":"manager à 10","pct":{"avants":0.839,"arrieres":0.735},"rang":7,"sur":16,"points":75,"masse":41120,"monde":{"n75":680,"n80":623,"n85":340,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.46},"blesses":272,"gains":[3,1.7,0.38,-0.69]}
+ATTR {"g":99,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":14,"sur":16,"points":47,"masse":42330,"monde":{"n75":667,"n80":616,"n85":347,"n90":54,"moy":67.46,"dettes":1,"ecart":13.3,"domination":1.45},"blesses":163,"gains":[2,2.2,0.38,-0.69]}
+ATTR {"g":99,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":14,"sur":16,"points":47,"masse":42330,"monde":{"n75":667,"n80":616,"n85":347,"n90":54,"moy":67.46,"dettes":1,"ecart":13.3,"domination":1.45},"blesses":163,"gains":[2,2.1,0.38,-0.69]}
+ATTR {"g":4242,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":7,"sur":16,"points":75,"masse":41120,"monde":{"n75":680,"n80":623,"n85":340,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.46},"blesses":272,"gains":[2,1.7,0.38,-0.69]}
+COUPE manager-fort 99 s2 semaine 38
+COUPE manager-faible 99 s2 semaine 38
+COUPE manager-faible 4242 s2 semaine 38
+COUPE manager-moyen 4242 s2 semaine 39
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2879.02 system_s=19.11 wall_s=751.01 cpu_pct=385% max_rss_kb=2170868
+::error file=tests/tmp-mesure-attributs-2.cjs::Godot : ECHEC (1), durée 751 s, limite 900s
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+ERREUR manager-fort,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-fort,7 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-moyen,7 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-faible,7 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-fort,99 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-moyen,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-faible,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR manager-faible,99 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=243.29 system_s=8.97 wall_s=64.71 cpu_pct=389% max_rss_kb=926912
+::error file=tests/tmp-mesure-attributs-3.cjs::Godot : ECHEC (1), durée 64 s, limite 900s
+::endgroup::

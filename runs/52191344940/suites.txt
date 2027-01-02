@@ -1,0 +1,5 @@
+tests/godot-sauvegarde-precedente.cjs
+tests/godot-continuer.cjs
+tests/sauvegardes-pertes-moteur.cjs
+tests/sauvegarde-secours.cjs
+tests/sauvegarder-sous.cjs

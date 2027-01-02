@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:77)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/tmp-cap-debut.gd:40)
+       [5] taille (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/tmp-cap-debut.gd:27)
+       [6] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/tmp-cap-debut.gd:11)
+SCROLL etape2 (1280, 720) contenu=558.0 vue=572.0
+SHOT etape2-decouvre (1280, 720)
+SCROLL etape2 (2560, 1440) contenu=1044.0 vue=1148.0
+SHOT etape2-decouvre (2560, 1440)
+SCROLL etape2 (1920, 1080) contenu=792.0 vue=860.0
+SHOT etape2-decouvre (1920, 1080)
+SCROLL etape2 (1280, 720) contenu=564.0 vue=572.0
+SHOT etape2-veille (1280, 720)
+SCROLL etape2 (2560, 1440) contenu=1104.0 vue=1148.0
+SHOT etape2-veille (2560, 1440)
+SCROLL etape2 (1920, 1080) contenu=837.0 vue=860.0
+SHOT etape2-veille (1920, 1080)
+SHOT attente (1920, 1080)
+SHOT attente (1280, 720)
+SHOT attente (2560, 1440)
+identite=international
+vestiaire=true attente_restante=false
+Entre, entre. Moi c’est Gabi, ton adjoint.
+Franche : c’est le mot qu’on m’a donné sur toi.
+Pose ton sac. Ici, on te demande le titre. Rien que ça.
+SHOT vestiaire (1280, 720)
+SHOT vestiaire (2560, 1440)
+SHOT vestiaire (1920, 1080)
+question=Vous avez été pilière internationale. Quelles conditions détermineraient votre avenir ici ?
+lignes=2 visibles=2 taille=(478.0, 68.0)
+SHOT conference (1280, 720)
+lignes=2 visibles=2 taille=(956.0, 136.0)
+SHOT conference (2560, 1440)
+lignes=2 visibles=2 taille=(717.0, 102.0)
+SHOT conference (1920, 1080)

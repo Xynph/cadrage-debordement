@@ -1,0 +1,8 @@
+tests/match-direct.cjs
+tests/match-commentaire.cjs
+tests/recit-apres-match.cjs
+tests/recit-apres-match-monde.cjs
+tests/match-recit-coherent.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-entracte-da.cjs
+tests/ci-shard-replay.cjs

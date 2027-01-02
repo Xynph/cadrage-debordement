@@ -1,0 +1,7 @@
+tests/godot-recrutement-recherches.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-recherche-ciblee-ecran.cjs
+tests/godot-recherche-ciblee-envoi.cjs
+tests/godot-transferts-rival.cjs
+tests/godot-dernier-jour-transferts.cjs

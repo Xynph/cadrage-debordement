@@ -1,0 +1,6 @@
+== suites (2) (code 1)
+not ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+    FAIL: Passerelles : pas de majuscule au milieu de la phrase junior (Parcours À Activer · Calendrier indépendant du championnat pro →)
+    FAIL: Passerelles : aucun (i) sur le poste (8)
+  name: 'AssertionError'
+::error file=tests/godot-formation-da.cjs::Godot : ECHEC (1), durée 52 s, limite 900s

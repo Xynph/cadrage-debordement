@@ -1,0 +1,5 @@
+== composition guidee (code 1)
+not ok 1 - Composition guidée : bon match, feuille vide, manques et refus lisibles
+    ERROR: Parameter "synth" is null.
+    FAIL: Après un changement : « 2 blessés à remplacer »
+  name: 'AssertionError'

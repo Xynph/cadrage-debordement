@@ -1,0 +1,452 @@
+::group::tests/reputation-manager.cjs
+LETTRES 9 étés sur 10
+LETTRES_VARIETE {"total":14,"tournures":6,"textes":14,"ecartTournure":6,"ecartClub":5}
+TAP version 13
+# Subtest: au départ : même réputation avec et sans la règle
+ok 1 - au départ : même réputation avec et sans la règle
+  ---
+  duration_ms: 86.61675
+  type: 'test'
+  ...
+# Subtest: faits d’une saison : titre, dépassé, maintien, rien pour une saison moyenne ; notée une seule fois
+ok 2 - faits d’une saison : titre, dépassé, maintien, rien pour une saison moyenne ; notée une seule fois
+  ---
+  duration_ms: 557.13992
+  type: 'test'
+  ...
+# Subtest: arrivé depuis moins de dix semaines : la saison n’est ni sa gloire ni sa faute
+ok 3 - arrivé depuis moins de dix semaines : la saison n’est ni sa gloire ni sa faute
+  ---
+  duration_ms: 98.133387
+  type: 'test'
+  ...
+# Subtest: le titre compte tout de suite, puis s’efface un peu chaque saison ; bornes tenues
+ok 4 - le titre compte tout de suite, puis s’efface un peu chaque saison ; bornes tenues
+  ---
+  duration_ms: 101.667081
+  type: 'test'
+  ...
+# Subtest: renvoi : la réputation gardée sans club baisse, une seule fois ; le palmarès reste
+ok 5 - renvoi : la réputation gardée sans club baisse, une seule fois ; le palmarès reste
+  ---
+  duration_ms: 94.75105
+  type: 'test'
+  ...
+# Subtest: belle saison : une lettre au plus, d’un club plus coté qui accepte vraiment ; candidature ouverte
+ok 6 - belle saison : une lettre au plus, d’un club plus coté qui accepte vraiment ; candidature ouverte
+  ---
+  duration_ms: 2162.434752
+  type: 'test'
+  ...
+# Subtest: lettres : tournures à la suite, aucune reprise avant les cinq autres, jamais deux étés le même club
+ok 7 - lettres : tournures à la suite, aucune reprise avant les cinq autres, jamais deux étés le même club
+  ---
+  duration_ms: 131.672061
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : rien n’est noté, aucune lettre, réputation d’avant
+ok 8 - carrière créée sans la règle : rien n’est noté, aucune lettre, réputation d’avant
+  ---
+  duration_ms: 113.40164
+  type: 'test'
+  ...
+# Subtest: mots de l’échelle : du plus bas au plus haut, accordés
+ok 9 - mots de l’échelle : du plus bas au plus haut, accordés
+  ---
+  duration_ms: 1.575757
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3501.805745
+CD_CPU_PROFILE suite=tests/reputation-manager.cjs user_s=19.45 system_s=1.73 wall_s=16.66 cpu_pct=127% max_rss_kb=2521840
+PASS tests/reputation-manager.cjs (17 s)
+::endgroup::
+::group::tests/jugement-saison-suite.cjs
+TAP version 13
+# Subtest: trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+ok 1 - trois places de retard, confiance de 40 ou objectif tenu : pas renvoyé, bilan de saison comme avant
+  ---
+  duration_ms: 71708.993143
+  type: 'test'
+  ...
+# Subtest: saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+ok 2 - saison ratée : renvoyé, lettre lisible, sauvegarde rechargée
+  ---
+  duration_ms: 38021.507827
+  type: 'test'
+  ...
+# Subtest: poste trouvé pendant l’été : saison suivante jouable au nouveau club
+ok 3 - poste trouvé pendant l’été : saison suivante jouable au nouveau club
+  ---
+  duration_ms: 100177.502864
+  type: 'test'
+  ...
+# Subtest: été sans club : un club écrit à la reprise, poste accepté, saison jouable
+ok 4 - été sans club : un club écrit à la reprise, poste accepté, saison jouable
+  ---
+  duration_ms: 120476.430983
+  type: 'test'
+  ...
+# Subtest: carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal
+ok 5 - carrière d’avant inchangée ; renvoi rejoué à l’identique après un arrêt brutal
+  ---
+  duration_ms: 71066.623899
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 466589.922221
+CD_CPU_PROFILE suite=tests/jugement-saison-suite.cjs user_s=492.24 system_s=38.02 wall_s=467.25 cpu_pct=113% max_rss_kb=3640180
+PASS tests/jugement-saison-suite.cjs (467 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":951,"failures":["reussie (2560, 1440) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","reussie (1920, 1080) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","reussie (1280, 720) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","reussie (1280, 720) soirée : texte affiché ≥ 11 px [\"ESPACE (10.6 px)\", \"V (10.6 px)\", \"D (10.6 px)\", \"V (10.6 px)\"]","ratee (2560, 1440) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","ratee (1920, 1080) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","ratee (1280, 720) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","synthétique (2560, 1440) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","synthétique (1280, 720) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","synthétique (1280, 720) soirée : texte affiché ≥ 11 px [\"ESPACE (10.6 px)\", \"V (10.6 px)\", \"D (10.6 px)\", \"V (10.6 px)\"]"]}
+RECAP FAIL: reussie (2560, 1440) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: reussie (1920, 1080) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: reussie (1280, 720) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: reussie (1280, 720) soirée : texte affiché ≥ 11 px ["ESPACE (10.6 px)", "V (10.6 px)", "D (10.6 px)", "V (10.6 px)"]
+RECAP FAIL: ratee (2560, 1440) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: ratee (1920, 1080) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: ratee (1280, 720) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: synthétique (2560, 1440) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: synthétique (1280, 720) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+RECAP FAIL: synthétique (1280, 720) soirée : texte affiché ≥ 11 px ["ESPACE (10.6 px)", "V (10.6 px)", "D (10.6 px)", "V (10.6 px)"]
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+not ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 37763.515957
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    RECAP_SAISON_CHECKS {"checks":951,"failures":["reussie (2560, 1440) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","reussie (1920, 1080) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","reussie (1280, 720) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","reussie (1280, 720) soirée : texte affiché ≥ 11 px [\"ESPACE (10.6 px)\", \"V (10.6 px)\", \"D (10.6 px)\", \"V (10.6 px)\"]","ratee (2560, 1440) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","ratee (1920, 1080) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","ratee (1280, 720) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","synthétique (2560, 1440) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","synthétique (1280, 720) soirée : aucun texte coupé [\"Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.\", \"Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).\", \"La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison.\"]","synthétique (1280, 720) soirée : texte affiché ≥ 11 px [\"ESPACE (10.6 px)\", \"V (10.6 px)\", \"D (10.6 px)\", \"V (10.6 px)\"]"]}
+    RECAP FAIL: reussie (2560, 1440) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: reussie (1920, 1080) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: reussie (1280, 720) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: reussie (1280, 720) soirée : texte affiché ≥ 11 px ["ESPACE (10.6 px)", "V (10.6 px)", "D (10.6 px)", "V (10.6 px)"]
+    RECAP FAIL: ratee (2560, 1440) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: ratee (1920, 1080) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: ratee (1280, 720) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: synthétique (2560, 1440) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: synthétique (1280, 720) soirée : aucun texte coupé ["Maximilien Vandenberghe tient encore le record avec 1 240 points. Il manque 118 points à Barnabé Lacassagne.", "Tu as fait plus de la moitié du chemin vers « Un capitaine, trois saisons » (2 / 3 saisons avec le même capitaine).", "La suite peut s’écrire avec Barnabé Lacassagne, 19 ans, +4 cette saison."]
+    RECAP FAIL: synthétique (1280, 720) soirée : texte affiché ≥ 11 px ["ESPACE (10.6 px)", "V (10.6 px)", "D (10.6 px)", "V (10.6 px)"]
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-recap-saison.cjs:31:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37768.929056
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=19.36 system_s=0.92 wall_s=37.79 cpu_pct=53% max_rss_kb=869968
+::error file=tests/godot-recap-saison.cjs::Godot : ECHEC (1), durée 38 s, limite 900s
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 64302.272957
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64308.157824
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=65.94 system_s=3.08 wall_s=64.33 cpu_pct=107% max_rss_kb=1833044
+PASS tests/godot-club-da.cjs (64 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=284.35 system_s=10.89 wall_s=241.55 cpu_pct=122% max_rss_kb=3284260
+PASS tests/reprise-journal-barrage-japon.cjs (242 s)
+::endgroup::
+::group::tests/godot-succes-page.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUCCES PAGE : 6267 contrôles, 1 échec(s)
+ - Ouverture : model.succes reçu (41 succès)
+FAIL: Ouverture : model.succes reçu (41 succès)
+Preuves succes : /tmp/tmp.7ZbybOLyCW/suite.WqAuBf/rl27-devui-succes-page-FtHpkw
+TAP version 13
+# Subtest: Club › Histoire › Succès : lecture du moteur, trois états, sous-onglets, tri, clics vers les écrans, trois résolutions
+not ok 1 - Club › Histoire › Succès : lecture du moteur, trois états, sous-onglets, tri, clics vers les écrans, trois résolutions
+  ---
+  duration_ms: 32973.404551
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-succes-page.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SUCCES PAGE : 6267 contrôles, 1 échec(s)
+     - Ouverture : model.succes reçu (41 succès)
+    FAIL: Ouverture : model.succes reçu (41 succès)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-succes-page.cjs:30:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32979.467629
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-succes-page.cjs user_s=33.70 system_s=2.41 wall_s=33.01 cpu_pct=109% max_rss_kb=1488672
+::error file=tests/godot-succes-page.cjs::Godot : ECHEC (1), durée 33 s, limite 900s
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 277 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 290 s {"creation":27680,"reponses":21695,"controles":7360,"partie":277164}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.830228
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.096227
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 292136.074237
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 292391.460034
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=319.95 system_s=23.52 wall_s=292.93 cpu_pct=117% max_rss_kb=3353716
+PASS tests/club-mail.cjs (293 s)
+::endgroup::
+::group::tests/selection-retour-club.cjs
+TAP version 13
+# Subtest: sélection seule : postes de club, candidature, prise de poste, jeu avec le club
+not ok 1 - sélection seule : postes de club, candidature, prise de poste, jeu avec le club
+  ---
+  duration_ms: 1.453162
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: 'Sauvegarde de fin de saison absente (/tmp/tmp.7ZbybOLyCW/suite.TTKBHt/rl27-retour-club/retour-club-club-3f687d12f0358f40.json.gz) : lancer « node scripts/generer-sauvegardes-retour-club.cjs » (~15 min, 2 Go par sauvegarde).'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    lire (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/fin-de-saison-retour-club.cjs:40:32)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:19:114)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée
+not ok 2 - offre de club acceptée puis « sélection seule » : le dernier choix gagne, l’offre est annulée
+  ---
+  duration_ms: 0.290496
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:84:1'
+  failureType: 'testCodeFailure'
+  error: 'Sauvegarde de fin de saison absente (/tmp/tmp.7ZbybOLyCW/suite.TTKBHt/rl27-retour-club/retour-club-club-3f687d12f0358f40.json.gz) : lancer « node scripts/generer-sauvegardes-retour-club.cjs » (~15 min, 2 Go par sauvegarde).'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    lire (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/fin-de-saison-retour-club.cjs:40:32)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/selection-retour-club.cjs:85:114)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: sélectionneur seul créé tel quel : réputation de sélectionneur (50), aucun club exclu
+ok 3 - sélectionneur seul créé tel quel : réputation de sélectionneur (50), aucun club exclu
+  ---
+  duration_ms: 14706.431816
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14716.69686
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/selection-retour-club.cjs user_s=18.22 system_s=1.12 wall_s=15.19 cpu_pct=127% max_rss_kb=1348188
+::error file=tests/selection-retour-club.cjs::Godot : ECHEC (1), durée 15 s, limite 900s
+::endgroup::
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 11858.19158
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 11211.741668
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 53191.26938
+  type: 'test'
+  ...
+# Subtest: conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+ok 4 - conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+  ---
+  duration_ms: 1275.982386
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 5 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 8260.869479
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 6 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 7219.382898
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 7 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 15546.243539
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 8 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 16137.719337
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 9 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 9642.441018
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 10 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 7873.594853
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 11 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 312.727833
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 12 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 5445.748029
+  type: 'test'
+  ...
+# Subtest: conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+ok 13 - conseil : à l’échéance, confiance et classement en nette hausse valent un court sursis, une seule fois
+  ---
+  duration_ms: 7528.902582
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 14 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 80700.956621
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237826.106333
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=291.97 system_s=15.18 wall_s=249.97 cpu_pct=122% max_rss_kb=4312416
+PASS tests/courrier-changement-club.cjs (250 s)
+::endgroup::
+::group::tests/native-manager-career-projection.cjs
+PASS manager projection pure avec candidat historique sans développement
+PASS engagements natifs : semaine27→34, trois saisons et intersaison sur calendrier34
+PASS calendrier historique saison2 : engagements et devis positifs.
+CD_CPU_PROFILE suite=tests/native-manager-career-projection.cjs user_s=0.07 system_s=0.02 wall_s=0.09 cpu_pct=109% max_rss_kb=72656
+PASS tests/native-manager-career-projection.cjs (0 s)
+::endgroup::

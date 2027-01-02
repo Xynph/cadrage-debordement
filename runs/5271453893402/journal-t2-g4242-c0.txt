@@ -1,0 +1,31 @@
+g4242 c0 s3 sem. 5, 143 s
+g4242 c0 s3 sem. 10, 276 s
+g4242 c0 s3 sem. 15, 415 s
+g4242 c0 s3 sem. 20, 568 s
+g4242 c0 s3 sem. 25, 716 s
+g4242 c0 s3 sem. 30, 875 s
+g4242 c0 s3 sem. 35, 1043 s
+g4242 c0 s3 sem. 40, 1199 s
+g4242 c0 s3 sem. 45, 1337 s
+graine 4242 club 0 saison 3 : 24 min, confiance 100, renvois 0
+REFUS DE SAUVEGARDE {"date":"2029-08-20","jours":1,"message":"Le fichier contient des données de carrière incohérentes."}
+AssertionError [ERR_ASSERTION]: advance_day : Ta dernière journée n’a pas pu être enregistrée ; elle est annulée et cette nouvelle action n’a pas été appliquée. Le fichier contient des données de carrière incohérentes. Restauration impossible : Simulation rapide arrêtée : advance_day a échoué après avoir modifié la carrière (aucune copie d’annulation).
+
+false !== true
+
+    at Object.call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-equilibre-saisons.cjs:180:22)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

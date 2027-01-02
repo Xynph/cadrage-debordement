@@ -1,0 +1,56 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+GABI_SIGNE_NATUREL Bureau attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-bureau (1920, 1080)
+GABI_SIGNE_NATUREL Effectif attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-effectif (1920, 1080)
+GABI_SIGNE_NATUREL Recrutement attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-recrutement (1920, 1080)
+GABI_SIGNE_NATUREL Finances attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-finances (1920, 1080)
+GABI_SIGNE_NATUREL Classements attend=true signe=true « Benjamin PICARD (95) et Louis MERCIER (91) : leurs contrats expirent en fin de saison, com »
+GABI_SIGNE_CAPTURE naturel-classements (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-2560-sans (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-2560-avec (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-2560-ouvert (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-2560-lu (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-sans (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-avec (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-ouvert (2560, 1440)
+GABI_SIGNE_CAPTURE effectif-2560-lu (2560, 1440)
+GABI_SIGNE_AVANT_MATCH (2560, 1440) zone=aucune signe=false
+GABI_SIGNE_CAPTURE avant-match-2560 (2560, 1440)
+GABI_SIGNE_CAPTURE bureau-1920-sans (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1920-avec (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1920-ouvert (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1920-lu (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-sans (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-avec (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-ouvert (1920, 1080)
+GABI_SIGNE_CAPTURE effectif-1920-lu (1920, 1080)
+GABI_SIGNE_AVANT_MATCH (1920, 1080) zone=aucune signe=false
+GABI_SIGNE_CAPTURE avant-match-1920 (1920, 1080)
+GABI_SIGNE_CAPTURE bureau-1280-sans (1280, 720)
+GABI_SIGNE_CAPTURE bureau-1280-avec (1280, 720)
+GABI_SIGNE_CAPTURE bureau-1280-ouvert (1280, 720)
+GABI_SIGNE_CAPTURE bureau-1280-lu (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-sans (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-avec (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-ouvert (1280, 720)
+GABI_SIGNE_CAPTURE effectif-1280-lu (1280, 720)
+GABI_SIGNE_AVANT_MATCH (1280, 720) zone=aucune signe=false
+GABI_SIGNE_CAPTURE avant-match-1280 (1280, 720)
+GABI_SIGNE 4680 controles, 0 echec
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:77)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-signe.gd:116)
+

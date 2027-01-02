@@ -1,0 +1,123 @@
+CD_PREPARATION groupe=direct wall_s=107
+Carrières partagées du lot : 107 s
+::group::tests/match-commentaire.cjs
+TAP version 13
+phrases 7329 {"routines.reception":1159,"routines.enAvant":854,"routines.melee":653,"essais.ouvre":38,"routines.renvoi":800,"essais.creuse":125,"routines.penaltouche":966,"routines.touche":1213,"essais.double":36,"routines.enAvantMelee":509,"buts.reduit":115,"buts.creuse":185,"essais.reduit":73,"essais.devant":54,"buts.devant":20,"autres.jaune":150,"autres.manque":143,"essais.bonus":53,"autres.essaiPenalite":9,"buts.ouvre":48,"buts.egal":12,"buts.drop":3,"essais.devantFin":2,"essais.melee":26,"essais.maul":48,"autres.rouge":10,"essais.egal":12,"essais.course":3,"essais.triple":4,"essais.egalFin":1,"buts.egalFin":2,"buts.devantFin":3}
+fins serrées 29/96, enjeux 484, minutes ralenties par match serré 9.2
+CVX-VMX (camp 0) 71′ 10,13 « VMX n’a que 3 points d’avance, un essai renverse tout »
+CVX-VMX (camp 0) 73′ 13,13 « Un drop, une pénalité : tout peut se jouer au pied »
+CVX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 71′ 20,13 « Un essai transformé, et tout serait à refaire »
+PCX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 80′ 20,13 « Plus de chrono, il reste à finir proprement »
+VMX-NCX (camp 1) 74′ 17,24 « 7 points d’avance, trois de plus nous mettraient à l’abri d’un essai transformé »
+VMX-NCX (camp 1) 78′ 17,24 « Nous tenons 7 points, VMX peut encore égaliser »
+VMX-NCX (camp 1) 81′ 17,24 « Temps écoulé, 7 points d’avance : encore une action à tenir »
+LOX-VMX (camp 0) 70′ 20,20 « Une pénalité suffirait à faire la différence »
+LOX-VMX (camp 0) 78′ 20,20 « À égalité, la moindre faute peut coûter le match »
+LOX-VMX (camp 0) 80′ 20,20 « Dernier ballon, et personne devant »
+MGX-VMX (camp 0) 70′ 16,9 « VMX est à un essai transformé de l’égalité »
+LCX-VMX (camp 0) 70′ 23,24 « 1 point de retard, un coup de pied peut tout renverser »
+VMX-MGX (camp 1) 70′ 24,17 « Un essai transformé pour égaliser »
+CTR-VMX (camp 0) 70′ 15,19 « 4 points de retard : une pénalité ne suffira pas »
+CTR-VMX (camp 0) 77′ 15,19 « VMX mène de 4 points, un essai renverse tout »
+PDX-NCX (camp 1) 71′ 30,27 « PDX n’a que 3 points d’avance, un essai renverse tout »
+PDX-NCX (camp 1) 77′ 30,27 « Menés de 3 points : un tir réussi et c’est l’égalité »
+PDX-NCX (camp 1) 80′ 30,27 « Temps écoulé, 3 points de retard : dernière chance »
+BER-TCX (camp 0) 70′ 28,22 « TCX doit marquer et transformer pour passer devant »
+BER-TCX (camp 0) 77′ 28,22 « Une pénalité de plus, et TCX devrait marquer deux fois »
+BER-TCX (camp 0) 80′ 28,22 « La sirène a sonné : un ballon mort et nous gagnons »
+LOX-BER (camp 1) 72′ 30,27 « 3 points à refaire : au pied pour égaliser, à la main pour mener »
+LOX-BER (camp 1) 78′ 37,34 « Une pénalité pour égaliser, un essai pour passer devant »
+LOX-BER (camp 1) 80′ 37,34 « Temps écoulé, 3 points de retard : dernière chance »
+CVX-BNR (camp 1) 74′ 19,17 « Il nous manque 2 points : un tir réussi et nous menons »
+CVX-BNR (camp 1) 77′ 24,17 « CVX a tout juste un essai transformé d’avance »
+PCX-TCX (camp 0) 70′ 25,29 « Trois points ne suffisent plus, il faut viser la ligne »
+PCX-TCX (camp 0) 73′ 30,29 « Une pénalité nous ferait passer derrière »
+# Subtest: Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+ok 1 - Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+  ---
+  duration_ms: 20072.015614
+  type: 'test'
+  ...
+# Subtest: Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+ok 2 - Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+  ---
+  duration_ms: 164.514145
+  type: 'test'
+  ...
+# Subtest: Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+ok 3 - Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+  ---
+  duration_ms: 25.689151
+  type: 'test'
+  ...
+# Subtest: Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+ok 4 - Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+  ---
+  duration_ms: 84.639681
+  type: 'test'
+  ...
+# Subtest: Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+ok 5 - Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+  ---
+  duration_ms: 14.373139
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20372.240706
+CD_CPU_PROFILE suite=tests/match-commentaire.cjs user_s=47.84 system_s=1.82 wall_s=20.42 cpu_pct=243% max_rss_kb=1076364
+PASS tests/match-commentaire.cjs (20 s)
+::endgroup::
+::group::tests/godot-match-entracte-da.cjs
+TAP version 13
+# Subtest: Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+  ---
+  duration_ms: 13487.764326
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13493.621767
+CD_CPU_PROFILE suite=tests/godot-match-entracte-da.cjs user_s=9.40 system_s=0.57 wall_s=13.52 cpu_pct=73% max_rss_kb=639092
+PASS tests/godot-match-entracte-da.cjs (14 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 59/61/63/66/66/58/61/59 -> 40/40/41/42/45/39/41/43 min
+ci-shard-replay PASS : pic rejoué 10×2 90/88/90/94/92/89/91/93 min -> 23×3 40/40/41/42/45/39/41/43 min (estimation, pas une mesure) ; 1810 suites, 477 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=55.51 system_s=3.79 wall_s=57.90 cpu_pct=102% max_rss_kb=155508
+PASS tests/ci-shard-replay.cjs (58 s)
+::endgroup::
+::group::tests/godot-match-annonces-synchro.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=40
+MATCH_SYNCHRO 1050 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_PARCOURS minutes=74 essais_attendus=24 points_attendus=2 pauses=2 mi_temps=true arrets=3 duree=77
+MATCH_SYNCHRO 2777 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_SYNCHRO_MI_TEMPS minutes=40 arret=true office=false duree=32
+MATCH_SYNCHRO 1051 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-match-annonces-synchro.cjs user_s=310.72 system_s=26.92 wall_s=144.10 cpu_pct=234% max_rss_kb=1892488
+PASS tests/godot-match-annonces-synchro.cjs (144 s)
+::endgroup::

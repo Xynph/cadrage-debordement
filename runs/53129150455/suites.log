@@ -1,0 +1,66 @@
+::group::tests/godot-recrutement-da.cjs
+TAP version 13
+# Subtest: Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+ok 1 - Recrutement DA : tableau pleine largeur, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 121696.81273
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121703.720482
+CD_CPU_PROFILE suite=tests/godot-recrutement-da.cjs user_s=141.55 system_s=6.42 wall_s=121.73 cpu_pct=121% max_rss_kb=2001012
+PASS tests/godot-recrutement-da.cjs (121 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 358 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 244312.079929
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 244318.584838
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=281.29 system_s=14.86 wall_s=244.89 cpu_pct=120% max_rss_kb=2715968
+PASS tests/godot-transferts-ecrans.cjs (245 s)
+::endgroup::
+::group::tests/godot-fiches-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+FICHES LIMITES : 103 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+ok 1 - Fiches Monde : prêt, import, comparaison, terrain neutre, courrier et frise
+  ---
+  duration_ms: 114508.014095
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114514.828931
+CD_CPU_PROFILE suite=tests/godot-fiches-limites.cjs user_s=144.64 system_s=8.11 wall_s=114.55 cpu_pct=133% max_rss_kb=2167488
+PASS tests/godot-fiches-limites.cjs (115 s)
+::endgroup::
+::group::tests/godot-suivi-fiche-720.cjs

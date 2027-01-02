@@ -1,0 +1,7 @@
+Suite godot-tactics-position-drag EXCLUE, non exécutée (ancien mode de carrière)
+== suites (10) (code 1)
+not ok 4 - penchant du staff : expérience ou forme, quand c’est lui qui fait la différence
+  name: 'AssertionError'
+not ok 8 - obligations de la feuille : quota JIFF et international au repos, nommés comme tels
+  name: 'AssertionError'
+::error file=tests/raisons-staff.cjs::Godot : ECHEC (1), durée 38 s, limite 900s

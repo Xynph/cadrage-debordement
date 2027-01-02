@@ -1,0 +1,81 @@
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 47139.410658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47144.884022
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=52.52 system_s=1.86 wall_s=47.17 cpu_pct=115% max_rss_kb=1829160
+PASS tests/godot-formation-da.cjs (47 s)
+::endgroup::
+::group::tests/godot-fiche-joueur.cjs
+FICHE JOUEUR : 1800 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur complète et mini-fiche au survol (carrière Monde)
+ok 1 - Fiche joueur complète et mini-fiche au survol (carrière Monde)
+  ---
+  duration_ms: 35017.978829
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35023.324615
+CD_CPU_PROFILE suite=tests/godot-fiche-joueur.cjs user_s=41.42 system_s=2.48 wall_s=35.04 cpu_pct=125% max_rss_kb=1760648
+PASS tests/godot-fiche-joueur.cjs (35 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 75022.987283
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75028.51303
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=89.98 system_s=3.69 wall_s=75.05 cpu_pct=124% max_rss_kb=2090308
+PASS tests/godot-courrier-club.cjs (75 s)
+::endgroup::
+::group::tests/godot-reception-da.cjs
+TAP version 13
+# Subtest: Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+ok 1 - Réception DA : lettre papier, liens, réponse confirmée, aucune petite fenêtre
+  ---
+  duration_ms: 40326.646047
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40332.130331
+CD_CPU_PROFILE suite=tests/godot-reception-da.cjs user_s=48.79 system_s=2.03 wall_s=40.35 cpu_pct=125% max_rss_kb=1834736
+PASS tests/godot-reception-da.cjs (40 s)
+::endgroup::

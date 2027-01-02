@@ -1,0 +1,46 @@
+::group::tests/grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue, souvenirs
+ok 1 - Grands moments : titre, montée, finale, finale perdue, souvenirs
+  ---
+  duration_ms: 28921.554304
+  type: 'test'
+  ...
+# Subtest: Textes des grands moments : au moins deux par liste, jamais deux fois le même, tutoiement
+ok 2 - Textes des grands moments : au moins deux par liste, jamais deux fois le même, tutoiement
+  ---
+  duration_ms: 0.636885
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28928.060212
+CD_CPU_PROFILE suite=tests/grands-moments.cjs user_s=31.53 system_s=3.49 wall_s=29.49 cpu_pct=118% max_rss_kb=2147420
+PASS tests/grands-moments.cjs (29 s)
+::endgroup::
+::group::tests/godot-grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue
+ok 1 - Grands moments : titre, montée, finale, finale perdue
+  ---
+  duration_ms: 35906.736213
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35912.586317
+CD_CPU_PROFILE suite=tests/godot-grands-moments.cjs user_s=39.87 system_s=2.82 wall_s=35.94 cpu_pct=118% max_rss_kb=1748016
+PASS tests/godot-grands-moments.cjs (36 s)
+::endgroup::

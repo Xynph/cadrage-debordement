@@ -1,0 +1,6 @@
+== suites (1) (code 1)
+not ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+    FAIL: Dossier chargé defi · (1920, 1080) : palmarès en lignes
+    FAIL: Dossier chargé mtp · (1920, 1080) : palmarès en lignes
+  name: 'AssertionError'
+::error file=tests/godot-creation-da.cjs::Godot : ECHEC (1), durée 86 s, limite 900s

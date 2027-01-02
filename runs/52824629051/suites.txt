@@ -1,0 +1,9 @@
+tests/eclosions-ete.cjs
+tests/elite-stable.cjs
+tests/potential-evolution.cjs
+tests/potential-evolution-worker.cjs
+tests/pyramide-stable.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/ci-shard-replay.cjs
+tests/journal-marques.cjs

@@ -1,0 +1,9 @@
+tests/godot-menu-joueur-match.cjs
+tests/godot-meteo-vent.cjs
+tests/avant-match-donnees.cjs
+tests/godot-courrier-arbitre.cjs
+tests/causeries-variete.cjs
+tests/accord-manager.cjs
+tests/gabi-repliques.cjs
+tests/godot-cris-banc.cjs
+tests/courrier-classe.cjs

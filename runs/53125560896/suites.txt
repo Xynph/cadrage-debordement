@@ -1,0 +1,10 @@
+tests/godot-fenetres-natives.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-immersive08.cjs
+tests/godot-profile-safety.cjs
+tests/godot-sauvegarde-precedente.cjs
+tests/godot-conversations-ecran.cjs
+tests/godot-presse-arrivee.cjs
+tests/godot-courrier-matin.cjs

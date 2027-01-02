@@ -1,0 +1,345 @@
+::group::tests/staff-renouvellement.cjs
+Toulouse : 25 prolongés, 1 laissés partir (mieux)
+TAP version 13
+# Subtest: Plan pur : prolonge les utiles, laisse partir surnombre, retraite et moins bons que le marché
+ok 1 - Plan pur : prolonge les utiles, laisse partir surnombre, retraite et moins bons que le marché
+  ---
+  duration_ms: 1.56438
+  type: 'test'
+  ...
+# Subtest: Plan pur : recrues à la portée du club, jamais de poste vide
+ok 2 - Plan pur : recrues à la portée du club, jamais de poste vide
+  ---
+  duration_ms: 0.294138
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : sans délégation le staff tombe à zéro, avec le directeur sportif il est renouvelé
+ok 3 - Carrière Monde : sans délégation le staff tombe à zéro, avec le directeur sportif il est renouvelé
+  ---
+  duration_ms: 21167.197376
+  type: 'test'
+  ...
+# Subtest: Gros staff : les décisions du directeur sportif restent dans une sauvegarde valide
+ok 4 - Gros staff : les décisions du directeur sportif restent dans une sauvegarde valide
+  ---
+  duration_ms: 26636.436595
+  type: 'test'
+  ...
+# Subtest: Gros staff : un même candidat libre ne justifie qu’un seul départ « le marché offre mieux »
+ok 5 - Gros staff : un même candidat libre ne justifie qu’un seul départ « le marché offre mieux »
+  ---
+  duration_ms: 23066.090795
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70879.394204
+CD_CPU_PROFILE suite=tests/staff-renouvellement.cjs user_s=77.61 system_s=4.10 wall_s=71.35 cpu_pct=114% max_rss_kb=3021860
+PASS tests/staff-renouvellement.cjs (71 s)
+::endgroup::
+::group::tests/continuer-courrier.cjs
+TAP version 13
+# Subtest: courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+ok 1 - courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+  ---
+  duration_ms: 1.631041
+  type: 'test'
+  ...
+# Subtest: jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+ok 2 - jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+  ---
+  duration_ms: 0.228461
+  type: 'test'
+  ...
+# Subtest: réglage invalide refusé
+ok 3 - réglage invalide refusé
+  ---
+  duration_ms: 0.263523
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7.150568
+CD_CPU_PROFILE suite=tests/continuer-courrier.cjs user_s=0.03 system_s=0.02 wall_s=0.05 cpu_pct=107% max_rss_kb=68304
+PASS tests/continuer-courrier.cjs (0 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 7.798443
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 2.057757
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 0.967913
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.19454
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 0.648997
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.576399
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.293538
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.206388
+  type: 'test'
+  ...
+# Subtest: Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+ok 9 - Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+  ---
+  duration_ms: 0.40216
+  type: 'test'
+  ...
+# Subtest: Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+ok 10 - Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+  ---
+  duration_ms: 0.405575
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19.394688
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.06 system_s=0.01 wall_s=0.06 cpu_pct=109% max_rss_kb=72048
+PASS tests/continuer-rythmes.cjs (1 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 41372.39778
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41377.137136
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=48.72 system_s=2.74 wall_s=41.40 cpu_pct=124% max_rss_kb=1860516
+PASS tests/godot-regle-courrier.cjs (41 s)
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 56 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=45.15 system_s=3.31 wall_s=43.84 cpu_pct=110% max_rss_kb=1833644
+PASS tests/godot-premiere-heure.cjs (44 s)
+::endgroup::
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1039 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 74209 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 1990 ms
+ERROR: The process 76312 does not exist or is not a child of the calling process.
+Continuer Godot · 85 contrôles réussis
+Parcours de Continuer · 1362 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 119 arrivées, Bureau 43 %, Réception 6 % des occasionnelles, ailleurs 54 %, 6 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 877331.341486
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 648769.884895
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 1661.290229
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 32332.671321
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 24094.964198
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 54045.495383
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 68387.294268
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 48036.011852
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 877332.003493
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 877336.384636
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2010.17 system_s=120.27 wall_s=877.36 cpu_pct=242% max_rss_kb=2325992
+PASS tests/godot-continuer.cjs (877 s)
+::endgroup::
+::group::tests/godot-premiers-pas.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+PREMIERS_PAS 265 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiers-pas.cjs user_s=227.83 system_s=18.15 wall_s=192.11 cpu_pct=128% max_rss_kb=2019832
+PASS tests/godot-premiers-pas.cjs (192 s)
+::endgroup::
+::group::tests/godot-dilemme-fenetre.cjs
+Fenêtre de dilemme Godot · 792 contrôles réussis
+TAP version 13
+# Subtest: Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+ok 1 - Fenêtre de dilemme (variante A) : trois états, trois tailles, sans défilement ni texte coupé ; un clic décide
+  ---
+  duration_ms: 85301.843401
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85307.464943
+CD_CPU_PROFILE suite=tests/godot-dilemme-fenetre.cjs user_s=88.42 system_s=10.17 wall_s=85.45 cpu_pct=115% max_rss_kb=2766532
+PASS tests/godot-dilemme-fenetre.cjs (86 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 70278.015943
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70283.04385
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=82.11 system_s=4.31 wall_s=70.31 cpu_pct=122% max_rss_kb=2086052
+PASS tests/godot-courrier-club.cjs (70 s)
+::endgroup::
+::group::tests/courrier-bilan-staff-sauts-de-ligne.cjs
+TAP version 13
+# Subtest: Monde : le bilan mixte du staff se conserve à l’avance et à la réouverture du profil
+ok 1 - Monde : le bilan mixte du staff se conserve à l’avance et à la réouverture du profil
+  ---
+  duration_ms: 28432.308716
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28436.919351
+CD_CPU_PROFILE suite=tests/courrier-bilan-staff-sauts-de-ligne.cjs user_s=35.48 system_s=2.35 wall_s=28.88 cpu_pct=131% max_rss_kb=2397736
+PASS tests/courrier-bilan-staff-sauts-de-ligne.cjs (29 s)
+::endgroup::

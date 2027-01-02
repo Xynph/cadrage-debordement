@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+
+MATCH_FILME pas_fixe=30 attente=figee
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] setup (res://guide/guide_speech.gd:135)
+       [1] setup (res://guide/coach_guide.gd:76)
+       [2] ready (res://main_demarrage.gd:90)
+       [3] _ready (res://main.gd:158)
+       [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:326)
+MATCH_FILME import
+MATCH_FILME coup d'envoi
+MATCH_FILME attente direct : route=Accueil ecran= live=false causerie=false erreur=
+MATCH_FILME direct ouvert
+MATCH_FILME minute=0 score=[0.0, 0.0]
+MATCH_FILME minute=1 score=[0.0, 0.0]
+MATCH_FILME minute=2 score=[0.0, 0.0]
+MATCH_FILME minute=3 score=[0.0, 0.0]
+MATCH_FILME minute=4 score=[7.0, 0.0]
+MATCH_FILME moment=essai minute=4 image=2
+MATCH_FILME minute=5 score=[7.0, 0.0]
+MATCH_FILME minute=6 score=[7.0, 5.0]
+MATCH_FILME moment=essai minute=6 image=3
+MATCH_FILME minute=7 score=[7.0, 5.0]
+MATCH_FILME minute=8 score=[7.0, 5.0]
+MATCH_FILME minute=9 score=[7.0, 5.0]
+MATCH_FILME minute=10 score=[7.0, 5.0]
+MATCH_FILME_DECOR {"images":3965,"mesures":[],"proches_m":{"abri":11.1999950408936,"ballon_drapeau":14.0327663421631,"drapeau":4.27200174331665,"poteau":0.121215432882309},"secondes_3d":131.9,"traversees":[{"joueur":"world:champ:6f4f701b56eaef769087","m":0.36,"objet":"poteau","s":69.2},{"joueur":"world:champ:6f4f701b56eaef769087","m":0.33,"objet":"poteau","s":69.2},{"joueur":"world:champ:6f4f701b56eaef769087","m":0.38,"objet":"poteau","s":69.2},{"joueur":"world:champ:d334db157f04b0713c49","m":0.45,"objet":"poteau","s":69.3},{"joueur":"world:champ:d334db157f04b0713c49","m":0.32,"objet":"poteau","s":69.3},{"joueur":"world:champ:d334db157f04b0713c49","m":0.29,"objet":"poteau","s":69.3},{"joueur":"world:champ:d334db157f04b0713c49","m":0.39,"objet":"poteau","s":69.4},{"joueur":"world:champ:3bece39994c2ff0fdc25","m":0.35,"objet":"poteau","s":69.5},{"joueur":"world:champ:3bece39994c2ff0fdc25","m":0.12,"objet":"poteau","s":69.5},{"joueur":"world:champ:3bece39994c2ff0fdc25","m":0.13,"objet":"poteau","s":69.6},{"joueur":"world:champ:3bece39994c2ff0fdc25","m":0.37,"objet":"poteau","s":69.6},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.43,"objet":"poteau","s":100.8},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.39,"objet":"poteau","s":100.9},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.35,"objet":"poteau","s":100.9},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.32,"objet":"poteau","s":100.9},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.29,"objet":"poteau","s":101.0},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.27,"objet":"poteau","s":101.0},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.26,"objet":"poteau","s":101.0},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.26,"objet":"poteau","s":101.1},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.28,"objet":"poteau","s":101.1},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.3,"objet":"poteau","s":101.1},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.33,"objet":"poteau","s":101.2},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.37,"objet":"poteau","s":101.2},{"joueur":"world:champ:db6bfb8df683a617fe52","m":0.42,"objet":"poteau","s":101.2},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.44,"objet":"poteau","s":101.5},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.41,"objet":"poteau","s":101.6},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.38,"objet":"poteau","s":101.6},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.35,"objet":"poteau","s":101.6},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.33,"objet":"poteau","s":101.7},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.32,"objet":"poteau","s":101.7},{"joueur":"world:champ:ebce784b0e7739c33536","m":0.44,"objet":"poteau","s":101.7},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.31,"objet":"poteau","s":101.7},{"joueur":"world:champ:ebce784b0e7739c33536","m":0.4,"objet":"poteau","s":101.8},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.32,"objet":"poteau","s":101.8},{"joueur":"world:champ:ebce784b0e7739c33536","m":0.36,"objet":"poteau","s":101.8},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.33,"objet":"poteau","s":101.8},{"joueur":"world:champ:ebce784b0e7739c33536","m":0.34,"objet":"poteau","s":101.8},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.35,"objet":"poteau","s":101.8},{"joueur":"world:champ:ebce784b0e7739c33536","m":0.31,"objet":"poteau","s":101.9},{"joueur":"world:champ:4070c124df8b3a50b96d","m":0.38,"objet":"poteau","s":101.9}]}
+MATCH_FILME_PELOUSE {"images_3d":4001,"pelouse_vide":0}
+MATCH_FILME_FIN {"audio":"Dummy","duree_reelle_s":1629.3,"images":3,"images_par_seconde_reelles":2.6,"minute":10,"moments":["essai 4′ image-0002.png","essai 6′ image-0003.png"],"noires":0,"pilote":"opengl3","score":[7.0,5.0],"secondes":140.0,"termine":false}

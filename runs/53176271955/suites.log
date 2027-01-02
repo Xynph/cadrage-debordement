@@ -1,0 +1,210 @@
+::group::tests/rivalites.cjs
+TAP version 13
+# Subtest: Rivalités : prochaine affiche, rencontres et chaleur des duels, en lecture seule
+ok 1 - Rivalités : prochaine affiche, rencontres et chaleur des duels, en lecture seule
+  ---
+  duration_ms: 145835.551711
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145843.213619
+CD_CPU_PROFILE suite=tests/rivalites.cjs user_s=164.22 system_s=6.81 wall_s=146.60 cpu_pct=116% max_rss_kb=2763408
+PASS tests/rivalites.cjs (147 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 59/60/58/59/60/60/62/67 -> 39/39/40/42/44/39/40/41 min
+ci-shard-replay PASS : pic rejoué 10×2 94/90/91/94/94/88/92/91 min -> 24×3 39/39/40/42/44/39/40/41 min (estimation, pas une mesure) ; 1841 suites, 483 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=81.31 system_s=4.77 wall_s=84.05 cpu_pct=102% max_rss_kb=151904
+PASS tests/ci-shard-replay.cjs (84 s)
+::endgroup::
+::group::tests/godot-presse-joueurs.cjs
+PRESSE JOUEURS : {"matchs":26,"nommes":26,"titres":26,"differents":26,"plusRepete":1,"sujets":{"simple":3,"homme":2,"triple":1,"jalon_essais":4,"plaqueur":4,"serie_marqueur":2,"fin_serie_noire":1,"percees":2,"serie_v":1,"retour":2,"revanche":2,"double":1,"premier_essai":1}}
+PRESSE JOUEURS : {"matchs":29,"nommes":29,"titres":29,"differents":29,"plusRepete":1,"sujets":{"homme":2,"percees":3,"double":2,"simple":3,"plaqueur":2,"etanche":2,"jalon_essais":2,"serie_d":2,"derby":2,"serie_v":1,"retour":2,"fin_serie_noire":2,"revanche":1,"serie_marqueur":1,"buteur":1,"tribune":1}}
+PRESSE JOUEURS : {"matchs":30,"nommes":30,"titres":30,"differents":30,"plusRepete":1,"sujets":{"percees":2,"homme":2,"plaqueur":2,"buteur":2,"simple":2,"double":3,"derby":2,"triple":2,"jalon_essais":4,"serie_marqueur":2,"serie_v":1,"revanche":1,"retour":2,"serie_d":1,"record_points":1,"etanche":1}}
+TAP version 13
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison a)
+ok 1 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison a)
+  ---
+  duration_ms: 2342.979688
+  type: 'test'
+  ...
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+ok 2 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+  ---
+  duration_ms: 2335.286557
+  type: 'test'
+  ...
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+ok 3 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+  ---
+  duration_ms: 2425.835932
+  type: 'test'
+  ...
+# Subtest: Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+ok 4 - Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+  ---
+  duration_ms: 41689.540403
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48802.561952
+CD_CPU_PROFILE suite=tests/godot-presse-joueurs.cjs user_s=52.01 system_s=2.82 wall_s=48.84 cpu_pct=112% max_rss_kb=1421100
+PASS tests/godot-presse-joueurs.cjs (49 s)
+::endgroup::
+::group::tests/godot-phrases-lot10.cjs
+Destinations :
+ManagerCareerClubLien -> Club
+ManagerCareerMasse1 -> Finances
+ManagerCareerFragiles1 -> Recrutement
+ManagerCareerMasse2 -> Finances
+ManagerCareerFragiles2 -> Recrutement
+ManagerCareerMasse3 -> Finances
+ManagerCareerFragiles3 -> Recrutement
+ManagerRecruitmentLien -> Recrutement
+Mobilité 1280x720 : 113 postes
+Mobilité 1920x1080 : 113 postes
+VitrineReputation -> Classements
+VitrineSemaines -> Calendrier
+MobiliteFiche_59 -> Fiche club
+MobiliteFiche_46 -> Fiche club
+MobiliteFiche_66 -> Fiche club
+MobiliteFiche_67 -> Fiche club
+MobiliteFiche_55 -> Fiche club
+MobiliteFiche_52 -> Fiche club
+MobiliteFiche_36 -> Fiche club
+MobiliteFiche_20 -> Fiche club
+Prise de poste -> petite fenêtre (Échap, ✕, clic à côté)
+Écho -> petite fenêtre
+Pastille « Consigne locale » -> plan principal
+Ligne de phase arrêtée -> choix retenu
+PlaybookAdviceZones -> onglet 0
+PlaybookAdvicePhases -> onglet 1
+Contrôles : 6108
+TAP version 13
+# Subtest: Lot 10 : écrans sans phrases d’aide, chaque pièce cliquable
+ok 1 - Lot 10 : écrans sans phrases d’aide, chaque pièce cliquable
+  ---
+  duration_ms: 120109.482838
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120117.154233
+CD_CPU_PROFILE suite=tests/godot-phrases-lot10.cjs user_s=146.26 system_s=6.72 wall_s=120.15 cpu_pct=127% max_rss_kb=1910260
+PASS tests/godot-phrases-lot10.cjs (120 s)
+::endgroup::
+::group::tests/godot-resolutions.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESOLUTIONS 1280x720 0 echec(s) cumulés
+RESOLUTIONS 1366x768 0 echec(s) cumulés
+RESOLUTIONS 1600x900 0 echec(s) cumulés
+RESOLUTIONS 1920x1080 0 echec(s) cumulés
+RESOLUTIONS 2560x1440 0 echec(s) cumulés
+RESOLUTIONS 3840x2160 0 echec(s) cumulés
+RESOLUTIONS 1920x1200 0 echec(s) cumulés
+RESOLUTIONS 2560x1080 0 echec(s) cumulés
+RESOLUTIONS 3440x1440 0 echec(s) cumulés
+RESOLUTIONS 656 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-resolutions.cjs user_s=65.96 system_s=2.95 wall_s=70.09 cpu_pct=98% max_rss_kb=1440592
+PASS tests/godot-resolutions.cjs (70 s)
+::endgroup::
+::group::tests/godot-reactivite-tous-ecrans.cjs
+| Écran | 1re ouverture (ms) | 2e ouverture (ms) |
+| --- | ---: | ---: |
+| Effectif | 736 | 604 |
+| Formation | 506 | 421 |
+| Centre | 376 | 365 |
+| Sélections | 523 | 365 |
+| Composition | 420 | 357 |
+| Vestiaire | 499 | 335 |
+| Suivi des jeunes | 291 | 297 |
+| Calendrier | 226 | 235 |
+| Recrutement | 1393 (lecture du moteur comprise) | 233 |
+| Travail du club | 327 | 224 |
+| Stratégie | 207 | 219 |
+| Fiche joueur | 160 | 201 |
+| Bureau | 165 | 176 |
+| Staff | 147 | 174 |
+| Classements | 164 | 174 |
+| Plan de jeu | 233 | 169 |
+| Rivalités | 152 | 168 |
+| Carrière | 275 | 165 |
+| Finances | 263 | 164 |
+| Club | 187 | 156 |
+| Match | 319 | 147 |
+| Réglages | 855 (lecture du moteur comprise) | 140 |
+| Fiche joueur du marché | 122 | 132 |
+| Préparation | 117 | 115 |
+| Fiche club | 670 (lecture du moteur comprise) | 101 |
+| Réception | 202 | 86 |
+| Suivi | 77 | 83 |
+TAP version 13
+# Subtest: Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+ok 1 - Réactivité de tous les écrans : ouverture mesurée, thème commun intact, recherche de nœuds fidèle
+  ---
+  duration_ms: 74444.760386
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74451.772966
+CD_CPU_PROFILE suite=tests/godot-reactivite-tous-ecrans.cjs user_s=68.56 system_s=2.98 wall_s=74.49 cpu_pct=96% max_rss_kb=1493496
+PASS tests/godot-reactivite-tous-ecrans.cjs (74 s)
+::endgroup::
+::group::tests/godot-textes-coupes-lot2.cjs
+MESURE Contrats : tailles des noms (px de police : nombre) { 16: 28, 14: 6, 13: 2 }
+MESURE Contrats : 0 coupés, 0 petits ; coupés []
+MESURE Mini-fiche : 0 coupés, 0 petits ; coupés []
+MESURE Dans le monde : 0 coupés, 0 petits ; coupés []
+MESURE Classements : 0 coupés, 0 petits ; coupés []
+MESURE Archives : 0 coupés, 0 petits ; coupés []
+MESURE Progression : 0 coupés, 0 petits ; coupés []
+MESURE Tactique Entraînement : 0 coupés, 0 petits ; coupés []
+TEXTES COUPES LOT2 : 22 vérifications, 0 échecs
+TAP version 13
+# Subtest: Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+ok 1 - Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+  ---
+  duration_ms: 35145.42524
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35153.657503
+CD_CPU_PROFILE suite=tests/godot-textes-coupes-lot2.cjs user_s=38.97 system_s=2.61 wall_s=35.19 cpu_pct=118% max_rss_kb=1417788
+PASS tests/godot-textes-coupes-lot2.cjs (36 s)
+::endgroup::

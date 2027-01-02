@@ -1,0 +1,13 @@
+tests/budget-salaires.cjs
+tests/marche-libres-credibles.cjs
+tests/marche-libres-debut-saison.cjs
+tests/marche-ia-journal-main.cjs
+tests/marche-ia-arbitrage.cjs
+tests/club-directions.cjs
+tests/salaires-credibles.cjs
+tests/vedettes-petits-clubs.cjs
+tests/budget-rechargement-7.cjs
+tests/semaine-rapide-monde.cjs
+tests/marche-date-selections.cjs
+tests/interclub-market-monde.cjs
+tests/joker-medical.cjs

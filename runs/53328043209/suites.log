@@ -1,0 +1,307 @@
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.uDRyPKQ3GS/suite.ZxYRsh/oval-immersive08-VrURL6
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=187.76 system_s=14.33 wall_s=186.07 cpu_pct=108% max_rss_kb=1881852
+PASS tests/godot-immersive08.cjs (186 s)
+::endgroup::
+::group::tests/godot-immersive-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+Réception immersive : 33 contrôles, 0 échecs
+Preuves réception : /tmp/tmp.uDRyPKQ3GS/suite.mrcZ8E/cd-reception-ui-t2uCe2
+TAP version 13
+# Subtest: Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+ok 1 - Réception immersive : accès réels au staff, jeunes, atelier et analyses Monde
+  ---
+  duration_ms: 41735.741204
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41740.863199
+CD_CPU_PROFILE suite=tests/godot-immersive-reception.cjs user_s=43.11 system_s=4.24 wall_s=41.76 cpu_pct=113% max_rss_kb=1706960
+PASS tests/godot-immersive-reception.cjs (43 s)
+::endgroup::
+::group::tests/godot-international-reception.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECETTE VISUELLE : 42 contrôles ; 0 échecs
+Preuves Réception internationale : /tmp/tmp.uDRyPKQ3GS/suite.RDmjTx/oval-international-ui-zdf0tU
+TAP version 13
+# Subtest: Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+ok 1 - Sélections et Réception : filtres, pagination et courrier vers la bonne fiche hôte
+  ---
+  duration_ms: 26468.338388
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26473.056482
+CD_CPU_PROFILE suite=tests/godot-international-reception.cjs user_s=24.02 system_s=1.86 wall_s=26.49 cpu_pct=97% max_rss_kb=1228152
+PASS tests/godot-international-reception.cjs (26 s)
+::endgroup::
+::group::tests/godot-presse-joueurs.cjs
+PRESSE JOUEURS : {"matchs":26,"nommes":26,"titres":26,"differents":26,"plusRepete":1,"sujets":{"simple":3,"homme":2,"triple":1,"jalon_essais":4,"plaqueur":4,"serie_marqueur":2,"fin_serie_noire":1,"percees":2,"serie_v":1,"retour":2,"revanche":2,"double":1,"premier_essai":1}}
+PRESSE JOUEURS : {"matchs":29,"nommes":29,"titres":29,"differents":29,"plusRepete":1,"sujets":{"homme":2,"percees":3,"double":2,"simple":3,"plaqueur":2,"etanche":2,"jalon_essais":2,"serie_d":2,"derby":2,"serie_v":1,"retour":2,"fin_serie_noire":2,"revanche":1,"serie_marqueur":1,"buteur":1,"tribune":1}}
+PRESSE JOUEURS : {"matchs":30,"nommes":30,"titres":30,"differents":30,"plusRepete":1,"sujets":{"percees":2,"homme":2,"plaqueur":2,"buteur":2,"simple":2,"double":3,"derby":2,"triple":2,"jalon_essais":4,"serie_marqueur":2,"serie_v":1,"revanche":1,"retour":2,"serie_d":1,"record_points":1,"etanche":1}}
+TAP version 13
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison a)
+ok 1 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison a)
+  ---
+  duration_ms: 1659.987986
+  type: 'test'
+  ...
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+ok 2 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison b)
+  ---
+  duration_ms: 1468.107367
+  type: 'test'
+  ...
+# Subtest: Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+ok 3 - Revue de presse : nos joueurs, faits exacts et tournures variées (saison c)
+  ---
+  duration_ms: 1655.249496
+  type: 'test'
+  ...
+# Subtest: Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+ok 4 - Revue de presse : Journal, article et Historique entiers aux trois tailles, joueur cliquable
+  ---
+  duration_ms: 26642.91467
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31434.92014
+CD_CPU_PROFILE suite=tests/godot-presse-joueurs.cjs user_s=31.76 system_s=2.23 wall_s=31.46 cpu_pct=108% max_rss_kb=1467848
+PASS tests/godot-presse-joueurs.cjs (32 s)
+::endgroup::
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 33752.492334
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33757.255518
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=32.61 system_s=2.33 wall_s=33.78 cpu_pct=103% max_rss_kb=1628388
+PASS tests/godot-enveloppe-lettre.cjs (33 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 737 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 58885.539917
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58890.523601
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=45.99 system_s=2.26 wall_s=58.91 cpu_pct=81% max_rss_kb=1627272
+PASS tests/godot-courrier-arrivee.cjs (59 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 42754.684587
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42759.375889
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=50.17 system_s=2.92 wall_s=42.78 cpu_pct=124% max_rss_kb=1862292
+PASS tests/godot-regle-courrier.cjs (43 s)
+::endgroup::
+::group::tests/godot-reception-lus-ordre.cjs
+TAP version 13
+# Subtest: Réception : lu au clic sous Non lus, plus récent en haut
+ok 1 - Réception : lu au clic sous Non lus, plus récent en haut
+  ---
+  duration_ms: 140299.397896
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140304.392972
+CD_CPU_PROFILE suite=tests/godot-reception-lus-ordre.cjs user_s=162.78 system_s=11.27 wall_s=140.33 cpu_pct=124% max_rss_kb=2167968
+PASS tests/godot-reception-lus-ordre.cjs (140 s)
+::endgroup::
+::group::tests/godot-courrier-replie.cjs
+TAP version 13
+# Subtest: Réception sobre : Tous, Non lus, À traiter, recherche, étiquettes et états des lignes
+ok 1 - Réception sobre : Tous, Non lus, À traiter, recherche, étiquettes et états des lignes
+  ---
+  duration_ms: 96677.962369
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96683.035376
+CD_CPU_PROFILE suite=tests/godot-courrier-replie.cjs user_s=118.17 system_s=7.01 wall_s=96.71 cpu_pct=129% max_rss_kb=2051752
+PASS tests/godot-courrier-replie.cjs (97 s)
+::endgroup::
+::group::tests/godot-courrier-deux-semaines.cjs
+TAP version 13
+# Subtest: Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+not ok 1 - Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+  ---
+  duration_ms: 158652.638955
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-deux-semaines.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND doublon_staff { "fixtureId": "champ:2026:league:0:5" }
+    SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-prodige_convoite-1", "choix": "prime" }
+    SEMAINES {"checks":145,"failures":["Étoile retirée : l'actualité ancienne part"]}
+    FAIL: Étoile retirée : l'actualité ancienne part
+    
+    + actual - expected
+    
+    + [
+    +   "Étoile retirée : l'actualité ancienne part"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "Étoile retirée : l'actualité ancienne part"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-deux-semaines.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158657.762077
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-deux-semaines.cjs user_s=201.58 system_s=12.61 wall_s=158.68 cpu_pct=134% max_rss_kb=2124636
+::error file=tests/godot-courrier-deux-semaines.cjs::Godot : ECHEC (1), durée 159 s, limite 900s
+::endgroup::

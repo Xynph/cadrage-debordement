@@ -1,0 +1,289 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerSalary/@SpinBoxLineEdit@149872 « 600 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerFee/@SpinBoxLineEdit@149875 « 1000 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerYears/@SpinBoxLineEdit@149878 « 1 » 11.7 px
+PLANCHER-TOUS-DEFAUT [plus-plan-essai] : « TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 4 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 2 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@149872 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@149875 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@149878 « 1 » 11.7 px"]
+FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (1) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 150884.634448
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@149872 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@149875 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@149878 « 1 » 11.7 px"]
+    FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (1) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150892.129489
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=144.27 system_s=3.85 wall_s=150.93 cpu_pct=98% max_rss_kb=1420392
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 151 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerSalary/@SpinBoxLineEdit@164834 « 600 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerFee/@SpinBoxLineEdit@164837 « 1000 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerYears/@SpinBoxLineEdit@164840 « 1 » 11.7 px
+PLANCHER-TOUS-DEFAUT [plus-plan-essai] : « TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧
+PLANCHER-TOUS-DEFAUT [plus-plan-essai] : collés : PlanTitre_9/@Panel@164273 et PlanTitre_9/@Panel@164275 (écart 2.9) ⟦collés | PlanTitre_#/Panel[0] | PlanTitre_#/Panel[1]⟧
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 4 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 2 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@164834 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@164837 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@164840 « 1 » 11.7 px"]
+FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (2) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧", "collés : PlanTitre_9/@Panel@164273 et PlanTitre_9/@Panel@164275 (écart 2.9) ⟦collés | PlanTitre_#/Panel[0] | PlanTitre_#/Panel[1]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 153869.376619
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerSalary/@SpinBoxLineEdit@164834 « 600 » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerFee/@SpinBoxLineEdit@164837 « 1000 » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerYears/@SpinBoxLineEdit@164840 « 1 » 11.7 px
+    PLANCHER-TOUS-DEFAUT [plus-plan-essai] : « TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧
+    PLANCHER-TOUS-DEFAUT [plus-plan-essai] : collés : PlanTitre_9/@Panel@164273 et PlanTitre_9/@Panel@164275 (écart 2.9) ⟦collés | PlanTitre_#/Panel[0] | PlanTitre_#/Panel[1]⟧
+    PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+    PLANCHER-TOUS : 151 vues à 1920 × 1080, 4 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 614 contrôles ; 2 échec(s)
+    ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@164834 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@164837 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@164840 « 1 » 11.7 px"]
+    FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (2) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧", "collés : PlanTitre_9/@Panel@164273 et PlanTitre_9/@Panel@164275 (écart 2.9) ⟦collés | PlanTitre_#/Panel[0] | PlanTitre_#/Panel[1]⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 143 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153877.851238
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=145.51 system_s=3.73 wall_s=153.91 cpu_pct=96% max_rss_kb=1420672
+::error file=tests/godot-plancher-tous-ecrans-1080.cjs::Godot : ECHEC (1), durée 154 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerSalary/@SpinBoxLineEdit@165911 « 600 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerFee/@SpinBoxLineEdit@165914 « 1000 » 11.7 px
+PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerYears/@SpinBoxLineEdit@165917 « 1 » 11.7 px
+PLANCHER-TOUS-DEFAUT [plus-plan-essai] : « TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 4 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 614 contrôles ; 2 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@165911 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@165914 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@165917 « 1 » 11.7 px"]
+FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (1) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 150806.338838
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerSalary/@SpinBoxLineEdit@165911 « 600 » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerFee/@SpinBoxLineEdit@165914 « 1000 » 11.7 px
+    PLANCHER-TOUS-PETIT [plus-plan-essai] : PlannerYears/@SpinBoxLineEdit@165917 « 1 » 11.7 px
+    PLANCHER-TOUS-DEFAUT [plus-plan-essai] : « TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧
+    PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+    PLANCHER-TOUS : 151 vues à 2560 × 1440, 4 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 614 contrôles ; 2 échec(s)
+    ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [plus-plan-essai] : aucun texte sous 12 px réels (4) ["PlannerCandidateSearch « Chercher un joueur par nom ou post » 11.7 px", "PlannerSalary/@SpinBoxLineEdit@165911 « 600 » 11.7 px", "PlannerFee/@SpinBoxLineEdit@165914 « 1000 » 11.7 px", "PlannerYears/@SpinBoxLineEdit@165917 « 1 » 11.7 px"]
+    FAIL: [plus-plan-essai] : aucun défaut de mise en page nouveau (1) ["« TESTER UN CONTRAT » sur la pastille RosterSousTitreFond ⟦texte sur une pastille | PlanEssai/Label[0] | RosterSousTitreFond⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 165 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150814.426502
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=141.52 system_s=3.68 wall_s=150.85 cpu_pct=96% max_rss_kb=1424424
+::error file=tests/godot-plancher-tous-ecrans-1440.cjs::Godot : ECHEC (1), durée 151 s, limite 900s
+::endgroup::

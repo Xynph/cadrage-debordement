@@ -1,0 +1,5 @@
+::group::tests/joker-medical.cjs
+PASS joker médical
+CD_CPU_PROFILE suite=tests/joker-medical.cjs user_s=84.76 system_s=7.43 wall_s=78.37 cpu_pct=117% max_rss_kb=2840880
+PASS tests/joker-medical.cjs (78 s)
+::endgroup::

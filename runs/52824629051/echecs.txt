@@ -1,0 +1,4 @@
+Suite potential-evolution-season EXCLUE, non exécutée (ancien mode de carrière)
+== suites (9) (code 1)
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6155 pour 6097
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 13 s, limite 900s

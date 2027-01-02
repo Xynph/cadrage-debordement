@@ -1,0 +1,40 @@
+::group::tests/interclub-market-champ-monde.cjs
+TAP version 13
+# Subtest: Monde (Champ): achat sous contrat reçu par le vrai worker
+ok 1 - Monde (Champ): achat sous contrat reçu par le vrai worker
+  ---
+  duration_ms: 21912.681074
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21934.635666
+CD_CPU_PROFILE suite=tests/interclub-market-champ-monde.cjs user_s=24.72 system_s=2.20 wall_s=22.16 cpu_pct=121% max_rss_kb=2321004
+PASS tests/interclub-market-champ-monde.cjs (22 s)
+::endgroup::
+::group::tests/reprise-journal-suspendus-dimanche.cjs
+TAP version 13
+# Subtest: Ancien journal : le dimanche sans séance est rejoué dans l’ordre d’alors, carrière identique
+ok 1 - Ancien journal : le dimanche sans séance est rejoué dans l’ordre d’alors, carrière identique
+  ---
+  duration_ms: 201658.954983
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 201687.690848
+CD_CPU_PROFILE suite=tests/reprise-journal-suspendus-dimanche.cjs user_s=246.79 system_s=17.66 wall_s=202.12 cpu_pct=130% max_rss_kb=2225688
+PASS tests/reprise-journal-suspendus-dimanche.cjs (202 s)
+::endgroup::

@@ -1,0 +1,5 @@
+tests/godot-gabi-vestiaire.cjs
+tests/godot-premiere-heure.cjs
+tests/godot-premiers-pas.cjs
+tests/godot-presse-arrivee.cjs
+tests/godot-rendez-vous-arrivee.cjs

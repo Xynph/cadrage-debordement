@@ -1,0 +1,6 @@
+tests/hommage-retraite.cjs
+tests/godot-hommage-retraite.cjs
+tests/godot-courrier-adieux.cjs
+tests/courrier-adieux.cjs
+tests/legendes-club.cjs
+tests/godot-club-legendes.cjs

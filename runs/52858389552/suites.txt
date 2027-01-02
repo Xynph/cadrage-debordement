@@ -1,0 +1,5 @@
+tests/godot-nego-donnant.cjs
+tests/nego-contrepartie.cjs
+tests/nego-contrepartie-rejeu.cjs
+tests/courrier-classe.cjs
+tests/raisons-staff.cjs

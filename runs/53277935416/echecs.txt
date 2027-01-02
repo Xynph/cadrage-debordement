@@ -1,0 +1,3 @@
+== suites (1) (code 1)
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+::error file=tests/visages-jeunes-saison.cjs::Godot : ECHEC (1), durée 673 s, limite 900s

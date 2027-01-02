@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+FAIL: MESURE RosterNumero « 20 » [P: (877.5917, 936.3599), S: (42.8391, 23.36678)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+FAIL: MESURE @Label@14250 « B- » [P: (1738.339, 934.4127), S: (16.55147, 29.20848)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+FAIL: MESURE @Label@14253 « A » [P: (1812.333, 934.4127), S: (11.68339, 29.20848)]
+FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+FAIL: MESURE @Label@14263 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+FAIL: MESURE RosterSalary « 400 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+FAIL: MESURE RosterStatut « Remplaçant » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)

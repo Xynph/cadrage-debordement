@@ -1,0 +1,6 @@
+== suites (10) (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: formulations interdites dans les textes du jeu de base
+::error file=tests/textes-jeu-base.cjs::Godot : ECHEC (1), durée 5 s, limite 900s
+AssertionError [ERR_ASSERTION]: Lot 5 surchargé par tests/budget-rechargement-7.cjs : 6168 pour 6107
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 15 s, limite 900s

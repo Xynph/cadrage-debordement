@@ -1,0 +1,170 @@
+::group::tests/rejeu-integral-barrage-japon.cjs
+Barrage Japon Monde : 12 actions reprises, graine et empreinte sportive identiques.
+CD_CPU_PROFILE suite=tests/rejeu-integral-barrage-japon.cjs user_s=86.64 system_s=3.14 wall_s=70.83 cpu_pct=126% max_rss_kb=2880460
+PASS tests/rejeu-integral-barrage-japon.cjs (71 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 9957.271746
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9961.859005
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=13.21 system_s=0.46 wall_s=10.30 cpu_pct=132% max_rss_kb=764384
+PASS tests/pyramide-stable.cjs (10 s)
+::endgroup::
+::group::tests/budget-transferts.cjs
+TAP version 13
+# Subtest: Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+ok 1 - Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+  ---
+  duration_ms: 1.102574
+  type: 'test'
+  ...
+# Subtest: Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+ok 2 - Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+  ---
+  duration_ms: 0.647176
+  type: 'test'
+  ...
+# Subtest: Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+ok 3 - Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+  ---
+  duration_ms: 0.163923
+  type: 'test'
+  ...
+# Subtest: Audit d’équilibre du 20/12/2026 : taux 3 % et facteur confiance 0,5 ; ancienne ligne de journal : 1,5 % et 0,75
+ok 4 - Audit d’équilibre du 20/12/2026 : taux 3 % et facteur confiance 0,5 ; ancienne ligne de journal : 1,5 % et 0,75
+  ---
+  duration_ms: 0.584942
+  type: 'test'
+  ...
+# Subtest: Moteur : une ligne de journal d’avant (nativeAncienEnveloppe) refixe l’enveloppe avec les réglages d’avant
+ok 5 - Moteur : une ligne de journal d’avant (nativeAncienEnveloppe) refixe l’enveloppe avec les réglages d’avant
+  ---
+  duration_ms: 9849.668901
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+ok 6 - Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+  ---
+  duration_ms: 43596.015101
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+ok 7 - Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+  ---
+  duration_ms: 36483.195035
+  type: 'test'
+  ...
+# Subtest: Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+ok 8 - Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+  ---
+  duration_ms: 21326.417961
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111265.84103
+CD_CPU_PROFILE suite=tests/budget-transferts.cjs user_s=132.26 system_s=8.44 wall_s=111.66 cpu_pct=126% max_rss_kb=3031604
+PASS tests/budget-transferts.cjs (112 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5764.258689
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5648.065818
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 5065.72051
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 9301.732826
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38149.417505
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=47.38 system_s=3.57 wall_s=38.57 cpu_pct=132% max_rss_kb=3670356
+PASS tests/rejeu-journal-accord.cjs (38 s)
+::endgroup::
+::group::tests/sauvegarde-idempotente.cjs
+TAP version 13
+# Subtest: Monde : export -> import -> export identique à la création (avant-saison, reprise)
+ok 1 - Monde : export -> import -> export identique à la création (avant-saison, reprise)
+  ---
+  duration_ms: 27991.769333
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28141.53197
+CD_CPU_PROFILE suite=tests/sauvegarde-idempotente.cjs user_s=33.67 system_s=2.78 wall_s=28.53 cpu_pct=127% max_rss_kb=2931196
+PASS tests/sauvegarde-idempotente.cjs (29 s)
+::endgroup::
+::group::tests/bilan-declin-reprise-monde.cjs
+TAP version 13
+# Subtest: Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+ok 1 - Le Bilan projette les notes de reprise et l’historique conserve celles de fin de saison
+  ---
+  duration_ms: 12934.283889
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12939.855667
+CD_CPU_PROFILE suite=tests/bilan-declin-reprise-monde.cjs user_s=16.67 system_s=0.64 wall_s=13.30 cpu_pct=130% max_rss_kb=1009316
+PASS tests/bilan-declin-reprise-monde.cjs (13 s)
+::endgroup::
+::group::tests/formation-prodiges-15ans.cjs
+OK prodiges de 15 ans : sans contrat à 15 ans, règle commune à 16 ans, ancien rejeu inchangé
+CD_CPU_PROFILE suite=tests/formation-prodiges-15ans.cjs user_s=26.22 system_s=1.89 wall_s=22.18 cpu_pct=126% max_rss_kb=2627940
+PASS tests/formation-prodiges-15ans.cjs (23 s)
+::endgroup::

@@ -1,0 +1,168 @@
+CD_PREPARATION groupe=direct-2026 wall_s=137
+CD_PREPARATION groupe=direct wall_s=145
+Carrières partagées du lot : 145 s
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 91 images, hauteur visible de 13.2 à 18.1 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1449 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 968 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.2 s", "penalite (coupe) 4.4 s", "melee (coupe) 4.3 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["penalite (coupe) 4.5 s"]
+Temps forts (choregraphie) : 24 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 3999 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=0
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=12
+TERRAIN2D {"ballons":44,"deplacement":7260.79454143447,"faits":16,"minutes":9}
+Temps forts (terrain2d) : 3091 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":5.319}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.jpkSsSDmUl/suite.YbGWWS/cd-match-temps-forts-KKFJiM · contrôles : repli 16 · actif 1449 (2 temps forts) · gestes 18 · reprise 9 · défaut 96 · chorégraphe 24 · journée en direct 3999 · terrain 2D 3091 · entracte 28
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=963.47 system_s=60.65 wall_s=405.21 cpu_pct=252% max_rss_kb=1928928
+PASS tests/godot-match-temps-forts.cjs (405 s)
+::endgroup::
+::group::tests/godot-interface-layout.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROSTER_RESIZE_GEOMETRY {"pixel_tolerance":45,"rows":["[P: (408.196, 196.2497), S: (856.1556, 24.4058)]","[P: (455.0552, 196.2497), S: (17.57218, 24.4058)]","[P: (1226.279, 196.2497), S: (34.16813, 24.4058)]"],"strict":45,"viewport":"[P: (408.196, 170.8677), S: (863.9655, 419.7798)]"}
+Interface adaptative : 1276 contrôles ; 0 échec(s)
+
+Preuves interface : /tmp/tmp.jpkSsSDmUl/suite.VZXlpO/cd-layout-gyqdPU
+CD_CPU_PROFILE suite=tests/godot-interface-layout.cjs user_s=240.34 system_s=21.41 wall_s=252.39 cpu_pct=103% max_rss_kb=2818300
+PASS tests/godot-interface-layout.cjs (253 s)
+::endgroup::
+::group::tests/godot-selection-direct.cjs
+Parcours : moi · JPN · 2026-09-12
+SELECTION EN DIRECT (moi) : 641 contrôles ; 0 échec(s)
+Parcours : staff · JPN · 2026-09-12
+SELECTION EN DIRECT (staff) : 375 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+ok 1 - Match de la sélection joué avec les écrans du club : feuille, avant-match, direct, après-match, Réception ; le staff s’en charge
+  ---
+  duration_ms: 243921.158921
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243941.129135
+CD_CPU_PROFILE suite=tests/godot-selection-direct.cjs user_s=281.05 system_s=21.98 wall_s=244.58 cpu_pct=123% max_rss_kb=2832428
+PASS tests/godot-selection-direct.cjs (245 s)
+::endgroup::
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 4339 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 164882.740525
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 164890.374398
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=201.06 system_s=13.68 wall_s=164.92 cpu_pct=130% max_rss_kb=1861316
+PASS tests/godot-amicaux-direct.cjs (165 s)
+::endgroup::
+::group::tests/godot-finisseurs.cjs
+FINISSEURS tactique 96 s
+FINISSEURS direct 266 s
+FINISSEURS 76 vérifications, 0 échecs
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)
+     at: grab_focus (scene/gui/control.cpp:3011)
+CD_CPU_PROFILE suite=tests/godot-finisseurs.cjs user_s=894.66 system_s=35.81 wall_s=312.00 cpu_pct=298% max_rss_kb=1910788
+PASS tests/godot-finisseurs.cjs (312 s)
+::endgroup::
+::group::tests/godot-suivi-touche.cjs
+TOUCHE MATCH {"graine":65,"date":"2026-09-06","camp":1,"score":[17,19],"clubs":["La Rochelle Océan XV","Toulouse Capitole XV"],"lancers":[[4,7,7],[5,8,9]]}
+TOUCHE ANCIENNE CARRIÈRE IMPORTÉE
+TOUCHE MATCH 5/8 phases 9.0 adversaire 7.0
+TOUCHE OK
+TAP version 13
+# Subtest: Débrief de la touche et atelier choisi dans une carrière Monde
+ok 1 - Débrief de la touche et atelier choisi dans une carrière Monde
+  ---
+  duration_ms: 218193.637895
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218202.40549
+CD_CPU_PROFILE suite=tests/godot-suivi-touche.cjs user_s=251.23 system_s=15.62 wall_s=218.87 cpu_pct=121% max_rss_kb=2436676
+PASS tests/godot-suivi-touche.cjs (218 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 11545.992628
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11553.75525
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=9.86 system_s=0.58 wall_s=11.58 cpu_pct=90% max_rss_kb=611464
+PASS tests/godot-apres-match.cjs (12 s)
+::endgroup::

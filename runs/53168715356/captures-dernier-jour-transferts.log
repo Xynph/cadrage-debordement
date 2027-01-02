@@ -1,0 +1,18 @@
+Dernier jour (Godot) : {"controles":104,"failures":[]}
+Captures : /home/runner/work/_temp/resultats/captures/dernier-jour-transferts
+TAP version 13
+# Subtest: Dernier jour des transferts : courrier, page « Dernière minute », accepter, refuser, filtres, clôture
+ok 1 - Dernier jour des transferts : courrier, page « Dernière minute », accepter, refuser, filtres, clôture
+  ---
+  duration_ms: 77895.961624
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77900.405695

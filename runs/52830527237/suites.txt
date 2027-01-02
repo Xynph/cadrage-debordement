@@ -1,0 +1,10 @@
+tests/nego-contrepartie.cjs
+tests/nego-donnant.cjs
+tests/courrier-classe.cjs
+tests/budget-salaires-saison.cjs
+tests/role-promis-rejeu.cjs
+tests/demande-unique-recrue.cjs
+tests/salaire-annonce-recrue.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/godot-nego-donnant.cjs
+tests/marche-libres-debut-saison.cjs

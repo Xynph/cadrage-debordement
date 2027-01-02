@@ -1,0 +1,9 @@
+tests/calendrier-mutations.cjs
+tests/entre-clubs-accord-conclu.cjs
+tests/interclub-forme.cjs
+tests/interclub-market-champ-monde.cjs
+tests/interclub-market-monde.cjs
+tests/precontrat-echeance-bascule.cjs
+tests/precontrat-place-saison-suivante.cjs
+tests/staff-visages-uniques.cjs
+tests/marche-occasions.cjs

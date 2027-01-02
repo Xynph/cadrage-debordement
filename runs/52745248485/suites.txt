@@ -1,0 +1,4 @@
+tests/godot-guide.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/godot-presse-arrivee.cjs
+tests/godot-creation-da.cjs

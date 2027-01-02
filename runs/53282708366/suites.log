@@ -1,0 +1,7 @@
+::group::tests/visages-jeunes-saison-avec.cjs
+création moins de 20 ans 6464 sans visage jeune 0 [] visages changés 0 suivis 6444
+::error file=tests/visages-jeunes-saison-avec.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/visages-jeunes-saison-sans.cjs
+::error file=tests/visages-jeunes-saison-sans.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::

@@ -1,0 +1,4 @@
+== suites (6) (code 1)
+not ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  name: 'AssertionError'
+::error file=tests/godot-attributs-staff.cjs::Godot : ECHEC (1), durée 34 s, limite 900s

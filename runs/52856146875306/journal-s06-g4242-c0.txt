@@ -1,0 +1,21 @@
+AssertionError [ERR_ASSERTION]: reprise_decide : Simulation rapide arrêtée : reprise_decide a échoué après avoir modifié la carrière (aucune copie d’annulation) — erreur d’origine : Cette décision de préparation est déjà arrêtée..
+
+false !== true
+
+    at call (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:40:86)
+    at confier (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:43:98)
+    at Object.regler (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:50:27)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/scripts/mesure-equilibre-saisons.cjs:177:206)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

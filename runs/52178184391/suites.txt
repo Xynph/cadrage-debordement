@@ -1,0 +1,2 @@
+tests/mesure-recup-6.cjs
+tests/mesure-recup-7.cjs

@@ -1,0 +1,91 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+ATTR {"g":7,"cas":"sans","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":54,"masse":41350,"monde":{"n75":673,"n80":637,"n85":327,"n90":58,"moy":67.47,"dettes":1,"ecart":12.6,"domination":1.47},"blesses":152,"gains":[2,1.2,0.44,-0.69]}
+ATTR {"g":7,"cas":"staff-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":12,"sur":16,"points":56,"masse":41350,"monde":{"n75":672,"n80":640,"n85":325,"n90":58,"moy":67.47,"dettes":0,"ecart":12.6,"domination":1.48},"blesses":155,"gains":[2,1.7,0.38,-0.69]}
+ATTR {"g":7,"cas":"moyen","s":1,"note":"","pct":{"avants":0.839,"arrieres":0.735},"rang":13,"sur":16,"points":54,"masse":41350,"monde":{"n75":671,"n80":640,"n85":326,"n90":58,"moy":67.46,"dettes":0,"ecart":12.6,"domination":1.47},"blesses":165,"gains":[2,1.4,0.25,-0.69]}
+ATTR {"g":7,"cas":"staff-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":15,"sur":16,"points":45,"masse":41350,"monde":{"n75":671,"n80":639,"n85":326,"n90":58,"moy":67.47,"dettes":0,"ecart":12.6,"domination":1.46},"blesses":183,"gains":[2,1.3,0.25,-0.69]}
+ATTR {"g":7,"cas":"staff-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":12,"sur":16,"points":62,"masse":40710,"monde":{"n75":655,"n80":573,"n85":371,"n90":55,"moy":68.38,"dettes":2,"ecart":12.3,"domination":1.44},"blesses":153,"gains":[null,1.13,-0.14,-0.67]}
+ATTR {"g":7,"cas":"moyen","s":2,"note":"","pct":{"avants":0.839,"arrieres":0.735},"rang":13,"sur":16,"points":65,"masse":40710,"monde":{"n75":648,"n80":574,"n85":374,"n90":54,"moy":68.36,"dettes":2,"ecart":11.3,"domination":1.42},"blesses":229,"gains":[null,1.13,0,-0.67]}
+ATTR {"g":7,"cas":"staff-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":11,"sur":16,"points":62,"masse":40510,"monde":{"n75":655,"n80":572,"n85":371,"n90":55,"moy":68.35,"dettes":2,"ecart":12.6,"domination":1.45},"blesses":170,"gains":[null,0.88,-0.07,-0.67]}
+ATTR {"g":7,"cas":"sans","s":2,"note":"","pct":{"avants":0,"arrieres":0},"rang":1,"sur":14,"points":84,"masse":35780,"monde":{"n75":657,"n80":577,"n85":372,"n90":55,"moy":68.37,"dettes":1,"ecart":11.3,"domination":1.44},"blesses":186,"gains":[null,1,-0.14,-0.67]}
+ATTR {"g":7,"cas":"staff-fort","s":3,"note":"staff 61.2 -> 80.5","pct":{"avants":2.014,"arrieres":1.415},"rang":12,"sur":16,"points":59,"masse":34160,"monde":{"n75":681,"n80":562,"n85":366,"n90":57,"moy":69.08,"dettes":3,"ecart":12.5,"domination":1.48},"blesses":119,"gains":[null,1.33,-0.21,-0.69]}
+ATTR {"g":7,"cas":"staff-faible","s":3,"note":"staff 61.2 -> 55.7","pct":{"avants":1.962,"arrieres":1.132},"rang":16,"sur":16,"points":43,"masse":34460,"monde":{"n75":687,"n80":555,"n85":372,"n90":57,"moy":69.07,"dettes":3,"ecart":11.7,"domination":1.46},"blesses":266,"gains":[null,1.5,-0.29,-0.69]}
+ATTR {"g":7,"cas":"moyen","s":3,"note":"","pct":{"avants":2.221,"arrieres":1.358},"rang":16,"sur":16,"points":40,"masse":35000,"monde":{"n75":669,"n80":575,"n85":362,"n90":57,"moy":69.1,"dettes":2,"ecart":11.6,"domination":1.47},"blesses":176,"gains":[null,0.83,-0.36,-0.69]}
+ATTR {"g":7,"cas":"sans","s":3,"note":"","pct":{"avants":0,"arrieres":0},"rang":3,"sur":14,"points":78,"masse":39750,"monde":{"n75":681,"n80":568,"n85":366,"n90":57,"moy":69.11,"dettes":1,"ecart":12.3,"domination":1.48},"blesses":152,"gains":[null,0.83,-0.36,-0.69]}
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2761.14 system_s=10.32 wall_s=723.82 cpu_pct=382% max_rss_kb=2160684
+PASS tests/tmp-mesure-attributs-1.cjs (724 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ATTR {"g":4242,"cas":"sans","s":1,"note":"","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":47,"masse":41120,"monde":{"n75":679,"n80":623,"n85":341,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.47},"blesses":171,"gains":[2,1.9,0.44,-0.69]}
+ATTR {"g":4242,"cas":"staff-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":-0.281,"arrieres":-1.062},"rang":16,"sur":16,"points":38,"masse":41120,"monde":{"n75":680,"n80":623,"n85":340,"n90":57,"moy":67.42,"dettes":0,"ecart":13.5,"domination":1.45},"blesses":223,"gains":[3,1.7,0.25,-0.69]}
+ATTR {"g":4242,"cas":"moyen","s":1,"note":"","pct":{"avants":0.839,"arrieres":0.735},"rang":7,"sur":16,"points":75,"masse":41120,"monde":{"n75":680,"n80":623,"n85":340,"n90":57,"moy":67.43,"dettes":1,"ecart":13.5,"domination":1.46},"blesses":272,"gains":[3,1.7,0.38,-0.69]}
+ATTR {"g":4242,"cas":"staff-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":2.883,"arrieres":2.564},"rang":15,"sur":16,"points":47,"masse":41120,"monde":{"n75":679,"n80":623,"n85":340,"n90":57,"moy":67.43,"dettes":0,"ecart":13.5,"domination":1.46},"blesses":196,"gains":[2,1.5,0.5,-0.69]}
+ATTR {"g":4242,"cas":"moyen","s":2,"note":"","pct":{"avants":0.839,"arrieres":0.735},"rang":14,"sur":16,"points":55,"masse":40220,"monde":{"n75":636,"n80":612,"n85":343,"n90":53,"moy":68.25,"dettes":3,"ecart":13.5,"domination":1.45},"blesses":176,"gains":[null,0.78,-0.15,-0.67]}
+ATTR {"g":4242,"cas":"sans","s":2,"note":"","pct":{"avants":0,"arrieres":0},"rang":5,"sur":14,"points":71,"masse":35590,"monde":{"n75":635,"n80":610,"n85":347,"n90":52,"moy":68.2,"dettes":2,"ecart":14.2,"domination":1.48},"blesses":179,"gains":[null,0.78,-0.23,-0.67]}
+ATTR {"g":4242,"cas":"staff-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":-1.031,"arrieres":-1.707},"rang":2,"sur":14,"points":80,"masse":34400,"monde":{"n75":633,"n80":608,"n85":345,"n90":53,"moy":68.2,"dettes":2,"ecart":13.5,"domination":1.51},"blesses":147,"gains":[null,0.67,-0.23,-0.67]}
+ATTR {"g":4242,"cas":"staff-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":2.841,"arrieres":2.574},"rang":1,"sur":14,"points":102,"masse":34330,"monde":{"n75":640,"n80":606,"n85":344,"n90":53,"moy":68.24,"dettes":2,"ecart":13.5,"domination":1.52},"blesses":179,"gains":[null,0.67,-0.15,-0.67]}
+ATTR {"g":4242,"cas":"moyen","s":3,"note":"","pct":{"avants":1.635,"arrieres":1.16},"rang":16,"sur":16,"points":46,"masse":30260,"monde":{"n75":662,"n80":589,"n85":347,"n90":52,"moy":69.02,"dettes":2,"ecart":13.5,"domination":1.44},"blesses":237,"gains":[null,0.57,-0.29,-0.64]}
+COUPE staff-fort 4242 s3 semaine 43
+COUPE sans 4242 s3 semaine 44
+COUPE staff-faible 4242 s3 semaine 44
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2870.32 system_s=11.19 wall_s=743.29 cpu_pct=387% max_rss_kb=2207184
+PASS tests/tmp-mesure-attributs-2.cjs (743 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+ERREUR staff-fort,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR sans,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+ERREUR staff-faible,4242 native-bootstrap:7069
+  const unpack = packed => keys.map((_, index) => Number(packed.slice(2 * index, 2 * index + 2)));
+                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at native-bootstrap:7069:65
+    at Array.map (<anonymous>)
+    at unpack (native-bootstrap:7069:33)
+    at Object.project (native-bootstrap:7178:20)
+    at nativePlayerAttributes (native-bootstrap:8041:37)
+    at native-bootstrap:8961:2343
+    at Array.map (<anonymous>)
+    at nativeDecisions (native-bootstrap:8961:2196)
+    at evalmachine.<anonymous>:1:102
+    at globalThis.nativeProjectionMemoBypass (evalmachine.<anonymous>:1:286)
+
+Node.js v22.23.5
+
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=50.63 system_s=1.95 wall_s=15.69 cpu_pct=335% max_rss_kb=929712
+::error file=tests/tmp-mesure-attributs-3.cjs::Godot : ECHEC (1), durée 16 s, limite 900s
+::endgroup::

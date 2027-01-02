@@ -1,0 +1,8 @@
+Suite godot-reception-decisions EXCLUE, non exécutée (ancien mode de carrière)
+== suites (16) (code 1)
+FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (lnr:1052)
+not ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+    FAIL: « Prêt » ouvre Effectif › Prêts, joueur choisi (lnr:1052)
+  name: 'AssertionError'
+::error file=tests/godot-prets.cjs::Godot : ECHEC (1), durée 72 s, limite 600s
+ERROR: Parameter "synth" is null.

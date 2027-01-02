@@ -1,0 +1,242 @@
+CD_PREPARATION groupe=direct wall_s=96
+CD_PREPARATION groupe=jour-de-match wall_s=129
+Carrières partagées du lot : 129 s
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 1 echec
+  - 1920 : Gabi à l'écran avant l'arrêt
+ECHEC : 1920 : Gabi à l'écran avant l'arrêt
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 1 echec
+  - 1920 : Gabi à l'écran avant l'arrêt
+ECHEC : 1920 : Gabi à l'écran avant l'arrêt
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-arrets-ecran.cjs:67:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=115.17 system_s=10.89 wall_s=112.14 cpu_pct=112% max_rss_kb=3047212
+::error file=tests/godot-match-arrets-ecran.cjs::Godot : ECHEC (1), durée 112 s, limite 900s
+::endgroup::
+::group::tests/godot-match-temps-forts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (inactif) : 16 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Plans du premier temps fort : 2
+Temps forts — cadrage : 124 images, hauteur visible de 13.2 à 18.3 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Temps forts (actif) : 1449 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hauteur visible minimale pendant les gestes : 7.5 m
+Temps forts et gestes — cadrage : 1007 images, hauteur visible de 7.5 à 36.9 m, ballon hors champ 0 (0 sous le voile d'entrée), images larges visibles 0 []
+Pause demandée pendant un temps fort : true (minute 25)
+Temps forts (gestes) : 18 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Temps forts (reprise) : 9 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Liaisons jouées : ["penalite (coupe) 4.5 s"]
+Temps forts (choregraphie) : 24 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mi-temps à la minute 40 · causerie retenue par un temps fort : true
+Fin du match à la minute 84 · débrief retenu par un temps fort : true · score [46.0, 20.0] · arrêts sur carton repris : 0
+Réactions du stade : 23 · son actif : true · plans montrés : ["lineout", "setpiece-win", "carry", "try", "transformation", "kickoff", "reception", "kick", "hand-fault", "scrum", "penalty", "turnover", "touch", "ingoal", "drop22", "goal", "miss", "setpiece-loss"]
+Liaisons jouées : ["melee (coupe) 4.3 s", "penalite (coupe) 4.4 s", "melee (coupe) 4.2 s", "touche (coupe) 4.7 s"]
+Temps forts (defaut) : 96 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Classement réel : notre club (TCX) surligné à son rang
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 3817 contrôles ; 1 échec(s)
+
+ECHEC mode multiplex
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE2D 1 montre_max=2 temps_fort_debut=3 faits=1
+ENTRACTE2D 2 montre_max=17 temps_fort_debut=23 faits=13
+TERRAIN2D {"ballons":42,"deplacement":6990.71617532293,"faits":14,"minutes":9}
+Temps forts (terrain2d) : 3089 contrôles ; 0 échec(s)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTRACTE {"horloges":5,"premier_s":1.516}
+Temps forts (entracte) : 28 contrôles ; 0 échec(s)
+
+Preuves temps forts : /tmp/tmp.hWLBSdk5xi/suite.5Xn8tu/cd-match-temps-forts-27fB4R · contrôles : repli 16 · actif 1449 (2 temps forts) · gestes 18 · reprise 9 · chorégraphe 24 · défaut 96 · terrain 2D 3089 · entracte 28
+AssertionError [ERR_ASSERTION]: modes en échec :
+multiplex : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Classement réel : notre club (TCX) surligné à son rang
+MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}
+Temps forts (multiplex) : 3817 contrôles ; 1 échec(s)
+
+
+1 !== 0
+
++ actual - expected
+
++ [
++   'multiplex : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
++     '\n' +
++     'FAIL: Classement réel : notre club (TCX) surligné à son rang\n' +
++     'MULTIPLEX_REEL {"clubs":14,"matchs":6,"minute":4.0,"nous":1.0}\n' +
++     'Temps forts (multiplex) : 3817 contrôles ; 1 échec(s)\n' +
++     '\n' +
++     '\n' +
++     '1 !== 0\n'
++ ]
+- []
+
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-temps-forts.cjs:126:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-temps-forts.cjs user_s=581.84 system_s=46.60 wall_s=277.37 cpu_pct=226% max_rss_kb=1858076
+::error file=tests/godot-match-temps-forts.cjs::Godot : ECHEC (1), durée 278 s, limite 1454s
+::endgroup::
+::group::tests/godot-cris-banc.cjs
+CRIS_BANC minute 22 atteinte en 15 s
+CRIS_BANC taille (1920, 1080) : terrain 570 / 624 px (91 %), pastilles 9.12 px
+CRIS_BANC taille (2560, 1440) : terrain 764 / 834 px (92 %), pastilles 12.57 px
+CRIS_BANC liste : minutes 26 -> 28, 13 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 2 echec
+  - (2560, 1440) : sous-liste sans intersection avec le rectangle du terrain
+  - (2560, 1440) : sous-liste hors de la tuile du terrain
+ERROR: Parameter "synth" is null.
+ECHEC : (2560, 1440) : sous-liste sans intersection avec le rectangle du terrain
+ECHEC : (2560, 1440) : sous-liste hors de la tuile du terrain
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-cris-banc.cjs user_s=517.49 system_s=18.25 wall_s=183.62 cpu_pct=291% max_rss_kb=1818380
+::error file=tests/godot-cris-banc.cjs::Godot : ECHEC (1), durée 183 s, limite 1200s
+::endgroup::
+::group::tests/godot-planche-direct-tableau.cjs
+PLANCHE_DIRECT_TABLEAU minute 52 atteinte en 39 s
+PLANCHE_DIRECT_TABLEAU (2560, 1440) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU (1920, 1080) : classement 14 lignes, multiplex 6 matchs
+PLANCHE_DIRECT_TABLEAU moral : 23 joueurs, 23 ont bougé depuis le coup d'envoi, mots ["Concentré", "Concentré", "Concentré", "Concentré", "Concentré", "Concentré"]
+PLANCHE_DIRECT_TABLEAU 41 controles, 0 echec
+CD_CPU_PROFILE suite=tests/godot-planche-direct-tableau.cjs user_s=371.74 system_s=19.04 wall_s=133.45 cpu_pct=292% max_rss_kb=1864972
+PASS tests/godot-planche-direct-tableau.cjs (134 s)
+::endgroup::
+::group::tests/godot-conseil-adjoint.cjs
+CONSEIL_ADJOINT 2′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 5′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 10′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 15′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 20′ : 2D true, bulles 1, avis ["plan"]
+CONSEIL_ADJOINT 25′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 30′ : 2D true, bulles 0, avis ["plan"]
+CONSEIL_ADJOINT 35′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 40′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 45′ : 2D true, bulles 0, avis []
+CONSEIL_ADJOINT 46′ : pause sur un avis ["plan"]
+CONSEIL_ADJOINT minute 47 atteinte en 34 s, 369 relevés
+CONSEIL_ADJOINT 22 controles, 0 echec
+ERROR: Parameter "synth" is null.
+CD_CPU_PROFILE suite=tests/godot-conseil-adjoint.cjs user_s=257.38 system_s=13.53 wall_s=91.60 cpu_pct=295% max_rss_kb=1834692
+PASS tests/godot-conseil-adjoint.cjs (91 s)
+::endgroup::
+::group::tests/godot-banc-lisible.cjs
+Banc lisible (Godot) : {"controles":513,"failures":[],"rapport":{"marqueurs_vus":["naturel","hors","depanne"],"message":"BLAKELEY entre à la place de FAIRCLOUGH au poste de pilier gauche.","restants_moteur":8,"retours_moteur":0}}
+Captures : /tmp/tmp.hWLBSdk5xi/suite.Bct4m3/rl27-banc-captures-6GSwfy
+TAP version 13
+# Subtest: Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+ok 1 - Banc lisible : pastilles de disponibilité, fraîcheur, au poste, changements restants
+  ---
+  duration_ms: 27347.842313
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27351.911425
+CD_CPU_PROFILE suite=tests/godot-banc-lisible.cjs user_s=29.59 system_s=2.55 wall_s=27.37 cpu_pct=117% max_rss_kb=1695800
+PASS tests/godot-banc-lisible.cjs (28 s)
+::endgroup::
+::group::tests/godot-amicaux-direct.cjs
+AMICAL EN DIRECT : 4295 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+ok 1 - Jouer un amical : avant-match, Moi ou Gabi, direct, après-match, Bureau (carrière Monde)
+  ---
+  duration_ms: 107747.34729
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107752.062885
+CD_CPU_PROFILE suite=tests/godot-amicaux-direct.cjs user_s=122.22 system_s=10.92 wall_s=107.77 cpu_pct=123% max_rss_kb=1849972
+PASS tests/godot-amicaux-direct.cjs (108 s)
+::endgroup::

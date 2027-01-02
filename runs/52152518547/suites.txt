@@ -1,0 +1,2 @@
+tests/godot-match-entracte-da.cjs
+tests/godot-renvoi-parcours.cjs

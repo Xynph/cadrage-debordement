@@ -1,0 +1,10 @@
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/godot-plancher-tous-ecrans-1440.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-immersive08.cjs
+tests/godot-panneaux-effectif.cjs
+tests/godot-gabi-composition.cjs
+tests/rotation-premiere-ligne.cjs
+tests/liste-suivi.cjs
+tests/consignes-individuelles.cjs

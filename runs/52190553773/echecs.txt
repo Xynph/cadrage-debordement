@@ -1,0 +1,8 @@
+== suites (1) (code 1)
+FAIL: Joueurs serrés : montrés comme avant quand le ralenti est abrégé (écart 0.090 m)
+FAIL: Joueurs serrés : montrés comme avant quand le ralenti finit (écart 0.090 m)
+not ok 1 - Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+    FAIL: Joueurs serrés : montrés comme avant quand le ralenti est abrégé (écart 0.090 m)
+    FAIL: Joueurs serrés : montrés comme avant quand le ralenti finit (écart 0.090 m)
+  name: 'AssertionError'
+::error file=tests/godot-match-ralenti-essai.cjs::Godot : ECHEC (1), durée 13 s, limite 900s

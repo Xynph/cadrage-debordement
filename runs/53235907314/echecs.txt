@@ -1,0 +1,32 @@
+== suites (5) (code 1)
+FAIL: arrivee_vestiaire 720 : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire 900 : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans relais : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans mecontents : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans cadresFin : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire au mot long : textes ["hors carte : 69"]
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    FAIL: arrivee_vestiaire 720 : textes ["hors carte : 69"]
+    FAIL: arrivee_vestiaire 900 : textes ["hors carte : 69"]
+    FAIL: arrivee_vestiaire sans relais : textes ["hors carte : 69"]
+    FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : 69"]
+    FAIL: arrivee_vestiaire sans mecontents : textes ["hors carte : 69"]
+== captures arrivée dans un club (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: arrivee_vestiaire 720 : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire 900 : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans relais : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans moralCause : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans mecontents : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans mecontentsDetail : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans cadresFin : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire sans cadresFinDetail : textes ["hors carte : 69"]
+FAIL: arrivee_vestiaire au mot long : textes ["hors carte : 69"]
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    ERROR: Parameter "synth" is null.
+    FAIL: arrivee_vestiaire 720 : textes ["hors carte : 69"]
+    FAIL: arrivee_vestiaire 900 : textes ["hors carte : 69"]
+    FAIL: arrivee_vestiaire sans relais : textes ["hors carte : 69"]

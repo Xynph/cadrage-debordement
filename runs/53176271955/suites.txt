@@ -1,0 +1,7 @@
+tests/rivalites.cjs
+tests/ci-shard-replay.cjs
+tests/godot-presse-joueurs.cjs
+tests/godot-phrases-lot10.cjs
+tests/godot-resolutions.cjs
+tests/godot-reactivite-tous-ecrans.cjs
+tests/godot-textes-coupes-lot2.cjs

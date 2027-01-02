@@ -1,0 +1,358 @@
+::group::tests/dettes-equilibre-monde.cjs
+TAP version 13
+# Subtest: objectif d’un club endetté : au moins l’équilibre et l’échéance, jamais moins ambitieux qu’avant
+ok 1 - objectif d’un club endetté : au moins l’équilibre et l’échéance, jamais moins ambitieux qu’avant
+  ---
+  duration_ms: 0.616596
+  type: 'test'
+  ...
+# Subtest: carrière Monde : le club endetté économise, le club du manager et les clubs sans dette ne changent pas
+ok 2 - carrière Monde : le club endetté économise, le club du manager et les clubs sans dette ne changent pas
+  ---
+  duration_ms: 12206.778866
+  type: 'test'
+  ...
+# Subtest: la règle suit la carrière : gardée à la reprise, jamais donnée à une carrière d’avant ; même monde à la création
+ok 3 - la règle suit la carrière : gardée à la reprise, jamais donnée à une carrière d’avant ; même monde à la création
+  ---
+  duration_ms: 32847.713164
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45061.442946
+CD_CPU_PROFILE suite=tests/dettes-equilibre-monde.cjs user_s=57.40 system_s=3.37 wall_s=45.63 cpu_pct=133% max_rss_kb=3253956
+PASS tests/dettes-equilibre-monde.cjs (46 s)
+::endgroup::
+::group::tests/dettes-centimes-monde.cjs
+TAP version 13
+# Subtest: Monde : le prêt du propriétaire ne dépasse jamais l’argent versé
+ok 1 - Monde : le prêt du propriétaire ne dépasse jamais l’argent versé
+  ---
+  duration_ms: 12167.880752
+  type: 'test'
+  ...
+# Subtest: Monde : la dette de crise garde ses centimes quand le prêt est remboursé ou rétabli
+ok 2 - Monde : la dette de crise garde ses centimes quand le prêt est remboursé ou rétabli
+  ---
+  duration_ms: 11936.445494
+  type: 'test'
+  ...
+# Subtest: Monde : le club que le manager n’a pas quitté ne prélève pas d’échéance de crise au passage de saison
+ok 3 - Monde : le club que le manager n’a pas quitté ne prélève pas d’échéance de crise au passage de saison
+  ---
+  duration_ms: 12005.796892
+  type: 'test'
+  ...
+# Subtest: Monde : un prêt non rond est tenu au centime de l’octroi à son extinction
+ok 4 - Monde : un prêt non rond est tenu au centime de l’octroi à son extinction
+  ---
+  duration_ms: 12140.852253
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48262.071228
+CD_CPU_PROFILE suite=tests/dettes-centimes-monde.cjs user_s=60.05 system_s=3.64 wall_s=48.64 cpu_pct=130% max_rss_kb=3281712
+PASS tests/dettes-centimes-monde.cjs (49 s)
+::endgroup::
+::group::tests/pro-d2-equilibre.cjs
+Pro D2, saison projetée : [[14,"mecene",1],[15,"association",0.41],[16,"entreprise",1.3],[17,"entreprise",1.01],[18,"mecene",-0.32],[19,"entreprise",0.44],[20,"mecene",0.13],[21,"mecene",-0.45],[22,"entreprise",0.09],[23,"entreprise",0.88],[24,"association",0.76],[25,"association",0.75],[26,"mecene",0.53],[27,"entreprise",0.41],[28,"association",1.53],[29,"entreprise",0.32]]
+Saison de la remontée : {"id":29,"type":"entreprise","enveloppe":350000,"recettes":6334426,"masse":1710295,"limite":1920100,"engage":126600,"resultat":256600}
+Première saison en Pro D2 après la montée : {"id":29,"type":"entreprise","enveloppe":500000,"recettes":8818472,"masse":1926022,"limite":2592700,"engage":176400,"resultat":424300}
+Club à 22 % de salaires, indemnité de 8 % : {"id":27,"type":"entreprise","enveloppe":700000,"recettes":10642984,"masse":2341456,"limite":3301000,"engage":0,"resultat":210100}
+Association à 31 % de salaires : {"id":15,"type":"association","enveloppe":0,"recettes":9730728,"masse":3016526,"limite":2593000,"engage":0,"resultat":360500}
+TAP version 13
+# Subtest: Limites : Pro D2 (et Nationale, tests/nationale-equilibre.cjs) encadrées, les autres championnats gardent leur borne
+ok 1 - Limites : Pro D2 (et Nationale, tests/nationale-equilibre.cjs) encadrées, les autres championnats gardent leur borne
+  ---
+  duration_ms: 58.398642
+  type: 'test'
+  ...
+# Subtest: Gestion propre à chaque club de Pro D2 : bons élèves, clubs à l’équilibre, clubs qui perdent
+ok 2 - Gestion propre à chaque club de Pro D2 : bons élèves, clubs à l’équilibre, clubs qui perdent
+  ---
+  duration_ms: 1.441543
+  type: 'test'
+  ...
+# Subtest: Excédents d’un club de Pro D2 et de Nationale : 2 % des recettes engagés au plus par saison, sans limite ailleurs
+ok 3 - Excédents d’un club de Pro D2 et de Nationale : 2 % des recettes engagés au plus par saison, sans limite ailleurs
+  ---
+  duration_ms: 3.696329
+  type: 'test'
+  ...
+# Subtest: Réserve : 20 à 30 % des recettes en Pro D2, règle générale ailleurs
+ok 4 - Réserve : 20 à 30 % des recettes en Pro D2, règle générale ailleurs
+  ---
+  duration_ms: 0.214358
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : aucun club de Pro D2 ne vote une perte que son propriétaire ne comblera pas, un club bien géré finit positif
+ok 5 - Moteur Monde : aucun club de Pro D2 ne vote une perte que son propriétaire ne comblera pas, un club bien géré finit positif
+  ---
+  duration_ms: 13226.809493
+  type: 'test'
+  ...
+# Subtest: Saison de la remontée et club d’entreprise : un club bien géré finit dans le vert
+ok 6 - Saison de la remontée et club d’entreprise : un club bien géré finit dans le vert
+  ---
+  duration_ms: 13059.491749
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26356.174515
+CD_CPU_PROFILE suite=tests/pro-d2-equilibre.cjs user_s=32.57 system_s=2.02 wall_s=26.75 cpu_pct=129% max_rss_kb=2632052
+PASS tests/pro-d2-equilibre.cjs (26 s)
+::endgroup::
+::group::tests/investissements-excedents.cjs
+TAP version 13
+# Subtest: Découpe : trois parts entières dont la somme est exactement le montant
+ok 1 - Découpe : trois parts entières dont la somme est exactement le montant
+  ---
+  duration_ms: 1.302613
+  type: 'test'
+  ...
+# Subtest: Répartition : total 1, installations nulles au niveau 10, staff nul sans staff, orientations
+ok 2 - Répartition : total 1, installations nulles au niveau 10, staff nul sans staff, orientations
+  ---
+  duration_ms: 0.761158
+  type: 'test'
+  ...
+# Subtest: Installations : la cagnotte atteint le devis, le niveau monte, le coût est retenu
+ok 3 - Installations : la cagnotte atteint le devis, le niveau monte, le coût est retenu
+  ---
+  duration_ms: 0.452796
+  type: 'test'
+  ...
+# Subtest: Staff : un point au plus faible des cinq rôles, 3 points par personne et par saison, plafond 85
+ok 4 - Staff : un point au plus faible des cinq rôles, 3 points par personne et par saison, plafond 85
+  ---
+  duration_ms: 0.415519
+  type: 'test'
+  ...
+# Subtest: Accueil : le niveau monte avec la cagnotte, plafond 5, non entretenu il se dégrade
+ok 5 - Accueil : le niveau monte avec la cagnotte, plafond 5, non entretenu il se dégrade
+  ---
+  duration_ms: 0.258125
+  type: 'test'
+  ...
+# Subtest: facteurAccueil : 1 à 1,125, borné
+ok 6 - facteurAccueil : 1 à 1,125, borné
+  ---
+  duration_ms: 0.134408
+  type: 'test'
+  ...
+# Subtest: Orienter et courrier : parts mises à jour, orientation inconnue refusée, vars lisibles
+ok 7 - Orienter et courrier : parts mises à jour, orientation inconnue refusée, vars lisibles
+  ---
+  duration_ms: 3.372447
+  type: 'test'
+  ...
+# Subtest: Résumé pour Club > Infrastructures : avancement des travaux et de l’accueil, dépense bornée, staff
+ok 8 - Résumé pour Club > Infrastructures : avancement des travaux et de l’accueil, dépense bornée, staff
+  ---
+  duration_ms: 0.401194
+  type: 'test'
+  ...
+# Subtest: Budget de club : l’accueil relève seulement billetterie et boutique d’un match à domicile
+ok 9 - Budget de club : l’accueil relève seulement billetterie et boutique d’un match à domicile
+  ---
+  duration_ms: 1.676739
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésorerie inchangée hors accueil
+ok 10 - Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésorerie inchangée hors accueil
+  ---
+  duration_ms: 70336.333683
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : un chantier d’installations du président ne bloque pas l’achat du manager
+ok 11 - Moteur Monde : un chantier d’installations du président ne bloque pas l’achat du manager
+  ---
+  duration_ms: 13120.873942
+  type: 'test'
+  ...
+# Subtest: Courrier : une seule fois par saison, une orientation, la seconde refusée
+ok 12 - Courrier : une seule fois par saison, une orientation, la seconde refusée
+  ---
+  duration_ms: 15120.943699
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98597.770521
+CD_CPU_PROFILE suite=tests/investissements-excedents.cjs user_s=119.84 system_s=6.57 wall_s=99.02 cpu_pct=127% max_rss_kb=3081800
+PASS tests/investissements-excedents.cjs (99 s)
+::endgroup::
+::group::tests/echeancier-pret-proprietaire.cjs
+TAP version 13
+# Subtest: Monde : la vente qui solde le prêt ne laisse ni échéance ni encours à S2
+ok 1 - Monde : la vente qui solde le prêt ne laisse ni échéance ni encours à S2
+  ---
+  duration_ms: 12194.641513
+  type: 'test'
+  ...
+# Subtest: Monde : le prêt en cours sauvegardé est soldé en trois annuités et cesse de débiter
+ok 2 - Monde : le prêt en cours sauvegardé est soldé en trois annuités et cesse de débiter
+  ---
+  duration_ms: 17791.070367
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29990.977432
+CD_CPU_PROFILE suite=tests/echeancier-pret-proprietaire.cjs user_s=37.61 system_s=2.36 wall_s=30.37 cpu_pct=131% max_rss_kb=2863140
+PASS tests/echeancier-pret-proprietaire.cjs (31 s)
+::endgroup::
+::group::tests/dette-crise-echeance.cjs
+TAP version 13
+# Subtest: Monde : la seconde échéance solde une dette de crise et lève le motif de vente
+ok 1 - Monde : la seconde échéance solde une dette de crise et lève le motif de vente
+  ---
+  duration_ms: 13797.803294
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13802.336961
+CD_CPU_PROFILE suite=tests/dette-crise-echeance.cjs user_s=17.34 system_s=0.92 wall_s=14.16 cpu_pct=129% max_rss_kb=1128368
+PASS tests/dette-crise-echeance.cjs (14 s)
+::endgroup::
+::group::tests/pret-vente-partielle-monde.cjs
+TAP version 13
+# Subtest: Monde : une vente partielle raccourcit le prêt sans suspendre ses prélèvements ni dépasser l’annuité
+ok 1 - Monde : une vente partielle raccourcit le prêt sans suspendre ses prélèvements ni dépasser l’annuité
+  ---
+  duration_ms: 12290.929819
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12295.645095
+CD_CPU_PROFILE suite=tests/pret-vente-partielle-monde.cjs user_s=15.54 system_s=1.02 wall_s=12.66 cpu_pct=130% max_rss_kb=1754576
+PASS tests/pret-vente-partielle-monde.cjs (13 s)
+::endgroup::
+::group::tests/argent-annonce-vrai.cjs
+TAP version 13
+# Subtest: Monde : le disponible annoncé par une offre est le disponible après la vente
+ok 1 - Monde : le disponible annoncé par une offre est le disponible après la vente
+  ---
+  duration_ms: 23988.417563
+  type: 'test'
+  ...
+# Subtest: Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+ok 2 - Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+  ---
+  duration_ms: 12448.975969
+  type: 'test'
+  ...
+# Subtest: Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+ok 3 - Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+  ---
+  duration_ms: 12797.186765
+  type: 'test'
+  ...
+# Subtest: Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+ok 4 - Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+  ---
+  duration_ms: 25427.623681
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+ok 5 - Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+  ---
+  duration_ms: 28084.14713
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+ok 6 - Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+  ---
+  duration_ms: 28568.758094
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+ok 7 - Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+  ---
+  duration_ms: 22976.073562
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154299.142536
+CD_CPU_PROFILE suite=tests/argent-annonce-vrai.cjs user_s=189.73 system_s=7.71 wall_s=154.73 cpu_pct=127% max_rss_kb=3175644
+PASS tests/argent-annonce-vrai.cjs (154 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=242.15 system_s=8.49 wall_s=193.97 cpu_pct=129% max_rss_kb=3606100
+PASS tests/reprise-journal-barrage-japon.cjs (194 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 54726.613048
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54732.708419
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=67.75 system_s=3.40 wall_s=55.41 cpu_pct=128% max_rss_kb=2895852
+PASS tests/reprise-base-dettes-monde.cjs (56 s)
+::endgroup::

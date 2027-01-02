@@ -1,0 +1,7 @@
+ATTR {"graine":13,"profil":"moyen","saison":1,"rang":13,"sur":16,"points":52,"progression":0.68,"jeunes":1.86,"note":67.53,"masse":38880,"joueurs":38,"moral":96,"confiance":13,"valeurs":[10]}
+ATTR {"graine":13,"profil":"fort","saison":1,"rang":5,"sur":16,"points":76,"progression":0.79,"jeunes":2.43,"note":67.63,"masse":39180,"joueurs":38,"moral":88,"confiance":95,"valeurs":[16]}
+ATTR {"graine":13,"profil":"faible","saison":1,"rang":12,"sur":16,"points":59,"progression":0.74,"jeunes":2,"note":67.58,"masse":39180,"joueurs":38,"moral":87,"confiance":81,"valeurs":[5]}
+ATTR {"graine":13,"profil":"fort","saison":2,"rang":16,"sur":16,"points":49,"progression":0.34,"jeunes":1,"note":67.51,"masse":38600,"joueurs":35,"moral":97,"confiance":0,"valeurs":[16]}
+ATTR {"graine":13,"profil":"moyen","saison":2,"rang":16,"sur":16,"points":44,"progression":0.29,"jeunes":1,"note":67.37,"masse":36400,"joueurs":35,"moral":92,"confiance":46,"valeurs":[10]}
+ATTR {"graine":13,"profil":"faible","saison":2,"rang":15,"sur":16,"points":51,"progression":0.29,"jeunes":0.8,"note":67.43,"masse":36680,"joueurs":35,"moral":93,"confiance":63,"valeurs":[5]}
+DELAI

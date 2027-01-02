@@ -1,0 +1,6 @@
+tests/godot-dans-le-monde.cjs
+tests/godot-composition.cjs
+tests/godot-immersive08.cjs
+tests/godot-preparation-ecran.cjs
+tests/godot-preparation-tabs.cjs
+tests/godot-amicaux-calendrier.cjs

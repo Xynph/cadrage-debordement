@@ -1,0 +1,16 @@
+== suites (4) (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: delegate: Rendez-vous du club : la conférence de presse t’attend en Réception, avant de poursuivre.
+::error file=tests/godot-effective-training-receipt.cjs::Godot : ECHEC (1), durée 55 s, limite 900s
+FAIL: Commande import
+FAIL: Direct contextuel ouvert
+FAIL: Journal présent
+SCRIPT ERROR: Invalid call. Nonexistent function 'duplicate' in base 'Nil'.
+if(result.error)throw result.error;assert.equal(result.status,0,output);assert.doesNotMatch(output,/SCRIPT ERROR|Parse Error|ERROR:/);
+Error: spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT
+::error file=tests/godot-match-action-review.cjs::Godot : ECHEC (1), durée 180 s, limite 900s
+FAIL: Réponse native attendue : new_career / Seul le mode Monde est disponible pour une nouvelle carrière.
+FAIL: Réponse native attendue : export / Aucune carrière à exporter.
+SCRIPT ERROR: Invalid access to property or key 'exportText' on a base object of type 'Dictionary'.
+not ok 1 - Godot : packs personnalisés à la création et en carrière
+  code: 'ERR_TEST_FAILURE'

@@ -1,0 +1,9 @@
+tests/godot-une-seule-note.cjs
+tests/godot-tris-lettre.cjs
+tests/godot-boutons-fermes.cjs
+tests/godot-recherches-gardees.cjs
+tests/godot-recherches-gardees-listes.cjs
+tests/godot-joker-medical.cjs
+tests/godot-marche-besoins.cjs
+tests/godot-plancher-12px.cjs
+tests/godot-calendrier-mutations.cjs

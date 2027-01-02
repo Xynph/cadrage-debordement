@@ -1,0 +1,9 @@
+tests/godot-recrutement-da.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-suivi-fiche-720.cjs
+tests/godot-prospect-profile.cjs
+tests/godot-club-da.cjs
+tests/godot-alternance-partout.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs

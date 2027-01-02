@@ -1,0 +1,17 @@
+VJ a 0 2026-07-20 lettre true marque undefined centre 16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,20,20,20,20,21,21,21,21
+VJ b 0 2026-09-05 lettre true marque undefined centre 16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,20,20,20,20,21,21,21
+VJ charge a true 
+VJ capture lettre-a-0.png
+VJ capture centre-a-0.png
+VJ clic AcademyGroup_u18
+VJ capture centre-u18-a-0.png
+VJ boutons a ["ImmersiveClubHeader", "Nav_Bureau", "Nav_Réception", "Nav_Effectif", "Nav_Tactique", "Nav_Recrutement", "Nav_Suivi", "Nav_Club", "Nav_Finances", "Nav_Compétitions", "Nav_Formation", "Nav_Sélections", "ImmersiveSidebarAction0", "ImmersiveSidebarAction1", "ImmersiveSidebarAction2", "ImmersiveSaveLine", "LecteurPrecedent", "LecteurLecture", "LecteurSuivant", "ImmersiveMenu", "NavigationBack", "NavigationForward", "ImmersiveNextDay", "GabiF1", "ImmersiveCalendarDate", "ImmersiveMatchCountdown", "ImmersiveCrumb0", "ImmersiveCrumb1", "ImmersiveContinue", "OpenYouthDevelopment", "AcademyTileEspoirs", "AcademyTilePepites", "AcademyTileDecider", "AcademyTilePlaces", "AcademyImmersiveTab0", "AcademyImmersiveTab1", "AcademyImmersiveTab2", "AcademyImmersiveTab3", "AcademyChip_tous", "AcademyChip_decide", "AcademyChip_pepite", "AcademyChip_blesse", "AcademyImmersiveSort", "AcademyImmersivePosition", "AcademyGroup_professional", "AcademyGroup_academy", "AcademyGroup_u18", "AcademyGroup_u21", "AcademySort_source", "AcademySort_name", "AcademySort_pos", "AcademySort_age", "AcademySort_note", "AcademySort_potential", "AcademySort_minutes", "AcademySort_contract", "AcademySort_status", "AcademyRow_youth-100-1-1", "AcademyName_youth-100-1-1", "AcademyRow_youth-100-1-60024"]
+VJ charge b true 
+VJ capture lettre-b-0.png
+VJ capture centre-b-0.png
+VJ clic AcademyGroup_u18
+VJ capture centre-u18-b-0.png
+VJ boutons b ["ImmersiveClubHeader", "Nav_Bureau", "Nav_Réception", "Nav_Effectif", "Nav_Tactique", "Nav_Recrutement", "Nav_Suivi", "Nav_Club", "Nav_Finances", "Nav_Compétitions", "Nav_Formation", "Nav_Sélections", "ImmersiveSidebarAction0", "ImmersiveSidebarAction1", "ImmersiveSidebarAction2", "ImmersiveSaveLine", "LecteurPrecedent", "LecteurLecture", "LecteurSuivant", "ImmersiveMenu", "NavigationBack", "NavigationForward", "GabiF1", "ImmersiveCalendarDate", "ImmersiveMatchCountdown", "ImmersiveGaugeQuota", "ImmersiveCrumb0", "ImmersiveCrumb1", "ImmersiveContinue", "OpenYouthDevelopment", "AcademyTileEspoirs", "AcademyTilePepites", "AcademyTileDecider", "AcademyTilePlaces", "AcademyImmersiveTab0", "AcademyImmersiveTab1", "AcademyImmersiveTab2", "AcademyImmersiveTab3", "AcademyChip_tous", "AcademyChip_decide", "AcademyChip_pepite", "AcademyChip_blesse", "AcademyImmersiveSort", "AcademyImmersivePosition", "AcademyGroup_professional", "AcademyGroup_academy", "AcademyGroup_u18", "AcademyGroup_u21", "AcademySort_source", "AcademySort_name", "AcademySort_pos", "AcademySort_age", "AcademySort_note", "AcademySort_potential", "AcademySort_minutes", "AcademySort_contract", "AcademySort_status", "AcademyRow_youth-29-1-60026", "AcademyName_youth-29-1-60026", "AcademyRow_youth-29-1-60034"]
+VJ FIN
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

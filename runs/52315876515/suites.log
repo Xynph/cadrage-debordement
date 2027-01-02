@@ -1,0 +1,17 @@
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1344 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=246.28 system_s=11.56 wall_s=126.84 cpu_pct=203% max_rss_kb=1953684
+PASS tests/godot-gabi-guidage.cjs (127 s)
+::endgroup::
+::group::tests/godot-gabi-clic-menu.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_CLIC survol : /root/CadrageDebordement/@Control@397/EntryWorkspace/CarnetHome/ImmersiveWelcome/@HBoxContainer@401/@VBoxContainer@408/EntryCareerCard/@VBoxContainer@409/EntryNewCareer
+GABI CLIC MENU : 5 contrôles ; 0 échec(s)
+
+CD_CPU_PROFILE suite=tests/godot-gabi-clic-menu.cjs user_s=13.89 system_s=1.19 wall_s=14.47 cpu_pct=104% max_rss_kb=651280
+PASS tests/godot-gabi-clic-menu.cjs (14 s)
+::endgroup::

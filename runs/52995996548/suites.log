@@ -1,0 +1,168 @@
+CD_PREPARATION groupe=feuille-a-22 wall_s=45
+Carrières partagées du lot : 45 s
+::group::tests/jeunes-avant-renforts.cjs
+TAP version 13
+# Subtest: Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+ok 1 - Devis : les jeunes du coup d’envoi, sans toucher à la carrière ; « Faire monter » les place sans contrat
+  ---
+  duration_ms: 39420.448902
+  type: 'test'
+  ...
+# Subtest: Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+ok 2 - Sans rien choisir, le coup d’envoi fait monter les jeunes du devis
+  ---
+  duration_ms: 13038.23251
+  type: 'test'
+  ...
+# Subtest: Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+ok 3 - Renfort nettement meilleur : proposé avec son coût ; l’autre place reste au jeune
+  ---
+  duration_ms: 11527.016933
+  type: 'test'
+  ...
+# Subtest: « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+ok 4 - « Je fais moi-même » : le renfort signé laisse la feuille ; les jeunes ne prennent que les places vides
+  ---
+  duration_ms: 15275.202007
+  type: 'test'
+  ...
+# Subtest: Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+ok 5 - Ni salaire ni contrat : la masse ne bouge pas ; retour au centre après le match
+  ---
+  duration_ms: 22762.910538
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102032.173784
+CD_CPU_PROFILE suite=tests/jeunes-avant-renforts.cjs user_s=119.30 system_s=8.96 wall_s=102.52 cpu_pct=125% max_rss_kb=3699284
+PASS tests/jeunes-avant-renforts.cjs (103 s)
+::endgroup::
+::group::tests/godot-jeunes-feuille.cjs
+TAP version 13
+# Subtest: Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+ok 1 - Feuille incomplète : les jeunes du centre d’abord, les renforts ensuite
+  ---
+  duration_ms: 70675.083803
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70679.71949
+CD_CPU_PROFILE suite=tests/godot-jeunes-feuille.cjs user_s=76.13 system_s=7.48 wall_s=71.09 cpu_pct=117% max_rss_kb=2781780
+PASS tests/godot-jeunes-feuille.cjs (71 s)
+::endgroup::
+::group::tests/godot-feuille-espoir.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ESPOIR proposé : Appeler un espoir : Ruben Chauvin, 19 ans, pilier gauche, B- au poste
+FEUILLE ESPOIR 43 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-feuille-espoir.cjs user_s=46.16 system_s=4.24 wall_s=42.71 cpu_pct=118% max_rss_kb=2010264
+PASS tests/godot-feuille-espoir.cjs (43 s)
+::endgroup::
+::group::tests/godot-renforts-texte.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+ok 1 - Renforts d'urgence : le texte du vrai jeu suit le réglage de feuille
+  ---
+  duration_ms: 80592.690783
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80597.609063
+CD_CPU_PROFILE suite=tests/godot-renforts-texte.cjs user_s=81.63 system_s=9.98 wall_s=80.97 cpu_pct=113% max_rss_kb=2713232
+PASS tests/godot-renforts-texte.cjs (81 s)
+::endgroup::
+::group::tests/godot-renforts-signature.cjs
+TAP version 13
+# Subtest: Renforts d'urgence : la confirmation du vrai jeu signe le devis
+ok 1 - Renforts d'urgence : la confirmation du vrai jeu signe le devis
+  ---
+  duration_ms: 34634.219634
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34638.620343
+CD_CPU_PROFILE suite=tests/godot-renforts-signature.cjs user_s=38.01 system_s=4.07 wall_s=35.08 cpu_pct=119% max_rss_kb=2111268
+PASS tests/godot-renforts-signature.cjs (35 s)
+::endgroup::
+::group::tests/renfort-joker-qualifie.cjs
+TAP version 13
+# Subtest: Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+ok 1 - Monde, effectif trop court : les jokers proposés complètent la feuille et jouent
+  ---
+  duration_ms: 35381.957574
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35386.140804
+CD_CPU_PROFILE suite=tests/renfort-joker-qualifie.cjs user_s=41.36 system_s=3.08 wall_s=35.82 cpu_pct=124% max_rss_kb=2719664
+PASS tests/renfort-joker-qualifie.cjs (36 s)
+::endgroup::
+::group::tests/devis-renfort-signe-monde.cjs
+TAP version 13
+# Subtest: Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+ok 1 - Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+  ---
+  duration_ms: 20516.145228
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20520.401088
+CD_CPU_PROFILE suite=tests/devis-renfort-signe-monde.cjs user_s=23.26 system_s=2.19 wall_s=21.00 cpu_pct=121% max_rss_kb=2373780
+PASS tests/devis-renfort-signe-monde.cjs (21 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 134 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=148.07 system_s=13.21 wall_s=137.92 cpu_pct=116% max_rss_kb=3005512
+PASS tests/godot-delegue-composition.cjs (138 s)
+::endgroup::

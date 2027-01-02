@@ -1,0 +1,216 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 138349.494816
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138356.181316
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=127.86 system_s=3.65 wall_s=138.39 cpu_pct=95% max_rss_kb=1419156
+PASS tests/godot-plancher-tous-ecrans-720.cjs (138 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 144018.725556
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144026.173477
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=132.99 system_s=3.47 wall_s=144.06 cpu_pct=94% max_rss_kb=1418408
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (145 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 397 vérifications
+
+Preuves Finances : /tmp/tmp.xl8slqISq7/suite.e0gre3/cd-finances-ecran-TqOLae
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=189.80 system_s=12.35 wall_s=205.32 cpu_pct=98% max_rss_kb=3029636
+PASS tests/godot-finances-ecran.cjs (205 s)
+::endgroup::
+::group::tests/godot-survols-club-courbe-rebours.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SURVOLS checks=72 failures=0
+
+Preuves survols : /tmp/tmp.xl8slqISq7/suite.YRrtiH/cd-survols-2IHHxM
+CD_CPU_PROFILE suite=tests/godot-survols-club-courbe-rebours.cjs user_s=340.68 system_s=28.27 wall_s=316.06 cpu_pct=116% max_rss_kb=2986028
+PASS tests/godot-survols-club-courbe-rebours.cjs (316 s)
+::endgroup::
+::group::tests/godot-ecran-club.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_MS Club 742
+GABI Club position=(1290.0, 690.265) recouvrement_px2=10112.1055603027
+GABI_MS Bureau 760
+GABI Bureau position=(1290.0, 690.265) recouvrement_px2=27072.1513786316
+GABI_MS Effectif 762
+GABI Effectif position=(1290.0, 690.265) recouvrement_px2=42821.8984375
+CLUB_CHECKS 57 echecs=0
+
+CD_CPU_PROFILE suite=tests/godot-ecran-club.cjs user_s=36.34 system_s=2.49 wall_s=35.06 cpu_pct=110% max_rss_kb=1476000
+PASS tests/godot-ecran-club.cjs (35 s)
+::endgroup::
+::group::tests/godot-defis-conseil.cjs
+TAP version 13
+DEFI en-cours-redressement-1280x720 defi=false
+DEFI en-cours-redressement-1920x1080 defi=true
+DEFI en-cours-redressement-2560x1440 defi=true
+DEFI en-cours-derby-1280x720 defi=false
+DEFI en-cours-derby-1920x1080 defi=true
+DEFI en-cours-derby-2560x1440 defi=true
+DEFI en-cours-infirmerie-1280x720 defi=false
+DEFI en-cours-infirmerie-1920x1080 defi=true
+DEFI en-cours-infirmerie-2560x1440 defi=true
+DEFI en-cours-tresorerie-1280x720 defi=false
+DEFI en-cours-tresorerie-1920x1080 defi=true
+DEFI en-cours-tresorerie-2560x1440 defi=true
+DEFI en-cours-jeunes-1280x720 defi=false
+DEFI en-cours-jeunes-1920x1080 defi=true
+DEFI en-cours-jeunes-2560x1440 defi=true
+DEFI en-cours-classement-1280x720 defi=false
+DEFI en-cours-classement-1920x1080 defi=true
+DEFI en-cours-classement-2560x1440 defi=true
+DEFI tenu-1280x720 defi=false
+DEFI tenu-1920x1080 defi=true
+DEFI tenu-2560x1440 defi=true
+DEFI vide-1280x720 defi=false
+DEFI vide-1920x1080 defi=false
+DEFI vide-2560x1440 defi=false
+DEFI CONSEIL : 166 contrôles ; 0 échec(s)
+# Subtest: Défi du conseil : Bureau et Club, six vrais défis du moteur
+ok 1 - Défi du conseil : Bureau et Club, six vrais défis du moteur
+  ---
+  duration_ms: 457197.550585
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 457203.125479
+CD_CPU_PROFILE suite=tests/godot-defis-conseil.cjs user_s=611.37 system_s=18.26 wall_s=457.24 cpu_pct=137% max_rss_kb=2751576
+PASS tests/godot-defis-conseil.cjs (457 s)
+::endgroup::
+::group::tests/godot-formation-da.cjs
+TAP version 13
+# Subtest: Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+ok 1 - Formation DA : tableau pleine largeur, décision en place, sous-pages, aucune petite fenêtre
+  ---
+  duration_ms: 62213.872561
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62221.758439
+CD_CPU_PROFILE suite=tests/godot-formation-da.cjs user_s=70.66 system_s=3.00 wall_s=62.25 cpu_pct=118% max_rss_kb=1833296
+PASS tests/godot-formation-da.cjs (63 s)
+::endgroup::
+::group::tests/godot-calendrier-deux-vues.cjs
+CALENDRIER DEUX VUES : 118 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+ok 1 - Calendrier : deux vues (liste, mois), jour cliqué, boutons de ligne, 1280, 1920 et 2560 (carrière Monde)
+  ---
+  duration_ms: 77718.318941
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77725.670669
+CD_CPU_PROFILE suite=tests/godot-calendrier-deux-vues.cjs user_s=89.99 system_s=4.81 wall_s=77.76 cpu_pct=121% max_rss_kb=1884996
+PASS tests/godot-calendrier-deux-vues.cjs (77 s)
+::endgroup::
+::group::tests/godot-certitudes-classement.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CERTITUDES CLASSEMENT : 1358 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Certitudes de classement : pastille, liseré, aucune sans certitude
+ok 1 - Certitudes de classement : pastille, liseré, aucune sans certitude
+  ---
+  duration_ms: 2405.642254
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2413.041799
+CD_CPU_PROFILE suite=tests/godot-certitudes-classement.cjs user_s=2.17 system_s=0.21 wall_s=2.44 cpu_pct=97% max_rss_kb=286268
+PASS tests/godot-certitudes-classement.cjs (3 s)
+::endgroup::
+::group::tests/godot-competitions-menus.cjs
+COMPETITIONS_MENUS 983 controles, 0 echec(s)
+TAP version 13
+# Subtest: Compétitions : clics du menu et textes de « Ta place » (carrière Monde)
+ok 1 - Compétitions : clics du menu et textes de « Ta place » (carrière Monde)
+  ---
+  duration_ms: 64065.628658
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64073.063298
+CD_CPU_PROFILE suite=tests/godot-competitions-menus.cjs user_s=55.17 system_s=2.60 wall_s=64.10 cpu_pct=90% max_rss_kb=1462680
+PASS tests/godot-competitions-menus.cjs (64 s)
+::endgroup::

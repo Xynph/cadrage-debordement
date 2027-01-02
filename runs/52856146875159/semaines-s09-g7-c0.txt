@@ -1,0 +1,1 @@
+{"etat":"g7-c0-s9.br","jours":14,"depuis":"2034-10-05","appuis":12,"genres":{"rendez_vous":2,"info:courrier":5,"info:veille":2,"match":1,"info:lendemain":1,"message":1},"medianeMs":4622,"maxMs":11799,"exportOctets":24607287,"refus":[]}

@@ -1,0 +1,407 @@
+::group::tests/courrier-voix.cjs
+TAP version 13
+# Subtest: Données : six tournures au moins par lettre, plus courtes qu’avant, trous connus
+ok 1 - Données : six tournures au moins par lettre, plus courtes qu’avant, trous connus
+  ---
+  duration_ms: 6.561762
+  type: 'test'
+  ...
+# Subtest: Plaisanteries : aucune sur un sujet grave, un texte sobre sur trois au moins, familles déclarées
+ok 2 - Plaisanteries : aucune sur un sujet grave, un texte sobre sur trois au moins, familles déclarées
+  ---
+  duration_ms: 0.890133
+  type: 'test'
+  ...
+# Subtest: Chaque lettre se lit en entier ; le président garde la même façon de parler
+ok 3 - Chaque lettre se lit en entier ; le président garde la même façon de parler
+  ---
+  duration_ms: 28150.891206
+  type: 'test'
+  ...
+# Subtest: Avec ou sans la marque : mêmes lettres, même carrière ; journal coupé net rejoué à l’identique
+ok 4 - Avec ou sans la marque : mêmes lettres, même carrière ; journal coupé net rejoué à l’identique
+  ---
+  duration_ms: 94018.119749
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122189.833151
+CD_CPU_PROFILE suite=tests/courrier-voix.cjs user_s=149.28 system_s=7.46 wall_s=123.02 cpu_pct=127% max_rss_kb=4082912
+PASS tests/courrier-voix.cjs (123 s)
+::endgroup::
+::group::tests/courrier-voix-saison.cjs
+120 lettres, 16 plaisanteries, 0 de la même famille dans la semaine
+president · Le point · On est 10e sur 16 au classement, forme récente D-V. Les partenaires sont contents, moi aussi. Objectif du conseil : Top 12 · en avance. Confiance solide. / Si tu promets, tiens. Si tu expliques, fais court. Si tu demandes 20 000 €, mérite-les.
+contrats · Qui reste, qui part ? · Contrat terminé en fin de saison pour Melvin CABROL (demi d’ouverture), Taniela RAVOUVOU (demi de mêlée), Nathan LANDRY (ailier), Léo HAMIDI (deuxième ligne), Nolan BOULAY (centre) et 2 autres. / On est 15e sur 16 au classement, et chaque semaine un autre club peut se placer. Donne-moi tes choix dans l’onglet Contrats, je prépare les stylos. Comme convenu, ceux que tu n’auras pas réglés d’ici mars, je les trancherai moi-même et je te tiendrai au courant.
+temps_de_jeu · Mes crampons s’ennuient · Moi aussi. 110 minutes cette saison, ce n’est pas assez. / J’ai 26 ans et envie de jouer. Promets-moi du jeu sur les trois prochains matchs, ou dis-moi ce qui manque.
+TAP version 13
+# Subtest: Président, temps de jeu, contrats : reçus, coupés net, rouverts à l’identique
+ok 1 - Président, temps de jeu, contrats : reçus, coupés net, rouverts à l’identique
+  ---
+  duration_ms: 304528.827764
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 304538.522786
+CD_CPU_PROFILE suite=tests/courrier-voix-saison.cjs user_s=354.00 system_s=19.59 wall_s=305.25 cpu_pct=122% max_rss_kb=3743284
+PASS tests/courrier-voix-saison.cjs (305 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 1.312166
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 1.314127
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.170359
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.892753
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 234787.869591
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234803.969842
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=261.56 system_s=13.31 wall_s=235.50 cpu_pct=116% max_rss_kb=3070172
+PASS tests/courrier-classe.cjs (235 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 350 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 367 s {"creation":35310,"reponses":28181,"controles":8473,"partie":350329}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 1.125214
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.466853
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 368641.800104
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 368655.583675
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=405.88 system_s=26.76 wall_s=369.41 cpu_pct=117% max_rss_kb=3101304
+PASS tests/club-mail.cjs (370 s)
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 2.359107
+  type: 'test'
+  ...
+# Subtest: Treize courriers : aucun double point
+ok 2 - Treize courriers : aucun double point
+  ---
+  duration_ms: 0.794123
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+ok 3 - Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule
+  ---
+  duration_ms: 5.426226
+  type: 'test'
+  ...
+# Subtest: Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+ok 4 - Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué
+  ---
+  duration_ms: 86452.132842
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 5 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 2.39348
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 6 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 37673.019885
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 7 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 134372.785863
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 8 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 36665.110441
+  type: 'test'
+  ...
+# Subtest: Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+ok 9 - Club créé et fondé cette saison : pas de lettre d’un ancien coach, les autres courriers gardent leur jour
+  ---
+  duration_ms: 51708.200438
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 346899.303936
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=412.50 system_s=19.72 wall_s=347.70 cpu_pct=124% max_rss_kb=3974336
+PASS tests/arrivee-club.cjs (348 s)
+::endgroup::
+::group::tests/arrivee-club-changement.cjs
+TAP version 13
+# Subtest: Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+ok 1 - Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+  ---
+  duration_ms: 243097.488694
+  type: 'test'
+  ...
+# Subtest: Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+ok 2 - Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+  ---
+  duration_ms: 257711.174674
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 500820.279048
+CD_CPU_PROFILE suite=tests/arrivee-club-changement.cjs user_s=561.64 system_s=37.89 wall_s=501.50 cpu_pct=119% max_rss_kb=3346920
+PASS tests/arrivee-club-changement.cjs (501 s)
+::endgroup::
+::group::tests/arrivee-club-boite-pleine.cjs
+TAP version 13
+# Subtest: Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+ok 1 - Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; boîte déjà trop pleine remise à sa taille
+  ---
+  duration_ms: 60587.588566
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60596.048613
+CD_CPU_PROFILE suite=tests/arrivee-club-boite-pleine.cjs user_s=69.96 system_s=2.28 wall_s=61.20 cpu_pct=118% max_rss_kb=1505836
+PASS tests/arrivee-club-boite-pleine.cjs (61 s)
+::endgroup::
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 2.087791
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 1.021198
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 2.75126
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 20854.750135
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 64164.29727
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+ok 6 - Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+  ---
+  duration_ms: 41998.182653
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127034.316444
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=150.82 system_s=8.21 wall_s=127.67 cpu_pct=124% max_rss_kb=3427048
+PASS tests/courrier-routine-variete.cjs (128 s)
+::endgroup::
+::group::tests/courrier-mercato.cjs
+TAP version 13
+# Subtest: Données : quatre courriers du mercato, natures et catégorie
+ok 1 - Données : quatre courriers du mercato, natures et catégorie
+  ---
+  duration_ms: 1.189231
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+ok 2 - Carrière Monde : échos en routine, point mercato regroupé, temps forts une fois, rejeu identique
+  ---
+  duration_ms: 53120.657557
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53129.747295
+CD_CPU_PROFILE suite=tests/courrier-mercato.cjs user_s=62.26 system_s=2.94 wall_s=53.84 cpu_pct=121% max_rss_kb=2719208
+PASS tests/courrier-mercato.cjs (54 s)
+::endgroup::
+::group::tests/caps-joueurs.cjs
+TAP version 13
+# Subtest: Caps : aucun manqué, aucun doublé, courrier rare, adversaire exclu, journal d’avant
+ok 1 - Caps : aucun manqué, aucun doublé, courrier rare, adversaire exclu, journal d’avant
+  ---
+  duration_ms: 48897.675698
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48905.22724
+CD_CPU_PROFILE suite=tests/caps-joueurs.cjs user_s=58.34 system_s=2.24 wall_s=49.64 cpu_pct=122% max_rss_kb=2536428
+PASS tests/caps-joueurs.cjs (50 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1519 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=8.61 system_s=0.29 wall_s=8.62 cpu_pct=103% max_rss_kb=339520
+PASS tests/textes-jeu-base.cjs (8 s)
+::endgroup::
+::group::tests/bulles-phrases-gardees.cjs
+TAP version 13
+# Subtest: Les phrases explicatives et infobulles retirées ne reviennent pas
+ok 1 - Les phrases explicatives et infobulles retirées ne reviennent pas
+  ---
+  duration_ms: 4.223298
+  type: 'test'
+  ...
+# Subtest: Fiche joueur : le bouton « Disponibilité » grisé reste muet et le statut de vente se limite à la valeur
+ok 2 - Fiche joueur : le bouton « Disponibilité » grisé reste muet et le statut de vente se limite à la valeur
+  ---
+  duration_ms: 0.731456
+  type: 'test'
+  ...
+# Subtest: Aucune infobulle non vide nouvelle sur les écrans traités
+ok 3 - Aucune infobulle non vide nouvelle sur les écrans traités
+  ---
+  duration_ms: 4.098535
+  type: 'test'
+  ...
+# Subtest: Le compteur voit bien une infobulle ajoutée
+ok 4 - Le compteur voit bien une infobulle ajoutée
+  ---
+  duration_ms: 0.75482
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.637229
+CD_CPU_PROFILE suite=tests/bulles-phrases-gardees.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=107% max_rss_kb=57440
+PASS tests/bulles-phrases-gardees.cjs (0 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 133 marques, 2807 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=2.20 system_s=0.14 wall_s=2.20 cpu_pct=106% max_rss_kb=167392
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/accord-manager.cjs
+textes accordés relevés en jeu : 1
+accord-manager : ok
+CD_CPU_PROFILE suite=tests/accord-manager.cjs user_s=235.25 system_s=7.33 wall_s=91.24 cpu_pct=265% max_rss_kb=2054664
+PASS tests/accord-manager.cjs (92 s)
+::endgroup::
+::group::tests/courrier-repos-varie.cjs

@@ -1,0 +1,6 @@
+== suites (4) (code 1)
+FAIL: Personne ne court plus vite que 8.0 m/s à l'écran pendant les gestes : 51.64 m/s (lnr:1845), 0 pas rapides hors champ
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+    FAIL: Personne ne court plus vite que 8.0 m/s à l'écran pendant les gestes : 51.64 m/s (lnr:1845), 0 pas rapides hors champ
+  name: 'AssertionError'
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 52 s, limite 900s

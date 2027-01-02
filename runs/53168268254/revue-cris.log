@@ -1,0 +1,7 @@
+CRIS_BANC minute 22 atteinte en 19 s
+CRIS_BANC taille (1920, 1080) : terrain 570 / 624 px (91 %), pastilles 9.12 px
+CRIS_BANC taille (2560, 1440) : terrain 764 / 834 px (92 %), pastilles 12.57 px
+CRIS_BANC liste : minutes 27 -> 29, 11 images 2D
+CRIS_BANC temps fort 3D : true, minute 30
+CRIS_BANC 178 controles, 0 echec
+ERROR: Parameter "synth" is null.

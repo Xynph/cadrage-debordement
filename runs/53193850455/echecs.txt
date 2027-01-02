@@ -1,0 +1,9 @@
+== suites (4) (code 1)
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+    FAIL: Grand bandeau du score : 231.0 px de haut
+  name: 'AssertionError'
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 11 s, limite 900s
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 22 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Parameter "synth" is null.

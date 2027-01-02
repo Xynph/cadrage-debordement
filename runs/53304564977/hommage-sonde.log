@@ -1,0 +1,12 @@
+HOMMAGE {"graine":99,"club":32,"n":1,"dernier":true,"retraites":1,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":7,"club":29,"n":1,"dernier":true,"retraites":1,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":42,"club":8,"n":1,"dernier":true,"retraites":4,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":99,"club":32,"n":2,"dernier":true,"retraites":0,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":7,"club":29,"n":2,"dernier":true,"retraites":3,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":42,"club":8,"n":2,"dernier":true,"retraites":0,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":99,"club":32,"n":3,"dernier":true,"retraites":0,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":7,"club":29,"n":3,"dernier":true,"retraites":4,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":42,"club":8,"n":3,"dernier":true,"retraites":0,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":99,"club":32,"n":4,"dernier":true,"retraites":0,"cadres":[],"hommages":[]}
+HOMMAGE {"graine":7,"club":29,"n":4,"dernier":true,"retraites":4,"cadres":[{"nom":"Loïc MAURY","age":35,"matchs":108,"toi":{"matchs":108,"essais":6,"points":30,"saisons":4},"cap":0,"p":108},{"nom":"Emmanuel DESJARDINS","age":34,"matchs":85,"toi":{"matchs":85,"essais":10,"points":408,"saisons":4},"cap":0,"p":85},{"nom":"Pierre-Alexandre LE BORGNE","age":37,"matchs":83,"toi":{"matchs":83,"essais":0,"points":0,"saisons":4},"cap":0,"p":83},{"nom":"Owen LEROUX","age":33,"matchs":77,"toi":{"matchs":77,"essais":9,"points":45,"saisons":4},"cap":0,"p":77}],"hommages":[{"nom":"Emmanuel DESJARDINS","tour":37,"numero":10,"souvenirs":[{"genre":"fidelite","saison":"2027-28","titre":"85 matchs ensemble","detail":"dont 29 cette saison-là","nombre":85},{"genre":"points","saison":"2028-29","titre":"408 points","detail":"dont 132 cette saison-là","nombre":408}],"mot":{"voix":"ancien","sujet":"points","phrases":["408 points avec toi. Un buteur, c’est surtout quelqu’un à qui les autres font confiance.","Ici, on m’a dit bonjour pareil les soirs de défaite. C’est rare."]}}]}
+ARRET : phase interrompue après 78 min

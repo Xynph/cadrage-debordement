@@ -1,0 +1,475 @@
+::group::tests/causeries-variete.cjs
+CAUSERIES 468 phrases, 261 différentes, la plus répétée 4 fois
+TAP version 13
+# Subtest: Données : huit phrases par ton et par situation (quatre à égalité), courtes, sans doublon
+ok 1 - Données : huit phrases par ton et par situation (quatre à égalité), courtes, sans doublon
+  ---
+  duration_ms: 2.614079
+  type: 'test'
+  ...
+# Subtest: Saison de 26 matchs : une phrase générale ne revient jamais avant huit matchs, un fait avant trois ; faits exacts
+ok 2 - Saison de 26 matchs : une phrase générale ne revient jamais avant huit matchs, un fait avant trois ; faits exacts
+  ---
+  duration_ms: 12.014805
+  type: 'test'
+  ...
+# Subtest: Faits : revanche, première victoire, large écart, match couperet, amical ordinaire
+ok 3 - Faits : revanche, première victoire, large écart, match couperet, amical ordinaire
+  ---
+  duration_ms: 0.247092
+  type: 'test'
+  ...
+# Subtest: Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match
+ok 4 - Vraie carrière Monde : la banque garde la parole, l’écran montre les mots du match
+  ---
+  duration_ms: 36715.348948
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36735.943141
+CD_CPU_PROFILE suite=tests/causeries-variete.cjs user_s=42.99 system_s=2.96 wall_s=37.00 cpu_pct=124% max_rss_kb=2756440
+PASS tests/causeries-variete.cjs (37 s)
+::endgroup::
+::group::tests/godot-gabi-variete.cjs
+TAP version 13
+# Subtest: Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+not ok 1 - Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+  ---
+  duration_ms: 2135.012185
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-variete.cjs:20:1'
+  failureType: 'testCodeFailure'
+  error: "Bureau : Prochain rendez-vous : Brive Corrèze XV. Moral à 75. Ne t'endors pas dessus, c'est là qu'on se fait surprendre."
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: "Prochain rendez-vous : Brive Corrèze XV. Moral à 75. Ne t'endors pas dessus, c'est là qu'on se fait surprendre."
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-variete.cjs:37:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2140.586493
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-variete.cjs user_s=1.99 system_s=0.16 wall_s=2.16 cpu_pct=99% max_rss_kb=283240
+::error file=tests/godot-gabi-variete.cjs::Godot : ECHEC (1), durée 2 s, limite 900s
+::endgroup::
+::group::tests/mesure-gabi-temp.cjs
+avant 0 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VARIETE 159 jours
+
+apres 0 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_VARIETE 159 jours
+
+CD_CPU_PROFILE suite=tests/mesure-gabi-temp.cjs user_s=4.06 system_s=0.35 wall_s=4.55 cpu_pct=97% max_rss_kb=287756
+PASS tests/mesure-gabi-temp.cjs (5 s)
+::endgroup::
+::group::tests/gabi-repliques.cjs
+TAP version 13
+# Subtest: Sans carrière ou sans club : aucune réplique
+ok 1 - Sans carrière ou sans club : aucune réplique
+  ---
+  duration_ms: 0.68404
+  type: 'test'
+  ...
+# Subtest: Le prochain match est la réplique de repli, avec son action
+ok 2 - Le prochain match est la réplique de repli, avec son action
+  ---
+  duration_ms: 1.597998
+  type: 'test'
+  ...
+# Subtest: Priorités : courrier > feuille > blessé > condition > presse > contrat > match
+ok 3 - Priorités : courrier > feuille > blessé > condition > presse > contrat > match
+  ---
+  duration_ms: 1.217955
+  type: 'test'
+  ...
+# Subtest: Condition et blessures ne comptent qu’à l’approche du match (3 jours)
+ok 4 - Condition et blessures ne comptent qu’à l’approche du match (3 jours)
+  ---
+  duration_ms: 0.433623
+  type: 'test'
+  ...
+# Subtest: Contrat urgent, sans match au calendrier : joueurs en fin de contrat, phrases et noms qui tournent
+ok 5 - Contrat urgent, sans match au calendrier : joueurs en fin de contrat, phrases et noms qui tournent
+  ---
+  duration_ms: 1.693432
+  type: 'test'
+  ...
+# Subtest: Déterminisme et ambiance rare : une fois sur quatre au plus, jamais seule
+ok 6 - Déterminisme et ambiance rare : une fois sur quatre au plus, jamais seule
+  ---
+  duration_ms: 3.191428
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le moteur attache la réplique à l’instantané (jour 1 et jour de match)
+ok 7 - Carrière Monde : le moteur attache la réplique à l’instantané (jour 1 et jour de match)
+  ---
+  duration_ms: 30685.784157
+  type: 'test'
+  ...
+# Subtest: Registre unique : Gabi tutoie le manager dans toutes ses répliques
+ok 8 - Registre unique : Gabi tutoie le manager dans toutes ses répliques
+  ---
+  duration_ms: 0.557831
+  type: 'test'
+  ...
+# Subtest: Variété (31/12/2026) : rien ne presse, le sujet et la phrase changent d’un jour à l’autre, faits exacts
+ok 9 - Variété (31/12/2026) : rien ne presse, le sujet et la phrase changent d’un jour à l’autre, faits exacts
+  ---
+  duration_ms: 1.637247
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30703.798641
+CD_CPU_PROFILE suite=tests/gabi-repliques.cjs user_s=35.97 system_s=2.77 wall_s=30.91 cpu_pct=125% max_rss_kb=2746664
+PASS tests/gabi-repliques.cjs (30 s)
+::endgroup::
+::group::tests/ce-soir.cjs
+TAP version 13
+# Subtest: victoire ordinaire : phrase de victoire, prochain adversaire neutre, sauvegardé, deux sorties
+ok 1 - victoire ordinaire : phrase de victoire, prochain adversaire neutre, sauvegardé, deux sorties
+  ---
+  duration_ms: 1.467101
+  type: 'test'
+  ...
+# Subtest: large victoire, large défaite, victoire serrée, défaite serrée, nul : chacun sa phrase
+ok 2 - large victoire, large défaite, victoire serrée, défaite serrée, nul : chacun sa phrase
+  ---
+  duration_ms: 0.969862
+  type: 'test'
+  ...
+# Subtest: série : trois victoires de suite, deux défaites de suite
+ok 3 - série : trois victoires de suite, deux défaites de suite
+  ---
+  duration_ms: 0.428635
+  type: 'test'
+  ...
+# Subtest: le prochain adversaire est chargé : phase finale > derby > revanche > voisin de classement > série en jeu
+ok 4 - le prochain adversaire est chargé : phase finale > derby > revanche > voisin de classement > série en jeu
+  ---
+  duration_ms: 0.525051
+  type: 'test'
+  ...
+# Subtest: sans prochain match annoncé (fin de saison) ou sans match joué : pas de ligne inventée
+ok 5 - sans prochain match annoncé (fin de saison) ou sans match joué : pas de ligne inventée
+  ---
+  duration_ms: 0.164427
+  type: 'test'
+  ...
+# Subtest: jamais la même phrase deux fois de suite, quel que soit le calendrier
+ok 6 - jamais la même phrase deux fois de suite, quel que soit le calendrier
+  ---
+  duration_ms: 2.255869
+  type: 'test'
+  ...
+# Subtest: mots : aucun chiffre, aucune explication, aucune promesse, immersion préservée
+ok 7 - mots : aucun chiffre, aucune explication, aucune promesse, immersion préservée
+  ---
+  duration_ms: 0.681858
+  type: 'test'
+  ...
+# Subtest: lecture seule : le modèle gelé n'est jamais écrit
+ok 8 - lecture seule : le modèle gelé n'est jamais écrit
+  ---
+  duration_ms: 0.44459
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13.265037
+CD_CPU_PROFILE suite=tests/ce-soir.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=107% max_rss_kb=57900
+PASS tests/ce-soir.cjs (1 s)
+::endgroup::
+::group::tests/match-commentaire.cjs
+TAP version 13
+phrases 9902 {"routines.reception":1159,"routines.enAvant":854,"routines.melee":653,"essais.ouvre":38,"routines.renvoi":800,"essais.creuse":125,"routines.toucheCourte":285,"routines.penaltouche":966,"routines.touche":1213,"routines.passeAvant":163,"essais.double":36,"routines.volTouche":158,"routines.enAvantMelee":509,"routines.pousse":130,"buts.reduit":115,"routines.vol":856,"buts.creuse":185,"essais.reduit":73,"routines.aplati":52,"routines.renvoiLigne":78,"routines.toucheLongue":206,"routines.tropLong":109,"routines.renvoi22":217,"routines.toucheLigne":115,"routines.passeAvantMelee":99,"essais.devant":54,"buts.devant":20,"autres.jaune":150,"autres.manque":143,"essais.bonus":53,"autres.essaiPenalite":9,"routines.volMelee":62,"buts.ouvre":48,"buts.egal":12,"buts.drop":3,"essais.devantFin":2,"essais.melee":26,"essais.maul":48,"autres.rouge":10,"routines.rasant":43,"essais.egal":12,"essais.course":3,"essais.triple":4,"essais.egalFin":1,"buts.egalFin":2,"buts.devantFin":3}
+fins serrées 29/96, enjeux 484, minutes ralenties par match serré 9.2
+CVX-VMX (camp 0) 71′ 10,13 « VMX n’a que 3 points d’avance, un essai renverse tout »
+CVX-VMX (camp 0) 73′ 13,13 « Un drop, une pénalité : tout peut se jouer au pied »
+CVX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 71′ 20,13 « Un essai transformé, et tout serait à refaire »
+PCX-VMX (camp 0) 77′ 20,13 « VMX est à un essai transformé de l’égalité »
+PCX-VMX (camp 0) 80′ 20,13 « Plus de chrono, il reste à finir proprement »
+VMX-NCX (camp 1) 74′ 17,24 « 7 points d’avance, trois de plus nous mettraient à l’abri d’un essai transformé »
+VMX-NCX (camp 1) 78′ 17,24 « Nous tenons 7 points, VMX peut encore égaliser »
+VMX-NCX (camp 1) 81′ 17,24 « Temps écoulé, 7 points d’avance : encore une action à tenir »
+LOX-VMX (camp 0) 70′ 20,20 « Une pénalité suffirait à faire la différence »
+LOX-VMX (camp 0) 78′ 20,20 « À égalité, la moindre faute peut coûter le match »
+LOX-VMX (camp 0) 80′ 20,20 « Dernier ballon, et personne devant »
+MGX-VMX (camp 0) 70′ 16,9 « VMX est à un essai transformé de l’égalité »
+LCX-VMX (camp 0) 70′ 23,24 « 1 point de retard, un coup de pied peut tout renverser »
+VMX-MGX (camp 1) 70′ 24,17 « Un essai transformé pour égaliser »
+CTR-VMX (camp 0) 70′ 15,19 « 4 points de retard : une pénalité ne suffira pas »
+CTR-VMX (camp 0) 77′ 15,19 « VMX mène de 4 points, un essai renverse tout »
+PDX-NCX (camp 1) 71′ 30,27 « PDX n’a que 3 points d’avance, un essai renverse tout »
+PDX-NCX (camp 1) 77′ 30,27 « Menés de 3 points : un tir réussi et c’est l’égalité »
+PDX-NCX (camp 1) 80′ 30,27 « Temps écoulé, 3 points de retard : dernière chance »
+BER-TCX (camp 0) 70′ 28,22 « TCX doit marquer et transformer pour passer devant »
+BER-TCX (camp 0) 77′ 28,22 « Une pénalité de plus, et TCX devrait marquer deux fois »
+BER-TCX (camp 0) 80′ 28,22 « La sirène a sonné : un ballon mort et nous gagnons »
+LOX-BER (camp 1) 72′ 30,27 « 3 points à refaire : au pied pour égaliser, à la main pour mener »
+LOX-BER (camp 1) 78′ 37,34 « Une pénalité pour égaliser, un essai pour passer devant »
+LOX-BER (camp 1) 80′ 37,34 « Temps écoulé, 3 points de retard : dernière chance »
+CVX-BNR (camp 1) 74′ 19,17 « Il nous manque 2 points : un tir réussi et nous menons »
+CVX-BNR (camp 1) 77′ 24,17 « CVX a tout juste un essai transformé d’avance »
+PCX-TCX (camp 0) 70′ 25,29 « Trois points ne suffisent plus, il faut viser la ligne »
+PCX-TCX (camp 0) 73′ 30,29 « Une pénalité nous ferait passer derrière »
+# Subtest: Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+ok 1 - Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+  ---
+  duration_ms: 16182.67722
+  type: 'test'
+  ...
+# Subtest: Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+ok 2 - Enjeu : une fin serrée sur trois au moins, toujours vrai au score du fait, jamais à la place d’un fait marquant
+  ---
+  duration_ms: 164.860569
+  type: 'test'
+  ...
+# Subtest: Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+ok 3 - Le match avance, les phrases déjà dites ne changent pas ; même partie, mêmes mots
+  ---
+  duration_ms: 30.356333
+  type: 'test'
+  ...
+# Subtest: Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+ok 4 - Variété : aucune tournure deux fois dans un match tant que d’autres conviennent, ni d’un match au suivant pour la même situation
+  ---
+  duration_ms: 90.437848
+  type: 'test'
+  ...
+# Subtest: Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+ok 5 - Projection du direct : phrase du repère et du fil, enjeu du déroulé, texte du journal inchangé
+  ---
+  duration_ms: 14.757512
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16493.910628
+CD_CPU_PROFILE suite=tests/match-commentaire.cjs user_s=39.80 system_s=1.71 wall_s=16.54 cpu_pct=250% max_rss_kb=1081928
+PASS tests/match-commentaire.cjs (16 s)
+::endgroup::
+::group::tests/match-pourquoi.cjs
+TAP version 13
+# Subtest: Défaite : discipline, conquête et condition classées, une action par levier
+ok 1 - Défaite : discipline, conquête et condition classées, une action par levier
+  ---
+  duration_ms: 1.511678
+  type: 'test'
+  ...
+# Subtest: Victoire : ce qui a porté d’abord, un levier une seule fois
+ok 2 - Victoire : ce qui a porté d’abord, un levier une seule fois
+  ---
+  duration_ms: 0.246352
+  type: 'test'
+  ...
+# Subtest: Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+ok 3 - Fait à contre-courant du résultat : « À surveiller » après une victoire (cas du match réel du 19/09)
+  ---
+  duration_ms: 0.880296
+  type: 'test'
+  ...
+# Subtest: Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+ok 4 - Composition : joueurs sous 5,5 nommés ; notes adverses ignorées
+  ---
+  duration_ms: 0.328194
+  type: 'test'
+  ...
+# Subtest: Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+ok 5 - Match équilibré : aucune raison inventée ; même entrée, même sortie ; camp 1
+  ---
+  duration_ms: 0.521085
+  type: 'test'
+  ...
+# Subtest: Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+ok 6 - Choix du manager et rapport de force : en tête le pronostic, les hors poste avant les plaquages
+  ---
+  duration_ms: 0.166061
+  type: 'test'
+  ...
+# Subtest: Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+ok 7 - Causerie mal reçue et plan face à leur défense : dits quand l’écart est net
+  ---
+  duration_ms: 0.228855
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.300468
+CD_CPU_PROFILE suite=tests/match-pourquoi.cjs user_s=0.02 system_s=0.01 wall_s=0.03 cpu_pct=102% max_rss_kb=50992
+PASS tests/match-pourquoi.cjs (0 s)
+::endgroup::
+::group::tests/native-match-talks.cjs
+Native match talks VM: contextual phases, six choices, audience authority, once-only effects, saved decisions, halftime, post validation, delegation and hostile state PASS.
+Native match talks worker: live lifecycle, batch boundaries, save/restart, strict import, disk rollback, delegation and legacy live compatibility PASS.
+CD_CPU_PROFILE suite=tests/native-match-talks.cjs user_s=312.66 system_s=37.74 wall_s=300.52 cpu_pct=116% max_rss_kb=3802608
+PASS tests/native-match-talks.cjs (301 s)
+::endgroup::
+::group::tests/avant-match-donnees.cjs
+TAP version 13
+# Subtest: Premier match de la saison : pas de forces ni de joueurs chiffrés, repli honnête
+ok 1 - Premier match de la saison : pas de forces ni de joueurs chiffrés, repli honnête
+  ---
+  duration_ms: 1.411817
+  type: 'test'
+  ...
+# Subtest: Forme : 5 derniers résultats réels de chaque club
+ok 2 - Forme : 5 derniers résultats réels de chaque club
+  ---
+  duration_ms: 0.214723
+  type: 'test'
+  ...
+# Subtest: Forces en présence : moyennes recalculées depuis l’historique
+ok 3 - Forces en présence : moyennes recalculées depuis l’historique
+  ---
+  duration_ms: 0.144608
+  type: 'test'
+  ...
+# Subtest: Confrontations : bilan cohérent avec l’historique
+ok 4 - Confrontations : bilan cohérent avec l’historique
+  ---
+  duration_ms: 0.118999
+  type: 'test'
+  ...
+# Subtest: Joueurs à surveiller : adversaires disponibles, chiffres tirés de leurs totaux de saison
+ok 5 - Joueurs à surveiller : adversaires disponibles, chiffres tirés de leurs totaux de saison
+  ---
+  duration_ms: 0.169316
+  type: 'test'
+  ...
+# Subtest: Totaux de saison : grattages et buts tentés/réussis enregistrés
+ok 6 - Totaux de saison : grattages et buts tentés/réussis enregistrés
+  ---
+  duration_ms: 743.798776
+  type: 'test'
+  ...
+# Subtest: Clés de Gabi : une phrase et trois clés, sans doublon
+ok 7 - Clés de Gabi : une phrase et trois clés, sans doublon
+  ---
+  duration_ms: 0.38475
+  type: 'test'
+  ...
+# Subtest: Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif
+ok 8 - Clés de Gabi : « Pas de relâchement » (gros favori) tient sur une ligne, quel que soit l’effectif
+  ---
+  duration_ms: 277.299014
+  type: 'test'
+  ...
+# Subtest: Lecture seule et déterministe : même projection, aucun aléa consommé
+ok 9 - Lecture seule et déterministe : même projection, aucun aléa consommé
+  ---
+  duration_ms: 547.076583
+  type: 'test'
+  ...
+# Subtest: Météo annoncée : la clé du vent suit le sens réel
+ok 10 - Météo annoncée : la clé du vent suit le sens réel
+  ---
+  duration_ms: 1040.286927
+  type: 'test'
+  ...
+# Subtest: Météo annoncée : sans vent, Gabi ne parle pas du vent et la tuile dit la même chose
+ok 11 - Météo annoncée : sans vent, Gabi ne parle pas du vent et la tuile dit la même chose
+  ---
+  duration_ms: 961.651907
+  type: 'test'
+  ...
+# Subtest: Affiche : capacité du stade du club qui reçoit (photo d’avant-match à sa taille)
+ok 12 - Affiche : capacité du stade du club qui reçoit (photo d’avant-match à sa taille)
+  ---
+  duration_ms: 285.874754
+  type: 'test'
+  ...
+# Subtest: Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus
+ok 13 - Arbitre : désigné avec les mêmes fixtureId et competitionId que le direct, clé de Gabi seulement si ruck 4/5 ou plus
+  ---
+  duration_ms: 0.414154
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113338.327473
+CD_CPU_PROFILE suite=tests/avant-match-donnees.cjs user_s=125.84 system_s=8.53 wall_s=114.69 cpu_pct=117% max_rss_kb=3046280
+PASS tests/avant-match-donnees.cjs (114 s)
+::endgroup::
+::group::tests/godot-gabi-avis-varie.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI jeune : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI ancien : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI gros match : Contre Meadowbridge Rovers, je veux mes cadres. Je vais les garder : Fairclough et Ollerenshaw, quitte à changer tôt. | Contre Meadowbridge Rovers, je veux mes cadres. Je vais les garder : Fairclough et Ollerenshaw, quitte à changer tôt.
+GABI ordinaire : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI à plat : 2 titulaires sous 70 % — je propose 2 changements pour les faire souffler. | Ne tire pas sur la corde, fais souffler les fatigués : Blackburn (100 %) pour Fairclough ; Blakeley (100 %) pour Ollerenshaw.
+GABI_AVIS_VARIE 285 controles, 0 echec
+
+TAP version 13
+# Subtest: Gabi : avis variés selon la situation, parfois contraires
+ok 1 - Gabi : avis variés selon la situation, parfois contraires
+  ---
+  duration_ms: 64581.171968
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64591.350775
+CD_CPU_PROFILE suite=tests/godot-gabi-avis-varie.cjs user_s=70.84 system_s=4.78 wall_s=65.08 cpu_pct=116% max_rss_kb=2798136
+PASS tests/godot-gabi-avis-varie.cjs (65 s)
+::endgroup::

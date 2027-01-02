@@ -1,0 +1,15 @@
+== suites (2) (code 1)
+not ok 1 - Météo et vent : avant-match, bandeau du direct, mi-temps
+  name: 'AssertionError'
+::error file=tests/godot-meteo-vent.cjs::Godot : ECHEC (1), durée 39 s, limite 900s
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+== captures salle de presse (rentrée, bilan, après-match, adjoint ; 1080p) (code 1)
+ERROR: Parameter "synth" is null.
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+      'ERROR: Parameter "synth" is null.\n' +
+  name: 'AssertionError'
+    ERROR: Parameter "synth" is null.

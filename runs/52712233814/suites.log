@@ -1,0 +1,540 @@
+::group::tests/recit-apres-match.cjs
+TAP version 13
+# Subtest: Victoires : chaque scénario a son cas
+ok 1 - Victoires : chaque scénario a son cas
+  ---
+  duration_ms: 2.373139
+  type: 'test'
+  ...
+# Subtest: Défaites et nuls
+ok 2 - Défaites et nuls
+  ---
+  duration_ms: 0.516957
+  type: 'test'
+  ...
+# Subtest: Priorités, départage, prolongation, aller-retour et fil incomplet
+ok 3 - Priorités, départage, prolongation, aller-retour et fil incomplet
+  ---
+  duration_ms: 0.315422
+  type: 'test'
+  ...
+# Subtest: Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+ok 4 - Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+  ---
+  duration_ms: 1.851693
+  type: 'test'
+  ...
+# Subtest: Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+ok 5 - Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+  ---
+  duration_ms: 1.304455
+  type: 'test'
+  ...
+# Subtest: Souvenir : le plus rare d’abord, rien quand il n’y a rien
+ok 6 - Souvenir : le plus rare d’abord, rien quand il n’y a rien
+  ---
+  duration_ms: 2.169718
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17.531699
+CD_CPU_PROFILE suite=tests/recit-apres-match.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=98% max_rss_kb=49536
+PASS tests/recit-apres-match.cjs (0 s)
+::endgroup::
+::group::tests/recit-apres-match-monde.cjs
+1 5-32 large | On a pris l’eau : −27 | - 
+2 35-36 bonusArrache | Battus, mais un point sauvé après la sirène | - 
+3 24-30 bonusPerdu | Même le bonus nous file à la 78e | - 
+4 29-13 exploit | Un beau coup, contre un gros | - 
+5 17-34 net | Pas notre jour | - 
+6 19-30 net | L’écart est là : −11 | - 
+7 20-32 serie | 3 de rang. Il faut réagir | - 
+TAP version 13
+# Subtest: Sept vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+ok 1 - Sept vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+  ---
+  duration_ms: 190213.924344
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190221.826086
+CD_CPU_PROFILE suite=tests/recit-apres-match-monde.cjs user_s=218.44 system_s=9.16 wall_s=191.05 cpu_pct=119% max_rss_kb=2817540
+PASS tests/recit-apres-match-monde.cjs (192 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+not ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 11991.081828
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    FAIL: Grand bandeau du score : 237.0 px de haut
+    FAIL: Ligne du classement n° 6
+    FAIL: Ligne du classement n° 7
+    FAIL: Ligne du classement n° 8
+    FAIL: Ligne du classement n° 9
+    FAIL: Ligne du classement n° 10
+    FAIL: Ligne du classement n° 11
+    FAIL: Forme W/D/L affichée V N D
+    FAIL: Classement sans bandes alternées : [0.0, 0.0, 0.0, 0.0, 0.0]
+    FAIL: Club indisponible : lien grisé et raison écrite
+    Après-match Godot · 10 échec(s) sur 257
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match.cjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11998.176204
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=10.59 system_s=0.38 wall_s=12.03 cpu_pct=91% max_rss_kb=581808
+::error file=tests/godot-apres-match.cjs::Godot : ECHEC (1), durée 12 s, limite 900s
+::endgroup::
+::group::tests/godot-apres-match-jeu.cjs
+FAIL: Ligne du classement n° 4
+FAIL: Ligne du classement n° 5
+FAIL: Ligne du classement n° 6
+FAIL: Ligne du classement n° 12
+FAIL: Ligne du classement n° 13
+TAP version 13
+# Subtest: Après-match dans le jeu : classement complet, consultation et retour, validation
+not ok 1 - Après-match dans le jeu : classement complet, consultation et retour, validation
+  ---
+  duration_ms: 185669.094569
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-jeu.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-06" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-07" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-08" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-09" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-10" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-11" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-12" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+    FAIL: Ligne du classement n° 4
+    FAIL: Ligne du classement n° 5
+    FAIL: Ligne du classement n° 6
+    FAIL: Ligne du classement n° 12
+    FAIL: Ligne du classement n° 13
+    Après-match jeu Godot · 5 échec(s) sur 274
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-jeu.cjs:21:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185676.268429
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-apres-match-jeu.cjs user_s=232.13 system_s=14.23 wall_s=185.71 cpu_pct=132% max_rss_kb=1864280
+::error file=tests/godot-apres-match-jeu.cjs::Godot : ECHEC (1), durée 185 s, limite 900s
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+FAIL: 1920 : ligne du classement n° 4
+FAIL: 1920 : ligne du classement n° 10
+FAIL: 1920 : ligne du classement n° 11
+FAIL: 1920 : ligne du classement n° 12
+FAIL: 1920 : ligne du classement n° 13
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+not ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 192756.828661
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-bilan.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-06" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-07" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-08" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-09" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-10" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-11" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-12" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-13" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-14" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-15" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-16" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-17" }
+    SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-18" }
+    APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+    FAIL: 1920 : ligne du classement n° 4
+    FAIL: 1920 : ligne du classement n° 10
+    FAIL: 1920 : ligne du classement n° 11
+    FAIL: 1920 : ligne du classement n° 12
+    FAIL: 1920 : ligne du classement n° 13
+    Après-match bilan Godot · 5 échec(s) sur 327
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-apres-match-bilan.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192763.976995
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=239.30 system_s=14.64 wall_s=192.79 cpu_pct=131% max_rss_kb=2055680
+::error file=tests/godot-apres-match-bilan.cjs::Godot : ECHEC (1), durée 193 s, limite 900s
+::endgroup::
+::group::tests/godot-match-pourquoi.cjs
+TAP version 13
+# Subtest: « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+ok 1 - « Pourquoi » au coup de sifflet final : raisons, leviers, actions
+  ---
+  duration_ms: 8928.127183
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8935.335239
+CD_CPU_PROFILE suite=tests/godot-match-pourquoi.cjs user_s=8.52 system_s=0.38 wall_s=8.96 cpu_pct=99% max_rss_kb=593752
+PASS tests/godot-match-pourquoi.cjs (9 s)
+::endgroup::
+::group::tests/match-notes.cjs
+Pourquoi : victoire [["rapport","Deux équipes de même niveau au coup d’envoi : on a fait la différence."],["tactique","Défense solide : 12 plaquages manqués seulement, contre 23 pour eux."],["discipline","Discipline propre : 6 pénalités concédées contre 10 en face."]]
+TAP version 13
+# Subtest: Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+ok 1 - Calcul : déterministe, sans tirage, base 6,5, bornes 1–10, remplaçant à 6,5
+  ---
+  duration_ms: 4.196
+  type: 'test'
+  ...
+# Subtest: Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+ok 2 - Poste occupé (maillots 1 à 15) : pondération de la note, homme du match = meilleure note
+  ---
+  duration_ms: 3.642398
+  type: 'test'
+  ...
+# Subtest: Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+ok 3 - Effets bornés : composition, valeur, intérêt, salaire, sélection, moral
+  ---
+  duration_ms: 1.634207
+  type: 'test'
+  ...
+# Subtest: Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+ok 4 - Forme récente : adversaire et score de chaque note, anciennes sauvegardes sans plantage
+  ---
+  duration_ms: 2.8559
+  type: 'test'
+  ...
+# Subtest: Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+ok 5 - Fin de saison : la forme récente des agents libres est gardée, celle des retraités oubliée
+  ---
+  duration_ms: 1.320802
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+ok 6 - Équipe de la saison : seuil de matchs, départage, migration depuis la version 1
+  ---
+  duration_ms: 2.815888
+  type: 'test'
+  ...
+# Subtest: Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+ok 7 - Équipe de la saison : bonus de valeur borné, coupé par CD_NOTES_EFFETS=0
+  ---
+  duration_ms: 1.802322
+  type: 'test'
+  ...
+# Subtest: Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+ok 8 - Matchs internationaux : même calcul, sans tirage, enregistrés à part, sans doublon, effets bornés
+  ---
+  duration_ms: 10.192102
+  type: 'test'
+  ...
+# Subtest: Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+ok 9 - Carrière internationale : le match joué par la sélection est noté et rangé dans « Sélection »
+  ---
+  duration_ms: 137.514968
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+ok 10 - Direct (Monde) : la note affichée en fin de match est la note enregistrée ; homme du match ; autres matchs notés
+  ---
+  duration_ms: 188148.230918
+  type: 'test'
+  ...
+# Subtest: Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+ok 11 - Direct (Monde) : « Pourquoi » au coup de sifflet final, trois raisons au plus, chacune avec son levier
+  ---
+  duration_ms: 1.64936
+  type: 'test'
+  ...
+# Subtest: Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+ok 12 - Équipe-type : publiée à chaque journée, pour chaque championnat, quinze postes distincts
+  ---
+  duration_ms: 1.346718
+  type: 'test'
+  ...
+# Subtest: Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+ok 13 - Équipe-type : pack absent = identités du jeu ; pack installé = logos du pack (carrière Monde)
+  ---
+  duration_ms: 6857.232918
+  type: 'test'
+  ...
+# Subtest: Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+ok 14 - Sauvegarde (Monde) : aller-retour, migration d’une ancienne sauvegarde sans notes, validation
+  ---
+  duration_ms: 46080.528488
+  type: 'test'
+  ...
+# Subtest: Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+ok 15 - Matchs simulés (Monde) : mêmes résultats et même tirage avec et sans le journal des notes
+  ---
+  duration_ms: 115104.993498
+  type: 'test'
+  ...
+# Subtest: Équipe-type : déterministe (même graine, même équipe)
+ok 16 - Équipe-type : déterministe (même graine, même équipe)
+  ---
+  duration_ms: 104629.967429
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 461004.61063
+CD_CPU_PROFILE suite=tests/match-notes.cjs user_s=541.93 system_s=26.41 wall_s=461.59 cpu_pct=123% max_rss_kb=3852176
+PASS tests/match-notes.cjs (462 s)
+::endgroup::
+::group::tests/multiplex-direct.cjs
+# begin_match : 7249 ms avec multiplex, 5680 ms sans (+1569 ms)
+# déroulé seul : 6 rencontres en 1257 ms
+TAP version 13
+# Subtest: même graine : S.history identique avec et sans déroulé anticipé, multiplex = officiel en fin de match
+ok 1 - même graine : S.history identique avec et sans déroulé anticipé, multiplex = officiel en fin de match
+  ---
+  duration_ms: 422116.557656
+  type: 'test'
+  ...
+# Subtest: le déroulé ne modifie pas la carrière et ne tire rien du flux principal
+ok 2 - le déroulé ne modifie pas la carrière et ne tire rien du flux principal
+  ---
+  duration_ms: 113355.382347
+  type: 'test'
+  ...
+# Subtest: championnats tous suivis en détail : les résultats officiels restent ceux du multiplex
+ok 3 - championnats tous suivis en détail : les résultats officiels restent ceux du multiplex
+  ---
+  duration_ms: 213956.165155
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 749440.594189
+CD_CPU_PROFILE suite=tests/multiplex-direct.cjs user_s=825.26 system_s=81.23 wall_s=750.00 cpu_pct=120% max_rss_kb=3450860
+PASS tests/multiplex-direct.cjs (750 s)
+::endgroup::

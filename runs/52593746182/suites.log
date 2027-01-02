@@ -1,0 +1,170 @@
+CD_PREPARATION groupe=direct wall_s=124
+Carrières partagées du lot : 124 s
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+TRACE5 980 55143 ms min 4.0 etat 2 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard false reprise true tv false bv false
+TRACE5 981 55160 ms min 4.0 etat 2 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard false reprise true tv false bv false
+TRACE5 1135 57859 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1136 57869 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1153 58192 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1154 58206 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1161 58345 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+TRACE5 1162 58359 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+sonde score : minute 5.0 état 0 phase jeu index -1 pause true 0/0
+TRACE5 1211 59215 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1212 59225 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1226 59449 ms min 5.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1276 60342 ms min 6.0 etat 0 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1289 60542 ms min 6.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 61/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 523/138
+Score pendant l'essai : 523 images avant, 214 après ; transformation 16/6 ; entracte 236
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=70.18 system_s=5.39 wall_s=82.10 cpu_pct=92% max_rss_kb=1874792
+PASS tests/godot-match-score-essai.cjs (82 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+TRACE5 981 54573 ms min 4.0 etat 2 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard false reprise true tv false bv false
+TRACE5 982 54590 ms min 4.0 etat 2 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard false reprise true tv false bv false
+TRACE5 1135 57263 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1136 57273 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1153 57596 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1154 57608 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1162 57755 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+TRACE5 1163 57768 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+sonde score : minute 5.0 état 0 phase jeu index -1 pause true 0/0
+TRACE5 1206 58500 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1207 58510 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1221 58734 ms min 5.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1255 59361 ms min 6.0 etat 0 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1269 59615 ms min 6.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 69/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/145
+Score pendant l'essai : 524 images avant, 216 après ; transformation 16/6 ; entracte 228
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=67.52 system_s=5.26 wall_s=81.46 cpu_pct=89% max_rss_kb=1811296
+PASS tests/godot-match-score-essai.cjs (82 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+TRACE5 982 54600 ms min 4.0 etat 2 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard false reprise true tv false bv false
+TRACE5 983 54617 ms min 4.0 etat 2 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard false reprise true tv false bv false
+TRACE5 1137 57308 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1138 57319 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1154 57644 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1155 57660 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1169 57904 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+TRACE5 1170 57917 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+sonde score : minute 5.0 état 0 phase jeu index -1 pause true 0/0
+TRACE5 1211 58622 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1212 58634 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1225 58834 ms min 5.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1274 59674 ms min 6.0 etat 0 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1287 59917 ms min 6.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 57/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/133
+Score pendant l'essai : 524 images avant, 216 après ; transformation 16/6 ; entracte 238
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=67.24 system_s=5.32 wall_s=81.64 cpu_pct=88% max_rss_kb=1888232
+PASS tests/godot-match-score-essai.cjs (82 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+TRACE5 982 54706 ms min 4.0 etat 2 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard false reprise true tv false bv false
+TRACE5 983 54723 ms min 4.0 etat 2 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard false reprise true tv false bv false
+TRACE5 1138 57444 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1139 57457 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1155 57759 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1156 57773 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1165 57942 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+TRACE5 1166 57955 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+sonde score : minute 5.0 état 0 phase jeu index -1 pause true 0/0
+TRACE5 1207 58656 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1208 58665 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1222 58882 ms min 5.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1276 59855 ms min 6.0 etat 0 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1291 60121 ms min 6.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 60/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/136
+Score pendant l'essai : 524 images avant, 215 après ; transformation 16/6 ; entracte 237
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=67.37 system_s=5.29 wall_s=81.75 cpu_pct=88% max_rss_kb=1807072
+PASS tests/godot-match-score-essai.cjs (81 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+TRACE5 972 54650 ms min 4.0 etat 2 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard false reprise true tv false bv false
+TRACE5 973 54667 ms min 4.0 etat 2 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard false reprise true tv false bv false
+TRACE5 1128 57384 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1129 57395 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1146 57735 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1147 57750 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1157 57936 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+TRACE5 1158 57950 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1198 58638 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1199 58648 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 5.0 état 0 phase jeu index -1 pause false 0/0
+TRACE5 1213 58865 ms min 5.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1273 59953 ms min 6.0 etat 0 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1287 60187 ms min 6.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 62/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/138
+Score pendant l'essai : 524 images avant, 215 après ; transformation 16/6 ; entracte 241
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=69.87 system_s=5.28 wall_s=81.85 cpu_pct=91% max_rss_kb=1843428
+PASS tests/godot-match-score-essai.cjs (82 s)
+::endgroup::
+::group::tests/godot-match-score-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+sonde score : minute 2.0 état 1 phase jeu index 1 pause false 0/0
+TRACE5 982 54783 ms min 4.0 etat 2 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard false reprise true tv false bv false
+TRACE5 983 54800 ms min 4.0 etat 2 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard false reprise true tv false bv false
+TRACE5 1137 57497 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1138 57508 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret  attendu carton-10 pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1155 57834 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1156 57847 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause false arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1166 58034 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+Arrêt repris, minute 5.0 : { "cle": "carton-10", "raison": "carton", "rouge": false, "pourNous": false, "texte": "Carton jaune pour Louis MERCIER : exclusion de 10 minutes de jeu.", "horloge": "5′" }
+TRACE5 1167 58048 ms min 5.0 etat 0 phase jeu index -1 attente true cmd pause file  pause true arret carton-10 attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+sonde score : minute 5.0 état 0 phase jeu index -1 pause true 0/0
+TRACE5 1208 58757 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d true retard true reprise true tv true bv true
+TRACE5 1209 58768 ms min 5.0 etat 0 phase jeu index -1 attente false cmd pause file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1222 58968 ms min 5.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1281 60017 ms min 6.0 etat 0 phase jeu index -1 attente false cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+TRACE5 1294 60248 ms min 6.0 etat 0 phase jeu index -1 attente true cmd tick file  pause false arret  attendu  pause_arret  envoyee false gel2d false retard true reprise true tv true bv true
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 59/0
+sonde score : minute 8.0 état 1 phase jeu index 2 pause false 524/135
+Score pendant l'essai : 524 images avant, 216 après ; transformation 16/6 ; entracte 238
+Temps forts (score_essai) : 8 contrôles ; 0 échec(s)
+
+Score pendant l'essai (Monde) : contrôles 8
+CD_CPU_PROFILE suite=tests/godot-match-score-essai.cjs user_s=69.20 system_s=5.34 wall_s=81.84 cpu_pct=91% max_rss_kb=1808012
+PASS tests/godot-match-score-essai.cjs (82 s)
+::endgroup::

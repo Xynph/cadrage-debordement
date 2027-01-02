@@ -1,0 +1,10 @@
+g7 c0 s1 sem. 5, 169 s
+g7 c0 s1 sem. 10, 312 s
+g7 c0 s1 sem. 15, 455 s
+g7 c0 s1 sem. 20, 623 s
+g7 c0 s1 sem. 25, 783 s
+g7 c0 s1 sem. 30, 924 s
+g7 c0 s1 sem. 35, 1109 s
+g7 c0 s1 sem. 40, 1288 s
+g7 c0 s1 sem. 45, 1449 s
+graine 7 club 0 saison 1 : 26 min, confiance 77, renvois 0

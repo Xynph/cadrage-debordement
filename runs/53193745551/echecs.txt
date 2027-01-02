@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+FAIL: Nom de la fiche « Kilian BAILLET » : absent
+FAIL: Visage de la fiche « Kilian BAILLET »
+FAIL: Nom de la fiche « Benjamin PICARD » : absent
+FAIL: Visage de la fiche « Benjamin PICARD »
+FAIL: Nom de la fiche « Giacomo PELLEGRINI » : absent
+FAIL: Visage de la fiche « Giacomo PELLEGRINI »
+FAIL: Nom de la fiche « Elliot FERRAND » : absent
+FAIL: Visage de la fiche « Elliot FERRAND »
+FAIL: Nom de la fiche « Louis MERCIER » : absent
+FAIL: Visage de la fiche « Louis MERCIER »
+FAIL: Nom de la fiche « Gabriel CHAMBON » : absent
+FAIL: Visage de la fiche « Gabriel CHAMBON »
+FAIL: Nom de la fiche « Jean-Charles ROYER » : absent
+FAIL: Visage de la fiche « Jean-Charles ROYER »
+FAIL: Nom de la fiche « Nolan BELKACEM » : absent

@@ -1,0 +1,11 @@
+::group::tests/arrivee-club-sonde-29.cjs
+SONDE 29 Valence Romans Drôme XV jusqu’au 2027-07-05 phase ended 46 pas, 864 s 
+CD_CPU_PROFILE suite=tests/arrivee-club-sonde-29.cjs user_s=944.36 system_s=24.75 wall_s=866.80 cpu_pct=111% max_rss_kb=2982840
+PASS tests/arrivee-club-sonde-29.cjs (867 s)
+::endgroup::
+::group::tests/arrivee-club-sonde-102.cjs
+SONDE 102 Alder Fen XV jusqu’au 2027-07-05 phase ended 46 pas, 881 s 
+CD_CPU_PROFILE suite=tests/arrivee-club-sonde-102.cjs user_s=960.59 system_s=26.96 wall_s=884.33 cpu_pct=111% max_rss_kb=3131756
+PASS tests/arrivee-club-sonde-102.cjs (884 s)
+::endgroup::
+::group::tests/arrivee-club-sonde-8.cjs

@@ -1,0 +1,746 @@
+::group::tests/mesure-recup-0.cjs
+DIAG 7 2026-08-18/2026-08-18 match false/false : 1 écarts
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7 2026-08-25/2026-08-25 match false/false : 2 écarts
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 99 2026-08-25/2026-08-25 match false/false : 1 écarts
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99 2026-08-26/2026-08-26 match false/false : 3 écarts
+DIAG 99   .news.0 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.0.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 7 2026-08-27/2026-08-27 match false/false : 4 écarts
+DIAG 7   .news.0 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.0.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 99 2026-08-27/2026-08-27 match false/false : 3 écarts
+DIAG 99   .news.0 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.1.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 7 2026-08-28/2026-08-28 match false/false : 4 écarts
+DIAG 7   .news.0 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.1.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 99 2026-08-31/2026-08-31 match false/false : 3 écarts
+DIAG 99   .news.4 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.6.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99 2026-09-01/2026-09-01 match false/false : 4 écarts
+DIAG 99   .news.4 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.6.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99   .clubMail.mails.25.vars.condition : 87 → 92
+DIAG 7 2026-08-31/2026-08-31 match false/false : 4 écarts
+DIAG 7   .news.6 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.8.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 7 2026-09-01/2026-09-01 match false/false : 5 écarts
+DIAG 7   .news.6 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.8.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.23.vars.condition : 88 → 92
+DIAG 99 2026-09-03/2026-09-03 match false/false : 45 écarts
+DIAG 99   .news.4 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.6.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.seq : 34 → 33
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99   .clubMail.mails.25.vars.condition : 87 → 92
+DIAG 99   .clubMail.mails.30.type : "gene" → "arbitre"
+DIAG 99   .clubMail.mails.30.f : 11 → 1
+DIAG 99   .clubMail.mails.30.vars.joueur : "Tiago SOUSA" → absent
+DIAG 99   .clubMail.mails.30.vars.poste : "Pilier droit" → absent
+DIAG 99   .clubMail.mails.30.vars.age : 30 → absent
+DIAG 99   .clubMail.mails.30.vars.note : 81 → absent
+DIAG 99   .clubMail.mails.30.vars.matchs : 1 → absent
+DIAG 99   .clubMail.mails.30.vars.minutes : 55 → absent
+DIAG 99   .clubMail.mails.30.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 99   .clubMail.mails.30.vars.condition : 67 → absent
+DIAG 99   .clubMail.mails.30.vars.capitaine : "Morgan SINCLAIR" → absent
+DIAG 99   .clubMail.mails.30.vars.avis : "medecin" → absent
+DIAG 99   .clubMail.mails.30.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 99   .clubMail.mails.30.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 99   .clubMail.mails.30.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 99   .clubMail.mails.30.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 99   .clubMail.mails.30.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.player : "lnr:11939" → null
+DIAG 99   .clubMail.mails.31.type : "arbitre" → "plan_adverse"
+DIAG 99   .clubMail.mails.31.f : 1 → 0
+DIAG 99   .clubMail.mails.31.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 99   .clubMail.mails.31.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 99   .clubMail.mails.31.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 99   .clubMail.mails.31.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.quand : absent → "demain"
+DIAG 99   .clubMail.mails.31.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 99   .clubMail.mails.31.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 99   .clubMail.mails.31.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 99   .clubMail.mails.31.vars.confiance : absent → "La lecture reste incertaine : ne mets pas tout sur cette carte."
+DIAG 99   .clubMail.mails.31.vars.style : absent → "large"
+DIAG 99   .clubMail.mails.32.type : "plan_adverse" → "anniversaire"
+DIAG 99   .clubMail.mails.32.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 99   .clubMail.mails.32.vars.quand : "demain" → absent
+DIAG 99   .clubMail.mails.32.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 99   .clubMail.mails.32.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 99   .clubMail.mails.32.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 99   .clubMail.mails.32.vars.confiance : "La lecture reste incertaine : ne mets pas tout sur cette carte." → absent
+DIAG 99   .clubMail.mails.32.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 7 2026-09-03/2026-09-03 match false/false : 45 écarts
+DIAG 7   .news.6 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.8.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.seq : 32 → 31
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.23.vars.condition : 88 → 92
+DIAG 7   .clubMail.mails.28.type : "gene" → "arbitre"
+DIAG 7   .clubMail.mails.28.f : 6 → 0
+DIAG 7   .clubMail.mails.28.vars.joueur : "Sébastien SCHNEIDER" → absent
+DIAG 7   .clubMail.mails.28.vars.poste : "Centre" → absent
+DIAG 7   .clubMail.mails.28.vars.age : 33 → absent
+DIAG 7   .clubMail.mails.28.vars.note : 70 → absent
+DIAG 7   .clubMail.mails.28.vars.matchs : 1 → absent
+DIAG 7   .clubMail.mails.28.vars.minutes : 314 → absent
+DIAG 7   .clubMail.mails.28.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 7   .clubMail.mails.28.vars.condition : 66 → absent
+DIAG 7   .clubMail.mails.28.vars.capitaine : "Simon ARNAUD" → absent
+DIAG 7   .clubMail.mails.28.vars.avis : "preserver" → absent
+DIAG 7   .clubMail.mails.28.vars.mot : "reposer:ancien:1" → absent
+DIAG 7   .clubMail.mails.28.vars.arbitre : absent → "Mathieu Soubiron (FR)"
+DIAG 7   .clubMail.mails.28.vars.tendances : absent → "sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; très pointilleux sur le hors-jeu (5/5) ; plutôt patient avant le carton (2/5)"
+DIAG 7   .clubMail.mails.28.vars.resume : absent → "Pointilleux sur le hors-jeu, laisse vivre les cartons."
+DIAG 7   .clubMail.mails.28.vars.conseil : absent → "À intégrer dans les consignes : garde la ligne défensive bien alignée."
+DIAG 7   .clubMail.mails.28.vars.profil : absent → "Pointilleux sur le hors-jeu, laisse vivre les cartons."
+DIAG 7   .clubMail.mails.28.player : "lnr:2079" → null
+DIAG 7   .clubMail.mails.29.type : "arbitre" → "pelouse"
+DIAG 7   .clubMail.mails.29.vars.arbitre : "Mathieu Soubiron (FR)" → absent
+DIAG 7   .clubMail.mails.29.vars.tendances : "sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; très pointilleux sur le hors-jeu (5/5) ; plutôt patient avant le carton (2/5)" → absent
+DIAG 7   .clubMail.mails.29.vars.resume : "Pointilleux sur le hors-jeu, laisse vivre les cartons." → absent
+DIAG 7   .clubMail.mails.29.vars.conseil : "À intégrer dans les consignes : garde la ligne défensive bien alignée." → absent
+DIAG 7   .clubMail.mails.29.vars.profil : "Pointilleux sur le hors-jeu, laisse vivre les cartons." → absent
+DIAG 7   .clubMail.mails.29.vars.pelouse : absent → "correcte, un peu lourde côté tribune"
+DIAG 7   .clubMail.mails.29.status : "nouveau" → "info"
+DIAG 7   .clubMail.mails.30.type : "pelouse" → "plan_adverse"
+DIAG 7   .clubMail.mails.30.f : 0 → 1
+DIAG 7   .clubMail.mails.30.vars.pelouse : "correcte, un peu lourde côté tribune" → absent
+DIAG 7   .clubMail.mails.30.vars.quand : absent → "demain"
+DIAG 7   .clubMail.mails.30.vars.lecteur : absent → "Rémi Massot, notre analyste vidéo,"
+DIAG 7   .clubMail.mails.30.vars.titre_bas : absent → "ils vont jouer au près"
+DIAG 7   .clubMail.mails.30.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 7   .clubMail.mails.30.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 7   .clubMail.mails.30.vars.conseil : absent → "aligne ta meilleure première ligne et tes sauteurs"
+DIAG 7   .clubMail.mails.30.vars.style : absent → "conquete"
+DIAG 7   .clubMail.mails.30.status : "info" → "nouveau"
+DIAG 7   .clubMail.mails.31 : {"id":"mail-32","type":"plan_adverse","date":"2026-09-03","f":1,"vars":{"classement":"14e sur 16 au classement","forme":"D","prochain":"Angoulême Charente XV","adversaire":"Angoulême Charente XV","quand":"demain","lecteur":"Rémi Massot, notre analyste vidéo,", → absent
+DIAG 7 2026-09-04/2026-09-04 match true/true : 45 écarts
+DIAG 7   .news.6 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.8.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.seq : 33 → 32
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.23.vars.condition : 88 → 92
+DIAG 7   .clubMail.mails.28.type : "gene" → "arbitre"
+DIAG 7   .clubMail.mails.28.f : 6 → 0
+DIAG 7   .clubMail.mails.28.vars.joueur : "Sébastien SCHNEIDER" → absent
+DIAG 7   .clubMail.mails.28.vars.poste : "Centre" → absent
+DIAG 7   .clubMail.mails.28.vars.age : 33 → absent
+DIAG 7   .clubMail.mails.28.vars.note : 70 → absent
+DIAG 7   .clubMail.mails.28.vars.matchs : 1 → absent
+DIAG 7   .clubMail.mails.28.vars.minutes : 314 → absent
+DIAG 7   .clubMail.mails.28.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 7   .clubMail.mails.28.vars.condition : 66 → absent
+DIAG 7   .clubMail.mails.28.vars.capitaine : "Simon ARNAUD" → absent
+DIAG 7   .clubMail.mails.28.vars.avis : "preserver" → absent
+DIAG 7   .clubMail.mails.28.vars.mot : "reposer:ancien:1" → absent
+DIAG 7   .clubMail.mails.28.vars.arbitre : absent → "Mathieu Soubiron (FR)"
+DIAG 7   .clubMail.mails.28.vars.tendances : absent → "sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; très pointilleux sur le hors-jeu (5/5) ; plutôt patient avant le carton (2/5)"
+DIAG 7   .clubMail.mails.28.vars.resume : absent → "Pointilleux sur le hors-jeu, laisse vivre les cartons."
+DIAG 7   .clubMail.mails.28.vars.conseil : absent → "À intégrer dans les consignes : garde la ligne défensive bien alignée."
+DIAG 7   .clubMail.mails.28.vars.profil : absent → "Pointilleux sur le hors-jeu, laisse vivre les cartons."
+DIAG 7   .clubMail.mails.28.player : "lnr:2079" → null
+DIAG 7   .clubMail.mails.29.type : "arbitre" → "pelouse"
+DIAG 7   .clubMail.mails.29.vars.arbitre : "Mathieu Soubiron (FR)" → absent
+DIAG 7   .clubMail.mails.29.vars.tendances : "sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; très pointilleux sur le hors-jeu (5/5) ; plutôt patient avant le carton (2/5)" → absent
+DIAG 7   .clubMail.mails.29.vars.resume : "Pointilleux sur le hors-jeu, laisse vivre les cartons." → absent
+DIAG 7   .clubMail.mails.29.vars.conseil : "À intégrer dans les consignes : garde la ligne défensive bien alignée." → absent
+DIAG 7   .clubMail.mails.29.vars.profil : "Pointilleux sur le hors-jeu, laisse vivre les cartons." → absent
+DIAG 7   .clubMail.mails.29.vars.pelouse : absent → "correcte, un peu lourde côté tribune"
+DIAG 7   .clubMail.mails.29.status : "nouveau" → "info"
+DIAG 7   .clubMail.mails.30.type : "pelouse" → "plan_adverse"
+DIAG 7   .clubMail.mails.30.f : 0 → 1
+DIAG 7   .clubMail.mails.30.vars.pelouse : "correcte, un peu lourde côté tribune" → absent
+DIAG 7   .clubMail.mails.30.vars.quand : absent → "demain"
+DIAG 7   .clubMail.mails.30.vars.lecteur : absent → "Rémi Massot, notre analyste vidéo,"
+DIAG 7   .clubMail.mails.30.vars.titre_bas : absent → "ils vont jouer au près"
+DIAG 7   .clubMail.mails.30.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 7   .clubMail.mails.30.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 7   .clubMail.mails.30.vars.conseil : absent → "aligne ta meilleure première ligne et tes sauteurs"
+DIAG 7   .clubMail.mails.30.vars.style : absent → "conquete"
+DIAG 7   .clubMail.mails.30.status : "info" → "nouveau"
+DIAG 7   .clubMail.mails.31.type : "plan_adverse" → "anniversaire"
+DIAG 99 2026-09-04/2026-09-04 match false/false : 45 écarts
+DIAG 99   .news.4 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.7.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.seq : 34 → 33
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99   .clubMail.mails.25.vars.condition : 87 → 92
+DIAG 99   .clubMail.mails.30.type : "gene" → "arbitre"
+DIAG 99   .clubMail.mails.30.f : 11 → 1
+DIAG 99   .clubMail.mails.30.vars.joueur : "Tiago SOUSA" → absent
+DIAG 99   .clubMail.mails.30.vars.poste : "Pilier droit" → absent
+DIAG 99   .clubMail.mails.30.vars.age : 30 → absent
+DIAG 99   .clubMail.mails.30.vars.note : 81 → absent
+DIAG 99   .clubMail.mails.30.vars.matchs : 1 → absent
+DIAG 99   .clubMail.mails.30.vars.minutes : 55 → absent
+DIAG 99   .clubMail.mails.30.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 99   .clubMail.mails.30.vars.condition : 67 → absent
+DIAG 99   .clubMail.mails.30.vars.capitaine : "Morgan SINCLAIR" → absent
+DIAG 99   .clubMail.mails.30.vars.avis : "medecin" → absent
+DIAG 99   .clubMail.mails.30.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 99   .clubMail.mails.30.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 99   .clubMail.mails.30.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 99   .clubMail.mails.30.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 99   .clubMail.mails.30.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.player : "lnr:11939" → null
+DIAG 99   .clubMail.mails.31.type : "arbitre" → "plan_adverse"
+DIAG 99   .clubMail.mails.31.f : 1 → 0
+DIAG 99   .clubMail.mails.31.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 99   .clubMail.mails.31.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 99   .clubMail.mails.31.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 99   .clubMail.mails.31.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.quand : absent → "demain"
+DIAG 99   .clubMail.mails.31.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 99   .clubMail.mails.31.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 99   .clubMail.mails.31.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 99   .clubMail.mails.31.vars.confiance : absent → "La lecture reste incertaine : ne mets pas tout sur cette carte."
+DIAG 99   .clubMail.mails.31.vars.style : absent → "large"
+DIAG 99   .clubMail.mails.32.type : "plan_adverse" → "anniversaire"
+DIAG 99   .clubMail.mails.32.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 99   .clubMail.mails.32.vars.quand : "demain" → absent
+DIAG 99   .clubMail.mails.32.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 99   .clubMail.mails.32.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 99   .clubMail.mails.32.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 99   .clubMail.mails.32.vars.confiance : "La lecture reste incertaine : ne mets pas tout sur cette carte." → absent
+DIAG 99   .clubMail.mails.32.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 99 2026-09-05/2026-09-05 match false/false : 45 écarts
+DIAG 99   .news.4 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.7.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.seq : 37 → 36
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99   .clubMail.mails.25.vars.condition : 87 → 92
+DIAG 99   .clubMail.mails.30.type : "gene" → "arbitre"
+DIAG 99   .clubMail.mails.30.f : 11 → 1
+DIAG 99   .clubMail.mails.30.vars.joueur : "Tiago SOUSA" → absent
+DIAG 99   .clubMail.mails.30.vars.poste : "Pilier droit" → absent
+DIAG 99   .clubMail.mails.30.vars.age : 30 → absent
+DIAG 99   .clubMail.mails.30.vars.note : 81 → absent
+DIAG 99   .clubMail.mails.30.vars.matchs : 1 → absent
+DIAG 99   .clubMail.mails.30.vars.minutes : 55 → absent
+DIAG 99   .clubMail.mails.30.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 99   .clubMail.mails.30.vars.condition : 67 → absent
+DIAG 99   .clubMail.mails.30.vars.capitaine : "Morgan SINCLAIR" → absent
+DIAG 99   .clubMail.mails.30.vars.avis : "medecin" → absent
+DIAG 99   .clubMail.mails.30.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 99   .clubMail.mails.30.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 99   .clubMail.mails.30.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 99   .clubMail.mails.30.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 99   .clubMail.mails.30.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.player : "lnr:11939" → null
+DIAG 99   .clubMail.mails.31.type : "arbitre" → "plan_adverse"
+DIAG 99   .clubMail.mails.31.f : 1 → 0
+DIAG 99   .clubMail.mails.31.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 99   .clubMail.mails.31.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 99   .clubMail.mails.31.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 99   .clubMail.mails.31.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.quand : absent → "demain"
+DIAG 99   .clubMail.mails.31.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 99   .clubMail.mails.31.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 99   .clubMail.mails.31.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 99   .clubMail.mails.31.vars.confiance : absent → "La lecture reste incertaine : ne mets pas tout sur cette carte."
+DIAG 99   .clubMail.mails.31.vars.style : absent → "large"
+DIAG 99   .clubMail.mails.32.type : "plan_adverse" → "anniversaire"
+DIAG 99   .clubMail.mails.32.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 99   .clubMail.mails.32.vars.quand : "demain" → absent
+DIAG 99   .clubMail.mails.32.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 99   .clubMail.mails.32.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 99   .clubMail.mails.32.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 99   .clubMail.mails.32.vars.confiance : "La lecture reste incertaine : ne mets pas tout sur cette carte." → absent
+DIAG 99   .clubMail.mails.32.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 7 2026-09-04/2026-09-04 match false/false : 45 écarts
+DIAG 7   .news.6 : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .manager.inbox.9.title : "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 98 %, aucun blessé." → "Veille de la 1re journée : déplacement à Brive Corrèze XV demain. Condition moyenne du groupe 100 %, aucun blessé."
+DIAG 7   .clubMail.seq : 33 → 32
+DIAG 7   .clubMail.mails.1.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.8.vars.condition : 98 → 99
+DIAG 7   .clubMail.mails.23.vars.condition : 88 → 92
+DIAG 7   .clubMail.mails.28.type : "gene" → "arbitre"
+DIAG 7   .clubMail.mails.28.f : 6 → 0
+DIAG 7   .clubMail.mails.28.vars.joueur : "Sébastien SCHNEIDER" → absent
+DIAG 7   .clubMail.mails.28.vars.poste : "Centre" → absent
+DIAG 7   .clubMail.mails.28.vars.age : 33 → absent
+DIAG 7   .clubMail.mails.28.vars.note : 70 → absent
+DIAG 7   .clubMail.mails.28.vars.matchs : 1 → absent
+DIAG 7   .clubMail.mails.28.vars.minutes : 314 → absent
+DIAG 7   .clubMail.mails.28.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 7   .clubMail.mails.28.vars.condition : 66 → absent
+DIAG 7   .clubMail.mails.28.vars.capitaine : "Simon ARNAUD" → absent
+DIAG 7   .clubMail.mails.28.vars.avis : "preserver" → absent
+DIAG 7   .clubMail.mails.28.vars.mot : "reposer:ancien:1" → absent
+DIAG 7   .clubMail.mails.28.vars.arbitre : absent → "Mathieu Soubiron (FR)"
+DIAG 7   .clubMail.mails.28.vars.tendances : absent → "sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; très pointilleux sur le hors-jeu (5/5) ; plutôt patient avant le carton (2/5)"
+DIAG 7   .clubMail.mails.28.vars.resume : absent → "Pointilleux sur le hors-jeu, laisse vivre les cartons."
+DIAG 7   .clubMail.mails.28.vars.conseil : absent → "À intégrer dans les consignes : garde la ligne défensive bien alignée."
+DIAG 7   .clubMail.mails.28.vars.profil : absent → "Pointilleux sur le hors-jeu, laisse vivre les cartons."
+DIAG 7   .clubMail.mails.28.player : "lnr:2079" → null
+DIAG 7   .clubMail.mails.29.type : "arbitre" → "pelouse"
+DIAG 7   .clubMail.mails.29.vars.arbitre : "Mathieu Soubiron (FR)" → absent
+DIAG 7   .clubMail.mails.29.vars.tendances : "sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; très pointilleux sur le hors-jeu (5/5) ; plutôt patient avant le carton (2/5)" → absent
+DIAG 7   .clubMail.mails.29.vars.resume : "Pointilleux sur le hors-jeu, laisse vivre les cartons." → absent
+DIAG 7   .clubMail.mails.29.vars.conseil : "À intégrer dans les consignes : garde la ligne défensive bien alignée." → absent
+DIAG 7   .clubMail.mails.29.vars.profil : "Pointilleux sur le hors-jeu, laisse vivre les cartons." → absent
+DIAG 7   .clubMail.mails.29.vars.pelouse : absent → "correcte, un peu lourde côté tribune"
+DIAG 7   .clubMail.mails.29.status : "nouveau" → "info"
+DIAG 7   .clubMail.mails.30.type : "pelouse" → "plan_adverse"
+DIAG 7   .clubMail.mails.30.f : 0 → 1
+DIAG 7   .clubMail.mails.30.vars.pelouse : "correcte, un peu lourde côté tribune" → absent
+DIAG 7   .clubMail.mails.30.vars.quand : absent → "demain"
+DIAG 7   .clubMail.mails.30.vars.lecteur : absent → "Rémi Massot, notre analyste vidéo,"
+DIAG 7   .clubMail.mails.30.vars.titre_bas : absent → "ils vont jouer au près"
+DIAG 7   .clubMail.mails.30.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 7   .clubMail.mails.30.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 7   .clubMail.mails.30.vars.conseil : absent → "aligne ta meilleure première ligne et tes sauteurs"
+DIAG 7   .clubMail.mails.30.vars.style : absent → "conquete"
+DIAG 7   .clubMail.mails.30.status : "info" → "nouveau"
+DIAG 7   .clubMail.mails.31.type : "plan_adverse" → "anniversaire"
+DIAG 7 fin 2026-09-04 188 s
+DIAG 99 2026-09-07/2026-09-07 match false/false : 45 écarts
+DIAG 99   .news.7 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .manager.inbox.11.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 99   .clubMail.seq : 45 → 44
+DIAG 99   .clubMail.mails.9.vars.condition : 98 → 99
+DIAG 99   .clubMail.mails.25.vars.condition : 87 → 92
+DIAG 99   .clubMail.mails.30.type : "gene" → "arbitre"
+DIAG 99   .clubMail.mails.30.f : 11 → 1
+DIAG 99   .clubMail.mails.30.vars.joueur : "Tiago SOUSA" → absent
+DIAG 99   .clubMail.mails.30.vars.poste : "Pilier droit" → absent
+DIAG 99   .clubMail.mails.30.vars.age : 30 → absent
+DIAG 99   .clubMail.mails.30.vars.note : 81 → absent
+DIAG 99   .clubMail.mails.30.vars.matchs : 1 → absent
+DIAG 99   .clubMail.mails.30.vars.minutes : 55 → absent
+DIAG 99   .clubMail.mails.30.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 99   .clubMail.mails.30.vars.condition : 67 → absent
+DIAG 99   .clubMail.mails.30.vars.capitaine : "Morgan SINCLAIR" → absent
+DIAG 99   .clubMail.mails.30.vars.avis : "medecin" → absent
+DIAG 99   .clubMail.mails.30.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 99   .clubMail.mails.30.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 99   .clubMail.mails.30.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 99   .clubMail.mails.30.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 99   .clubMail.mails.30.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 99   .clubMail.mails.30.player : "lnr:11939" → null
+DIAG 99   .clubMail.mails.31.type : "arbitre" → "plan_adverse"
+DIAG 99   .clubMail.mails.31.f : 1 → 0
+DIAG 99   .clubMail.mails.31.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 99   .clubMail.mails.31.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 99   .clubMail.mails.31.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 99   .clubMail.mails.31.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 99   .clubMail.mails.31.vars.quand : absent → "demain"
+DIAG 99   .clubMail.mails.31.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 99   .clubMail.mails.31.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 99   .clubMail.mails.31.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 99   .clubMail.mails.31.vars.confiance : absent → "La lecture reste incertaine : ne mets pas tout sur cette carte."
+DIAG 99   .clubMail.mails.31.vars.style : absent → "large"
+DIAG 99   .clubMail.mails.32.type : "plan_adverse" → "anniversaire"
+DIAG 99   .clubMail.mails.32.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 99   .clubMail.mails.32.vars.quand : "demain" → absent
+DIAG 99   .clubMail.mails.32.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 99   .clubMail.mails.32.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 99   .clubMail.mails.32.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 99   .clubMail.mails.32.vars.confiance : "La lecture reste incertaine : ne mets pas tout sur cette carte." → absent
+DIAG 99   .clubMail.mails.32.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 99 fin 2026-09-07 198 s
+CD_CPU_PROFILE suite=tests/mesure-recup-0.cjs user_s=452.85 system_s=28.14 wall_s=198.08 cpu_pct=242% max_rss_kb=3323732
+PASS tests/mesure-recup-0.cjs (198 s)
+::endgroup::
+::group::tests/mesure-recup-1.cjs
+DIAG 211 2026-08-18/2026-08-18 match false/false : 1 écarts
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 123 2026-08-25/2026-08-25 match false/false : 1 écarts
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211 2026-08-25/2026-08-25 match false/false : 2 écarts
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123 2026-08-26/2026-08-26 match false/false : 3 écarts
+DIAG 123   .news.0 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.0.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211 2026-08-26/2026-08-26 match false/false : 4 écarts
+DIAG 211   .news.0 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.0.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211 2026-08-27/2026-08-27 match false/false : 4 écarts
+DIAG 211   .news.0 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.1.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123 2026-08-27/2026-08-27 match false/false : 3 écarts
+DIAG 123   .news.0 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.1.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211 2026-08-31/2026-08-31 match false/false : 4 écarts
+DIAG 211   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123 2026-08-31/2026-08-31 match false/false : 3 écarts
+DIAG 123   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211 2026-09-01/2026-09-01 match false/false : 5 écarts
+DIAG 211   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211   .clubMail.mails.21.vars.condition : 87 → 92
+DIAG 123 2026-09-01/2026-09-01 match false/false : 4 écarts
+DIAG 123   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123   .clubMail.mails.21.vars.condition : 86 → 91
+DIAG 211 2026-09-03/2026-09-03 match false/false : 45 écarts
+DIAG 211   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.seq : 30 → 29
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211   .clubMail.mails.21.vars.condition : 87 → 92
+DIAG 211   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 211   .clubMail.mails.26.f : 11 → 1
+DIAG 211   .clubMail.mails.26.vars.joueur : "Tiago SOUSA" → absent
+DIAG 211   .clubMail.mails.26.vars.poste : "Pilier droit" → absent
+DIAG 211   .clubMail.mails.26.vars.age : 30 → absent
+DIAG 211   .clubMail.mails.26.vars.note : 80 → absent
+DIAG 211   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 211   .clubMail.mails.26.vars.minutes : 49 → absent
+DIAG 211   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 211   .clubMail.mails.26.vars.condition : 69 → absent
+DIAG 211   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 211   .clubMail.mails.26.vars.avis : "medecin" → absent
+DIAG 211   .clubMail.mails.26.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 211   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 211   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 211   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 211   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 211   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 211   .clubMail.mails.26.player : "lnr:11939" → null
+DIAG 211   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 211   .clubMail.mails.27.f : 1 → 0
+DIAG 211   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 211   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 211   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 211   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "aligne ta meilleure première ligne et tes sauteurs"
+DIAG 211   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 211   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 211   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 211   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au près"
+DIAG 211   .clubMail.mails.27.vars.raison : absent → "la pluie annoncée les pousse devant"
+DIAG 211   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 211   .clubMail.mails.27.vars.style : absent → "conquete"
+DIAG 211   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 211   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 211   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 211   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 211   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au près" → absent
+DIAG 211   .clubMail.mails.28.vars.raison : "la pluie annoncée les pousse devant" → absent
+DIAG 211   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123 2026-09-03/2026-09-03 match false/false : 45 écarts
+DIAG 123   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.seq : 30 → 29
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123   .clubMail.mails.21.vars.condition : 86 → 91
+DIAG 123   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 123   .clubMail.mails.26.f : 6 → 1
+DIAG 123   .clubMail.mails.26.vars.joueur : "Mark PRITCHARD" → absent
+DIAG 123   .clubMail.mails.26.vars.poste : "Deuxième ligne" → absent
+DIAG 123   .clubMail.mails.26.vars.age : 35 → absent
+DIAG 123   .clubMail.mails.26.vars.note : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 123   .clubMail.mails.26.vars.minutes : 312 → absent
+DIAG 123   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 123   .clubMail.mails.26.vars.condition : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 123   .clubMail.mails.26.vars.avis : "preserver" → absent
+DIAG 123   .clubMail.mails.26.vars.mot : "reposer:ancien:1" → absent
+DIAG 123   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 123   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 123   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 123   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.player : "lnr:11957" → null
+DIAG 123   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 123   .clubMail.mails.27.f : 1 → 0
+DIAG 123   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 123   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 123   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 123   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 123   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 123   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 123   .clubMail.mails.27.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 123   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 123   .clubMail.mails.27.vars.style : absent → "large"
+DIAG 123   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 123   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 123   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 123   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 123   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 123   .clubMail.mails.28.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 123   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123   .clubMail.mails.28.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 211 2026-09-04/2026-09-04 match true/true : 45 écarts
+DIAG 211   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.seq : 31 → 30
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211   .clubMail.mails.21.vars.condition : 87 → 92
+DIAG 211   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 211   .clubMail.mails.26.f : 11 → 1
+DIAG 211   .clubMail.mails.26.vars.joueur : "Tiago SOUSA" → absent
+DIAG 211   .clubMail.mails.26.vars.poste : "Pilier droit" → absent
+DIAG 211   .clubMail.mails.26.vars.age : 30 → absent
+DIAG 211   .clubMail.mails.26.vars.note : 80 → absent
+DIAG 211   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 211   .clubMail.mails.26.vars.minutes : 49 → absent
+DIAG 211   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 211   .clubMail.mails.26.vars.condition : 69 → absent
+DIAG 211   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 211   .clubMail.mails.26.vars.avis : "medecin" → absent
+DIAG 211   .clubMail.mails.26.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 211   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 211   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 211   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 211   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 211   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 211   .clubMail.mails.26.player : "lnr:11939" → null
+DIAG 211   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 211   .clubMail.mails.27.f : 1 → 0
+DIAG 211   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 211   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 211   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 211   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "aligne ta meilleure première ligne et tes sauteurs"
+DIAG 211   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 211   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 211   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 211   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au près"
+DIAG 211   .clubMail.mails.27.vars.raison : absent → "la pluie annoncée les pousse devant"
+DIAG 211   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 211   .clubMail.mails.27.vars.style : absent → "conquete"
+DIAG 211   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 211   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 211   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 211   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 211   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au près" → absent
+DIAG 211   .clubMail.mails.28.vars.raison : "la pluie annoncée les pousse devant" → absent
+DIAG 211   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123 2026-09-04/2026-09-04 match true/true : 45 écarts
+DIAG 123   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.5.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.seq : 31 → 30
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123   .clubMail.mails.21.vars.condition : 86 → 91
+DIAG 123   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 123   .clubMail.mails.26.f : 6 → 1
+DIAG 123   .clubMail.mails.26.vars.joueur : "Mark PRITCHARD" → absent
+DIAG 123   .clubMail.mails.26.vars.poste : "Deuxième ligne" → absent
+DIAG 123   .clubMail.mails.26.vars.age : 35 → absent
+DIAG 123   .clubMail.mails.26.vars.note : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 123   .clubMail.mails.26.vars.minutes : 312 → absent
+DIAG 123   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 123   .clubMail.mails.26.vars.condition : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 123   .clubMail.mails.26.vars.avis : "preserver" → absent
+DIAG 123   .clubMail.mails.26.vars.mot : "reposer:ancien:1" → absent
+DIAG 123   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 123   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 123   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 123   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.player : "lnr:11957" → null
+DIAG 123   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 123   .clubMail.mails.27.f : 1 → 0
+DIAG 123   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 123   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 123   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 123   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 123   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 123   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 123   .clubMail.mails.27.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 123   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 123   .clubMail.mails.27.vars.style : absent → "large"
+DIAG 123   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 123   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 123   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 123   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 123   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 123   .clubMail.mails.28.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 123   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123   .clubMail.mails.28.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 211 2026-09-04/2026-09-04 match false/false : 45 écarts
+DIAG 211   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .manager.inbox.6.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 1 blessé." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 1 blessé."
+DIAG 211   .clubMail.seq : 31 → 30
+DIAG 211   .clubMail.mails.2.vars.condition : 97 → 98
+DIAG 211   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 211   .clubMail.mails.21.vars.condition : 87 → 92
+DIAG 211   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 211   .clubMail.mails.26.f : 11 → 1
+DIAG 211   .clubMail.mails.26.vars.joueur : "Tiago SOUSA" → absent
+DIAG 211   .clubMail.mails.26.vars.poste : "Pilier droit" → absent
+DIAG 211   .clubMail.mails.26.vars.age : 30 → absent
+DIAG 211   .clubMail.mails.26.vars.note : 80 → absent
+DIAG 211   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 211   .clubMail.mails.26.vars.minutes : 49 → absent
+DIAG 211   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 211   .clubMail.mails.26.vars.condition : 69 → absent
+DIAG 211   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 211   .clubMail.mails.26.vars.avis : "medecin" → absent
+DIAG 211   .clubMail.mails.26.vars.mot : "veille:alleger:defaut:1" → absent
+DIAG 211   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 211   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 211   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 211   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 211   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 211   .clubMail.mails.26.player : "lnr:11939" → null
+DIAG 211   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 211   .clubMail.mails.27.f : 1 → 0
+DIAG 211   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 211   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 211   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 211   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "aligne ta meilleure première ligne et tes sauteurs"
+DIAG 211   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 211   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 211   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 211   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au près"
+DIAG 211   .clubMail.mails.27.vars.raison : absent → "la pluie annoncée les pousse devant"
+DIAG 211   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 211   .clubMail.mails.27.vars.style : absent → "conquete"
+DIAG 211   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 211   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 211   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 211   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 211   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au près" → absent
+DIAG 211   .clubMail.mails.28.vars.raison : "la pluie annoncée les pousse devant" → absent
+DIAG 211   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123 2026-09-04/2026-09-04 match false/false : 45 écarts
+DIAG 123   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.6.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.seq : 31 → 30
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123   .clubMail.mails.21.vars.condition : 86 → 91
+DIAG 123   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 123   .clubMail.mails.26.f : 6 → 1
+DIAG 123   .clubMail.mails.26.vars.joueur : "Mark PRITCHARD" → absent
+DIAG 123   .clubMail.mails.26.vars.poste : "Deuxième ligne" → absent
+DIAG 123   .clubMail.mails.26.vars.age : 35 → absent
+DIAG 123   .clubMail.mails.26.vars.note : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 123   .clubMail.mails.26.vars.minutes : 312 → absent
+DIAG 123   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 123   .clubMail.mails.26.vars.condition : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 123   .clubMail.mails.26.vars.avis : "preserver" → absent
+DIAG 123   .clubMail.mails.26.vars.mot : "reposer:ancien:1" → absent
+DIAG 123   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 123   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 123   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 123   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.player : "lnr:11957" → null
+DIAG 123   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 123   .clubMail.mails.27.f : 1 → 0
+DIAG 123   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 123   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 123   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 123   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 123   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 123   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 123   .clubMail.mails.27.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 123   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 123   .clubMail.mails.27.vars.style : absent → "large"
+DIAG 123   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 123   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 123   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 123   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 123   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 123   .clubMail.mails.28.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 123   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123   .clubMail.mails.28.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 211 fin 2026-09-04 182 s
+DIAG 123 2026-09-05/2026-09-05 match false/false : 45 écarts
+DIAG 123   .news.3 : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .manager.inbox.6.title : "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 98 %, 2 blessés." → "Veille de la 1re journée : réception de Narbonne Aude XV demain. Condition moyenne du groupe 100 %, 2 blessés."
+DIAG 123   .clubMail.seq : 33 → 32
+DIAG 123   .clubMail.mails.10.vars.condition : 98 → 99
+DIAG 123   .clubMail.mails.21.vars.condition : 86 → 91
+DIAG 123   .clubMail.mails.26.type : "gene" → "arbitre"
+DIAG 123   .clubMail.mails.26.f : 6 → 1
+DIAG 123   .clubMail.mails.26.vars.joueur : "Mark PRITCHARD" → absent
+DIAG 123   .clubMail.mails.26.vars.poste : "Deuxième ligne" → absent
+DIAG 123   .clubMail.mails.26.vars.age : 35 → absent
+DIAG 123   .clubMail.mails.26.vars.note : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.matchs : 1 → absent
+DIAG 123   .clubMail.mails.26.vars.minutes : 312 → absent
+DIAG 123   .clubMail.mails.26.vars.parcours : "un seul match disputé cette saison" → absent
+DIAG 123   .clubMail.mails.26.vars.condition : 68 → absent
+DIAG 123   .clubMail.mails.26.vars.capitaine : "Valentin CADIOU" → absent
+DIAG 123   .clubMail.mails.26.vars.avis : "preserver" → absent
+DIAG 123   .clubMail.mails.26.vars.mot : "reposer:ancien:1" → absent
+DIAG 123   .clubMail.mails.26.vars.arbitre : absent → "Rémi Larrouturou (FR)"
+DIAG 123   .clubMail.mails.26.vars.tendances : absent → "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)"
+DIAG 123   .clubMail.mails.26.vars.resume : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.vars.conseil : absent → "Rien de marquant : joue ton match, les consignes en direct feront le reste."
+DIAG 123   .clubMail.mails.26.vars.profil : absent → "Laisse vivre les rucks et la mêlée."
+DIAG 123   .clubMail.mails.26.player : "lnr:11957" → null
+DIAG 123   .clubMail.mails.27.type : "arbitre" → "plan_adverse"
+DIAG 123   .clubMail.mails.27.f : 1 → 0
+DIAG 123   .clubMail.mails.27.vars.arbitre : "Rémi Larrouturou (FR)" → absent
+DIAG 123   .clubMail.mails.27.vars.tendances : "plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5)" → absent
+DIAG 123   .clubMail.mails.27.vars.resume : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.conseil : "Rien de marquant : joue ton match, les consignes en direct feront le reste." → "une défense glissée prudente protège les extérieurs"
+DIAG 123   .clubMail.mails.27.vars.profil : "Laisse vivre les rucks et la mêlée." → absent
+DIAG 123   .clubMail.mails.27.vars.quand : absent → "demain"
+DIAG 123   .clubMail.mails.27.vars.lecteur : absent → "Yoann Pagès, notre analyste vidéo,"
+DIAG 123   .clubMail.mails.27.vars.titre_bas : absent → "ils vont jouer au large"
+DIAG 123   .clubMail.mails.27.vars.raison : absent → "c’est l’identité de leur club"
+DIAG 123   .clubMail.mails.27.vars.confiance : absent → "C’est le scénario le plus probable."
+DIAG 123   .clubMail.mails.27.vars.style : absent → "large"
+DIAG 123   .clubMail.mails.28.type : "plan_adverse" → "anniversaire"
+DIAG 123   .clubMail.mails.28.vars.adversaire : "Aurillac Cantal XV" → absent
+DIAG 123   .clubMail.mails.28.vars.quand : "demain" → absent
+DIAG 123   .clubMail.mails.28.vars.lecteur : "Yoann Pagès, notre analyste vidéo," → absent
+DIAG 123   .clubMail.mails.28.vars.titre_bas : "ils vont jouer au large" → absent
+DIAG 123   .clubMail.mails.28.vars.raison : "c’est l’identité de leur club" → absent
+DIAG 123   .clubMail.mails.28.vars.confiance : "C’est le scénario le plus probable." → absent
+DIAG 123   .clubMail.mails.28.vars.conseil : "une défense glissée prudente protège les extérieurs" → absent
+DIAG 123 fin 2026-09-05 184 s
+CD_CPU_PROFILE suite=tests/mesure-recup-1.cjs user_s=432.35 system_s=27.15 wall_s=184.37 cpu_pct=249% max_rss_kb=3356348
+PASS tests/mesure-recup-1.cjs (184 s)
+::endgroup::

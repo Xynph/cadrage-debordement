@@ -1,0 +1,11 @@
+tests/attributs-reprise.cjs
+tests/godot-staff-fictional-labels.cjs
+tests/godot-attributs-staff.cjs
+tests/godot-avis-staff.cjs
+tests/godot-conversations-staff-ecran.cjs
+tests/godot-prolongations-staff-carriere.cjs
+tests/godot-prolongations-staff.cjs
+tests/godot-staff-fiche.cjs
+tests/godot-staff-mentoring.cjs
+tests/godot-staff-negociation.cjs
+tests/godot-staff-reponse-contrat.cjs

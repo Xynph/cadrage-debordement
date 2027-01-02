@@ -1,0 +1,987 @@
+[... tronqué : 1275106 octets, fin conservée ...]
+e3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+MATCH_FILME minute=9 score=[7.0, 5.0]
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rejeu_en_cours' in base 'Node3D (NativeMatchView)'.
+          at: observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+          GDScript backtrace (most recent call first):
+              [0] observer (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/photos_decor.gd:41)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/match_filme.gd:468)

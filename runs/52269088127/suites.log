@@ -1,0 +1,235 @@
+::group::tests/selections-reputation-reprise.cjs
+TAP version 13
+# Subtest: La réputation affichée aux sélections suit la confiance du président
+ok 1 - La réputation affichée aux sélections suit la confiance du président
+  ---
+  duration_ms: 15121.074232
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15127.115156
+CD_CPU_PROFILE suite=tests/selections-reputation-reprise.cjs user_s=19.80 system_s=0.80 wall_s=15.63 cpu_pct=131% max_rss_kb=1079308
+PASS tests/selections-reputation-reprise.cjs (15 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 106.032 ms
+RECRUTEMENT_BASE 70 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 62268.156614
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62275.024938
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=71.34 system_s=2.99 wall_s=62.31 cpu_pct=119% max_rss_kb=1811232
+PASS tests/godot-recrutement-base.cjs (63 s)
+::endgroup::
+::group::tests/godot-recrutement-plan.cjs
+MESURE ouverture du Recrutement 606.283 ms
+RECRUTEMENT_PLAN 71 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : onglets et Plan d’effectif
+ok 1 - Recrutement : onglets et Plan d’effectif
+  ---
+  duration_ms: 35584.299983
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35591.123902
+CD_CPU_PROFILE suite=tests/godot-recrutement-plan.cjs user_s=39.81 system_s=1.67 wall_s=35.62 cpu_pct=116% max_rss_kb=1271732
+PASS tests/godot-recrutement-plan.cjs (35 s)
+::endgroup::
+::group::tests/godot-recrutement-recherches.cjs
+RECRUTEMENT_RECHERCHES 89 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Recherches
+ok 1 - Recrutement : Recherches
+  ---
+  duration_ms: 91670.452325
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91677.399799
+CD_CPU_PROFILE suite=tests/godot-recrutement-recherches.cjs user_s=108.05 system_s=5.35 wall_s=91.71 cpu_pct=123% max_rss_kb=1839764
+PASS tests/godot-recrutement-recherches.cjs (92 s)
+::endgroup::
+::group::tests/godot-recrutement-xv.cjs
+RECRUTEMENT_XV 77 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : Meilleur XV
+ok 1 - Recrutement : Meilleur XV
+  ---
+  duration_ms: 31852.830039
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31859.536224
+CD_CPU_PROFILE suite=tests/godot-recrutement-xv.cjs user_s=36.75 system_s=1.73 wall_s=31.89 cpu_pct=120% max_rss_kb=1283828
+PASS tests/godot-recrutement-xv.cjs (32 s)
+::endgroup::
+::group::tests/memo-projection-monde.cjs
+{"marche":{"avec":1,"sans":15},"modele":15532936,"profil":25237764,"decisionMs":[314,1276],"decisionSansMs":[2100,2803],"jourMs":[647,1678,1467],"jourSansMs":[1968,2962,2797]}
+TAP version 13
+# Subtest: Mémoire des projections : mêmes modèles et même profil, moins de calculs, seuils larges
+ok 1 - Mémoire des projections : mêmes modèles et même profil, moins de calculs, seuils larges
+  ---
+  duration_ms: 126599.872165
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126607.856743
+CD_CPU_PROFILE suite=tests/memo-projection-monde.cjs user_s=146.09 system_s=9.65 wall_s=127.20 cpu_pct=122% max_rss_kb=3181964
+PASS tests/memo-projection-monde.cjs (127 s)
+::endgroup::
+::group::tests/reactivite-projection-verification.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 101804.225473
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101810.282833
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification.cjs user_s=121.27 system_s=8.14 wall_s=102.25 cpu_pct=126% max_rss_kb=1957372
+PASS tests/reactivite-projection-verification.cjs (103 s)
+::endgroup::
+::group::tests/reactivite-projection-decisions.cjs
+TAP version 13
+# Subtest: Charge, délégation, axe et plan de travail : mêmes modèles et même profil, sans recalcul du marché
+ok 1 - Charge, délégation, axe et plan de travail : mêmes modèles et même profil, sans recalcul du marché
+  ---
+  duration_ms: 187567.074624
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187573.328095
+CD_CPU_PROFILE suite=tests/reactivite-projection-decisions.cjs user_s=222.53 system_s=15.23 wall_s=188.02 cpu_pct=126% max_rss_kb=1825388
+PASS tests/reactivite-projection-decisions.cjs (188 s)
+::endgroup::
+::group::tests/native-projection-cache.cjs
+TAP version 13
+# Subtest: deux lectures réutilisent les projections VM sans partager les objets ni garder un reçu
+ok 1 - deux lectures réutilisent les projections VM sans partager les objets ni garder un reçu
+  ---
+  duration_ms: 17247.89285
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17255.45569
+CD_CPU_PROFILE suite=tests/native-projection-cache.cjs user_s=21.83 system_s=0.97 wall_s=17.75 cpu_pct=128% max_rss_kb=1073788
+PASS tests/native-projection-cache.cjs (17 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 326 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 159291.142553
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159298.034478
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=195.38 system_s=7.07 wall_s=159.33 cpu_pct=127% max_rss_kb=1875032
+PASS tests/godot-selections-groupe.cjs (160 s)
+::endgroup::
+::group::tests/godot-selections-rencontres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SÉLECTIONS RENCONTRES : 62 contrôles ; 0 échecs
+Preuves Rencontres : /tmp/tmp.KeSRTSRYBM/suite.o50M0X/oval-rencontres-ui-kWjZ8Z
+TAP version 13
+# Subtest: Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+ok 1 - Sélections, Rencontres : groupes, vainqueur et t.a.b., match à venir, nos matchs, filtres, fenêtre, ouverture sans ligne coupée
+  ---
+  duration_ms: 33909.293634
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33916.084459
+CD_CPU_PROFILE suite=tests/godot-selections-rencontres.cjs user_s=33.56 system_s=1.48 wall_s=33.94 cpu_pct=103% max_rss_kb=1196652
+PASS tests/godot-selections-rencontres.cjs (34 s)
+::endgroup::

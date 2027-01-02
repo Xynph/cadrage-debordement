@@ -1,0 +1,3 @@
+mesure-monde
+ref=mesure-monde/bilan3s-a-20261227102454
+sha=79ede16aee7fa49b9131911313c0eaa524949859

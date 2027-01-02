@@ -1,0 +1,324 @@
+::group::tests/godot-pastille-cap.cjs
+PASTILLE CAP : 2 échec(s)
+FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+FAIL: MESURE RosterNumero « 20 » [P: (877.5917, 936.3599), S: (42.8391, 23.36678)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+FAIL: MESURE @Label@14250 « B- » [P: (1738.339, 934.4127), S: (16.55147, 29.20848)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+FAIL: MESURE @Label@14253 « A » [P: (1812.333, 934.4127), S: (11.68339, 29.20848)]
+FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+FAIL: MESURE @Label@14263 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+FAIL: MESURE RosterSalary « 400 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+FAIL: MESURE RosterStatut « Remplaçant » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: MESURE cap=[P: (863.1202, 658.0075), S: (36.12059, 14.64348)] au_plus_pres=466.0 ligne=[P: (408.196, 653.1263), S: (856.1556, 24.4058)]
+FAIL: MESURE RosterNumero « 20 » [P: (436.5068, 656.0551), S: (21.47711, 22.45334)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (511.6767, 656.0551), S: (144.4824, 22.45334)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (628.8245, 656.7677), S: (29.28696, 22.45334)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (733.2814, 656.0551), S: (76.14611, 22.45334)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (814.3086, 656.0551), S: (54.669, 22.45334)]
+FAIL: MESURE @Label@23036 « B- » [P: (905.377, 655.567), S: (15.61971, 22.45334)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (863.1202, 658.0075), S: (36.12059, 16.59595)]
+FAIL: MESURE RosterCondition « 94 % » [P: (974.4107, 655.0788), S: (48.81161, 22.45334)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (1032.985, 655.0788), S: (99.57568, 22.45334)]
+FAIL: MESURE RosterStatut « Remplaçant » [P: (1139.394, 656.0551), S: (119.1003, 22.45334)]
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+GRAINE 1
+PASTILLE CAP : 0 échec(s)
+GRAINE 2
+PASTILLE CAP : 0 échec(s)
+GRAINE 3
+PASTILLE CAP : 0 échec(s)
+GRAINE 4
+PASTILLE CAP : 0 échec(s)
+GRAINE 5
+PASTILLE CAP : 0 échec(s)
+GRAINE 6
+PASTILLE CAP : 0 échec(s)
+GRAINE 7
+PASTILLE CAP : 2 échec(s)
+FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+FAIL: MESURE RosterNumero « — » [P: (838.647, 936.3599), S: (29.20848, 23.36678)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+FAIL: MESURE @Label@14248 « C+ » [P: (1738.339, 934.4127), S: (19.47232, 29.20848)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+FAIL: MESURE @Label@14251 « A » [P: (1812.333, 934.4127), S: (11.68339, 29.20848)]
+FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+FAIL: MESURE @Label@14261 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+FAIL: MESURE RosterSalary « 300 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+FAIL: MESURE RosterStatut « Hors groupe » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: MESURE cap=[P: (863.1202, 658.0075), S: (36.12059, 14.64348)] au_plus_pres=466.0 ligne=[P: (408.196, 653.1263), S: (856.1556, 24.4058)]
+FAIL: MESURE RosterNumero « — » [P: (416.9821, 656.0551), S: (14.64348, 22.45334)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (511.6767, 656.0551), S: (144.4824, 22.45334)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (628.8245, 656.7677), S: (29.28696, 22.45334)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (733.2814, 656.0551), S: (76.14611, 22.45334)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (814.3086, 656.0551), S: (54.669, 22.45334)]
+FAIL: MESURE @Label@23034 « C+ » [P: (905.377, 655.567), S: (19.52464, 22.45334)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (863.1202, 658.0075), S: (36.12059, 16.59595)]
+FAIL: MESURE RosterCondition « 94 % » [P: (974.4107, 655.0788), S: (48.81161, 22.45334)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (1032.985, 655.0788), S: (99.57568, 22.45334)]
+FAIL: MESURE RosterStatut « Hors groupe » [P: (1139.394, 656.0551), S: (119.1003, 22.45334)]
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+GRAINE 8
+PASTILLE CAP : 0 échec(s)
+GRAINE 9
+PASTILLE CAP : 2 échec(s)
+FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+FAIL: MESURE RosterNumero « 8 » [P: (877.5917, 936.3599), S: (42.8391, 23.36678)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+FAIL: MESURE @Label@14250 « B- » [P: (1738.339, 934.4127), S: (16.55147, 29.20848)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+FAIL: MESURE @Label@14253 « A+ » [P: (1809.412, 934.4127), S: (19.47232, 29.20848)]
+FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+FAIL: MESURE @Label@14263 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+FAIL: MESURE RosterSalary « 400 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+FAIL: MESURE RosterStatut « Titulaire » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: MESURE cap=[P: (863.1202, 658.0075), S: (36.12059, 14.64348)] au_plus_pres=466.0 ligne=[P: (408.196, 653.1263), S: (856.1556, 24.4058)]
+FAIL: MESURE RosterNumero « 8 » [P: (436.5068, 656.0551), S: (21.47711, 22.45334)]
+FAIL: MESURE RosterNom « Linden NORTH » [P: (511.6767, 656.0551), S: (144.4824, 22.45334)]
+FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (628.8245, 656.7677), S: (29.28696, 22.45334)]
+FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (733.2814, 656.0551), S: (76.14611, 22.45334)]
+FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (814.3086, 656.0551), S: (54.669, 22.45334)]
+FAIL: MESURE @Label@23036 « B- » [P: (905.377, 655.567), S: (15.61971, 22.45334)]
+FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (863.1202, 658.0075), S: (36.12059, 16.59595)]
+FAIL: MESURE RosterCondition « 94 % » [P: (974.4107, 655.0788), S: (48.81161, 22.45334)]
+FAIL: MESURE RosterContractEnd « 2029 » [P: (1032.985, 655.0788), S: (99.57568, 22.45334)]
+FAIL: MESURE RosterStatut « Titulaire » [P: (1139.394, 656.0551), S: (119.1003, 22.45334)]
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+GRAINE 10
+TAP version 13
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 1
+not ok 1 - Pastille de cap et « Ce qui a bougé » graine 1
+  ---
+  duration_ms: 35098.025747
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:14:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PASTILLE CAP : 2 échec(s)
+    FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+    FAIL: MESURE RosterNumero « 20 » [P: (877.5917, 936.3599), S: (42.8391, 23.36678)]
+    FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+    FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+    FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+    FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+    FAIL: MESURE @Label@14250 « B- » [P: (1738.339, 934.4127), S: (16.55147, 29.20848)]
+    FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+    FAIL: MESURE @Label@14253 « A » [P: (1812.333, 934.4127), S: (11.68339, 29.20848)]
+    FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+    FAIL: MESURE @Label@14263 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+    FAIL: MESURE RosterSalary « 400 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+    FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+    FAIL: MESURE RosterStatut « Remplaçant » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: MESURE cap=[P: (863.1202, 658.0075), S: (36.12059, 14.64348)] au_plus_pres=466.0 ligne=[P: (408.196, 653.1263), S: (856.1556, 24.4058)]
+    FAIL: MESURE RosterNumero « 20 » [P: (436.5068, 656.0551), S: (21.47711, 22.45334)]
+    FAIL: MESURE RosterNom « Linden NORTH » [P: (511.6767, 656.0551), S: (144.4824, 22.45334)]
+    FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (628.8245, 656.7677), S: (29.28696, 22.45334)]
+    FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (733.2814, 656.0551), S: (76.14611, 22.45334)]
+    FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (814.3086, 656.0551), S: (54.669, 22.45334)]
+    FAIL: MESURE @Label@23036 « B- » [P: (905.377, 655.567), S: (15.61971, 22.45334)]
+    FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (863.1202, 658.0075), S: (36.12059, 16.59595)]
+    FAIL: MESURE RosterCondition « 94 % » [P: (974.4107, 655.0788), S: (48.81161, 22.45334)]
+    FAIL: MESURE RosterContractEnd « 2029 » [P: (1032.985, 655.0788), S: (99.57568, 22.45334)]
+    FAIL: MESURE RosterStatut « Remplaçant » [P: (1139.394, 656.0551), S: (119.1003, 22.45334)]
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 2
+ok 2 - Pastille de cap et « Ce qui a bougé » graine 2
+  ---
+  duration_ms: 35187.192652
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 3
+ok 3 - Pastille de cap et « Ce qui a bougé » graine 3
+  ---
+  duration_ms: 34721.815681
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 4
+ok 4 - Pastille de cap et « Ce qui a bougé » graine 4
+  ---
+  duration_ms: 35186.187304
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 5
+ok 5 - Pastille de cap et « Ce qui a bougé » graine 5
+  ---
+  duration_ms: 35375.678656
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 6
+ok 6 - Pastille de cap et « Ce qui a bougé » graine 6
+  ---
+  duration_ms: 35479.586512
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 7
+ok 7 - Pastille de cap et « Ce qui a bougé » graine 7
+  ---
+  duration_ms: 35296.888934
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 8
+not ok 8 - Pastille de cap et « Ce qui a bougé » graine 8
+  ---
+  duration_ms: 35854.596117
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:14:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PASTILLE CAP : 2 échec(s)
+    FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+    FAIL: MESURE RosterNumero « — » [P: (838.647, 936.3599), S: (29.20848, 23.36678)]
+    FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+    FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+    FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+    FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+    FAIL: MESURE @Label@14248 « C+ » [P: (1738.339, 934.4127), S: (19.47232, 29.20848)]
+    FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+    FAIL: MESURE @Label@14251 « A » [P: (1812.333, 934.4127), S: (11.68339, 29.20848)]
+    FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+    FAIL: MESURE @Label@14261 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+    FAIL: MESURE RosterSalary « 300 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+    FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+    FAIL: MESURE RosterStatut « Hors groupe » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: MESURE cap=[P: (863.1202, 658.0075), S: (36.12059, 14.64348)] au_plus_pres=466.0 ligne=[P: (408.196, 653.1263), S: (856.1556, 24.4058)]
+    FAIL: MESURE RosterNumero « — » [P: (416.9821, 656.0551), S: (14.64348, 22.45334)]
+    FAIL: MESURE RosterNom « Linden NORTH » [P: (511.6767, 656.0551), S: (144.4824, 22.45334)]
+    FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (628.8245, 656.7677), S: (29.28696, 22.45334)]
+    FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (733.2814, 656.0551), S: (76.14611, 22.45334)]
+    FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (814.3086, 656.0551), S: (54.669, 22.45334)]
+    FAIL: MESURE @Label@23034 « C+ » [P: (905.377, 655.567), S: (19.52464, 22.45334)]
+    FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (863.1202, 658.0075), S: (36.12059, 16.59595)]
+    FAIL: MESURE RosterCondition « 94 % » [P: (974.4107, 655.0788), S: (48.81161, 22.45334)]
+    FAIL: MESURE RosterContractEnd « 2029 » [P: (1032.985, 655.0788), S: (99.57568, 22.45334)]
+    FAIL: MESURE RosterStatut « Hors groupe » [P: (1139.394, 656.0551), S: (119.1003, 22.45334)]
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 9
+ok 9 - Pastille de cap et « Ce qui a bougé » graine 9
+  ---
+  duration_ms: 35390.123283
+  type: 'test'
+  ...
+# Subtest: Pastille de cap et « Ce qui a bougé » graine 10
+not ok 10 - Pastille de cap et « Ce qui a bougé » graine 10
+  ---
+  duration_ms: 35098.779495
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:14:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PASTILLE CAP : 2 échec(s)
+    FAIL: MESURE cap=[P: (1656.484, 934.4127), S: (67.1795, 29.20848)] au_plus_pres=859.0 ligne=[P: (821.1219, 934.4127), S: (1707.722, 29.20848)]
+    FAIL: MESURE RosterNumero « 8 » [P: (877.5917, 936.3599), S: (42.8391, 23.36678)]
+    FAIL: MESURE RosterNom « Linden NORTH » [P: (1027.529, 936.3599), S: (288.1903, 26.28763)]
+    FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (1210.568, 939.7286), S: (40.89187, 22.39317)]
+    FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (1444.236, 937.3335), S: (128.5173, 24.3404)]
+    FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (1582.49, 938.3071), S: (89.57267, 23.36678)]
+    FAIL: MESURE @Label@14250 « B- » [P: (1738.339, 934.4127), S: (16.55147, 29.20848)]
+    FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (1656.484, 934.4127), S: (67.1795, 29.20848)]
+    FAIL: MESURE @Label@14253 « A+ » [P: (1809.412, 934.4127), S: (19.47232, 29.20848)]
+    FAIL: MESURE RosterCondition « 94 % » [P: (1860.944, 936.3599), S: (97.3616, 23.36678)]
+    FAIL: MESURE @Label@14263 « 20 » [P: (2100.453, 936.3599), S: (35.05017, 23.36678)]
+    FAIL: MESURE RosterSalary « 400 € » [P: (2141.345, 937.3335), S: (96.38798, 22.39317)]
+    FAIL: MESURE RosterContractEnd « 2029 » [P: (2254.285, 936.3599), S: (117.8075, 23.36678)]
+    FAIL: MESURE RosterStatut « Titulaire » [P: (2377.934, 937.3335), S: (137.2798, 24.3404)]
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: MESURE cap=[P: (863.1202, 658.0075), S: (36.12059, 14.64348)] au_plus_pres=466.0 ligne=[P: (408.196, 653.1263), S: (856.1556, 24.4058)]
+    FAIL: MESURE RosterNumero « 8 » [P: (436.5068, 656.0551), S: (21.47711, 22.45334)]
+    FAIL: MESURE RosterNom « Linden NORTH » [P: (511.6767, 656.0551), S: (144.4824, 22.45334)]
+    FAIL: MESURE RosterBadge_Jeune « Jeune » [P: (628.8245, 656.7677), S: (29.28696, 22.45334)]
+    FAIL: MESURE RosterPrimaryPosition « 3e l. centre » [P: (733.2814, 656.0551), S: (76.14611, 22.45334)]
+    FAIL: MESURE RosterSecondaryPositions « 2E L·3E L » [P: (814.3086, 656.0551), S: (54.669, 22.45334)]
+    FAIL: MESURE @Label@23036 « B- » [P: (905.377, 655.567), S: (15.61971, 22.45334)]
+    FAIL: MESURE RosterCapTexte « ▼ C+ » [P: (863.1202, 658.0075), S: (36.12059, 16.59595)]
+    FAIL: MESURE RosterCondition « 94 % » [P: (974.4107, 655.0788), S: (48.81161, 22.45334)]
+    FAIL: MESURE RosterContractEnd « 2029 » [P: (1032.985, 655.0788), S: (99.57568, 22.45334)]
+    FAIL: MESURE RosterStatut « Titulaire » [P: (1139.394, 656.0551), S: (119.1003, 22.45334)]
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:30:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 7
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352696.0604
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-pastille-cap.cjs user_s=352.46 system_s=16.86 wall_s=352.72 cpu_pct=104% max_rss_kb=1425272
+::error file=tests/godot-pastille-cap.cjs::Godot : ECHEC (1), durée 353 s, limite 900s
+::endgroup::

@@ -1,0 +1,11 @@
+== suites (6) (code 1)
+::error file=tests/native-club-strategy.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+not ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+    ERROR: 10 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: Aucune couleur or dans l'écran Club (1)
+    FAIL: Onglet overview : aucune couleur or (1) ClubCap
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+  name: 'AssertionError'
+::error file=tests/godot-club-da.cjs::Godot : ECHEC (1), durée 73 s, limite 900s

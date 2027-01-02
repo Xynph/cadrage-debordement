@@ -1,0 +1,30 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+ATTR {"g":11,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":10,"sur":16,"points":65,"masse":39420,"monde":{"n75":671,"n80":624,"n85":339,"n90":54,"moy":67.45,"dettes":0,"ecart":12.9,"domination":1.49},"blesses":203,"gains":[3,2.2,0.5,-0.69]}
+ATTR {"g":31,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":15,"sur":16,"points":49,"masse":41750,"monde":{"n75":678,"n80":644,"n85":318,"n90":52,"moy":67.43,"dettes":1,"ecart":12.9,"domination":1.55},"blesses":154,"gains":[2,1.4,0.63,-0.69]}
+ATTR {"g":11,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":10,"sur":16,"points":65,"masse":39420,"monde":{"n75":671,"n80":624,"n85":339,"n90":54,"moy":67.45,"dettes":0,"ecart":12.9,"domination":1.49},"blesses":203,"gains":[3,2.2,0.5,-0.69]}
+ATTR {"g":31,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":15,"sur":16,"points":49,"masse":41750,"monde":{"n75":678,"n80":644,"n85":318,"n90":52,"moy":67.43,"dettes":1,"ecart":12.9,"domination":1.55},"blesses":154,"gains":[2,1.5,0.69,-0.69]}
+ATTR {"g":31,"cas":"manager-faible","s":2,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":12,"sur":16,"points":57,"masse":40390,"monde":{"n75":638,"n80":604,"n85":359,"n90":47,"moy":68.27,"dettes":2,"ecart":13.6,"domination":1.51},"blesses":231,"gains":[null,0.44,0,-0.67]}
+ATTR {"g":31,"cas":"manager-fort","s":2,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":13,"sur":16,"points":53,"masse":40390,"monde":{"n75":639,"n80":604,"n85":359,"n90":47,"moy":68.27,"dettes":2,"ecart":13.6,"domination":1.52},"blesses":124,"gains":[null,0.78,0,-0.67]}
+ATTR {"g":11,"cas":"manager-faible","s":2,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":13,"sur":16,"points":53,"masse":37950,"monde":{"n75":638,"n80":588,"n85":369,"n90":50,"moy":68.28,"dettes":3,"ecart":12.6,"domination":1.49},"blesses":110,"gains":[null,1.33,0,-0.67]}
+ATTR {"g":11,"cas":"manager-fort","s":2,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":13,"sur":16,"points":53,"masse":37950,"monde":{"n75":638,"n80":588,"n85":369,"n90":50,"moy":68.28,"dettes":3,"ecart":12.6,"domination":1.49},"blesses":110,"gains":[null,1.44,0,-0.67]}
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2811.17 system_s=14.16 wall_s=734.75 cpu_pct=384% max_rss_kb=2010152
+PASS tests/tmp-mesure-attributs-1.cjs (735 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ATTR {"g":58,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":15,"sur":16,"points":44,"masse":43180,"monde":{"n75":679,"n80":639,"n85":323,"n90":56,"moy":67.43,"dettes":0,"ecart":12.6,"domination":1.51},"blesses":250,"gains":[3,1.9,0.13,-0.69]}
+ATTR {"g":2026,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":15,"sur":16,"points":42,"masse":42080,"monde":{"n75":674,"n80":629,"n85":326,"n90":66,"moy":67.49,"dettes":1,"ecart":13.7,"domination":1.5},"blesses":96,"gains":[3,1.7,0.63,-0.69]}
+ATTR {"g":58,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":15,"sur":16,"points":41,"masse":43180,"monde":{"n75":680,"n80":639,"n85":323,"n90":56,"moy":67.43,"dettes":0,"ecart":12.6,"domination":1.5},"blesses":222,"gains":[3,1.8,0.19,-0.69]}
+ATTR {"g":2026,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":15,"sur":16,"points":42,"masse":42080,"monde":{"n75":674,"n80":629,"n85":326,"n90":66,"moy":67.49,"dettes":1,"ecart":13.7,"domination":1.5},"blesses":96,"gains":[2,1.7,0.63,-0.69]}
+ATTR {"g":2026,"cas":"manager-faible","s":2,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":12,"sur":16,"points":60,"masse":40490,"monde":{"n75":636,"n80":597,"n85":360,"n90":60,"moy":68.37,"dettes":2,"ecart":13.2,"domination":1.42},"blesses":198,"gains":[null,0.89,-0.08,-0.67]}
+ATTR {"g":2026,"cas":"manager-fort","s":2,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":12,"sur":16,"points":60,"masse":40490,"monde":{"n75":636,"n80":597,"n85":360,"n90":60,"moy":68.37,"dettes":2,"ecart":13.2,"domination":1.42},"blesses":198,"gains":[null,0.89,-0.08,-0.67]}
+COUPE manager-fort 58 s2 semaine 42
+COUPE manager-faible 58 s2 semaine 43
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2849.70 system_s=15.29 wall_s=746.13 cpu_pct=383% max_rss_kb=2169060
+PASS tests/tmp-mesure-attributs-2.cjs (746 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+ATTR {"g":58,"cas":"manager-faible","s":2,"note":"manager à 5","pct":{"avants":0.411,"arrieres":0.252},"rang":1,"sur":14,"points":92,"masse":34400,"monde":{"n75":632,"n80":620,"n85":351,"n90":50,"moy":68.35,"dettes":1,"ecart":12.5,"domination":1.47},"blesses":134,"gains":[null,0.67,-0.27,-0.67]}
+ATTR {"g":58,"cas":"manager-fort","s":2,"note":"manager à 16","pct":{"avants":2.061,"arrieres":1.902},"rang":1,"sur":14,"points":90,"masse":34400,"monde":{"n75":633,"n80":614,"n85":356,"n90":50,"moy":68.34,"dettes":1,"ecart":12.5,"domination":1.47},"blesses":181,"gains":[null,1,-0.27,-0.67]}
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=85.57 system_s=2.37 wall_s=37.02 cpu_pct=237% max_rss_kb=1036972
+PASS tests/tmp-mesure-attributs-3.cjs (37 s)
+::endgroup::

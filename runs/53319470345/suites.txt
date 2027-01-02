@@ -1,0 +1,10 @@
+tests/staff-gabi-seul-adjoint.cjs
+tests/staff-intitules-anterieurs.cjs
+tests/continuer-budget.cjs
+tests/continuer-courrier.cjs
+tests/continuer-rythmes.cjs
+tests/semaine-rapide-monde.cjs
+tests/sauvegarde-journal-monde.cjs
+tests/sauvegarde-journal-plantage-monde.cjs
+tests/continuer-journal-marque-contrats.cjs
+tests/continuer-evenement-monde.cjs

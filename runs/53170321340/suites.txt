@@ -1,0 +1,8 @@
+tests/godot-formation-da.cjs
+tests/godot-club-devenus.cjs
+tests/godot-club-records.cjs
+tests/godot-club-da.cjs
+tests/godot-attributs-staff.cjs
+tests/godot-staff-reponse-contrat.cjs
+tests/godot-coque-commune.cjs
+tests/godot-club-organigramme.cjs

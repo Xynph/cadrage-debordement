@@ -1,0 +1,79 @@
+::group::tests/reprise-direct-journal-monde.cjs
+Reprise du journal en direct Monde · PASS
+CD_CPU_PROFILE suite=tests/reprise-direct-journal-monde.cjs user_s=75.09 system_s=4.18 wall_s=62.28 cpu_pct=127% max_rss_kb=2855132
+PASS tests/reprise-direct-journal-monde.cjs (62 s)
+::endgroup::
+::group::tests/reprise-direct-coupures-multiples.cjs
+2 coupures · PASS · bilan 36–17, une seule validation et une seule inscription
+3 coupures · PASS · bilan 36–17, une seule validation et une seule inscription
+CD_CPU_PROFILE suite=tests/reprise-direct-coupures-multiples.cjs user_s=243.99 system_s=13.05 wall_s=191.06 cpu_pct=134% max_rss_kb=3934028
+PASS tests/reprise-direct-coupures-multiples.cjs (191 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=320.17 system_s=11.42 wall_s=258.82 cpu_pct=128% max_rss_kb=3800516
+PASS tests/reprise-journal-barrage-japon.cjs (259 s)
+::endgroup::
+::group::tests/reprise-journal-banc-marque.cjs
+Journal marqué : 14 lignes rejouées avec le banc v1, graine et carrière identiques.
+CD_CPU_PROFILE suite=tests/reprise-journal-banc-marque.cjs user_s=162.37 system_s=5.82 wall_s=131.71 cpu_pct=127% max_rss_kb=3257540
+PASS tests/reprise-journal-banc-marque.cjs (132 s)
+::endgroup::
+::group::tests/debuts-jeune.cjs
+TAP version 13
+# Subtest: Débuts d’un jeune : journal des premiers moments, courrier, journal d’avant
+ok 1 - Débuts d’un jeune : journal des premiers moments, courrier, journal d’avant
+  ---
+  duration_ms: 39489.081609
+  type: 'test'
+  ...
+# Subtest: Débuts d’un jeune : un vrai match joué (feuille du manager, fin de match officielle) écrit le journal et le courrier
+ok 2 - Débuts d’un jeune : un vrai match joué (feuille du manager, fin de match officielle) écrit le journal et le courrier
+  ---
+  duration_ms: 77839.857345
+  type: 'test'
+  ...
+# Subtest: Débuts d’un jeune : carrière commencée avant le journal — aucune « première » inventée, totaux exacts
+ok 3 - Débuts d’un jeune : carrière commencée avant le journal — aucune « première » inventée, totaux exacts
+  ---
+  duration_ms: 110675.270105
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228018.0315
+CD_CPU_PROFILE suite=tests/debuts-jeune.cjs user_s=269.47 system_s=14.36 wall_s=228.65 cpu_pct=124% max_rss_kb=3244352
+PASS tests/debuts-jeune.cjs (228 s)
+::endgroup::
+::group::tests/horloge-retour-carton.cjs
+Retour d’exclusion : horloge de mi-temps et des deux prolongations validée
+CD_CPU_PROFILE suite=tests/horloge-retour-carton.cjs user_s=46.16 system_s=1.33 wall_s=36.94 cpu_pct=128% max_rss_kb=1682292
+PASS tests/horloge-retour-carton.cjs (37 s)
+::endgroup::
+::group::tests/godot-horloge-2d.cjs
+Horloge 2D Godot · 12 contrôles réussis
+TAP version 13
+# Subtest: Match 2D : les secondes suivent le terrain en retard, sans s’arrêter sur « :59 »
+ok 1 - Match 2D : les secondes suivent le terrain en retard, sans s’arrêter sur « :59 »
+  ---
+  duration_ms: 10143.728944
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10150.399155
+CD_CPU_PROFILE suite=tests/godot-horloge-2d.cjs user_s=9.75 system_s=0.41 wall_s=10.18 cpu_pct=99% max_rss_kb=636352
+PASS tests/godot-horloge-2d.cjs (10 s)
+::endgroup::

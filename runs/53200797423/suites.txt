@@ -1,0 +1,5 @@
+tests/godot-coque-commune.cjs
+tests/godot-carriere-mobilite.cjs
+tests/godot-phrases-lot10.cjs
+tests/godot-agenda-calendrier.cjs
+tests/godot-plancher-12px.cjs

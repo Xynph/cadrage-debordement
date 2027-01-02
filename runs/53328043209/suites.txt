@@ -1,0 +1,10 @@
+tests/godot-immersive08.cjs
+tests/godot-immersive-reception.cjs
+tests/godot-international-reception.cjs
+tests/godot-presse-joueurs.cjs
+tests/godot-enveloppe-lettre.cjs
+tests/godot-courrier-arrivee.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-reception-lus-ordre.cjs
+tests/godot-courrier-replie.cjs
+tests/godot-courrier-deux-semaines.cjs

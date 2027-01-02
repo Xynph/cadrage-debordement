@@ -1,0 +1,10 @@
+g4242 c29 s8 sem. 5, 228 s
+g4242 c29 s8 sem. 10, 490 s
+g4242 c29 s8 sem. 15, 804 s
+g4242 c29 s8 sem. 20, 1097 s
+g4242 c29 s8 sem. 25, 1396 s
+g4242 c29 s8 sem. 30, 1731 s
+g4242 c29 s8 sem. 35, 2048 s
+g4242 c29 s8 sem. 40, 2350 s
+g4242 c29 s8 sem. 45, 2616 s
+graine 4242 club 29 saison 8 : 46 min, confiance 80, renvois 2

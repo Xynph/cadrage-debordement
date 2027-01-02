@@ -1,0 +1,39 @@
+MEDENC-OK : medical-juillet (1280, 720) : page
+MEDENC-OK : medical-juillet (1440, 900) : page
+MEDENC-OK : medical-juillet (1920, 1080) : page
+MEDENC-OK : encadrement-avant (1280, 720) : page
+MEDENC-OK : encadrement-avant (1440, 900) : page
+MEDENC-OK : encadrement-avant (1920, 1080) : page
+MEDENC-OK : bouton academy_activate_action
+MEDENC-OK : parcours activés depuis l’Encadrement
+MEDENC-OK : encadrement-apres (1280, 720) : page
+MEDENC-OK : encadrement-apres (1440, 900) : page
+MEDENC-OK : encadrement-apres (1920, 1080) : page
+MEDENC-OK : bouton AcademyProtege0
+MEDENC-OK : un jeune mène au Centre
+MEDENC-OK : bouton AcademyManageCentre
+MEDENC-OK : Gérer le centre
+MEDENC-OK : encadrement-mentors (1280, 720) : page
+MEDENC-OK : encadrement-mentors (1440, 900) : page
+MEDENC-OK : encadrement-mentors (1920, 1080) : page
+MEDENC-OK : medical-sain (1280, 720) : page
+MEDENC-OK : medical-sain (1440, 900) : page
+MEDENC-OK : medical-sain (1920, 1080) : page
+MEDENC-OK : medical-blesses (1280, 720) : page
+MEDENC-OK : medical-blesses (1440, 900) : page
+MEDENC-OK : medical-blesses (1920, 1080) : page
+MEDENC-OK : bouton MedicalProtocol_*_prudent
+MEDENC-OK : suivi choisi d’un clic
+MEDENC-OK : page dessinée à l’ouverture seulement
+MEDENC-OK : bouton SemaineCellule
+MEDENC-OK : ouverte depuis la semaine
+MEDENC-OK : bouton SupportRetourMedical
+MEDENC-OK : retour à la semaine
+MEDENC-OK : medical-plein (1280, 720) : page
+MEDENC-OK : medical-plein (1440, 900) : page
+MEDENC-OK : medical-plein (1920, 1080) : page
+MEDENC-OK : bouton MedicalCharges
+MEDENC-OK : Régler les charges
+MEDENC : 21 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

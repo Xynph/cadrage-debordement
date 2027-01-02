@@ -1,0 +1,87 @@
+Contrôles : 2557
+TAP version 13
+# Subtest: Carrière : la fiche du manager
+not ok 1 - Carrière : la fiche du manager
+  ---
+  duration_ms: 179601.580406
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    · a-demander · (1920, 1080)","Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · refuse · (1920, 1080)","Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (782 > 549) · refuse · (1920, 1080)"]}
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · trop-tot · (1280, 720)
+    FAIL: Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (488 > 366) · trop-tot · (1280, 720)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · a-demander · (1280, 720)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · refuse · (1280, 720)
+    FAIL: Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (598 > 366) · refuse · (1280, 720)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · trop-tot · (2560, 1440)
+    FAIL: Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (824 > 732) · trop-tot · (2560, 1440)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · a-demander · (2560, 1440)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · refuse · (2560, 1440)
+    FAIL: Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (1010 > 732) · refuse · (2560, 1440)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · trop-tot · (1920, 1080)
+    FAIL: Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (638 > 549) · trop-tot · (1920, 1080)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · a-demander · (1920, 1080)
+    FAIL: Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · refuse · (1920, 1080)
+    FAIL: Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (782 > 549) · refuse · (1920, 1080)
+    
+    + actual - expected
+    
+    + [
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · trop-tot · (1280, 720)',
+    +   'Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (488 > 366) · trop-tot · (1280, 720)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · a-demander · (1280, 720)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · refuse · (1280, 720)',
+    +   'Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (598 > 366) · refuse · (1280, 720)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · trop-tot · (2560, 1440)',
+    +   'Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (824 > 732) · trop-tot · (2560, 1440)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · a-demander · (2560, 1440)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · refuse · (2560, 1440)',
+    +   'Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (1010 > 732) · refuse · (2560, 1440)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · trop-tot · (1920, 1080)',
+    +   'Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (638 > 549) · trop-tot · (1920, 1080)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · a-demander · (1920, 1080)',
+    +   'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · refuse · (1920, 1080)',
+    +   'Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (782 > 549) · refuse · (1920, 1080)'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · trop-tot · (1280, 720)'
+    1: 'Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (488 > 366) · trop-tot · (1280, 720)'
+    2: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · a-demander · (1280, 720)'
+    3: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (721 > 588) · refuse · (1280, 720)'
+    4: 'Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (598 > 366) · refuse · (1280, 720)'
+    5: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · trop-tot · (2560, 1440)'
+    6: 'Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (824 > 732) · trop-tot · (2560, 1440)'
+    7: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · a-demander · (2560, 1440)'
+    8: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (1219 > 1176) · refuse · (2560, 1440)'
+    9: 'Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (1010 > 732) · refuse · (2560, 1440)'
+    10: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · trop-tot · (1920, 1080)'
+    11: 'Entier « Le président veut d’abord te voir travailler. Redemande dans quelques semaines. » (638 > 549) · trop-tot · (1920, 1080)'
+    12: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · a-demander · (1920, 1080)'
+    13: 'Entier « Avec ce diplôme, tes séances font progresser le groupe de 3 % de plus qu’avec un simple brevet. Un échec se rattrape. » (943 > 882) · refuse · (1920, 1080)'
+    14: 'Entier « Refusé : la caisse du club est trop basse en ce moment. Redemande à partir du 14 décembre 2026. » (782 > 549) · refuse · (1920, 1080)'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-carriere-fiche.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 179606.420301

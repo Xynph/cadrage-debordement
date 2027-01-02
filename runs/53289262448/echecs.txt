@@ -1,0 +1,5 @@
+== suites (3) (code 1)
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+    FAIL: Lettre de l'ancien coach reçue le premier jour
+  name: 'AssertionError'
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 35 s, limite 900s

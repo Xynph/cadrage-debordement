@@ -1,0 +1,252 @@
+::group::tests/pro-d2-equilibre.cjs
+Pro D2, saison projetée : [[14,"mecene",1],[15,"association",0.41],[16,"entreprise",1.3],[17,"entreprise",1.01],[18,"mecene",-0.32],[19,"entreprise",0.44],[20,"mecene",0.13],[21,"mecene",-0.45],[22,"entreprise",0.09],[23,"entreprise",0.88],[24,"association",0.76],[25,"association",0.75],[26,"mecene",0.53],[27,"entreprise",0.41],[28,"association",1.53],[29,"entreprise",0.32]]
+Saison de la remontée : {"id":29,"type":"entreprise","enveloppe":350000,"recettes":6334426,"masse":1710295,"limite":1920100,"engage":126600,"resultat":256600}
+Première saison en Pro D2 après la montée : {"id":29,"type":"entreprise","enveloppe":500000,"recettes":8818472,"masse":1926022,"limite":2592700,"engage":176400,"resultat":424300}
+Club à 22 % de salaires, indemnité de 8 % : {"id":27,"type":"entreprise","enveloppe":700000,"recettes":10642984,"masse":2341456,"limite":3301000,"engage":0,"resultat":210100}
+Association à 31 % de salaires : {"id":15,"type":"association","enveloppe":0,"recettes":9730728,"masse":3016526,"limite":2593000,"engage":0,"resultat":360500}
+TAP version 13
+# Subtest: Limites : Pro D2 (et Nationale, tests/nationale-equilibre.cjs) encadrées, les autres championnats gardent leur borne
+ok 1 - Limites : Pro D2 (et Nationale, tests/nationale-equilibre.cjs) encadrées, les autres championnats gardent leur borne
+  ---
+  duration_ms: 61.291822
+  type: 'test'
+  ...
+# Subtest: Gestion propre à chaque club de Pro D2 : bons élèves, clubs à l’équilibre, clubs qui perdent
+ok 2 - Gestion propre à chaque club de Pro D2 : bons élèves, clubs à l’équilibre, clubs qui perdent
+  ---
+  duration_ms: 1.402279
+  type: 'test'
+  ...
+# Subtest: Excédents d’un club de Pro D2 et de Nationale : 2 % des recettes engagés au plus par saison, sans limite ailleurs
+ok 3 - Excédents d’un club de Pro D2 et de Nationale : 2 % des recettes engagés au plus par saison, sans limite ailleurs
+  ---
+  duration_ms: 3.471233
+  type: 'test'
+  ...
+# Subtest: Réserve : 20 à 30 % des recettes en Pro D2, règle générale ailleurs
+ok 4 - Réserve : 20 à 30 % des recettes en Pro D2, règle générale ailleurs
+  ---
+  duration_ms: 0.221552
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : aucun club de Pro D2 ne vote une perte que son propriétaire ne comblera pas, un club bien géré finit positif
+ok 5 - Moteur Monde : aucun club de Pro D2 ne vote une perte que son propriétaire ne comblera pas, un club bien géré finit positif
+  ---
+  duration_ms: 13095.431767
+  type: 'test'
+  ...
+# Subtest: Saison de la remontée et club d’entreprise : un club bien géré finit dans le vert
+ok 6 - Saison de la remontée et club d’entreprise : un club bien géré finit dans le vert
+  ---
+  duration_ms: 12514.255239
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25682.020198
+CD_CPU_PROFILE suite=tests/pro-d2-equilibre.cjs user_s=31.69 system_s=1.95 wall_s=26.34 cpu_pct=127% max_rss_kb=2629104
+PASS tests/pro-d2-equilibre.cjs (26 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 22709.271334
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 32270.746465
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54990.172933
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=68.29 system_s=3.48 wall_s=55.68 cpu_pct=128% max_rss_kb=3268252
+PASS tests/rejeu-ancien-journal-juillet.cjs (56 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 24090.960136
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 34721.323353
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58824.894778
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=72.43 system_s=4.30 wall_s=59.50 cpu_pct=128% max_rss_kb=3242048
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (59 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5629.379288
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5461.860648
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 5057.705653
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 8873.982896
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37089.253034
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=45.88 system_s=3.46 wall_s=37.50 cpu_pct=131% max_rss_kb=3670376
+PASS tests/rejeu-journal-accord.cjs (38 s)
+::endgroup::
+::group::tests/reprise-journal-prolongations-parent.cjs
+TAP version 13
+# Subtest: Monde : le journal marqué du parent conserve le cadre prolongé en mars
+ok 1 - Monde : le journal marqué du parent conserve le cadre prolongé en mars
+  ---
+  duration_ms: 42283.10168
+  type: 'test'
+  ...
+# Subtest: Monde : le journal marqué du parent conserve le choix de l’espoir
+ok 2 - Monde : le journal marqué du parent conserve le choix de l’espoir
+  ---
+  duration_ms: 28050.926863
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70339.984672
+CD_CPU_PROFILE suite=tests/reprise-journal-prolongations-parent.cjs user_s=88.62 system_s=4.51 wall_s=70.72 cpu_pct=131% max_rss_kb=3042312
+PASS tests/reprise-journal-prolongations-parent.cjs (71 s)
+::endgroup::
+::group::tests/salaires-credibles.cjs
+TAP version 13
+# Subtest: À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+ok 1 - À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+  ---
+  duration_ms: 2.602128
+  type: 'test'
+  ...
+# Subtest: Plancher de championnat : posé sur les nouvelles carrières seulement
+ok 2 - Plancher de championnat : posé sur les nouvelles carrières seulement
+  ---
+  duration_ms: 1.277092
+  type: 'test'
+  ...
+# Subtest: Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+ok 3 - Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+  ---
+  duration_ms: 0.970545
+  type: 'test'
+  ...
+# Subtest: Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+ok 4 - Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+  ---
+  duration_ms: 0.811098
+  type: 'test'
+  ...
+# Subtest: Vrai moteur : nouvelle carrière, promotion et reprise identiques
+ok 5 - Vrai moteur : nouvelle carrière, promotion et reprise identiques
+  ---
+  duration_ms: 18252.743201
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18264.308211
+CD_CPU_PROFILE suite=tests/salaires-credibles.cjs user_s=23.19 system_s=1.42 wall_s=18.65 cpu_pct=131% max_rss_kb=2293588
+PASS tests/salaires-credibles.cjs (18 s)
+::endgroup::
+::group::tests/salaires-joker-recalage-plafond.cjs
+TAP version 13
+# Subtest: Monde : le salaire du joker entre dans la masse et le contrat au plafond individuel
+ok 1 - Monde : le salaire du joker entre dans la masse et le contrat au plafond individuel
+  ---
+  duration_ms: 12560.958581
+  type: 'test'
+  ...
+# Subtest: Monde : un club géré conserve des contrats valides si le recalage garde un facteur de 10
+ok 2 - Monde : un club géré conserve des contrats valides si le recalage garde un facteur de 10
+  ---
+  duration_ms: 11716.509167
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24282.728206
+CD_CPU_PROFILE suite=tests/salaires-joker-recalage-plafond.cjs user_s=30.63 system_s=1.57 wall_s=24.68 cpu_pct=130% max_rss_kb=2401428
+PASS tests/salaires-joker-recalage-plafond.cjs (25 s)
+::endgroup::
+::group::tests/urgence-sous-limite.cjs
+contrat d'urgence sous la limite du club : OK
+CD_CPU_PROFILE suite=tests/urgence-sous-limite.cjs user_s=16.01 system_s=1.04 wall_s=13.13 cpu_pct=129% max_rss_kb=1836864
+PASS tests/urgence-sous-limite.cjs (13 s)
+::endgroup::
+::group::tests/world-division-changee.cjs
+rangs de force et objectifs : relégué 4 → 5, promu 11 → 11
+PASS division changée : 5 départs du relégué, 12 recrues du promu, objectifs 5 et 11 (avant 7 et 11).
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=38.75 system_s=1.05 wall_s=32.33 cpu_pct=123% max_rss_kb=1748352
+PASS tests/world-division-changee.cjs (32 s)
+::endgroup::

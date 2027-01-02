@@ -1,0 +1,6 @@
+== captures détail du match (temporaire) (code 1)
+FAIL: Progression publique du calendrier : advance_day
+not ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+    ERROR: Parameter "synth" is null.
+    FAIL: Progression publique du calendrier : advance_day
+  name: 'AssertionError'

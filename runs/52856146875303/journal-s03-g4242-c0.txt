@@ -1,0 +1,10 @@
+g4242 c0 s3 sem. 5, 155 s
+g4242 c0 s3 sem. 10, 313 s
+g4242 c0 s3 sem. 15, 478 s
+g4242 c0 s3 sem. 20, 647 s
+g4242 c0 s3 sem. 25, 817 s
+g4242 c0 s3 sem. 30, 999 s
+g4242 c0 s3 sem. 35, 1182 s
+g4242 c0 s3 sem. 40, 1347 s
+g4242 c0 s3 sem. 45, 1492 s
+graine 4242 club 0 saison 3 : 26 min, confiance 95, renvois 0

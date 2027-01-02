@@ -1,0 +1,2 @@
+tests/godot-presse-joueurs.cjs
+tests/godot-presse-da.cjs

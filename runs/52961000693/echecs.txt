@@ -1,0 +1,6 @@
+== suites (13) (code 1)
+not ok 3 - aucun écart hors échelle dans les écrans
+  name: 'AssertionError'
+::error file=tests/espacements-echelle.cjs::Godot : ECHEC (1), durée 0 s, limite 900s
+AssertionError [ERR_ASSERTION]: poids invalide : tests/passe-manager-mots.cjs
+::error file=tests/ci-shard-replay.cjs::Godot : ECHEC (1), durée 1 s, limite 900s

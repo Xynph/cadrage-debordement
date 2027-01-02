@@ -1,0 +1,9 @@
+== suites (8) (code 1)
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  name: 'AssertionError'
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 10 s, limite 900s
+FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas."]
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas."]
+  name: 'AssertionError'
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 63 s, limite 900s

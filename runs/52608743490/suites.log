@@ -1,0 +1,170 @@
+::group::tests/marche-ia-arbitrage.cjs
+TAP version 13
+# Subtest: hors liste, le vendeur garde sa demande brute même au-delà du plafond
+ok 1 - hors liste, le vendeur garde sa demande brute même au-delà du plafond
+  ---
+  duration_ms: 11808.929631
+  type: 'test'
+  ...
+# Subtest: le second acheteur signe si la meilleure offre est refusée
+ok 2 - le second acheteur signe si la meilleure offre est refusée
+  ---
+  duration_ms: 11129.552569
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22944.326351
+CD_CPU_PROFILE suite=tests/marche-ia-arbitrage.cjs user_s=29.27 system_s=1.05 wall_s=23.85 cpu_pct=127% max_rss_kb=1091700
+PASS tests/marche-ia-arbitrage.cjs (24 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=20.33 system_s=1.40 wall_s=16.88 cpu_pct=128% max_rss_kb=1728452
+PASS tests/marche-ia-journal-main.cjs (17 s)
+::endgroup::
+::group::tests/marche-ia-renouvellement-sans-pret.cjs
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    cout: 20000,
+    ecart: 11000,
++   masseAuPlafond: false,
++   partant: false,
+-   masseAuPlafond: true,
+-   partant: true,
+    prets: 0,
++   salaire: 8500
+-   salaire: 9000
+  }
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-ia-renouvellement-sans-pret.cjs:29:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    ecart: 11000,
+    prets: 0,
+    salaire: 8500,
+    partant: false,
+    masseAuPlafond: false,
+    cout: 20000
+  },
+  expected: {
+    ecart: 11000,
+    prets: 0,
+    salaire: 9000,
+    partant: true,
+    masseAuPlafond: true,
+    cout: 20000
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/marche-ia-renouvellement-sans-pret.cjs user_s=14.60 system_s=0.62 wall_s=12.00 cpu_pct=126% max_rss_kb=718880
+::error file=tests/marche-ia-renouvellement-sans-pret.cjs::Godot : ECHEC (1), durée 12 s, limite 900s
+::endgroup::
+::group::tests/marche-libres-credibles.cjs
+Demande d’un joueur sans club bornée et dégressive : OK
+Marché libre borné par club : OK
+Pas de remplaçants tirés au sort pour les départs : OK
+Marché et vivier d’accord après rechargement : OK
+CD_CPU_PROFILE suite=tests/marche-libres-credibles.cjs user_s=19.21 system_s=0.73 wall_s=16.76 cpu_pct=118% max_rss_kb=712440
+PASS tests/marche-libres-credibles.cjs (17 s)
+::endgroup::
+::group::tests/marche-libres-debut-saison.cjs
+Libres de valeur au début de la première saison : OK (8 → 4 → 0 sur 10)
+Place de titulaire exigée, donnée en négociation : OK
+CD_CPU_PROFILE suite=tests/marche-libres-debut-saison.cjs user_s=118.25 system_s=9.98 wall_s=105.55 cpu_pct=121% max_rss_kb=3342380
+PASS tests/marche-libres-debut-saison.cjs (105 s)
+::endgroup::
+::group::tests/masse-clubs-geres.cjs
+masse des clubs gérés : OK (44 dépassements avant la règle, 0 après, 36 recrues d’hiver)
+CD_CPU_PROFILE suite=tests/masse-clubs-geres.cjs user_s=24.65 system_s=1.54 wall_s=21.79 cpu_pct=120% max_rss_kb=1985088
+PASS tests/masse-clubs-geres.cjs (22 s)
+::endgroup::
+::group::tests/nationale-equilibre.cjs
+Nationale, saison projetée : [[88,"mecene",0.19],[89,"entreprise",0.5],[90,"entreprise",0.13],[91,"entreprise",0.25],[92,"association",0.48],[93,"association",0.74],[94,"association",0.86],[95,"association",0.57],[96,"mecene",0.2],[97,"mecene",0.08],[98,"mecene",0.23],[99,"mecene",0.55],[100,"association",0.76],[101,"mecene",0.18]]
+Relégué de Pro D2 en Nationale : {"id":19,"type":"entreprise","enveloppe":300000,"resultat":99600,"apport":0,"depart":2000000,"plusBas":1971500,"fin":2099600,"part":0.36018817327390046,"masse":1644760}
+Promu de Nationale en Pro D2 : {"id":98,"type":"mecene","enveloppe":900000,"resultat":-855200,"apport":855200,"depart":1100000,"plusBas":9400,"fin":1100000,"part":0.37791155669674403,"masse":3124300}
+TAP version 13
+# Subtest: Limites : la Nationale est encadrée, une association y vise l’équilibre
+ok 1 - Limites : la Nationale est encadrée, une association y vise l’équilibre
+  ---
+  duration_ms: 41.341532
+  type: 'test'
+  ...
+# Subtest: Réserve : 30 à 45 % des recettes en Nationale, rien ne change ailleurs
+ok 2 - Réserve : 30 à 45 % des recettes en Nationale, rien ne change ailleurs
+  ---
+  duration_ms: 0.332833
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : Nationale sous sa limite, trésorerie gardée, club bien géré dans le vert, relégué de Pro D2 qui survit
+ok 3 - Moteur Monde : Nationale sous sa limite, trésorerie gardée, club bien géré dans le vert, relégué de Pro D2 qui survit
+  ---
+  duration_ms: 16354.193606
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16401.895657
+CD_CPU_PROFILE suite=tests/nationale-equilibre.cjs user_s=19.09 system_s=1.41 wall_s=16.90 cpu_pct=121% max_rss_kb=1912528
+PASS tests/nationale-equilibre.cjs (17 s)
+::endgroup::
+::group::tests/plafond-clubs-ia.cjs
+plafond-clubs-ia : OK {"liberation":6,"contrat-plancher":1,"renouvellement-baisse":8,"urgence-limite-club":1,"complement-remplace":4,"pret-prolonge":1}
+CD_CPU_PROFILE suite=tests/plafond-clubs-ia.cjs user_s=19.32 system_s=1.46 wall_s=17.18 cpu_pct=120% max_rss_kb=1908436
+PASS tests/plafond-clubs-ia.cjs (17 s)
+::endgroup::
+::group::tests/plancher-apres-descente.cjs
+TAP version 13
+# Subtest: Relégation japonaise S5 : la clause de −24 % respecte le plancher du contrat en D2
+ok 1 - Relégation japonaise S5 : la clause de −24 % respecte le plancher du contrat en D2
+  ---
+  duration_ms: 15947.104045
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15952.222372
+CD_CPU_PROFILE suite=tests/plancher-apres-descente.cjs user_s=18.54 system_s=1.35 wall_s=16.44 cpu_pct=120% max_rss_kb=1832992
+PASS tests/plancher-apres-descente.cjs (17 s)
+::endgroup::
+::group::tests/player-population-seasons.cjs
+{"passed":true,"initial":440,"reference":440,"recruits":34,"promotions":542,"retired":9,"graduates":135,"emerged":39,"years":[{"season":1,"pros":427,"available":13,"accessible":440,"min":30,"max":32,"bytes":535819},{"season":2,"pros":475,"available":5,"accessible":480,"min":33,"max":36,"bytes":650768},{"season":3,"pros":511,"available":14,"accessible":525,"min":37,"max":40,"bytes":747951},{"season":4,"pros":529,"available":30,"accessible":559,"min":37,"max":40,"bytes":840330},{"season":5,"pros":537,"available":52,"accessible":589,"min":38,"max":40,"bytes":934562},{"season":6,"pros":541,"available":60,"accessible":601,"min":39,"max":40,"bytes":997111},{"season":7,"pros":539,"available":68,"accessible":607,"min":38,"max":40,"bytes":1044226},{"season":8,"pros":540,"available":60,"accessible":600,"min":38,"max":40,"bytes":1071405},{"season":9,"pros":543,"available":62,"accessible":605,"min":40,"max":40,"bytes":1116172},{"season":10,"pros":543,"available":65,"accessible":608,"min":40,"max":40,"bytes":1152302},{"season":11,"pros":543,"available":73,"accessible":616,"min":40,"max":40,"bytes":1182162},{"season":12,"pros":543,"available":69,"accessible":612,"min":40,"max":40,"bytes":1203296}],"elapsedMs":108483}
+CD_CPU_PROFILE suite=tests/player-population-seasons.cjs user_s=114.45 system_s=0.73 wall_s=108.54 cpu_pct=106% max_rss_kb=250704
+PASS tests/player-population-seasons.cjs (108 s)
+::endgroup::

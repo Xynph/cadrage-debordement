@@ -1,0 +1,603 @@
+::group::tests/elite-stable.cjs
+TAP version 13
+# Subtest: Un point de niveau vaut un point de note, jusqu’au sommet
+ok 1 - Un point de niveau vaut un point de note, jusqu’au sommet
+  ---
+  duration_ms: 10663.43791
+  type: 'test'
+  ...
+# Subtest: Rien ne change pour un joueur loin du plafond
+ok 2 - Rien ne change pour un joueur loin du plafond
+  ---
+  duration_ms: 10669.016824
+  type: 'test'
+  ...
+# Subtest: Les derniers points sont plus longs à partir de 88, pas en dessous
+ok 3 - Les derniers points sont plus longs à partir de 88, pas en dessous
+  ---
+  duration_ms: 1.028497
+  type: 'test'
+  ...
+# Subtest: Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+ok 4 - Une génération pauvre en grands potentiels est complétée, une génération fournie ne bouge pas
+  ---
+  duration_ms: 43.441336
+  type: 'test'
+  ...
+# Subtest: Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans gonfler le haut du panier
+ok 5 - Le monde de départ compte assez de grands espoirs de 17 à 19 ans, sans gonfler le haut du panier
+  ---
+  duration_ms: 19.738077
+  type: 'test'
+  ...
+# Subtest: Une création rejouée sans la marque garde le monde de départ d’avant
+ok 6 - Une création rejouée sans la marque garde le monde de départ d’avant
+  ---
+  duration_ms: 9855.007801
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40536.796494
+CD_CPU_PROFILE suite=tests/elite-stable.cjs user_s=46.65 system_s=1.09 wall_s=42.02 cpu_pct=113% max_rss_kb=1053800
+PASS tests/elite-stable.cjs (42 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 104 marques, 2198 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.01 system_s=0.11 wall_s=1.01 cpu_pct=110% max_rss_kb=160868
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/career-variation.cjs
+TAP version 13
+# Subtest: bounded variations are concentrated around zero and stable by ID independent of iteration order
+ok 1 - bounded variations are concentrated around zero and stable by ID independent of iteration order
+  ---
+  duration_ms: 44.216264
+  type: 'test'
+  ...
+# Subtest: disabling current-level variation keeps every quality unchanged but still changes potential
+ok 2 - disabling current-level variation keeps every quality unchanged but still changes potential
+  ---
+  duration_ms: 0.465722
+  type: 'test'
+  ...
+# Subtest: actual full and compact qualities move with the level, with caps above the current ability
+ok 3 - actual full and compact qualities move with the level, with caps above the current ability
+  ---
+  duration_ms: 0.98313
+  type: 'test'
+  ...
+# Subtest: initial populations, market copies and coaching references vary once without any RNG draw
+ok 4 - initial populations, market copies and coaching references vary once without any RNG draw
+  ---
+  duration_ms: 1.04986
+  type: 'test'
+  ...
+# Subtest: manifest types, bounds, unknown fields and creation phase are strictly checked
+ok 5 - manifest types, bounds, unknown fields and creation phase are strictly checked
+  ---
+  duration_ms: 0.26292
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.413534
+CD_CPU_PROFILE suite=tests/career-variation.cjs user_s=0.10 system_s=0.02 wall_s=0.08 cpu_pct=145% max_rss_kb=63760
+PASS tests/career-variation.cjs (0 s)
+::endgroup::
+::group::tests/pyramide-stable.cjs
+TAP version 13
+# Subtest: La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+ok 1 - La règle ne touche que les petites divisions, et rien dans une ancienne carrière
+  ---
+  duration_ms: 12276.84401
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12283.046672
+CD_CPU_PROFILE suite=tests/pyramide-stable.cjs user_s=15.52 system_s=0.65 wall_s=12.71 cpu_pct=127% max_rss_kb=761316
+PASS tests/pyramide-stable.cjs (13 s)
+::endgroup::
+::group::tests/vedettes-petits-clubs.cjs
+vedettes-petits-clubs : OK
+CD_CPU_PROFILE suite=tests/vedettes-petits-clubs.cjs user_s=22.75 system_s=1.47 wall_s=19.89 cpu_pct=121% max_rss_kb=1914924
+PASS tests/vedettes-petits-clubs.cjs (20 s)
+::endgroup::
+::group::tests/formation-prodiges-15ans.cjs
+OK prodiges de 15 ans : sans contrat à 15 ans, règle commune à 16 ans, ancien rejeu inchangé
+CD_CPU_PROFILE suite=tests/formation-prodiges-15ans.cjs user_s=31.07 system_s=2.47 wall_s=27.74 cpu_pct=120% max_rss_kb=2631444
+PASS tests/formation-prodiges-15ans.cjs (27 s)
+::endgroup::
+::group::tests/native-academy-potential.cjs
+{"u21":[87,89,81,75,81,77,77,68,86,76,89,75,80,77,89,80,84,82,78,85,76,78,79,79,87,82,87,86,76,82],"publicRanges":[{"min":86,"max":90},{"min":86,"max":90},{"min":80,"max":84},{"min":71,"max":75},{"min":77,"max":81},{"min":73,"max":77},{"min":76,"max":80},{"min":68,"max":72},{"min":82,"max":86},{"min":75,"max":79},{"min":88,"max":92},{"min":75,"max":79},{"min":77,"max":81},{"min":74,"max":78},{"min":88,"max":92},{"min":76,"max":80},{"min":83,"max":87},{"min":81,"max":85},{"min":75,"max":79},{"min":85,"max":89},{"min":75,"max":79},{"min":77,"max":81},{"min":79,"max":83},{"min":76,"max":80},{"min":86,"max":90},{"min":78,"max":82},{"min":84,"max":88},{"min":82,"max":86},{"min":73,"max":77},{"min":78,"max":82}]}
+{"sample":5400,"min":64,"p10":68,"median":77,"p90":87,"max":94,"elite":138}
+{"0":{"weight":6,"elite":122,"prospects":437,"max":94},"3":{"weight":3.5,"elite":71,"prospects":377,"max":94},"25":{"weight":4.5,"elite":76,"prospects":394,"max":94},"26":{"weight":0,"elite":37,"prospects":268,"max":94},"generatedPerClub":1500}
+{"france":{"weight":1,"mean":76.71888888888888,"prospects":177},"japan":{"weight":0,"mean":76.28111111111112,"prospects":154},"goodStaff":{"weight":2.5,"mean":77.45,"prospects":204},"weakStaff":{"weight":0,"mean":76.28111111111112,"prospects":154},"bounded":[5.5,0]}
+TAP version 13
+# Subtest: Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+ok 1 - Formation Toulouse : les U21 du vrai DTO couvrent plusieurs plafonds et les exceptions d’élite restent rares
+  ---
+  duration_ms: 11313.237817
+  type: 'test'
+  ...
+# Subtest: Génération : la queue supérieure est rare à travers postes, clubs et saisons
+ok 2 - Génération : la queue supérieure est rare à travers postes, clubs et saisons
+  ---
+  duration_ms: 11601.410631
+  type: 'test'
+  ...
+# Subtest: Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+ok 3 - Les centres formateurs et les grands clubs ont un avantage sans exclure les surprises
+  ---
+  duration_ms: 12013.724328
+  type: 'test'
+  ...
+# Subtest: Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+ok 4 - Migration : les points acquis, la majoration historique et les profils documentés restent protégés
+  ---
+  duration_ms: 12168.190802
+  type: 'test'
+  ...
+# Subtest: Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+ok 5 - Qualité des fournées : pays, installations et responsable de la formation déplacent le potentiel
+  ---
+  duration_ms: 12090.06915
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59196.006306
+CD_CPU_PROFILE suite=tests/native-academy-potential.cjs user_s=71.44 system_s=3.30 wall_s=60.02 cpu_pct=124% max_rss_kb=3211504
+PASS tests/native-academy-potential.cjs (60 s)
+::endgroup::
+::group::tests/academy-follow-up-career.cjs
+TAP version 13
+# Subtest: Suivi du centre · carrière
+ok 1 - Suivi du centre · carrière
+  ---
+  duration_ms: 67352.749667
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67358.855933
+CD_CPU_PROFILE suite=tests/academy-follow-up-career.cjs user_s=74.61 system_s=6.46 wall_s=67.89 cpu_pct=119% max_rss_kb=2950620
+PASS tests/academy-follow-up-career.cjs (68 s)
+::endgroup::
+::group::tests/potential-evolution.cjs
+TAP version 13
+# Subtest: sustained good work and performances can raise a young ceiling without guaranteeing it or raising current ability
+ok 1 - sustained good work and performances can raise a young ceiling without guaranteeing it or raising current ability
+  ---
+  duration_ms: 16.187226
+  type: 'test'
+  ...
+# Subtest: personality changes development opportunities for otherwise identical seasons
+ok 2 - personality changes development opportunities for otherwise identical seasons
+  ---
+  duration_ms: 18.201798
+  type: 'test'
+  ...
+# Subtest: lack of opportunities or injury alone does not lower the ceiling; prolonged poor work can
+ok 3 - lack of opportunities or injury alone does not lower the ceiling; prolonged poor work can
+  ---
+  duration_ms: 10.844032
+  type: 'test'
+  ...
+# Subtest: actual participation matters; no data or single performance cannot create a breakthrough
+ok 4 - actual participation matters; no data or single performance cannot create a breakthrough
+  ---
+  duration_ms: 0.259034
+  type: 'test'
+  ...
+# Subtest: state is strict, bounded and projected only as qualitative information
+ok 5 - state is strict, bounded and projected only as qualitative information
+  ---
+  duration_ms: 1.053614
+  type: 'test'
+  ...
+# Subtest: sporting contributions are the same in presented and AI matches, including save and resume
+ok 6 - sporting contributions are the same in presented and AI matches, including save and resume
+  ---
+  duration_ms: 0.452312
+  type: 'test'
+  ...
+# Subtest: extra-time participants remain in exposure and mismatched team contributions are rejected
+ok 7 - extra-time participants remain in exposure and mismatched team contributions are rejected
+  ---
+  duration_ms: 0.294106
+  type: 'test'
+  ...
+# Subtest: academy centre slots use the actual selected players rather than senior club IDs
+ok 8 - academy centre slots use the actual selected players rather than senior club IDs
+  ---
+  duration_ms: 0.245104
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.245752
+CD_CPU_PROFILE suite=tests/potential-evolution.cjs user_s=0.14 system_s=0.02 wall_s=0.08 cpu_pct=200% max_rss_kb=66352
+PASS tests/potential-evolution.cjs (0 s)
+::endgroup::
+::group::tests/potential-evolution-worker.cjs
+TAP version 13
+# Subtest: real training and completed match persist development evidence without revealing ceilings
+ok 1 - real training and completed match persist development evidence without revealing ceilings
+  ---
+  duration_ms: 103138.017151
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103144.282967
+CD_CPU_PROFILE suite=tests/potential-evolution-worker.cjs user_s=114.43 system_s=9.52 wall_s=103.69 cpu_pct=119% max_rss_kb=2905160
+PASS tests/potential-evolution-worker.cjs (104 s)
+::endgroup::
+::group::tests/native-player-knowledge-worker.cjs
+weekly target completed twice; source lnr:10372 profile /tmp/tmp.CE14IAFAZe/suite.E424kM/oval-knowledge-worker-hts5WQ
+TAP version 13
+# Subtest: canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+ok 1 - canonical worker (mode fourchette): exact internals, pure reads, paid targeted reports, weekly completion, deep replay and failures
+  ---
+  duration_ms: 174807.347045
+  type: 'test'
+  ...
+# Subtest: canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+ok 2 - canonical worker (mode Précises, défaut): qualités des autres clubs exactes, Niveau et potentiel cachés, aucun chiffre de Niveau dans le rapport
+  ---
+  duration_ms: 91188.534704
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 266003.804321
+CD_CPU_PROFILE suite=tests/native-player-knowledge-worker.cjs user_s=297.40 system_s=18.79 wall_s=266.59 cpu_pct=118% max_rss_kb=3725348
+PASS tests/native-player-knowledge-worker.cjs (267 s)
+::endgroup::
+::group::tests/world-academy-centre.cjs
+TAP version 13
+# Subtest: Centre Monde : centre du temps 1 complété
+ok 1 - Centre Monde : centre du temps 1 complété
+  ---
+  duration_ms: 18084.897856
+  type: 'test'
+  ...
+# Subtest: Centre : prix historiques hors Monde et à 4 M€
+ok 2 - Centre : prix historiques hors Monde et à 4 M€
+  ---
+  duration_ms: 13763.088908
+  type: 'test'
+  ...
+# Subtest: Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+ok 3 - Centre Monde : jeune des filières recruté, choix du parcours gardés après rechargement
+  ---
+  duration_ms: 125735.960245
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 102 (activation, décisions)
+ok 4 - Centre Monde : club 102 (activation, décisions)
+  ---
+  duration_ms: 62090.719746
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 91 (activation, décisions)
+ok 5 - Centre Monde : club 91 (activation, décisions)
+  ---
+  duration_ms: 198149.545987
+  type: 'test'
+  ...
+# Subtest: Centre Monde : club 0 (activation, décisions)
+ok 6 - Centre Monde : club 0 (activation, décisions)
+  ---
+  duration_ms: 65194.997724
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 483029.783783
+CD_CPU_PROFILE suite=tests/world-academy-centre.cjs user_s=505.84 system_s=49.78 wall_s=483.59 cpu_pct=114% max_rss_kb=3314112
+PASS tests/world-academy-centre.cjs (483 s)
+::endgroup::
+::group::tests/world-academy-intake-prodigy.cjs
+TAP version 13
+# Subtest: La génération plafonnée conserve le prodige tiré parmi tous les candidats
+ok 1 - La génération plafonnée conserve le prodige tiré parmi tous les candidats
+  ---
+  duration_ms: 12270.549155
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12275.637063
+CD_CPU_PROFILE suite=tests/world-academy-intake-prodigy.cjs user_s=15.52 system_s=0.67 wall_s=12.70 cpu_pct=127% max_rss_kb=765548
+PASS tests/world-academy-intake-prodigy.cjs (13 s)
+::endgroup::
+::group::tests/jeunes-centre-niveau.cjs
+TAP version 13
+# Subtest: Jeunes du centre (Monde) : note au poste égale au niveau, potentiel au-dessus du niveau
+ok 1 - Jeunes du centre (Monde) : note au poste égale au niveau, potentiel au-dessus du niveau
+  ---
+  duration_ms: 16236.872325
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16242.052118
+CD_CPU_PROFILE suite=tests/jeunes-centre-niveau.cjs user_s=18.94 system_s=1.37 wall_s=16.75 cpu_pct=121% max_rss_kb=1835352
+PASS tests/jeunes-centre-niveau.cjs (17 s)
+::endgroup::
+::group::tests/centre-generations-riviere.cjs
+TAP version 13
+# Subtest: Générations : départs et total notés au fil de la carrière
+ok 1 - Générations : départs et total notés au fil de la carrière
+  ---
+  duration_ms: 58542.98345
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58548.414258
+CD_CPU_PROFILE suite=tests/centre-generations-riviere.cjs user_s=67.35 system_s=3.27 wall_s=59.07 cpu_pct=119% max_rss_kb=2198840
+PASS tests/centre-generations-riviere.cjs (59 s)
+::endgroup::
+::group::tests/quota-formation.cjs
+TAP version 13
+# Subtest: Barème EQP : proportionnel à l’écart, plafonné à 250 000 £ (287 000 € environ)
+ok 1 - Barème EQP : proportionnel à l’écart, plafonné à 250 000 £ (287 000 € environ)
+  ---
+  duration_ms: 73807.428727
+  type: 'test'
+  ...
+# Subtest: Premiership : feuilles comptées en EQP, IA conforme (15 de moyenne)
+ok 2 - Premiership : feuilles comptées en EQP, IA conforme (15 de moyenne)
+  ---
+  duration_ms: 147.961048
+  type: 'test'
+  ...
+# Subtest: Fin de saison Premiership : amende en euros débitée, jamais de retrait de points ; état valide
+ok 3 - Fin de saison Premiership : amende en euros débitée, jamais de retrait de points ; état valide
+  ---
+  duration_ms: 213.329575
+  type: 'test'
+  ...
+# Subtest: Doublon : un JIFF convoqué par la France compte dans la feuille de son club
+ok 4 - Doublon : un JIFF convoqué par la France compte dans la feuille de son club
+  ---
+  duration_ms: 147.943858
+  type: 'test'
+  ...
+# Subtest: Trajectoire : besoin du prochain match (cas du dernier match à 18 JIFF)
+ok 5 - Trajectoire : besoin du prochain match (cas du dernier match à 18 JIFF)
+  ---
+  duration_ms: 142.629241
+  type: 'test'
+  ...
+# Subtest: Alerte : feuille sous la trajectoire, Gabi propose des échanges concrets non qualifié -> qualifié
+ok 6 - Alerte : feuille sous la trajectoire, Gabi propose des échanges concrets non qualifié -> qualifié
+  ---
+  duration_ms: 160.174667
+  type: 'test'
+  ...
+# Subtest: Recrutement : badge JIFF/EQP, valorisation modérée par les clubs IA quand leur moyenne est menacée
+ok 7 - Recrutement : badge JIFF/EQP, valorisation modérée par les clubs IA quand leur moyenne est menacée
+  ---
+  duration_ms: 3782.116072
+  type: 'test'
+  ...
+# Subtest: Courrier de la ligue : retrait, amende, prime proposent des actions
+ok 8 - Courrier de la ligue : retrait, amende, prime proposent des actions
+  ---
+  duration_ms: 292.491771
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78705.916955
+CD_CPU_PROFILE suite=tests/quota-formation.cjs user_s=92.65 system_s=2.43 wall_s=79.23 cpu_pct=120% max_rss_kb=2629608
+PASS tests/quota-formation.cjs (79 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 7517.009561
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 7817.374919
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 6340.830626
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 12131.546955
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49672.069949
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=56.43 system_s=4.60 wall_s=50.31 cpu_pct=121% max_rss_kb=3548304
+PASS tests/rejeu-journal-accord.cjs (51 s)
+::endgroup::
+::group::tests/sauvegarde-idempotente.cjs
+TAP version 13
+# Subtest: Monde : export -> import -> export identique à la création (avant-saison, reprise)
+ok 1 - Monde : export -> import -> export identique à la création (avant-saison, reprise)
+  ---
+  duration_ms: 34894.432966
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35035.472249
+CD_CPU_PROFILE suite=tests/sauvegarde-idempotente.cjs user_s=39.21 system_s=3.54 wall_s=35.56 cpu_pct=120% max_rss_kb=2938604
+PASS tests/sauvegarde-idempotente.cjs (35 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 33600.97641
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 47565.299023
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81182.541326
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=94.97 system_s=6.19 wall_s=82.09 cpu_pct=123% max_rss_kb=3993932
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (82 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 63720.720732
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63737.57252
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=72.87 system_s=6.13 wall_s=64.60 cpu_pct=122% max_rss_kb=3250680
+PASS tests/effets-simules-rejeu-main.cjs (65 s)
+::endgroup::
+::group::tests/potentiel-reprise-export-base-monde.cjs
+TAP version 13
+# Subtest: Un espoir garde la hausse de potentiel prévue après import de la fin de saison de main
+ok 1 - Un espoir garde la hausse de potentiel prévue après import de la fin de saison de main
+  ---
+  duration_ms: 25234.958464
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25240.17362
+CD_CPU_PROFILE suite=tests/potentiel-reprise-export-base-monde.cjs user_s=29.41 system_s=2.00 wall_s=25.77 cpu_pct=121% max_rss_kb=2103780
+PASS tests/potentiel-reprise-export-base-monde.cjs (26 s)
+::endgroup::

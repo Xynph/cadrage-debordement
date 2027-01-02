@@ -1,0 +1,9 @@
+tests/meme-semaine.cjs
+tests/consignes-capitaine.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-match-en-but-libelles.cjs
+tests/godot-point-de-crise.cjs
+tests/ci-alerte-windows.cjs
+tests/ci-shard-replay.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-poids-complets.cjs

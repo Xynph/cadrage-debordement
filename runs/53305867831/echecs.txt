@@ -1,0 +1,5 @@
+== suites (4) (code 1)
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+    FAIL: Son à l'heure du geste : ["plume", 3.04012399999997]
+  name: 'AssertionError'
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 38 s, limite 900s

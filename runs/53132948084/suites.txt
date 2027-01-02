@@ -1,0 +1,9 @@
+tests/godot-immersive08.cjs
+tests/godot-presse-arrivee.cjs
+tests/godot-rendez-vous-arrivee.cjs
+tests/godot-bureau-reception-robustesse.cjs
+tests/godot-calendrier-mutations.cjs
+tests/godot-courrier-defis.cjs
+tests/godot-fiches-limites.cjs
+tests/godot-lettre-avis-gabi.cjs
+tests/godot-conversations-ecran.cjs

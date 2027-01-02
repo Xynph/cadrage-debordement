@@ -1,0 +1,537 @@
+::group::tests/godot-mesure-courrier-temp.cjs
+TAP version 13
+#### apres scripts/mesure-saison-temp.cjs . 2050 102 11
+[anniversaire 2027-04-15] Shaun BOWKER, c’est son jour
+   La date est cochée sur mon calendrier : anniversaire de Shaun BOWKER. On marque le coup, ou tu lui écris un mot ?
+[article 2027-04-17] Ce que le journal retient
+   De notre match contre Trentwood Archers (24-34), le quotidien retient ceci : « Le club manque le coche ». Tu peux saluer le travail du groupe, ou laisser passer.
+[analyse_video 2027-04-17] Analyse vidéo : les moments qui comptent
+   On s’incline 24-34 face à Trentwood Archers. Regarde surtout qui dominait, et quand.
+[bilan_match 2027-04-19] Mon carnet du match
+   J’ai noirci trois lignes pendant la rencontre avec Trentwood Archers (24-34). / • touche fragile, 9 sur 13 gagnées / • mêlée en difficulté, 3 sur 4 conservées / • on a joué dans notre camp, 42 % de territoire / Si tu me suis, on travaille la conquête.
+[tour_championnats 2027-04-19] Le week-end des autres clubs
+   Les pronostics ont souffert : Kingsey Forge a fait tomber Northmere Blues. Le leader, Penmar Tides (77 pts), regarde ça de haut. Score le plus net, Penmar Tides 45-24 face à Midland Spires ; Penmar Tides enchaîne 7 victoires de suite.
+[kine_bilan 2027-04-19] Le compte des absents
+   4 absents ce matin. En détail : Joel BOOTH (21 sem.), Edward BREWER (19 sem.), Callum BOND (7 sem.), Monty ABBOTT (4 sem.). /  / Je tiens la salle de soins, toi le planning. Récupération pour tous, ou programme habituel ?
+[seance_adjoint 2027-04-20] Avant la séance
+   84 % : c’est la condition moyenne ce matin. J’ai prévu du « normal ». /  / Plus dur, plus léger, ou on n’y touche pas ? /  / Mon avis : « Après ce qu’on vient de prendre, il faut transpirer ensemble. Je durcirais. »
+[analyste 2027-04-22] Montage terminé sur Meadowbridge Rovers
+   Dix minutes d’images, une idée : leur mêlée, qui recule sous la pression. /  / Tu veux qu’on bâtisse la préparation autour, ou on garde nos repères ? Leur forme : V-D-V-D-V.
+[arbitre 2027-04-23] Qui tient le sifflet
+   Demain, Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Notre relevé : plutôt tolérant sur les rucks (2/5) ; sans manie en mêlée (3/5) ; sans manie sur le hors-jeu (3/5) ; sort vite les cartons (5/5). Avec ce profil, évite les fautes gratuites.
+[plan_adverse 2027-04-23] Meadowbridge Rovers, ce qu’on a compris
+   Une phrase à retenir pour demain : ils vont jouer au large. Pourquoi ? C’est l’identité de leur club. On y croit, sans en jurer. Notre parade : une défense glissée prudente protège les extérieurs.
+[article 2027-04-25] Lu au petit-déjeuner
+   27-24 contre Meadowbridge Rovers, vu par la presse locale : « Gagné sur un fil ». Les joueurs l’ont déjà lu.
+[analyse_video 2027-04-25] Vidéo du match contre Meadowbridge Rovers : 27-24
+   Bonne matinée de travail pour moi : les images d’une victoire se regardent mieux.
+[bilan_match 2027-04-26] Trois enseignements contre Meadowbridge Rovers
+   Coach, j’ai revu le match (27-24, la victoire). Ce que je retiens : un, mêlée en difficulté, 2 sur 3 conservées ; deux, touche fragile, 11 sur 14 gagnées ; trois, 6 pénalités concédées et 1 carton jaune, trop de cadeaux. Je proposerais d’axer la semaine sur la conquête.
+[tour_championnats 2027-04-26] Rien de renversant ailleurs
+   Aucun favori n’a vraiment trébuché. Plus gros écart de la semaine : Trentwood Archers 59-22 face à Blackthorn Borough. Penmar Tides (81 pts) mène ; Penmar Tides enchaîne 8 victoires de suite.
+[kine_bilan 2027-04-26] Lundi à l’infirmerie
+   J’ai fait ma tournée du matin. Restent à l’arrêt : Joel BOOTH (20 sem.), Edward BREWER (18 sem.), Callum BOND (6 sem.), Monty ABBOTT (3 sem.). /  / Dis-moi si la séance collective passe en récupération, je préviens le staff.
+[seance_adjoint 2027-04-27] Au tableau cette semaine
+   J’ai écrit « normal » au tableau du vestiaire. Avec 81 % de condition, ça se discute dans les deux sens. /  / Dis-moi si j’efface. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[kine_bilan 2027-05-03] Soins du lundi
+   En soins ce matin : Joel BOOTH (19 sem.), Edward BREWER (17 sem.), Callum BOND (5 sem.), Monty ABBOTT (2 sem.). /  / Se précipiter ne ferait gagner de temps à personne. Pour le reste du groupe, je peux monter une séance légère avant Northmere Blues.
+[seance_adjoint 2027-05-04] J’attends ton feu vert
+   Les plots sont posés, les ballons gonflés. Mode « normal », avec un groupe à 96 %. /  / On y va comme ça ? /  / Mon avis : « Le plan me va. On change quand il y a une raison. »
+[moral_groupe 2027-05-05] Entre nous
+   Je ne répète que l’essentiel : on sent une vraie envie, personne ne traîne aux séances. Moral à 81/100. /  / On est 6e sur 14 au classement. Si tu veux réunir le groupe, je préviens les anciens.
+[analyste 2027-05-06] Vidéo : Northmere Blues
+   J’ai découpé les derniers matchs de Northmere Blues (forme : V-V-V-D-D). /  / Leur point faible : leur défense sur les extérieurs. On peut orienter la préparation dessus, conquête ou défense, ou rester sur notre plan.
+[arbitre 2027-05-07] Désignation arbitrale
+   Pour la rencontre contre Northmere Blues, la commission désigne Isla Strachan (GB). Ses habitudes : plutôt tolérante sur les rucks (2/5) ; sans manie en mêlée (3/5) ; plutôt strict sur le hors-jeu (4/5) ; plutôt patient avant le carton (2/5). Pointilleuse sur le hors-jeu, laisse vivre les rucks et les cartons. À intégrer dans les consignes : garde la ligne défensive bien alignée.
+[plan_adverse 2027-05-07] Leur plan de jeu pour demain
+   On a regardé Northmere Blues à la vidéo. Pour demain, Ben Franklin, notre analyste vidéo, pense qu’ils vont varier le jeu : c’est l’identité de leur club. C’est le scénario le plus probable. À ta place : garde ton plan et gagne les collisions.
+[anniversaire 2027-05-07] Bon anniversaire Darcy SUTCLIFFE
+   Je t’ai laissé une carte à signer sur le bureau. C’est pour Darcy SUTCLIFFE, qui a son anniversaire aujourd’hui.
+[article 2027-05-09] La presse après Northmere Blues
+   Article du jour sur notre match, 19-41 contre Northmere Blues : « La correction ». Si tu ne dis rien, le correspondant le notera.
+[analyse_video 2027-05-09] Vidéo du match contre Northmere Blues
+   19-41, et des choses à revoir. Les images sont prêtes.
+[bilan_match 2027-05-10] Retour sur le 19-41
+   Le score est une chose, la manière en est une autre. Contre Northmere Blues : buteur en délicatesse, 0 sur 1 face aux perches ; 14 pénalités concédées et 1 carton jaune, trop de cadeaux ; mêlée en difficulté, 3 sur 5 conservées. Je partirais sur le jeu au pied.
+[blessure 2027-05-10] Un absent de plus : Kyle DANGERFIELD
+   Un nom s’ajoute à ma liste, celui de Kyle DANGERFIELD (deuxième ligne). Il a payé cher le match joué sur le terrain de Northmere Blues (19-41, le 08/05). Nature de la blessure : lésion profonde des ischio-jambiers. /  / Il lui faut 10 semaines ; je vise le 19/07. Lésion profonde : pas de sprint avant plusieurs semaines. On ne brûle aucune étape, la rechute serait plus longue encore. /  /  La liste à jour : Joel BOOTH (rupture des ligaments croisés, 18 sem.), Edward BREWER (rupture du tendon rotulien, 16 sem.), Kyle DANGERFIELD (lésion profonde des ischio-jambiers, 10 sem.), Callum BOND (lésion profonde des ischio-jambiers, 4 sem.), Darren DOWNES (commotion cérébrale (protocole), retour 20/05) et 2 autres.
+[blessure 2027-05-10] Mauvaise nouvelle du cabinet médical
+   C’est Darren DOWNES (centre) cette fois. Il s’est fait mal pendant le match joué sur le terrain de Northmere Blues (19-41, le 08/05). Je lui ai annoncé 12 jours d’arrêt : commotion cérébrale (protocole). /  / Il suit le protocole commotion : reprise par paliers, aucun contact tant que tous les tests ne sont pas validés. On ne raccourcit rien. On en reparle à l’approche du 20/05. /  /  Chez moi actuellement : Joel BOOTH (rupture des ligaments croisés, 18 sem.), Edward BREWER (rupture du tendon rotulien, 16 sem.), Kyle DANGERFIELD (lésion profonde des ischio-jambiers, 10 sem.), Callum BOND (lésion profonde des ischio-jambiers, 4 sem.), Darren DOWNES (commotion cérébrale (protocole), retour 20/05) et 2 autres.
+[blessure 2027-05-10] Bulletin médical : Isileli ULA
+   Isileli ULA (ailier) a passé ses examens. Résultat : commotion cérébrale (protocole). Il est sorti touché sur le terrain de Northmere Blues (19-41, le 08/05). /  / Durée prévue : 12 jours, avec un retour autour du 20/05. Il suit le protocole commotion : reprise par paliers, aucun contact tant que tous les tests ne sont pas validés. On ne raccourcit rien. /  /  Liste des soins, lui compris : Joel BOOTH (rupture des ligaments croisés, 18 sem.), Edward BREWER (rupture du tendon rotulien, 16 sem.), Kyle DANGERFIELD (lésion profonde des ischio-jambiers, 10 sem.), Callum BOND (lésion profonde des ischio-jambiers, 4 sem.), Darren DOWNES (commotion cérébrale (protocole), retour 20/05) et 2 autres.
+[kine_bilan 2027-05-10] Du monde sur ma table
+   Occupé dès le matin, coach. J’ai en soins : Joel BOOTH (18 sem.), Edward BREWER (16 sem.), Kyle DANGERFIELD (10 sem.), Callum BOND (4 sem.) et 3 autres. /  / Pour les autres, une semaine plus douce ne ferait pas de mal. C’est toi qui vois.
+[anniversaire 2027-05-10] Le vestiaire chante faux
+   Ils répètent depuis ce matin pour l’anniversaire de Logan SMART. Viens, ça couvrira les fausses notes.
+[seance_adjoint 2027-05-11] Séance collective : ton choix
+   Mode « normal » pour l’instant. Je compte 83 % de condition en moyenne chez les gars aptes. /  / Travailler plus se paie en fatigue, souffler se paie en progrès. /  / Mon avis : « L’infirmerie déborde, je ne veux pas un nom de plus. Allège. »
+[entraineur_avants 2027-05-13] Du travail pour le huit de devant
+   J’ai recompté deux fois. 3 sur 5 en mêlée, 6 sur 9 en touche. Une séance dédiée et on repart sur de bonnes bases.
+[retour_blesse 2027-05-17] Monty ABBOTT reprend l’entraînement
+   Bonne nouvelle : Monty ABBOTT (demi d’ouverture) a terminé ses soins et rejoint le groupe aujourd’hui. Je conseille une reprise progressive, mais c’est ton choix.
+[tour_championnats 2027-05-17] Vite lu, vite su
+   Penmar Tides (81 pts) en tête, Midland Spires 60-29 face à Northmere Blues pour l’écart de la semaine, Penmar Tides enchaîne 9 victoires de suite. La logique est sauve.
+[kine_bilan 2027-05-17] L’infirmerie cette semaine
+   Voilà ma liste du lundi : Joel BOOTH (17 sem.), Edward BREWER (15 sem.), Kyle DANGERFIELD (9 sem.), Callum BOND (3 sem.) et 2 autres. /  / Je n’ai besoin que d’une réponse : on récupère, ou on travaille comme prévu ?
+[seance_adjoint 2027-05-18] Programme d’entraînement
+   Le plan prévu reste « normal ». Les organismes sont à 97 % en moyenne. /  / Je peux durcir, alléger, ou laisser tel quel. /  / Mon avis : « Trop de monde sur la table du kiné : on travaille sans se rentrer dedans. »
+[moral_groupe 2027-05-19] Vu de l’intérieur
+   Tu me demandes souvent comment vont les gars. Réponse du jour : le ciel est au beau fixe, tout le monde arrive en avance. /  / Si je devais mettre une note, 79/100. Un geste de ta part compterait plus qu’un discours de moi.
+[retour_blesse 2027-05-20] Darren DOWNES retrouve les autres
+   C’est le jour qu’il attendait : Darren DOWNES remet les crampons avec le groupe. Tout doux, ou plein rythme ?
+[anniversaire 2027-05-22] Une assiette à part pour Darren DOWNES
+   Le cuisinier a prévu un dessert spécial : Darren DOWNES fête son anniversaire. Il reste une chaise à table.
+[kine_bilan 2027-05-24] Des nouvelles de la salle de soins
+   La semaine commence avec Joel BOOTH (16 sem.), Edward BREWER (14 sem.), Kyle DANGERFIELD (8 sem.), Callum BOND (2 sem.) en soins. /  / On est 6e sur 14 au classement, je sais que chaque point compte. Une séance de récupération maintenant, c’est de la fraîcheur pour la suite.
+[seance_adjoint 2027-05-25] On charge ou on souffle ?
+   Groupe à 100 % de condition. Sur ma feuille, la séance est notée « normal ». /  / Un mot de toi et je change la feuille. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[anniversaire 2027-05-28] À souhaiter ce matin : Monty ABBOTT
+   Petit rappel de l’intendance, coach : c’est le jour de Monty ABBOTT. Un mot de ta part suffit, un gâteau aide.
+[kine_bilan 2027-05-31] Point kiné
+   Je fais court. Absents : Joel BOOTH (15 sem.), Edward BREWER (13 sem.), Kyle DANGERFIELD (7 sem.), Callum BOND (1 sem.). /  / Ma préférence : lever le pied à l’entraînement cette semaine. Si tu maintiens, je m’adapte.
+[seance_adjoint 2027-06-01] Une question de dosage
+   Condition du groupe : 100 %. Forme récente : V-D-D-V-D. /  / Je reste sur une séance « normal », sauf si tu veux la durcir ou l’alléger. /  / Mon avis : « On a le temps de se faire mal. Je durcirais, coach. »
+[moral_groupe 2027-06-02] Deux minutes avec toi
+   Je sors du vestiaire. Bilan : ça rigole à la muscu, même le lundi matin. Ça nous met à 79/100. /  / Une causerie, une soirée ensemble, ou rien de spécial ?
+[retour_blesse 2027-06-07] Reprise de Callum BOND : à toi de doser
+   Médicalement, Callum BOND est prêt. Physiquement, il a du travail à rattraper. Quelle reprise lui donne-t-on ?
+[kine_bilan 2027-06-07] Qui est encore aux soins
+   Joel BOOTH (14 sem.), Edward BREWER (12 sem.), Kyle DANGERFIELD (6 sem.) : voilà où on en est ce lundi. /  / Forme du moment : V-D-D-V-D. Si tu trouves le groupe émoussé, je prépare une séance de récupération.
+[anniversaire 2027-06-07] Anniversaire au programme
+   Aujourd’hui, c’est Samuel KEEBLE (troisième ligne) qui paie sa tournée de croissants. Anniversaire oblige.
+[seance_adjoint 2027-06-08] La séance de la semaine
+   Coach, la séance de la semaine est prévue en mode « normal ». Condition moyenne du groupe : 100 %. /  / Intensifier : plus de progrès, plus de fatigue. Alléger : on récupère. Sinon, je garde le plan. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[kine_bilan 2027-06-14] Le compte des absents
+   3 absents ce matin. En détail : Joel BOOTH (13 sem.), Edward BREWER (11 sem.), Kyle DANGERFIELD (5 sem.). /  / Je tiens la salle de soins, toi le planning. Récupération pour tous, ou programme habituel ?
+[seance_adjoint 2027-06-15] Avant la séance
+   100 % : c’est la condition moyenne ce matin. J’ai prévu du « normal ». /  / Plus dur, plus léger, ou on n’y touche pas ? /  / Mon avis : « On a le temps de se faire mal. Je durcirais, coach. »
+[moral_groupe 2027-06-16] Le point du capitaine
+   Comme chaque quinzaine : le groupe vit bien, ça rigole à la muscu et ça bosse dur. Moral : 79/100. /  / Sur le terrain, ça donne V-D-D-V-D. Dis-moi comment tu veux le gérer.
+[kine_bilan 2027-06-21] Lundi à l’infirmerie
+   J’ai fait ma tournée du matin. Restent à l’arrêt : Joel BOOTH (12 sem.), Edward BREWER (10 sem.), Kyle DANGERFIELD (4 sem.). /  / Dis-moi si la séance collective passe en récupération, je préviens le staff.
+[seance_adjoint 2027-06-22] Au tableau cette semaine
+   J’ai écrit « normal » au tableau du vestiaire. Avec 100 % de condition, ça se discute dans les deux sens. /  / Dis-moi si j’efface. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[anniversaire 2027-06-25] Jour de fête pour Isileli ULA
+   Notre ailier a son anniversaire aujourd’hui. Isileli ULA fait semblant que personne ne le sait.
+[kine_bilan 2027-06-28] Du monde sur ma table
+   Occupé dès le matin, coach. J’ai en soins : Joel BOOTH (11 sem.), Edward BREWER (9 sem.), Kyle DANGERFIELD (3 sem.). /  / Pour les autres, une semaine plus douce ne ferait pas de mal. C’est toi qui vois.
+[seance_adjoint 2027-06-29] J’attends ton feu vert
+   Les plots sont posés, les ballons gonflés. Mode « normal », avec un groupe à 100 %. /  / On y va comme ça ? /  / Mon avis : « On a le temps de se faire mal. Je durcirais, coach. »
+[anniversaire 2027-06-29] De quoi trinquer
+   Patrick CHANDLER souffle ses bougies aujourd’hui. J’ai de quoi trinquer sans alcool pour tout le monde.
+[moral_groupe 2027-06-30] L’ambiance, sans détour
+   Pas de grand discours : le baromètre est au beau fixe, les nouveaux ont trouvé leur place. Le moral est à 79/100. /  / Je garde un œil dessus avec les cadres, sauf si tu préfères t’en charger.
+SAISON 2026-09-18 → 2027-07-05 657 lettres 1517s 
+| Lettre | Reçues | Avant (tournures / plus répétée / plus petit écart) | Après |
+| blessure | 25 | 2 / 13 / 2 | 10 / 3 / 10 |
+| kine_bilan | 41 | 3 / 15 / 2 | 10 / 5 / 7 |
+| retour_blesse | 15 | 3 / 6 / 2 | 9 / 2 / 9 |
+| anniversaire | 26 | 2 / 13 / 2 | 12 / 3 / 12 |
+| analyse_video | 27 | 2 / 14 / 2 | 16 / 2 / 11 |
+| seance_adjoint | 41 | 3 / 16 / 2 | 10 / 5 / 8 |
+| analyste | 26 | 3 / 9 / 2 | 9 / 3 / 9 |
+| arbitre | 26 | 2 / 13 / 2 | 9 / 3 / 9 |
+| article | 27 | 2 / 14 / 2 | 10 / 3 / 10 |
+| plan_adverse | 27 | 2 / 14 / 2 | 9 / 3 / 9 |
+| moral_groupe | 17 | 3 / 7 / 1 | 9 / 2 / 8 |
+| entraineur_avants | 10 | 2 / 5 / 2 | 8 / 2 / 8 |
+| entraineur_arrieres | 5 | 2 / 3 / 2 | 5 / 1 / — |
+| tour_championnats | 27 | 3 / 11 / 2 | 16 / 2 / 10 |
+| bilan_match | 26 | 3 / 11 / 2 | 9 / 3 / 9 |
+blessure suite 12 / 3 / 5 cause 10 / 3 / 10
+
+#### apres scripts/mesure-saison-temp.cjs . 2050 29 3
+[seance_adjoint 2027-04-20] Programme d’entraînement
+   Le plan prévu reste « normal ». Les organismes sont à 87 % en moyenne. /  / Je peux durcir, alléger, ou laisser tel quel. /  / Mon avis : « Trop de monde sur la table du kiné : on travaille sans se rentrer dedans. »
+[analyste 2027-04-21] Montage terminé sur Nevers Loire XV
+   Dix minutes d’images, une idée : leur défense sur les extérieurs. /  / Tu veux qu’on bâtisse la préparation autour, ou on garde nos repères ? Leur forme : D-D-V-D-V.
+[retour_blesse 2027-04-21] Owen LEROUX retrouve les autres
+   C’est le jour qu’il attendait : Owen LEROUX remet les crampons avec le groupe. Tout doux, ou plein rythme ?
+[arbitre 2027-04-22] Un nom à noter pour demain
+   Laisse vivre les rucks et la mêlée. Voilà pour Rémi Larrouturou (FR), au sifflet contre Nevers Loire XV. Point par point : plutôt tolérant sur les rucks (2/5) ; plutôt tolérant en mêlée (2/5) ; sans manie sur le hors-jeu (3/5) ; carton à dose normale (3/5). Aucune précaution particulière à prendre.
+[plan_adverse 2027-04-22] Leur plan de jeu pour demain
+   On a regardé Nevers Loire XV à la vidéo. Pour demain, Rémi Massot, notre analyste vidéo, pense qu’ils vont jouer au près : c’est l’identité de leur club. C’est l’idée qui revient le plus. À ta place : aligne ta meilleure première ligne et tes sauteurs.
+[retour_blesse 2027-04-23] Fin des soins pour Simon ARNAUD
+   On en a terminé avec la blessure de Simon ARNAUD. À partir d’aujourd’hui, sa charge de travail dépend de toi.
+[article 2027-04-24] « Une défaite qui interroge »
+   Le journal titre ce matin : « Une défaite qui interroge ». 19-26 face à Nevers Loire XV. Un mot pour saluer le groupe ferait plaisir au vestiaire.
+[analyse_video 2027-04-24] Vidéo du match contre Nevers Loire XV : la défaite décortiquée
+   Séquence par séquence, voilà comment on arrive à 19-26.
+[bilan_match 2027-04-26] À froid, après Nevers Loire XV
+   19-26 contre Nevers Loire XV. Trois choses à garder en tête : touche fragile, 2 sur 6 gagnées, puis buteur en délicatesse, 0 sur 1 face aux perches, et enfin 10 pénalités concédées et 2 cartons jaunes, trop de cadeaux. Pour moi la priorité de la semaine, c’est la conquête. Tu tranches ?
+[tour_championnats 2027-04-26] Ça a bougé ailleurs
+   On en parlera longtemps chez eux : Agen Garonne XV a fait tomber Angoulême Charente XV. Le plus gros écart : Biarritz Côte Basque XV 25-18 face à Dax Adour XV. Au sommet, Oyonnax Haut-Bugey XV (85 pts). Côté séries, Grenoble Alpes XV enchaîne 3 victoires de suite.
+[kine_bilan 2027-04-26] Ma liste avant Béziers Orb XV
+   Avant de penser à Béziers Orb XV, regarde qui manque : Ropati SALANOA (15 sem.), Tristan FREMONT (15 sem.), Mickaël BECHET (2 sem.), Peio COLLIN (2 sem.). /  / Alléger la semaine protégerait ceux qui restent debout. Garder le rythme se défend aussi.
+[seance_adjoint 2027-04-27] La séance de la semaine
+   Coach, la séance de la semaine est prévue en mode « normal ». Condition moyenne du groupe : 87 %. /  / Intensifier : plus de progrès, plus de fatigue. Alléger : on récupère. Sinon, je garde le plan. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[anniversaire 2027-04-27] Gâteau au vestiaire
+   Les gars préparent une surprise pour Lachlan PIKE, c’est son anniversaire. Tu passes ?
+[moral_groupe 2027-04-28] Le point du capitaine
+   Comme chaque quinzaine : une vraie envie dans les yeux, et du bruit à table. Moral : 79/100. /  / Sur le terrain, ça donne D-V-D-V-D. Dis-moi comment tu veux le gérer.
+[kine_bilan 2027-05-03] Le compte des absents
+   4 absents ce matin. En détail : Ropati SALANOA (14 sem.), Tristan FREMONT (14 sem.), Mickaël BECHET (1 sem.), Peio COLLIN (1 sem.). /  / Je tiens la salle de soins, toi le planning. Récupération pour tous, ou programme habituel ?
+[seance_adjoint 2027-05-04] On charge ou on souffle ?
+   Groupe à 97 % de condition. Sur ma feuille, la séance est notée « normal ». /  / Un mot de toi et je change la feuille. /  / Mon avis : « Le plan me va. On change quand il y a une raison. »
+[analyste 2027-05-05] Ce que j’ai vu de Béziers Orb XV
+   Une chose ressort : leur défense sur les extérieurs. Forme récente en face : V-D-D-V-D. /  / Travailler la conquête, la défense, ou garder notre plan : dis-moi.
+[anniversaire 2027-05-05] Bon anniversaire Jaba BAKRADZE
+   Je t’ai laissé une carte à signer sur le bureau. C’est pour Jaba BAKRADZE, qui a son anniversaire aujourd’hui.
+[arbitre 2027-05-06] Qui tient le sifflet
+   Demain, Olivier Saint-Criq (FR). Pointilleux sur les rucks, laisse vivre le hors-jeu. Notre relevé : très pointilleux sur les rucks (5/5) ; sans manie en mêlée (3/5) ; plutôt tolérant sur le hors-jeu (2/5) ; carton à dose normale (3/5). Un conseil : ne conteste pas chaque ruck.
+[plan_adverse 2027-05-06] Avant ta feuille de match
+   Pense à Béziers Orb XV en la remplissant : ils vont occuper au pied. Ce qui le fait dire : c’est l’identité de leur club. C’est le scénario le plus probable. Ce qui les gênerait : un arrière et des ailiers sûrs sous les ballons hauts.
+[retour_blesse 2027-05-07] Un arrière de retour
+   Tu récupères Mickaël BECHET. Les soins sont finis. Le ménager serait prudent, le relancer tout de suite lui ferait plaisir.
+[article 2027-05-08] Le quotidien revient sur Béziers Orb XV
+   Titre choisi : « Il faudra réagir ». Sous la photo, le score, 17-33, et une question à laquelle tu peux répondre.
+[analyse_video 2027-05-08] Analyse vidéo : dossier Béziers Orb XV
+   Le tableau disait 17-33. Les chiffres disent pourquoi.
+[bilan_match 2027-05-10] Autour du café, on refait Béziers Orb XV
+   Tout le staff était d’accord sur un point : buteur en délicatesse, 1 sur 2 face aux perches. Ensuite : mêlée en difficulté, 3 sur 4 conservées. Et touche propre, 11 sur 13. Avec ce 17-33, je mettrais le jeu au pied au menu de la semaine.
+[tour_championnats 2027-05-10] Tableau d’affichage
+   Trois lignes à garder. Biarritz Côte Basque XV a fait tomber Aix Provence XV. Angoulême Charente XV 48-10 face à Aurillac Cantal XV. Oyonnax Haut-Bugey XV (90 pts) en tête. Pour finir, Grenoble Alpes XV enchaîne 4 victoires de suite.
+[kine_bilan 2027-05-10] Soins du lundi
+   En soins ce matin : Ropati SALANOA (13 sem.), Tristan FREMONT (13 sem.). /  / Se précipiter ne ferait gagner de temps à personne. Pour le reste du groupe, je peux monter une séance légère avant Oyonnax Haut-Bugey XV.
+[seance_adjoint 2027-05-11] Une question de dosage
+   Condition du groupe : 90 %. Forme récente : V-D-V-D-D. /  / Je reste sur une séance « normal », sauf si tu veux la durcir ou l’alléger. /  / Mon avis : « Après ce qu’on vient de prendre, il faut transpirer ensemble. Je durcirais. »
+[anniversaire 2027-05-11] N’oublie pas Nathan LANDRY
+   Si tu croises Nathan LANDRY dans le couloir, pense à le lui souhaiter : son anniversaire tombe aujourd’hui.
+[analyste 2027-05-12] Oyonnax Haut-Bugey XV : par où passer
+   S’il fallait viser un seul endroit, ce serait celui-ci : leur mêlée, qui recule sous la pression. /  / Ils restent sur D-D-N-D-V. On prépare quelque chose de précis, ou on pense d’abord à nous ?
+[arbitre 2027-05-13] Au sifflet demain
+   Hugo Bergeyre (FR) dirigera le match contre Oyonnax Haut-Bugey XV. Laisse vivre le hors-jeu et les cartons. Dans le détail : sans manie sur les rucks (3/5) ; sans manie en mêlée (3/5) ; plutôt tolérant sur le hors-jeu (2/5) ; plutôt patient avant le carton (2/5). Tu peux garder ta préparation telle quelle.
+[plan_adverse 2027-05-13] Leur carte à jouer
+   Pour Oyonnax Haut-Bugey XV, je parie avec le staff là-dessus : ils vont jouer au large. C’est logique, favoris, ils voudront mettre du rythme. La lecture reste incertaine : ne mets pas tout sur cette carte. Contre ça : une défense glissée prudente protège les extérieurs.
+[anniversaire 2027-05-13] À souhaiter ce matin : Eliott CAZAUX
+   Petit rappel de l’intendance, coach : c’est le jour d’Eliott CAZAUX. Un mot de ta part suffit, un gâteau aide.
+[article 2027-05-15] Un papier sur nous
+   Après le 26-0 contre Oyonnax Haut-Bugey XV, le journal barre sa page d’un « Le rouleau compresseur ». Notre forme y est résumée ainsi : D-V-D-D-V.
+[analyse_video 2027-05-15] Analyse vidéo : Oyonnax Haut-Bugey XV
+   Victoire 26-0 contre Oyonnax Haut-Bugey XV. Regarde ce qui a marché, on pourra le refaire.
+[bilan_match 2027-05-17] Trois enseignements contre Oyonnax Haut-Bugey XV
+   Coach, j’ai revu le match (26-0, la victoire). Ce que je retiens : un, touche fragile, 4 sur 7 gagnées ; deux, 10 pénalités concédées et 1 carton jaune, trop de cadeaux ; trois, mêlée solide, 5 sur 6. Je proposerais d’axer la semaine sur la conquête.
+[blessure 2027-05-17] Blessure de Lachlan PIKE : ce qu’il faut savoir
+   Trois choses, coach. La blessure : entorse acromio-claviculaire. La durée : 4 semaines. Le retour : vers le 14/06. /  / Tout est parti du match joué à domicile contre Oyonnax Haut-Bugey XV (26-0, le 14/05). L'articulation doit se stabiliser : ni plaquage ni mêlée avant d'avoir retrouvé toute la force du bras. /  /  L’état de l’infirmerie : Ropati SALANOA (rupture des ligaments croisés, 12 sem.), Tristan FREMONT (rupture des ligaments croisés, 12 sem.), Lachlan PIKE (entorse acromio-claviculaire, 4 sem.).
+[tour_championnats 2027-05-17] Pendant ce temps, ailleurs
+   Biarritz Côte Basque XV 59-28 face à Brive Corrèze XV : quelqu’un a passé une mauvaise soirée. Un autre aussi, puisque Biarritz Côte Basque XV a fait tomber Brive Corrèze XV. Oyonnax Haut-Bugey XV (90 pts) mène, Grenoble Alpes XV enchaîne 5 victoires de suite.
+[kine_bilan 2027-05-17] Qui est encore aux soins
+   Ropati SALANOA (12 sem.), Tristan FREMONT (12 sem.), Lachlan PIKE (4 sem.) : voilà où on en est ce lundi. /  / Forme du moment : D-V-D-D-V. Si tu trouves le groupe émoussé, je prépare une séance de récupération.
+[seance_adjoint 2027-05-18] Avant la séance
+   89 % : c’est la condition moyenne ce matin. J’ai prévu du « normal ». /  / Plus dur, plus léger, ou on n’y touche pas ? /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[tour_championnats 2027-05-24] Revue du week-end
+   En tête, Oyonnax Haut-Bugey XV (90 pts). Le résultat le plus net : Montauban Tarn XV 48-22 face à Brive Corrèze XV. Les favoris ont tenu leur rang, et Grenoble Alpes XV enchaîne 5 victoires de suite.
+[kine_bilan 2027-05-24] Des nouvelles de la salle de soins
+   La semaine commence avec Ropati SALANOA (11 sem.), Tristan FREMONT (11 sem.), Lachlan PIKE (3 sem.) en soins. /  / On est 8e sur 16 au classement, je sais que chaque point compte. Une séance de récupération maintenant, c’est de la fraîcheur pour la suite.
+[seance_adjoint 2027-05-25] Au tableau cette semaine
+   J’ai écrit « normal » au tableau du vestiaire. Avec 99 % de condition, ça se discute dans les deux sens. /  / Dis-moi si j’efface. /  / Mon avis : « On a le temps de se faire mal. Je durcirais, coach. »
+[moral_groupe 2027-05-26] Vu de l’intérieur
+   Tu me demandes souvent comment vont les gars. Réponse du jour : le ciel est au beau fixe, tout le monde arrive en avance. /  / Si je devais mettre une note, 79/100. Un geste de ta part compterait plus qu’un discours de moi.
+[tour_championnats 2027-05-31] Les autres terrains
+   Montauban Tarn XV 34-24 face à Grenoble Alpes XV, c’est le score à retenir. Pour le reste, la logique a parlé : Oyonnax Haut-Bugey XV (90 pts) devant, et Biarritz Côte Basque XV enchaîne 4 victoires de suite.
+[kine_bilan 2027-05-31] L’infirmerie cette semaine
+   Voilà ma liste du lundi : Ropati SALANOA (10 sem.), Tristan FREMONT (10 sem.), Lachlan PIKE (2 sem.). /  / Je n’ai besoin que d’une réponse : on récupère, ou on travaille comme prévu ?
+[seance_adjoint 2027-06-01] Séance collective : ton choix
+   Mode « normal » pour l’instant. Je compte 100 % de condition en moyenne chez les gars aptes. /  / Travailler plus se paie en fatigue, souffler se paie en progrès. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[anniversaire 2027-06-06] Loïc BERGER, c’est son jour
+   La date est cochée sur mon calendrier : anniversaire de Loïc BERGER. On marque le coup, ou tu lui écris un mot ?
+[kine_bilan 2027-06-07] Du monde sur ma table
+   Occupé dès le matin, coach. J’ai en soins : Ropati SALANOA (9 sem.), Tristan FREMONT (9 sem.), Lachlan PIKE (1 sem.). /  / Pour les autres, une semaine plus douce ne ferait pas de mal. C’est toi qui vois.
+[seance_adjoint 2027-06-08] J’attends ton feu vert
+   Les plots sont posés, les ballons gonflés. Mode « normal », avec un groupe à 100 %. /  / On y va comme ça ? /  / Mon avis : « On a le temps de se faire mal. Je durcirais, coach. »
+[moral_groupe 2027-06-09] Des nouvelles du vestiaire
+   Coach, petit mot du capitaine : il y a une vraie envie de jouer, les remplaçants poussent fort. Moral du groupe : 79/100. /  / Une causerie remet tout le monde dans le même sens ; une sortie d’équipe coûte un peu au club mais soude le groupe ; sinon, les cadres peuvent gérer.
+[anniversaire 2027-06-09] Anniversaire au programme
+   Aujourd’hui, c’est Thibaut VILLARD (troisième ligne) qui paie sa tournée de croissants. Anniversaire oblige.
+[retour_blesse 2027-06-14] Lachlan PIKE reprend l’entraînement
+   Bonne nouvelle : Lachlan PIKE (pilier gauche) a terminé ses soins et rejoint le groupe aujourd’hui. Je conseille une reprise progressive, mais c’est ton choix.
+[kine_bilan 2027-06-14] Point kiné
+   Je fais court. Absents : Ropati SALANOA (8 sem.), Tristan FREMONT (8 sem.). /  / Ma préférence : lever le pied à l’entraînement cette semaine. Si tu maintiens, je m’adapte.
+[seance_adjoint 2027-06-15] Programme d’entraînement
+   Le plan prévu reste « normal ». Les organismes sont à 100 % en moyenne. /  / Je peux durcir, alléger, ou laisser tel quel. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+[kine_bilan 2027-06-21] Lundi à l’infirmerie
+   J’ai fait ma tournée du matin. Restent à l’arrêt : Ropati SALANOA (7 sem.), Tristan FREMONT (7 sem.). /  / Dis-moi si la séance collective passe en récupération, je préviens le staff.
+[anniversaire 2027-06-21] Des bougies pour Léo HAMIDI
+   Je les ai cachées dans la réserve. C’est l’anniversaire de Léo HAMIDI, on lui fait ça après la séance ?
+[seance_adjoint 2027-06-22] La séance de la semaine
+   Coach, la séance de la semaine est prévue en mode « normal ». Condition moyenne du groupe : 100 %. /  / Intensifier : plus de progrès, plus de fatigue. Alléger : on récupère. Sinon, je garde le plan. /  / Mon avis : « On a le temps de se faire mal. Je durcirais, coach. »
+[moral_groupe 2027-06-23] Ce qui se dit sous la douche
+   79/100. C’est la température du groupe, et ça se voit : le baromètre est au beau fixe, les nouveaux ont trouvé leur place. /  / On peut en parler tous ensemble, aller manger quelque part, ou en rester là.
+[kine_bilan 2027-06-28] Le compte des absents
+   2 absents ce matin. En détail : Ropati SALANOA (6 sem.), Tristan FREMONT (6 sem.). /  / Je tiens la salle de soins, toi le planning. Récupération pour tous, ou programme habituel ?
+[seance_adjoint 2027-06-29] On charge ou on souffle ?
+   Groupe à 100 % de condition. Sur ma feuille, la séance est notée « normal ». /  / Un mot de toi et je change la feuille. /  / Mon avis : « Pas de match cette semaine : c’est maintenant qu’on charge. »
+SAISON 2026-08-27 → 2027-07-05 673 lettres 1628s 
+| Lettre | Reçues | Avant (tournures / plus répétée / plus petit écart) | Après |
+| blessure | 32 | 2 / 16 / 2 | 10 / 4 / 10 |
+| kine_bilan | 44 | 3 / 18 / 2 | 10 / 5 / 8 |
+| retour_blesse | 21 | 3 / 9 / 2 | 9 / 3 / 9 |
+| anniversaire | 31 | 2 / 16 / 2 | 12 / 3 / 12 |
+| analyse_video | 30 | 2 / 15 / 2 | 18 / 2 / 12 |
+| seance_adjoint | 44 | 3 / 16 / 2 | 10 / 5 / 8 |
+| analyste | 29 | 3 / 10 / 2 | 9 / 4 / 9 |
+| arbitre | 29 | 2 / 15 / 2 | 9 / 4 / 9 |
+| article | 30 | 2 / 15 / 2 | 10 / 3 / 10 |
+| plan_adverse | 30 | 2 / 15 / 2 | 9 / 4 / 9 |
+| moral_groupe | 19 | 3 / 7 / 2 | 9 / 3 / 9 |
+| tour_championnats | 32 | 3 / 14 / 2 | 16 / 3 / 9 |
+| bilan_match | 27 | 3 / 10 / 2 | 9 / 3 / 9 |
+blessure suite 12 / 4 / 1 cause 10 / 4 / 10
+
+# Subtest: mesure
+ok 1 - mesure
+  ---
+  duration_ms: 1629556.393452
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1629560.215541
+CD_CPU_PROFILE suite=tests/godot-mesure-courrier-temp.cjs user_s=3527.47 system_s=130.30 wall_s=1629.58 cpu_pct=224% max_rss_kb=2205268
+PASS tests/godot-mesure-courrier-temp.cjs (1629 s)
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 12 prévus, 2 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.
+MATIN premier jour : 7 lettres
+MATIN 442 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 120183.368303
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120189.926776
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=139.42 system_s=8.82 wall_s=120.61 cpu_pct=122% max_rss_kb=2992400
+PASS tests/godot-courrier-matin.cjs (121 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 46866.574035
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46872.13183
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=57.01 system_s=2.33 wall_s=46.90 cpu_pct=126% max_rss_kb=1866172
+PASS tests/godot-regle-courrier.cjs (47 s)
+::endgroup::
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 1.501562
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 0.761777
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 1.870941
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 13384.132701
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 40401.453085
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53796.563317
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=67.55 system_s=3.95 wall_s=54.23 cpu_pct=131% max_rss_kb=3148832
+PASS tests/courrier-routine-variete.cjs (54 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=235.49 system_s=8.53 wall_s=190.21 cpu_pct=128% max_rss_kb=3277172
+PASS tests/reprise-journal-barrage-japon.cjs (190 s)
+::endgroup::
+::group::tests/serie-defaites.cjs
+TAP version 13
+# Subtest: Une seule défaite : le mot du capitaine reste celui du moral, la sortie reste conseillée
+ok 1 - Une seule défaite : le mot du capitaine reste celui du moral, la sortie reste conseillée
+  ---
+  duration_ms: 13202.972069
+  type: 'test'
+  ...
+# Subtest: Deux défaites de suite : ton grave, sans proposer de sortie ; Gabi la conseille encore
+ok 2 - Deux défaites de suite : ton grave, sans proposer de sortie ; Gabi la conseille encore
+  ---
+  duration_ms: 12802.184722
+  type: 'test'
+  ...
+# Subtest: Trois défaites de suite : Gabi ne conseille plus gâteau ni sortie, le manager garde les choix
+ok 3 - Trois défaites de suite : Gabi ne conseille plus gâteau ni sortie, le manager garde les choix
+  ---
+  duration_ms: 12871.409182
+  type: 'test'
+  ...
+# Subtest: Sans la marque (ancien journal) : mot et conseils d’avant
+ok 4 - Sans la marque (ancien journal) : mot et conseils d’avant
+  ---
+  duration_ms: 12911.236526
+  type: 'test'
+  ...
+# Subtest: Données : trois textes graves, aucun ne propose de sortie ni ne donne un moral chiffré
+ok 5 - Données : trois textes graves, aucun ne propose de sortie ni ne donne un moral chiffré
+  ---
+  duration_ms: 0.35355
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51794.839365
+CD_CPU_PROFILE suite=tests/serie-defaites.cjs user_s=64.05 system_s=3.84 wall_s=52.17 cpu_pct=130% max_rss_kb=3150136
+PASS tests/serie-defaites.cjs (52 s)
+::endgroup::
+::group::tests/courrier-repos-varie.cjs
+16 courriers de repos · 16 textes · 5 auteurs · 7 formulations
+  2026-08-21 | Le kiné | Piers BICKERSTAFF : les ischios tirent
+  2026-08-27 | Callum BOND, capitaine | Entre nous : Kyle DANGERFIELD
+  2026-09-02 | Le responsable de la formation | On va vite avec Monty ABBOTT
+  2026-09-08 | Le préparateur physique | Point charge : Donal GANNON
+  2026-09-14 | Le kiné | Angus FORBES passe de plus en plus en soins
+  2026-09-20 | Le médecin du club | Darren DOWNES : je tire la sonnette d’alarme
+  2026-09-26 | Le kiné | Shaun BOWKER passe de plus en plus en soins
+  2026-10-02 | Le responsable de la formation | On va vite avec Darcy SUTCLIFFE
+  2026-10-08 | Le préparateur physique | Monty ABBOTT encaisse mal la charge
+  2026-10-14 | Le responsable de la formation | On va vite avec Kurt WAKEFIELD
+  2026-10-20 | Le médecin du club | Sebastian ATHERTON : je tire la sonnette d’alarme
+  2026-10-26 | Le kiné | Linden NORTH passe de plus en plus en soins
+  2026-11-01 | Le préparateur physique | Point charge : Alasdair MCCULLOCH
+  2026-11-07 | Le kiné | Shaun BOWKER passe de plus en plus en soins
+  2026-11-13 | Le responsable de la formation | On va vite avec Darcy SUTCLIFFE
+  2026-11-19 | Le médecin du club | Monty ABBOTT : je tire la sonnette d’alarme
+6 courriers de gêne · 4 auteurs · 6 textes
+13 séances · 7 avis écrits · 3 choix
+TAP version 13
+# Subtest: Courriers de repos : auteurs, textes et joueurs variés, jamais deux fois de suite
+ok 1 - Courriers de repos : auteurs, textes et joueurs variés, jamais deux fois de suite
+  ---
+  duration_ms: 20102.897196
+  type: 'test'
+  ...
+# Subtest: Avis de Gabi sur un courrier de repos : suit la situation, parfois contraire, et il agit en conséquence
+ok 2 - Avis de Gabi sur un courrier de repos : suit la situation, parfois contraire, et il agit en conséquence
+  ---
+  duration_ms: 20145.219086
+  type: 'test'
+  ...
+# Subtest: « Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, pas les mêmes joueurs en boucle
+ok 3 - « Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, pas les mêmes joueurs en boucle
+  ---
+  duration_ms: 38055.534872
+  type: 'test'
+  ...
+# Subtest: Suspendu : ni courrier de repos ni courrier de gêne
+ok 4 - Suspendu : ni courrier de repos ni courrier de gêne
+  ---
+  duration_ms: 40065.10011
+  type: 'test'
+  ...
+# Subtest: « Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié
+ok 5 - « Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié
+  ---
+  duration_ms: 41633.911132
+  type: 'test'
+  ...
+# Subtest: Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre
+ok 6 - Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre
+  ---
+  duration_ms: 25852.996991
+  type: 'test'
+  ...
+# Subtest: En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne
+ok 7 - En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne
+  ---
+  duration_ms: 13889.392246
+  type: 'test'
+  ...
+# Subtest: Veille de match : aucun courrier de surcharge ne parle d’une semaine légère
+ok 8 - Veille de match : aucun courrier de surcharge ne parle d’une semaine légère
+  ---
+  duration_ms: 16651.072245
+  type: 'test'
+  ...
+# Subtest: Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire
+ok 9 - Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire
+  ---
+  duration_ms: 0.760592
+  type: 'test'
+  ...
+# Subtest: Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond
+ok 10 - Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond
+  ---
+  duration_ms: 33763.81922
+  type: 'test'
+  ...
+# Subtest: Rejeu d’un ancien journal : les trois formulations d’avant, sans avis ; la marque entre dans le journal
+ok 11 - Rejeu d’un ancien journal : les trois formulations d’avant, sans avis ; la marque entre dans le journal
+  ---
+  duration_ms: 17546.959362
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 267717.285845
+CD_CPU_PROFILE suite=tests/courrier-repos-varie.cjs user_s=315.78 system_s=14.42 wall_s=268.15 cpu_pct=123% max_rss_kb=3694908
+PASS tests/courrier-repos-varie.cjs (269 s)
+::endgroup::
+::group::tests/club-mail-tour-lundi-plein.cjs
+ARRET : phase interrompue après 40 min

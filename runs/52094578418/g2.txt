@@ -1,0 +1,2 @@
+graine 1 club 6 saison 1 : 13 min, confiance 29, renvois 0
+graine 1 club 6 saison 2 : 30 min, confiance 75, renvois 0

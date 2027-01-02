@@ -1,0 +1,10 @@
+tests/elite-stable.cjs
+tests/declin-reste-note.cjs
+tests/releve-qualites.cjs
+tests/entrainement-cible.cjs
+tests/jeunes-centre-progression-etalee.cjs
+tests/pyramide-stable.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/rejeu-journal-accord.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/journal-marques.cjs

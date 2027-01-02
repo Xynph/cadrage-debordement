@@ -1,0 +1,3 @@
+tests/tmp-mesure-attributs-1.cjs
+tests/tmp-mesure-attributs-2.cjs
+tests/tmp-mesure-attributs-3.cjs

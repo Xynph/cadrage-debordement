@@ -1,0 +1,122 @@
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.4uT5SY0ifs/suite.viBIM5/rl27-vente-captures-Hsh0tg
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 49962.150527
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49969.37367
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=52.94 system_s=3.78 wall_s=50.38 cpu_pct=112% max_rss_kb=2632312
+PASS tests/godot-vente-joueurs.cjs (50 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 370 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 202292.827037
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202298.068416
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=221.19 system_s=12.88 wall_s=202.72 cpu_pct=115% max_rss_kb=2704384
+PASS tests/godot-transferts-ecrans.cjs (203 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 382 vérifications
+
+Preuves Finances : /tmp/tmp.4uT5SY0ifs/suite.FEq32w/cd-finances-ecran-6n45Ld
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=110.20 system_s=5.72 wall_s=134.55 cpu_pct=86% max_rss_kb=2690880
+PASS tests/godot-finances-ecran.cjs (135 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2956300.0 caisse=2300000.0
+PREVISION après signature : saison fin=3371800.0 caisse=2420000.0
+Captures : /tmp/tmp.4uT5SY0ifs/suite.6YRU6a/rl27-bureau-financier-captures-HyJbCk
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 44699.310014
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44703.822542
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=45.91 system_s=2.86 wall_s=45.08 cpu_pct=108% max_rss_kb=2091000
+PASS tests/godot-strategie-finances.cjs (45 s)
+::endgroup::
+::group::tests/godot-recap-saison.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RECAP_SAISON_CHECKS {"checks":939,"failures":[]}
+TAP version 13
+# Subtest: Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+ok 1 - Récap de la saison passée : ouverture, navigation, petites fenêtres, nouvelle saison
+  ---
+  duration_ms: 35877.646745
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35882.738915
+CD_CPU_PROFILE suite=tests/godot-recap-saison.cjs user_s=17.61 system_s=0.53 wall_s=35.90 cpu_pct=50% max_rss_kb=864228
+PASS tests/godot-recap-saison.cjs (36 s)
+::endgroup::
+::group::tests/godot-coherence-recette.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE RECETTE : 45 contrôles, 0 échec
+TAP version 13
+# Subtest: Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+ok 1 - Carrière de club : classement, salaires, jeunes, disponibles, semaine, confiance, fenêtre internationale et notes du XV dits pareil partout
+  ---
+  duration_ms: 140881.954863
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140891.179194
+CD_CPU_PROFILE suite=tests/godot-coherence-recette.cjs user_s=157.29 system_s=11.26 wall_s=141.28 cpu_pct=119% max_rss_kb=2956132
+PASS tests/godot-coherence-recette.cjs (141 s)
+::endgroup::

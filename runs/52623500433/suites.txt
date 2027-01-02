@@ -1,0 +1,9 @@
+tests/formation-prodiges-15ans.cjs
+tests/renfort-vieillissement-monde.cjs
+tests/bilan-declin-reprise-monde.cjs
+tests/bilan-entrainement-reprise-monde.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs
+tests/world-academy-intake-prodigy.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/rejeu-journal-accord.cjs
+tests/sauvegarde-idempotente.cjs

@@ -1,0 +1,95 @@
+::group::tests/pack-partout.cjs
+/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1190
+    if(error?.code!==projectionSections.RETRY)throw error;
+                                              ^
+
+TypeError: out is not iterable
+    at projectCatalogue (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/media-packs.cjs:428:107)
+    at Object.project (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/media-packs.cjs:441:32)
+    at /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1198:1152
+    at sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1714:44)
+    at snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1198:1130)
+    at attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1186:165)
+    at snapshotRaw (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1187:15)
+    at snapshot (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1201:38)
+    at handleCommand (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:2690:43)
+    at handleMeasured (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1724:22)
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/pack-partout.cjs user_s=23.34 system_s=1.10 wall_s=19.09 cpu_pct=128% max_rss_kb=1135756
+::error file=tests/pack-partout.cjs::Godot : ECHEC (1), durée 19 s, limite 900s
+::endgroup::
+::group::tests/pack-talents.cjs
+TAP version 13
+# Subtest: Rubrique talents : potentiels relevés et joueurs ajoutés à la création, la note ne bouge pas
+ok 1 - Rubrique talents : potentiels relevés et joueurs ajoutés à la création, la note ne bouge pas
+  ---
+  duration_ms: 108161.634598
+  type: 'test'
+  ...
+# Subtest: Temps forts du match : les panneaux suivent les noms du pack, comme le fil
+ok 2 - Temps forts du match : les panneaux suivent les noms du pack, comme le fil
+  ---
+  duration_ms: 211543.498558
+  type: 'test'
+  ...
+# Subtest: Pack sans rubrique talents : effectifs identiques au jeu de base
+ok 3 - Pack sans rubrique talents : effectifs identiques au jeu de base
+  ---
+  duration_ms: 50233.29475
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 369949.700048
+CD_CPU_PROFILE suite=tests/pack-talents.cjs user_s=414.33 system_s=28.25 wall_s=370.66 cpu_pct=119% max_rss_kb=3655212
+PASS tests/pack-talents.cjs (371 s)
+::endgroup::
+::group::tests/club-preview-pack.cjs
+vestiaire de création : mêmes joueurs, noms et photos que la carrière
+CD_CPU_PROFILE suite=tests/club-preview-pack.cjs user_s=21.50 system_s=1.05 wall_s=17.61 cpu_pct=128% max_rss_kb=1090096
+PASS tests/club-preview-pack.cjs (18 s)
+::endgroup::
+::group::tests/press-identity-pack.cjs
+Presse et packs : rubrique facultative, refus stricts, projection, bascule pack/base/pack, reprise et ancienne sauvegarde PASS.
+CD_CPU_PROFILE suite=tests/press-identity-pack.cjs user_s=89.04 system_s=7.18 wall_s=79.75 cpu_pct=120% max_rss_kb=2749928
+PASS tests/press-identity-pack.cjs (79 s)
+::endgroup::
+::group::tests/venue-identity-pack.cjs
+Lieux et packs : registre, rubrique facultative, refus stricts, photo créditée, projection, sauvegarde intacte, bascule et reprise PASS.
+CD_CPU_PROFILE suite=tests/venue-identity-pack.cjs user_s=85.71 system_s=5.56 wall_s=73.95 cpu_pct=123% max_rss_kb=3025440
+PASS tests/venue-identity-pack.cjs (74 s)
+::endgroup::
+::group::tests/staff-packs.cjs
+Staff packs : v1/v2, portraits, changement/reprise, état/RNG et refus stricts PASS.
+CD_CPU_PROFILE suite=tests/staff-packs.cjs user_s=86.42 system_s=6.71 wall_s=76.88 cpu_pct=121% max_rss_kb=2882920
+PASS tests/staff-packs.cjs (77 s)
+::endgroup::
+::group::tests/pack-noms-competitions-v5.cjs
+pack-noms-competitions-v5 PASS
+CD_CPU_PROFILE suite=tests/pack-noms-competitions-v5.cjs user_s=69.97 system_s=5.14 wall_s=59.97 cpu_pct=125% max_rss_kb=3123956
+PASS tests/pack-noms-competitions-v5.cjs (60 s)
+::endgroup::
+::group::tests/board-pack-entraineur.cjs
+PASS entraîneur désigné, deux replis, organigramme, validation, retrait et staff inchangé.
+CD_CPU_PROFILE suite=tests/board-pack-entraineur.cjs user_s=26.63 system_s=1.25 wall_s=22.06 cpu_pct=126% max_rss_kb=1096508
+PASS tests/board-pack-entraineur.cjs (22 s)
+::endgroup::
+::group::tests/native-manager-career-pack.cjs
+PASS installation et sélection du pack synthétique valide
+SKIP transition manager avec pack : fixture facultative CD_MANAGER_FIXTURE absente (produite par la recette réelle)
+CD_CPU_PROFILE suite=tests/native-manager-career-pack.cjs user_s=28.43 system_s=1.86 wall_s=24.57 cpu_pct=123% max_rss_kb=2123856
+PASS tests/native-manager-career-pack.cjs (25 s)
+::endgroup::
+::group::tests/noms-base-pack-monde.cjs
+{"passed":true,"ancienneCarriere":58,"nouveauxNomsVerifies":5704,"pack":5}
+CD_CPU_PROFILE suite=tests/noms-base-pack-monde.cjs user_s=90.66 system_s=6.14 wall_s=78.59 cpu_pct=123% max_rss_kb=2989524
+PASS tests/noms-base-pack-monde.cjs (79 s)
+::endgroup::

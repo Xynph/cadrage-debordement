@@ -1,0 +1,85 @@
+::group::tests/godot-presse-rapide.cjs
+CD_PRESSE grand moment : 5 clics pour 4 questions
+Presse rapide Godot · 328 contrôles réussis
+TAP version 13
+# Subtest: Conférence de presse rapide dans le jeu
+ok 1 - Conférence de presse rapide dans le jeu
+  ---
+  duration_ms: 246599.975077
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 246604.671928
+CD_CPU_PROFILE suite=tests/godot-presse-rapide.cjs user_s=305.21 system_s=17.99 wall_s=246.63 cpu_pct=131% max_rss_kb=2055356
+PASS tests/godot-presse-rapide.cjs (246 s)
+::endgroup::
+::group::tests/godot-presse-da.cjs
+REVUE DE PRESSE : 1164 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+ok 1 - Revue de presse : onglet de Compétitions, article en petite fenêtre, signatures cliquables (carrière Monde)
+  ---
+  duration_ms: 23497.270337
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23504.594261
+CD_CPU_PROFILE suite=tests/godot-presse-da.cjs user_s=24.38 system_s=1.97 wall_s=23.53 cpu_pct=112% max_rss_kb=1212972
+PASS tests/godot-presse-da.cjs (24 s)
+::endgroup::
+::group::tests/godot-presse-promesses.cjs
+Promesses publiques Godot · 135 contrôles réussis
+TAP version 13
+# Subtest: Promesses publiques dans le jeu
+ok 1 - Promesses publiques dans le jeu
+  ---
+  duration_ms: 96637.68177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96642.469068
+CD_CPU_PROFILE suite=tests/godot-presse-promesses.cjs user_s=117.01 system_s=8.63 wall_s=96.66 cpu_pct=129% max_rss_kb=1968520
+PASS tests/godot-presse-promesses.cjs (96 s)
+::endgroup::
+::group::tests/godot-bouton-rouge-courrier.cjs
+Bouton rouge et courrier Godot · 171 contrôles réussis
+TAP version 13
+# Subtest: Bouton rouge, convocation, compte rendu et match de sélection archivé
+ok 1 - Bouton rouge, convocation, compte rendu et match de sélection archivé
+  ---
+  duration_ms: 139350.522171
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139355.773726
+CD_CPU_PROFILE suite=tests/godot-bouton-rouge-courrier.cjs user_s=285.18 system_s=16.35 wall_s=139.38 cpu_pct=216% max_rss_kb=2017932
+PASS tests/godot-bouton-rouge-courrier.cjs (140 s)
+::endgroup::

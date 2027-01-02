@@ -1,0 +1,13 @@
+== captures signe « Gabi a un conseil » (Bureau, Effectif ; 720p, 1080p, 1440p) (code 1)
+ERROR: Parameter "synth" is null.
+FAIL: bureau-2560, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: bureau-1920, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: bureau-1280, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: Mot valable partout, pas encore lu : le signe suit le coach
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+ERROR: Parameter "synth" is null.
+FAIL: bureau-2560, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: bureau-1920, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: bureau-1280, clic sur le signe : le mot qui attendait s'ouvre
+FAIL: Mot valable partout, pas encore lu : le signe suit le coach

@@ -1,0 +1,9 @@
+== suites (1) (code 1)
+FAIL: Réponse native terminée
+FAIL: Calendrier réel : rencontre disponible le jour du coup d’envoi
+COACH WRITE ERROR : 51 contrôles ; 0 échec(s)
+not ok 2 - Coach natif : match (profil, interactions et invariance)
+    FAIL: Réponse native terminée
+    FAIL: Calendrier réel : rencontre disponible le jour du coup d’envoi
+  name: 'AssertionError'
+::error file=tests/godot-guide.cjs::Godot : ECHEC (1), durée 134 s, limite 900s

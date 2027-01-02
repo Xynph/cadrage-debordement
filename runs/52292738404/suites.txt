@@ -1,0 +1,6 @@
+tests/godot-presse-arrivee.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-continuer.cjs
+tests/godot-amicaux-calendrier.cjs
+tests/godot-traitement-fil-vide.cjs
+tests/journal-marques.cjs

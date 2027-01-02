@@ -1,0 +1,12 @@
+Suite inconnue : godot-contextual-ui
+== suites (13) (code 1)
+not ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+    FAIL: Dernier fait 1280x720 : fait 1 lisible en entier (1 lignes sur 2, (677.0, 32.0))
+    FAIL: Dernier fait 1920x1080 : fait 1 lisible en entier (1 lignes sur 2, (988.0, 36.0))
+    FAIL: Dernier fait 2560x1440 : fait 1 lisible en entier (1 lignes sur 2, (1326.0, 46.0))
+  name: 'AssertionError'
+::error file=tests/godot-match-entracte-da.cjs::Godot : ECHEC (1), durée 12 s, limite 900s
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Parameter "synth" is null.

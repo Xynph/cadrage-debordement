@@ -1,0 +1,9 @@
+tests/godot-national-reading-links.cjs
+tests/godot-international-reception.cjs
+tests/godot-menu-selection.cjs
+tests/godot-selections-rencontres.cjs
+tests/godot-nation-liens.cjs
+tests/godot-reglages-images.cjs
+tests/godot-accueil-da.cjs
+tests/godot-creation-da.cjs
+tests/godot-agenda-calendrier.cjs

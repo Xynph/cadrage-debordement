@@ -1,0 +1,2 @@
+== suites (15) (code 1)
+::error file=tests/budget-rechargement-2026.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

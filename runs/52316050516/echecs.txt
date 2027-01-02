@@ -1,0 +1,8 @@
+== suites (30) (code 124)
+not ok 3 - Pénalités de mêlée inchangées : environ un quart des mêlées
+  name: 'AssertionError'
+::error file=tests/match-conquete.cjs::Godot : ECHEC (1), durée 119 s, limite 900s
+not ok 1 - Chaque consigne donnée à la 50e change la suite du match, dans le bon sens et sans écraser le hasard
+  name: 'AssertionError'
+::error file=tests/match-consignes-direct.cjs::Godot : ECHEC (1), durée 776 s, limite 900s
+::error file=tests/match-pilotage.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

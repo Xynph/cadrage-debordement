@@ -1,0 +1,20 @@
+g7 c29 s3 sem. 5, 298 s
+g7 c29 s3 sem. 10, 533 s
+g7 c29 s3 sem. 15, 802 s
+g7 c29 s3 sem. 20, 1046 s
+g7 c29 s3 sem. 25, 1287 s
+g7 c29 s3 sem. 30, 1583 s
+g7 c29 s3 sem. 35, 1848 s
+g7 c29 s3 sem. 40, 2105 s
+g7 c29 s3 sem. 45, 2327 s
+graine 7 club 29 saison 3 : 42 min, confiance 29, renvois 1
+g7 c29 s4 sem. 5, 2735 s
+g7 c29 s4 sem. 10, 3061 s
+g7 c29 s4 sem. 15, 3427 s
+g7 c29 s4 sem. 20, 3725 s
+g7 c29 s4 sem. 25, 4060 s
+g7 c29 s4 sem. 30, 4428 s
+g7 c29 s4 sem. 35, 4770 s
+g7 c29 s4 sem. 40, 5065 s
+g7 c29 s4 sem. 45, 5343 s
+graine 7 club 29 saison 4 : 91 min, confiance 82, renvois 1

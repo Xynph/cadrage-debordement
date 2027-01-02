@@ -1,0 +1,2 @@
+graine 2 club 29 saison 1 : 15 min, confiance 88, renvois 0
+graine 2 club 29 saison 2 : 34 min, confiance 87, renvois 0

@@ -1,0 +1,206 @@
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.633483
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 144.003675
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 1.211848
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.966657
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B-","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 28
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"A-","fin":"A","sup":"D","con":"D","gen":"C"} blessures 26
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 544879.15676
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.730021
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 545033.210017
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=1172.56 system_s=36.85 wall_s=545.53 cpu_pct=221% max_rss_kb=3815484
+PASS tests/season-recap.cjs (546 s)
+::endgroup::
+::group::tests/godot-boutons-fermes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BOUTONS FERMÉS : 106 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+ok 1 - Commandes fermées : cadenas et mot à la place du bouton, réouverture à l'identique
+  ---
+  duration_ms: 363.205661
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 370.595462
+CD_CPU_PROFILE suite=tests/godot-boutons-fermes.cjs user_s=0.31 system_s=0.07 wall_s=0.41 cpu_pct=93% max_rss_kb=126828
+PASS tests/godot-boutons-fermes.cjs (0 s)
+::endgroup::
+::group::tests/godot-creation-da.cjs
+TAP version 13
+# Subtest: Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+ok 1 - Création DA : grille de cartes, panneau du club, aucune petite fenêtre
+  ---
+  duration_ms: 86493.420094
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86501.060413
+CD_CPU_PROFILE suite=tests/godot-creation-da.cjs user_s=71.10 system_s=3.47 wall_s=86.53 cpu_pct=86% max_rss_kb=1565996
+PASS tests/godot-creation-da.cjs (87 s)
+::endgroup::
+::group::tests/godot-tris-lettre-bilan.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRIS_BILAN_CHECKS {"checks":391,"failures":[]}
+TAP version 13
+# Subtest: Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+ok 1 - Bilan de saison en lettres : aucun chiffre caché, tri par crans de lettre, flèches d'après les lettres
+  ---
+  duration_ms: 13047.108377
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13054.602515
+CD_CPU_PROFILE suite=tests/godot-tris-lettre-bilan.cjs user_s=11.51 system_s=0.75 wall_s=13.09 cpu_pct=93% max_rss_kb=684528
+PASS tests/godot-tris-lettre-bilan.cjs (13 s)
+::endgroup::
+::group::tests/godot-reception-lus-ordre.cjs
+TAP version 13
+# Subtest: Réception : lu au clic sous Non lus, plus récent en haut
+ok 1 - Réception : lu au clic sous Non lus, plus récent en haut
+  ---
+  duration_ms: 202999.728783
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203007.370713
+CD_CPU_PROFILE suite=tests/godot-reception-lus-ordre.cjs user_s=239.46 system_s=15.77 wall_s=203.04 cpu_pct=125% max_rss_kb=2206256
+PASS tests/godot-reception-lus-ordre.cjs (203 s)
+::endgroup::
+::group::tests/godot-formation-preparation-robustesse.cjs
+TAP version 13
+# Subtest: Formation et Préparation conservent les décisions en cours sur une carrière Monde
+ok 1 - Formation et Préparation conservent les décisions en cours sur une carrière Monde
+  ---
+  duration_ms: 80873.075027
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80880.226468
+CD_CPU_PROFILE suite=tests/godot-formation-preparation-robustesse.cjs user_s=92.61 system_s=7.73 wall_s=81.66 cpu_pct=122% max_rss_kb=2584112
+PASS tests/godot-formation-preparation-robustesse.cjs (81 s)
+::endgroup::
+::group::tests/godot-recherche-ciblee-envoi.cjs
+TAP version 13
+# Subtest: Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+ok 1 - Recherche ciblée : brouillon protégé pendant sa mission en carrière Monde
+  ---
+  duration_ms: 247525.001949
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247532.512222
+CD_CPU_PROFILE suite=tests/godot-recherche-ciblee-envoi.cjs user_s=306.24 system_s=24.55 wall_s=247.57 cpu_pct=133% max_rss_kb=2266932
+PASS tests/godot-recherche-ciblee-envoi.cjs (248 s)
+::endgroup::
+::group::tests/godot-prolongation-attente.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATION ATTENTE MOTEUR · snapshot
+PROLONGATION ATTENTE MOTEUR · new_career
+PROLONGATION ATTENTE MOTEUR · set_delegation
+PROLONGATION ATTENTE MOTEUR · extend_contract
+PROLONGATION_ATTENTE : 0 échec(s)
+Journal Godot : /tmp/tmp.fQQ2BOGcHo/suite.NYcQkw/cd-prolongation-attente-KZ5USR/godot.log
+TAP version 13
+# Subtest: Effectif : prolongation utilisable après la réponse de délégation
+ok 1 - Effectif : prolongation utilisable après la réponse de délégation
+  ---
+  duration_ms: 47976.757891
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47984.367143
+CD_CPU_PROFILE suite=tests/godot-prolongation-attente.cjs user_s=58.00 system_s=3.95 wall_s=48.02 cpu_pct=129% max_rss_kb=1849312
+PASS tests/godot-prolongation-attente.cjs (48 s)
+::endgroup::

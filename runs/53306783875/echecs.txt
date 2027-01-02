@@ -1,0 +1,16 @@
+== captures hommage (code 1)
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+not ok 1 - Retraite marquante : haie d’honneur, maillot accroché, souvenirs et mot, quatre tailles
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.
+    SCRIPT ERROR: Cannot call method 'get_meta' on a null value.

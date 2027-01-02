@@ -1,0 +1,581 @@
+::group::tests/nego-donnant.cjs
+TAP version 13
+# Subtest: Règles : réglages, commandes, validation
+ok 1 - Règles : réglages, commandes, validation
+  ---
+  duration_ms: 1.266664
+  type: 'test'
+  ...
+# Subtest: Prolongation : échanges, contre-proposition, effets des clauses signées
+ok 2 - Prolongation : échanges, contre-proposition, effets des clauses signées
+  ---
+  duration_ms: 27121.929883
+  type: 'test'
+  ...
+# Subtest: Rupture : un agent poussé à bout ferme la porte pour la journée
+ok 3 - Rupture : un agent poussé à bout ferme la porte pour la journée
+  ---
+  duration_ms: 20619.73364
+  type: 'test'
+  ...
+# Subtest: Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+ok 4 - Recrues : joueur libre et achat entre clubs signés à l’accord trouvé
+  ---
+  duration_ms: 27864.446419
+  type: 'test'
+  ...
+# Subtest: Ancienne carrière : sans négociation donnant-donnant, rien ne change
+ok 5 - Ancienne carrière : sans négociation donnant-donnant, rien ne change
+  ---
+  duration_ms: 17155.753716
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92770.209282
+CD_CPU_PROFILE suite=tests/nego-donnant.cjs user_s=110.19 system_s=7.04 wall_s=93.70 cpu_pct=125% max_rss_kb=3078672
+PASS tests/nego-donnant.cjs (94 s)
+::endgroup::
+::group::tests/depart-serein.cjs
+TAP version 13
+# Subtest: Premier jour : un club de chaque championnat, confiance « Solide » et finances saines
+ok 1 - Premier jour : un club de chaque championnat, confiance « Solide » et finances saines
+  ---
+  duration_ms: 92511.106921
+  type: 'test'
+  ...
+# Subtest: Tous les clubs de toutes les divisions : confiance « Solide », plus haute chez les favoris
+ok 2 - Tous les clubs de toutes les divisions : confiance « Solide », plus haute chez les favoris
+  ---
+  duration_ms: 8854.458889
+  type: 'test'
+  ...
+# Subtest: Sans la règle, la carrière se crée comme avant (confiance 60, aucune marque)
+ok 3 - Sans la règle, la carrière se crée comme avant (confiance 60, aucune marque)
+  ---
+  duration_ms: 8452.549687
+  type: 'test'
+  ...
+# Subtest: Renvoyé, le poste repris en cours de saison s’ouvre aussi « Solide »
+ok 4 - Renvoyé, le poste repris en cours de saison s’ouvre aussi « Solide »
+  ---
+  duration_ms: 13084.426225
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122909.84338
+CD_CPU_PROFILE suite=tests/depart-serein.cjs user_s=140.61 system_s=7.15 wall_s=123.35 cpu_pct=119% max_rss_kb=3011704
+PASS tests/depart-serein.cjs (123 s)
+::endgroup::
+::group::tests/negociation-agent.cjs
+TAP version 13
+# Subtest: Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+ok 1 - Carrière Monde : rôle promis + prime + clause dans une seule offre, signature et contrat de l’écran
+  ---
+  duration_ms: 25666.241684
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25671.097904
+CD_CPU_PROFILE suite=tests/negociation-agent.cjs user_s=32.19 system_s=1.40 wall_s=25.77 cpu_pct=130% max_rss_kb=1681036
+PASS tests/negociation-agent.cjs (26 s)
+::endgroup::
+::group::tests/prolongations-staff.cjs
+Toulouse : 9 prolongés, 14 laissés partir (plafond, budget, plafond, plafond, budget, budget, plafond, budget, budget, budget, niveau, niveau, niveau, niveau)
+TAP version 13
+# Subtest: Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+ok 1 - Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+  ---
+  duration_ms: 1.388175
+  type: 'test'
+  ...
+# Subtest: Plan pur : consignes économe et jeunes, profondeur et effectif
+ok 2 - Plan pur : consignes économe et jeunes, profondeur et effectif
+  ---
+  duration_ms: 0.273958
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+ok 3 - Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+  ---
+  duration_ms: 22301.44752
+  type: 'test'
+  ...
+# Subtest: Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+ok 4 - Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+  ---
+  duration_ms: 14036.168664
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36347.444556
+CD_CPU_PROFILE suite=tests/prolongations-staff.cjs user_s=44.18 system_s=2.97 wall_s=36.76 cpu_pct=128% max_rss_kb=2822704
+PASS tests/prolongations-staff.cjs (37 s)
+::endgroup::
+::group::tests/prolongation-masse-engagee.cjs
+TAP version 13
+# Subtest: Monde : la prolongation respecte la masse engagée — fiche
+ok 1 - Monde : la prolongation respecte la masse engagée — fiche
+  ---
+  duration_ms: 12685.383322
+  type: 'test'
+  ...
+# Subtest: Monde : la prolongation respecte la masse engagée — bureau
+ok 2 - Monde : la prolongation respecte la masse engagée — bureau
+  ---
+  duration_ms: 13171.04799
+  type: 'test'
+  ...
+# Subtest: Monde : la prolongation respecte la masse engagée — staff
+ok 3 - Monde : la prolongation respecte la masse engagée — staff
+  ---
+  duration_ms: 9952.20109
+  type: 'test'
+  ...
+# Subtest: Monde : la prolongation respecte la masse engagée — salaire immédiat
+ok 4 - Monde : la prolongation respecte la masse engagée — salaire immédiat
+  ---
+  duration_ms: 12876.428176
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48694.249842
+CD_CPU_PROFILE suite=tests/prolongation-masse-engagee.cjs user_s=61.93 system_s=2.93 wall_s=49.12 cpu_pct=132% max_rss_kb=3273744
+PASS tests/prolongation-masse-engagee.cjs (49 s)
+::endgroup::
+::group::tests/prolongations-staff-salaire-promis.cjs
+TAP version 13
+# Subtest: Monde : le salaire est plafonné dès la signature après « décision automatique »
+ok 1 - Monde : le salaire est plafonné dès la signature après « décision automatique »
+  ---
+  duration_ms: 12728.807347
+  type: 'test'
+  ...
+# Subtest: Monde : le salaire est plafonné dès la signature après « Prolonger quand même »
+ok 2 - Monde : le salaire est plafonné dès la signature après « Prolonger quand même »
+  ---
+  duration_ms: 14668.704238
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27403.003619
+CD_CPU_PROFILE suite=tests/prolongations-staff-salaire-promis.cjs user_s=33.89 system_s=2.22 wall_s=27.82 cpu_pct=129% max_rss_kb=2686132
+PASS tests/prolongations-staff-salaire-promis.cjs (28 s)
+::endgroup::
+::group::tests/prolongations-staff-plafond-juillet.cjs
+Premiership Monde : le crédit du joueur vendu ne finance ni la prolongation du directeur ni celle demandée par courrier.
+CD_CPU_PROFILE suite=tests/prolongations-staff-plafond-juillet.cjs user_s=51.82 system_s=1.88 wall_s=42.11 cpu_pct=127% max_rss_kb=1862776
+PASS tests/prolongations-staff-plafond-juillet.cjs (42 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 5863.644271
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 5717.609575
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 5093.293728
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 9225.050601
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38511.885704
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=48.17 system_s=3.61 wall_s=38.95 cpu_pct=132% max_rss_kb=3669568
+PASS tests/rejeu-journal-accord.cjs (39 s)
+::endgroup::
+::group::tests/devis-renfort-signe-monde.cjs
+TAP version 13
+# Subtest: Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+ok 1 - Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+  ---
+  duration_ms: 22499.434177
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22504.204369
+CD_CPU_PROFILE suite=tests/devis-renfort-signe-monde.cjs user_s=26.31 system_s=1.98 wall_s=22.92 cpu_pct=123% max_rss_kb=2372036
+PASS tests/devis-renfort-signe-monde.cjs (23 s)
+::endgroup::
+::group::tests/paie-staff-monde.cjs
+# Toulouse, adjoint : 5740 € nominatif, 5700 € retirés de l’ordinaire chargé, charges 1000900 → 1000940 € (écart 40 €), migration 350 → 5740 € à la clôture suivante
+# Toulouse semaine 1 : {"staff":0,"cotisations":90400,"fonctionnement":383700,"train":136800}
+# Toulouse joué : 46 semaines, 4925588 € ; trésorerie finale 9709801 €
+# Toulouse 1 adoption(s) : staff + fonctionnement 460200 → 461864 € hors cotisations, retrait ordinaire chargé 5700 €, nominatif 5764 €
+# Toulouse 26 adoption(s) : staff + fonctionnement 460200 → 490778 € hors cotisations, retrait ordinaire chargé 107100 €, nominatif 107078 €
+# Adoption après séance : forfait 2500 €, paie nominative semaine 1 : 0 €
+# Sans budget de saison : Finances ajoutent 107078 €/semaine ; débit 107078 €
+TAP version 13
+# Subtest: Monde, Toulouse : signer l’adjoint au barème normal, puis migrer un contrat à 350 €
+ok 1 - Monde, Toulouse : signer l’adjoint au barème normal, puis migrer un contrat à 350 €
+  ---
+  duration_ms: 20983.244388
+  type: 'test'
+  ...
+# Subtest: Monde, Toulouse joué : un reçu et un débit à chacune des 46 clôtures
+ok 2 - Monde, Toulouse joué : un reçu et un débit à chacune des 46 clôtures
+  ---
+  duration_ms: 230167.843384
+  type: 'test'
+  ...
+# Subtest: Monde, Toulouse : la référence du fonctionnement survit à 1 adoption(s)
+ok 3 - Monde, Toulouse : la référence du fonctionnement survit à 1 adoption(s)
+  ---
+  duration_ms: 13963.847182
+  type: 'test'
+  ...
+# Subtest: Monde, Toulouse : la référence du fonctionnement survit à 26 adoption(s)
+ok 4 - Monde, Toulouse : la référence du fonctionnement survit à 26 adoption(s)
+  ---
+  duration_ms: 14593.858857
+  type: 'test'
+  ...
+# Subtest: Monde : le forfait de séance couvre la semaine de l’adoption, puis la rupture arrête la paie
+ok 5 - Monde : le forfait de séance couvre la semaine de l’adoption, puis la rupture arrête la paie
+  ---
+  duration_ms: 18190.51539
+  type: 'test'
+  ...
+# Subtest: Monde : une carrière sans budget de saison prévoit la paie que débite le crochet historique
+ok 6 - Monde : une carrière sans budget de saison prévoit la paie que débite le crochet historique
+  ---
+  duration_ms: 12014.506564
+  type: 'test'
+  ...
+# Subtest: Monde, Toulouse employeur après changement de club : paie et compte du bon club
+ok 7 - Monde, Toulouse employeur après changement de club : paie et compte du bon club
+  ---
+  duration_ms: 13990.19863
+  type: 'test'
+  ...
+# Subtest: Monde : le prévisionnel inclut dès l’adoption les salaires contractuels
+ok 8 - Monde : le prévisionnel inclut dès l’adoption les salaires contractuels
+  ---
+  duration_ms: 9628.622944
+  type: 'test'
+  ...
+# Subtest: Monde : journal mélangé sans rappel, puis sauvegarde et export/import
+ok 9 - Monde : journal mélangé sans rappel, puis sauvegarde et export/import
+  ---
+  duration_ms: 59639.590878
+  type: 'test'
+  ...
+# Subtest: Monde : une séance d’avant les forfaits rejouée paie comme la même séance relue d’une ancienne sauvegarde
+ok 10 - Monde : une séance d’avant les forfaits rejouée paie comme la même séance relue d’une ancienne sauvegarde
+  ---
+  duration_ms: 38367.66696
+  type: 'test'
+  ...
+# Subtest: Monde : une ancienne séance au journal couvre une adoption et une clôture marquées
+ok 11 - Monde : une ancienne séance au journal couvre une adoption et une clôture marquées
+  ---
+  duration_ms: 29004.261983
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 460555.912097
+CD_CPU_PROFILE suite=tests/paie-staff-monde.cjs user_s=551.37 system_s=13.20 wall_s=461.06 cpu_pct=122% max_rss_kb=4216960
+PASS tests/paie-staff-monde.cjs (461 s)
+::endgroup::
+::group::tests/plancher-apres-descente.cjs
+TAP version 13
+# Subtest: Relégation japonaise S5 : la clause de −24 % respecte le plancher du contrat en D2
+ok 1 - Relégation japonaise S5 : la clause de −24 % respecte le plancher du contrat en D2
+  ---
+  duration_ms: 13085.443891
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13091.037475
+CD_CPU_PROFILE suite=tests/plancher-apres-descente.cjs user_s=16.34 system_s=1.07 wall_s=13.47 cpu_pct=129% max_rss_kb=1839272
+PASS tests/plancher-apres-descente.cjs (13 s)
+::endgroup::
+::group::tests/conseil-discussion-moteur.cjs
+TAP version 13
+# Subtest: Monde : cinq dirigeants projetés et discussion complète sur le rendez-vous décidé
+ok 1 - Monde : cinq dirigeants projetés et discussion complète sur le rendez-vous décidé
+  ---
+  duration_ms: 21312.294341
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21316.931356
+CD_CPU_PROFILE suite=tests/conseil-discussion-moteur.cjs user_s=25.69 system_s=1.78 wall_s=21.68 cpu_pct=126% max_rss_kb=2662568
+PASS tests/conseil-discussion-moteur.cjs (22 s)
+::endgroup::
+::group::tests/salaire-annonce-recrue.cjs
+TAP version 13
+# Subtest: Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+ok 1 - Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+  ---
+  duration_ms: 180066.628964
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180073.402477
+CD_CPU_PROFILE suite=tests/salaire-annonce-recrue.cjs user_s=212.59 system_s=12.14 wall_s=180.54 cpu_pct=124% max_rss_kb=3293104
+PASS tests/salaire-annonce-recrue.cjs (180 s)
+::endgroup::
+::group::tests/budget-leviers.cjs
+TAP version 13
+# Subtest: Saison financée : aucun levier, sauf l’alerte des travaux qui la feraient basculer
+ok 1 - Saison financée : aucun levier, sauf l’alerte des travaux qui la feraient basculer
+  ---
+  duration_ms: 1.239596
+  type: 'test'
+  ...
+# Subtest: Manque couvert par les dépenses facultatives : suspendre la formation payée suffit
+ok 2 - Manque couvert par les dépenses facultatives : suspendre la formation payée suffit
+  ---
+  duration_ms: 0.266307
+  type: 'test'
+  ...
+# Subtest: Dépenses facultatives insuffisantes : la masse salariale à libérer couvre exactement le reste
+ok 3 - Dépenses facultatives insuffisantes : la masse salariale à libérer couvre exactement le reste
+  ---
+  duration_ms: 0.175504
+  type: 'test'
+  ...
+# Subtest: Amende de la ligue : repasser sous la limite l’efface et compte dans le redressement
+ok 4 - Amende de la ligue : repasser sous la limite l’efface et compte dans le redressement
+  ---
+  duration_ms: 0.113298
+  type: 'test'
+  ...
+# Subtest: Jamais d’argent créé ni d’entrée douteuse acceptée ; textes immersifs
+ok 5 - Jamais d’argent créé ni d’entrée douteuse acceptée ; textes immersifs
+  ---
+  duration_ms: 0.795744
+  type: 'test'
+  ...
+# Subtest: Monde, budget de saison réaliste (défaut) : leviers lus sur la prévision, objectif du propriétaire, sans mutation
+ok 6 - Monde, budget de saison réaliste (défaut) : leviers lus sur la prévision, objectif du propriétaire, sans mutation
+  ---
+  duration_ms: 17165.188836
+  type: 'test'
+  ...
+# Subtest: Monde, hors budget de saison : leviers lus sur la prévision du club, sans mutation, commande de formation applicable
+ok 7 - Monde, hors budget de saison : leviers lus sur la prévision du club, sans mutation, commande de formation applicable
+  ---
+  duration_ms: 16288.091593
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33462.976573
+CD_CPU_PROFILE suite=tests/budget-leviers.cjs user_s=40.29 system_s=2.20 wall_s=33.59 cpu_pct=126% max_rss_kb=2688360
+PASS tests/budget-leviers.cjs (34 s)
+::endgroup::
+::group::tests/league-economy.cjs
+TAP version 13
+# Subtest: Table : dix championnats, la première division française en référence, parts de recettes à 100 %
+ok 1 - Table : dix championnats, la première division française en référence, parts de recettes à 100 %
+  ---
+  duration_ms: 1.157082
+  type: 'test'
+  ...
+# Subtest: Salaires : la même règle partout, calée sur la masse moyenne de chaque championnat
+ok 2 - Salaires : la même règle partout, calée sur la masse moyenne de chaque championnat
+  ---
+  duration_ms: 7.711081
+  type: 'test'
+  ...
+# Subtest: Salaires : sans table, les deux championnats de référence donnent exactement le résultat d’avant
+ok 3 - Salaires : sans table, les deux championnats de référence donnent exactement le résultat d’avant
+  ---
+  duration_ms: 1.863766
+  type: 'test'
+  ...
+# Subtest: Intersaison : les clubs gérés reviennent au niveau du marché, le club joué garde ses contrats
+ok 4 - Intersaison : les clubs gérés reviennent au niveau du marché, le club joué garde ses contrats
+  ---
+  duration_ms: 7.328181
+  type: 'test'
+  ...
+# Subtest: Intersaison : le niveau des joueurs monte, la masse du championnat reste à sa cible
+ok 5 - Intersaison : le niveau des joueurs monte, la masse du championnat reste à sa cible
+  ---
+  duration_ms: 8.084322
+  type: 'test'
+  ...
+# Subtest: Montée et descente : clauses de contrat variées, jamais uniformes
+ok 6 - Montée et descente : clauses de contrat variées, jamais uniformes
+  ---
+  duration_ms: 10.569151
+  type: 'test'
+  ...
+# Subtest: Limites : personne au-dessus à la création, marge propre à chaque club, dépassement voulu rare
+ok 7 - Limites : personne au-dessus à la création, marge propre à chaque club, dépassement voulu rare
+  ---
+  duration_ms: 31.052787
+  type: 'test'
+  ...
+# Subtest: Demande salariale : selon le niveau et le championnat du club qui recrute
+ok 8 - Demande salariale : selon le niveau et le championnat du club qui recrute
+  ---
+  duration_ms: 2.7004
+  type: 'test'
+  ...
+# Subtest: Attrait : monter coûte moins cher au club, descendre coûte une prime lisible
+ok 9 - Attrait : monter coûte moins cher au club, descendre coûte une prime lisible
+  ---
+  duration_ms: 46.463964
+  type: 'test'
+  ...
+# Subtest: Attrait : pas de règle uniforme — casaniers, voyageurs, ambitieux, pragmatiques
+ok 10 - Attrait : pas de règle uniforme — casaniers, voyageurs, ambitieux, pragmatiques
+  ---
+  duration_ms: 8.668854
+  type: 'test'
+  ...
+# Subtest: Attrait : le Japon, prime nette avant 30 ans, attrait fort après 31 ans
+ok 11 - Attrait : le Japon, prime nette avant 30 ans, attrait fort après 31 ans
+  ---
+  duration_ms: 39.825118
+  type: 'test'
+  ...
+# Subtest: Attrait : d’autres leviers que le salaire — peu utilisé, sans club, retour dans un club connu
+ok 12 - Attrait : d’autres leviers que le salaire — peu utilisé, sans club, retour dans un club connu
+  ---
+  duration_ms: 20.545553
+  type: 'test'
+  ...
+# Subtest: Attrait : rien ne dépend du niveau du joueur
+ok 13 - Attrait : rien ne dépend du niveau du joueur
+  ---
+  duration_ms: 0.288765
+  type: 'test'
+  ...
+# Subtest: Origine d’un joueur du marché : dernier club connu, sinon identifiant de la base, sinon inconnue
+ok 14 - Origine d’un joueur du marché : dernier club connu, sinon identifiant de la base, sinon inconnue
+  ---
+  duration_ms: 0.204687
+  type: 'test'
+  ...
+# Subtest: Budget : chaque championnat a ses recettes, son plafond s’il existe, et la règle des 52 % seulement en France
+ok 15 - Budget : chaque championnat a ses recettes, son plafond s’il existe, et la règle des 52 % seulement en France
+  ---
+  duration_ms: 7.601789
+  type: 'test'
+  ...
+# Subtest: D2 japonaise : effectif de départ plafonné, prudence dès la saison 2, soutien du propriétaire hors budget voté
+ok 16 - D2 japonaise : effectif de départ plafonné, prudence dès la saison 2, soutien du propriétaire hors budget voté
+  ---
+  duration_ms: 0.356623
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208.785711
+CD_CPU_PROFILE suite=tests/league-economy.cjs user_s=0.35 system_s=0.02 wall_s=0.24 cpu_pct=153% max_rss_kb=80740
+PASS tests/league-economy.cjs (0 s)
+::endgroup::

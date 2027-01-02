@@ -1,0 +1,2 @@
+Suite native-relationships-ui EXCLUE, non exécutée (ancien mode de carrière)
+Suite world-native-ui EXCLUE, non exécutée (ancien mode de carrière)

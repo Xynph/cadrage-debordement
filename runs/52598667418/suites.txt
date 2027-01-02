@@ -1,0 +1,9 @@
+tests/effets-simules-rejeu-main.cjs
+tests/rejeu-journal-accord.cjs
+tests/player-population.cjs
+tests/development.cjs
+tests/renfort-vieillissement-monde.cjs
+tests/dernier-jour-mutations.cjs
+tests/effectif-juillet-saison.cjs
+tests/bilan-declin-reprise-monde.cjs
+tests/reprise-journal-barrage-japon.cjs

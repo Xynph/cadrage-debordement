@@ -1,0 +1,790 @@
+::group::tests/courrier-voix.cjs
+TAP version 13
+# Subtest: Données : six tournures au moins par lettre, plus courtes qu’avant, trous connus
+ok 1 - Données : six tournures au moins par lettre, plus courtes qu’avant, trous connus
+  ---
+  duration_ms: 4.477014
+  type: 'test'
+  ...
+# Subtest: Chaque lettre se lit en entier ; le président garde la même façon de parler
+ok 2 - Chaque lettre se lit en entier ; le président garde la même façon de parler
+  ---
+  duration_ms: 10711.172267
+  type: 'test'
+  ...
+# Subtest: Avec ou sans la marque : mêmes lettres, même carrière ; journal coupé net rejoué à l’identique
+ok 3 - Avec ou sans la marque : mêmes lettres, même carrière ; journal coupé net rejoué à l’identique
+  ---
+  duration_ms: 60999.615673
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71725.603527
+CD_CPU_PROFILE suite=tests/courrier-voix.cjs user_s=92.77 system_s=4.77 wall_s=72.45 cpu_pct=134% max_rss_kb=3350068
+PASS tests/courrier-voix.cjs (72 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.866052
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.907188
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.11147
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.293886
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 150816.071139
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150826.708307
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=173.42 system_s=8.93 wall_s=151.23 cpu_pct=120% max_rss_kb=3051892
+PASS tests/courrier-classe.cjs (151 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 217 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 228 s {"creation":21903,"reponses":16959,"controles":5661,"partie":217244}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.696077
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.048486
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 228924.338656
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228933.548937
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=262.71 system_s=17.38 wall_s=229.34 cpu_pct=122% max_rss_kb=3352228
+PASS tests/club-mail.cjs (230 s)
+::endgroup::
+::group::tests/arrivee-club.cjs
+TAP version 13
+# Subtest: Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+ok 1 - Textes : quatre tournures par situation, courtes, sans mot interdit ; types du courrier
+  ---
+  duration_ms: 1.55339
+  type: 'test'
+  ...
+# Subtest: Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+ok 2 - Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes
+  ---
+  duration_ms: 0.881818
+  type: 'test'
+  ...
+# Subtest: Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+ok 3 - Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse
+  ---
+  duration_ms: 22224.748176
+  type: 'test'
+  ...
+# Subtest: Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+ok 4 - Carrière commencée la veille : rien autour d’un match, promesses jugées, rechargement identique
+  ---
+  duration_ms: 81393.895986
+  type: 'test'
+  ...
+# Subtest: Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+ok 5 - Sans la marque : ni lettre ni état ; une carrière déjà commencée ne reçoit rien ensuite
+  ---
+  duration_ms: 22642.718169
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126271.33586
+CD_CPU_PROFILE suite=tests/arrivee-club.cjs user_s=155.09 system_s=7.55 wall_s=126.70 cpu_pct=128% max_rss_kb=3099652
+PASS tests/arrivee-club.cjs (126 s)
+::endgroup::
+::group::tests/arrivee-club-changement.cjs
+TAP version 13
+# Subtest: Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+ok 1 - Après un renvoi : rien avant le nouveau poste, puis le calendrier court ; autres courriers inchangés
+  ---
+  duration_ms: 155202.203067
+  type: 'test'
+  ...
+# Subtest: Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+ok 2 - Nouveau club l’été, puis retour dans un ancien club : calendrier long, promesse effacée
+  ---
+  duration_ms: 157836.857118
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 313047.154244
+CD_CPU_PROFILE suite=tests/arrivee-club-changement.cjs user_s=367.78 system_s=26.05 wall_s=313.47 cpu_pct=125% max_rss_kb=3741904
+PASS tests/arrivee-club-changement.cjs (314 s)
+::endgroup::
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 1.378526
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 0.762479
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 1.835935
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 12725.741909
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 38247.000195
+  type: 'test'
+  ...
+# Subtest: Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+ok 6 - Ligne de journal sans varieteCourrier : mêmes lettres, mêmes jours, formulations d’avant
+  ---
+  duration_ms: 25033.849738
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76019.81843
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=94.90 system_s=5.49 wall_s=76.45 cpu_pct=131% max_rss_kb=3167128
+PASS tests/courrier-routine-variete.cjs (76 s)
+::endgroup::
+::group::tests/meteo-veille.cjs
+TAP version 13
+# Subtest: Rien avant la veille ; annonce la veille, gardée dans la sauvegarde
+ok 1 - Rien avant la veille ; annonce la veille, gardée dans la sauvegarde
+  ---
+  duration_ms: 682.264847
+  type: 'test'
+  ...
+# Subtest: Un seul courrier « Bulletin météo » (routine de la veille), qui ouvre la composition
+ok 2 - Un seul courrier « Bulletin météo » (routine de la veille), qui ouvre la composition
+  ---
+  duration_ms: 0.806167
+  type: 'test'
+  ...
+# Subtest: Tirage sans aléa : même prévision, aléa du moteur intact
+ok 3 - Tirage sans aléa : même prévision, aléa du moteur intact
+  ---
+  duration_ms: 27.387536
+  type: 'test'
+  ...
+# Subtest: Ancienne sauvegarde arrivée à la veille : l’annonce est fixée à la commande suivante
+ok 4 - Ancienne sauvegarde arrivée à la veille : l’annonce est fixée à la commande suivante
+  ---
+  duration_ms: 1450.908791
+  type: 'test'
+  ...
+# Subtest: Coup d’envoi : la météo annoncée est celle du match, vent compris ; rien ne bouge ensuite
+ok 5 - Coup d’envoi : la météo annoncée est celle du match, vent compris ; rien ne bouge ensuite
+  ---
+  duration_ms: 5731.91829
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90939.419263
+CD_CPU_PROFILE suite=tests/meteo-veille.cjs user_s=104.37 system_s=7.44 wall_s=92.14 cpu_pct=121% max_rss_kb=2929812
+PASS tests/meteo-veille.cjs (93 s)
+::endgroup::
+::group::tests/plan-adverse.cjs
+TAP version 13
+# Subtest: Plan adverse : mail de la veille, avant-match, coup d’envoi
+ok 1 - Plan adverse : mail de la veille, avant-match, coup d’envoi
+  ---
+  duration_ms: 105592.404211
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105598.447512
+CD_CPU_PROFILE suite=tests/plan-adverse.cjs user_s=119.87 system_s=11.57 wall_s=105.99 cpu_pct=124% max_rss_kb=2864992
+PASS tests/plan-adverse.cjs (106 s)
+::endgroup::
+::group::tests/arbitre-veille.cjs
+TAP version 13
+# Subtest: Arbitre : mail de la veille, avant-match et direct désignent le même arbitre
+ok 1 - Arbitre : mail de la veille, avant-match et direct désignent le même arbitre
+  ---
+  duration_ms: 105192.352257
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105198.319921
+CD_CPU_PROFILE suite=tests/arbitre-veille.cjs user_s=117.88 system_s=11.46 wall_s=105.59 cpu_pct=122% max_rss_kb=2885880
+PASS tests/arbitre-veille.cjs (105 s)
+::endgroup::
+::group::tests/accord-manager.cjs
+textes accordés relevés en jeu : 1
+accord-manager : ok
+CD_CPU_PROFILE suite=tests/accord-manager.cjs user_s=144.87 system_s=4.37 wall_s=54.45 cpu_pct=274% max_rss_kb=2050292
+PASS tests/accord-manager.cjs (55 s)
+::endgroup::
+::group::tests/textes-moteur-joueur.cjs
+TAP version 13
+# Subtest: Gabi nomme les joueurs de la feuille quand le banc est concerné
+ok 1 - Gabi nomme les joueurs de la feuille quand le banc est concerné
+  ---
+  duration_ms: 4.244794
+  type: 'test'
+  ...
+# Subtest: Gabi indique de remplacer le seul blessé ou plusieurs blessés
+ok 2 - Gabi indique de remplacer le seul blessé ou plusieurs blessés
+  ---
+  duration_ms: 1.236507
+  type: 'test'
+  ...
+# Subtest: Les deux formulations de chaque quota accordent le nom public du championnat
+ok 3 - Les deux formulations de chaque quota accordent le nom public du championnat
+  ---
+  duration_ms: 6.122078
+  type: 'test'
+  ...
+# Subtest: Les deux courriers de chaque changement de propriétaire accordent les articles
+ok 4 - Les deux courriers de chaque changement de propriétaire accordent les articles
+  ---
+  duration_ms: 1.762388
+  type: 'test'
+  ...
+# Subtest: Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations
+ok 5 - Un rachat enregistré sans ancien propriétaire annonce le rachat dans les deux formulations
+  ---
+  duration_ms: 0.596006
+  type: 'test'
+  ...
+# Subtest: Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations
+ok 6 - Une amende EQP enregistrée sans moyenne explique la sanction dans les deux formulations
+  ---
+  duration_ms: 2.924772
+  type: 'test'
+  ...
+# Subtest: Un doublon sans titulaire habituel absent omet ce complément dans les deux formulations
+ok 7 - Un doublon sans titulaire habituel absent omet ce complément dans les deux formulations
+  ---
+  duration_ms: 0.792448
+  type: 'test'
+  ...
+# Subtest: Le doublon accorde séparément les joueurs convoqués et les titulaires habituels
+ok 8 - Le doublon accorde séparément les joueurs convoqués et les titulaires habituels
+  ---
+  duration_ms: 96.771694
+  type: 'test'
+  ...
+# Subtest: Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations
+ok 9 - Un retrait JIFF déjà reçu accorde le nombre de points dans les deux formulations
+  ---
+  duration_ms: 1.674837
+  type: 'test'
+  ...
+# Subtest: Les anciens courriers accordent leurs décomptes au rendu
+ok 10 - Les anciens courriers accordent leurs décomptes au rendu
+  ---
+  duration_ms: 5.181244
+  type: 'test'
+  ...
+# Subtest: Gabi nomme les contrats qui expirent et accorde leur nombre
+ok 11 - Gabi nomme les contrats qui expirent et accorde leur nombre
+  ---
+  duration_ms: 0.444181
+  type: 'test'
+  ...
+# Subtest: La Réception affiche l’objet du moteur sans repasser le nom par l’accord des libellés
+ok 12 - La Réception affiche l’objet du moteur sans repasser le nom par l’accord des libellés
+  ---
+  duration_ms: 0.871891
+  type: 'test'
+  ...
+# Subtest: La Réception reprend les noms du pack sans changer les courriers sauvegardés
+ok 13 - La Réception reprend les noms du pack sans changer les courriers sauvegardés
+  ---
+  duration_ms: 1780.950955
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12889.095098
+CD_CPU_PROFILE suite=tests/textes-moteur-joueur.cjs user_s=16.56 system_s=0.96 wall_s=13.26 cpu_pct=132% max_rss_kb=1611048
+PASS tests/textes-moteur-joueur.cjs (13 s)
+::endgroup::
+::group::tests/commotion-hia.cjs
+TAP version 13
+# Subtest: En match : HIA avec remplacement temporaire, sortie définitive, fil du match, sauvegarde valide, déterminisme
+ok 1 - En match : HIA avec remplacement temporaire, sortie définitive, fil du match, sauvegarde valide, déterminisme
+  ---
+  duration_ms: 122358.485534
+  type: 'test'
+  ...
+# Subtest: Après le match : diagnostic, 12 jours jour par jour, feuilles du club et de l’IA, antécédents, satisfaction
+ok 2 - Après le match : diagnostic, 12 jours jour par jour, feuilles du club et de l’IA, antécédents, satisfaction
+  ---
+  duration_ms: 78878.955285
+  type: 'test'
+  ...
+# Subtest: Exception à 7 jours : sans antécédent seulement, avis du spécialiste par le courrier ou d’office pour l’IA
+ok 3 - Exception à 7 jours : sans antécédent seulement, avis du spécialiste par le courrier ou d’office pour l’IA
+  ---
+  duration_ms: 6933.476903
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208215.015356
+CD_CPU_PROFILE suite=tests/commotion-hia.cjs user_s=234.48 system_s=19.68 wall_s=208.59 cpu_pct=121% max_rss_kb=3275912
+PASS tests/commotion-hia.cjs (209 s)
+::endgroup::
+::group::tests/tests-physiques.cjs
+TAP version 13
+# Subtest: Conseil du médecin : multiple de 5, jamais la vraie limite, plus juste avec un meilleur médecin
+ok 1 - Conseil du médecin : multiple de 5, jamais la vraie limite, plus juste avec un meilleur médecin
+  ---
+  duration_ms: 3.650078
+  type: 'test'
+  ...
+# Subtest: Vraie limite : blessure longue et retour récent la font baisser, hasard borné
+ok 2 - Vraie limite : blessure longue et retour récent la font baisser, hasard borné
+  ---
+  duration_ms: 1.51348
+  type: 'test'
+  ...
+# Subtest: Risque en match : × 1 + 0,1 par minute au-delà de la vraie limite, pour la rencontre testée seulement
+ok 3 - Risque en match : × 1 + 0,1 par minute au-delà de la vraie limite, pour la rencontre testée seulement
+  ---
+  duration_ms: 0.723173
+  type: 'test'
+  ...
+# Subtest: Branchements : après le match et pendant (incident), courrier du médecin
+ok 4 - Branchements : après le match et pendant (incident), courrier du médecin
+  ---
+  duration_ms: 2.15175
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière
+ok 5 - Carrière Monde : historique, tests de reprise, message du médecin, sauvegarde, ancienne carrière
+  ---
+  duration_ms: 52248.014703
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52263.023461
+CD_CPU_PROFILE suite=tests/tests-physiques.cjs user_s=62.37 system_s=3.82 wall_s=52.39 cpu_pct=126% max_rss_kb=2791640
+PASS tests/tests-physiques.cjs (52 s)
+::endgroup::
+::group::tests/club-mail-jalons.cjs
+TAP version 13
+# Subtest: Données : type jalon_carriere complet
+ok 1 - Données : type jalon_carriere complet
+  ---
+  duration_ms: 0.969222
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+ok 2 - Carrière Monde : cap de matchs en carrière franchi → un courrier, une seule fois
+  ---
+  duration_ms: 29263.945955
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29270.154972
+CD_CPU_PROFILE suite=tests/club-mail-jalons.cjs user_s=36.48 system_s=1.66 wall_s=29.64 cpu_pct=128% max_rss_kb=2685800
+PASS tests/club-mail-jalons.cjs (30 s)
+::endgroup::
+::group::tests/club-mail-enseignements.cjs
+2026-10-05 bilan_match · Autour du café, on refait Hawthorn College XV · Tout le staff était d’accord, c’est rare : touche propre, 10 sur 11. Ensuite : on a occupé le terrain, 51 % de territoire. Et discipline tenue, 6 pénalités seulement. Avec ce 32-12, je mettrais notre plan de jeu au menu de la semaine.
+2026-09-28 bilan_match · À froid, après Trentwood Archers · 46-28. Trois choses à garder : mêlée en difficulté, 1 sur 3 conservées, puis buteur en délicatesse, 0 sur 1 face aux perches, et enfin 8 pénalités concédées et 2 cartons jaunes, trop de cadeaux. Ma priorité de la semaine : la conquête. Tu tranches ?
+2026-09-21 bilan_match · Meadowbridge Rovers, ce qu’il en reste · Un 27-20, des bleus, et trois constats : touche fragile, 7 sur 9 gagnées, discipline tenue, 8 pénalités seulement, on a occupé le terrain, 61 % de territoire. Le chantier que je propose : la conquête.
+2026-10-05 tour_championnats · Rien de renversant ailleurs · Aucun favori n’a trébuché. Plus gros écart : Rosegate Knights 48-25 face à Blackthorn Borough. Alder Fen XV (13 pts) mène ; aucune équipe ne s’envole.
+2026-09-28 tour_championnats · La semaine chez les autres · La hiérarchie a été respectée. Plus gros score : Midland Spires 38-0 face à Penmar Tides. Le leader : Westmoor Trail XV (9 pts) ; aucune équipe ne s’envole.
+2026-09-22 tour_championnats · Les autres terrains · Trentwood Archers 41-20 face à Blackthorn Borough, c’est le score à retenir. Pour le reste, la logique a parlé : Trentwood Archers (4 pts) devant, et aucune équipe ne s’envole.
+TAP version 13
+# Subtest: Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi
+ok 1 - Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi
+  ---
+  duration_ms: 110907.917198
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110913.978467
+CD_CPU_PROFILE suite=tests/club-mail-enseignements.cjs user_s=127.51 system_s=6.62 wall_s=111.34 cpu_pct=120% max_rss_kb=3053984
+PASS tests/club-mail-enseignements.cjs (111 s)
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, role_avertissement=promettre, role_ultimatum=promettre, role_depart=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, renvoi_ultimatum=engager, renvoi_remontee=compris, renvoi_poste=null, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, jeune_convoite=laisser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, arrivee_promesse=rien, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_alerte=lu, quota_feuille=lu, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.636033
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 30624.349523
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30630.013299
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=38.21 system_s=1.74 wall_s=31.05 cpu_pct=128% max_rss_kb=2601060
+PASS tests/club-mail-delegation.cjs (31 s)
+::endgroup::
+::group::tests/courrier-repos-varie.cjs
+16 courriers de repos · 16 textes · 5 auteurs · 7 formulations
+  2026-08-21 | Le kiné | Piers BICKERSTAFF : les ischios tirent
+  2026-08-27 | Callum BOND, capitaine | Entre nous : Kyle DANGERFIELD
+  2026-09-02 | Le responsable de la formation | On va vite avec Monty ABBOTT
+  2026-09-08 | Le préparateur physique | Point charge : Donal GANNON
+  2026-09-14 | Le kiné | Angus FORBES passe de plus en plus en soins
+  2026-09-20 | Le médecin du club | Darren DOWNES : je tire la sonnette d’alarme
+  2026-09-26 | Le kiné | Shaun BOWKER passe de plus en plus en soins
+  2026-10-02 | Le responsable de la formation | On va vite avec Darcy SUTCLIFFE
+  2026-10-08 | Le préparateur physique | Monty ABBOTT encaisse mal la charge
+  2026-10-14 | Le responsable de la formation | On va vite avec Kurt WAKEFIELD
+  2026-10-20 | Le médecin du club | Sebastian ATHERTON : je tire la sonnette d’alarme
+  2026-10-26 | Le kiné | Linden NORTH passe de plus en plus en soins
+  2026-11-01 | Le préparateur physique | Point charge : Alasdair MCCULLOCH
+  2026-11-07 | Le kiné | Shaun BOWKER passe de plus en plus en soins
+  2026-11-13 | Le responsable de la formation | On va vite avec Darcy SUTCLIFFE
+  2026-11-19 | Le médecin du club | Monty ABBOTT : je tire la sonnette d’alarme
+6 courriers de gêne · 4 auteurs · 6 textes
+13 séances · 7 avis écrits · 3 choix
+TAP version 13
+# Subtest: Courriers de repos : auteurs, textes et joueurs variés, jamais deux fois de suite
+ok 1 - Courriers de repos : auteurs, textes et joueurs variés, jamais deux fois de suite
+  ---
+  duration_ms: 19146.783676
+  type: 'test'
+  ...
+# Subtest: Avis de Gabi sur un courrier de repos : suit la situation, parfois contraire, et il agit en conséquence
+ok 2 - Avis de Gabi sur un courrier de repos : suit la situation, parfois contraire, et il agit en conséquence
+  ---
+  duration_ms: 18710.005366
+  type: 'test'
+  ...
+# Subtest: « Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, pas les mêmes joueurs en boucle
+ok 3 - « Veut jouer malgré une gêne » (veille de match) : plusieurs auteurs, pas les mêmes joueurs en boucle
+  ---
+  duration_ms: 36240.436431
+  type: 'test'
+  ...
+# Subtest: Suspendu : ni courrier de repos ni courrier de gêne
+ok 4 - Suspendu : ni courrier de repos ni courrier de gêne
+  ---
+  duration_ms: 37852.980471
+  type: 'test'
+  ...
+# Subtest: « Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié
+ok 5 - « Préserver » délégué : Gabi le retire de la feuille et le remplace, à la demande comme par le courrier confié
+  ---
+  duration_ms: 37845.065838
+  type: 'test'
+  ...
+# Subtest: Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre
+ok 6 - Personne pour le remplacer : Gabi ne dit pas « au repos », donne un avis qu’il peut suivre
+  ---
+  duration_ms: 23338.903661
+  type: 'test'
+  ...
+# Subtest: En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne
+ok 7 - En sélection le jour même (dernier jour de convocation) : ni courrier de repos ni courrier de gêne
+  ---
+  duration_ms: 12824.908678
+  type: 'test'
+  ...
+# Subtest: Veille de match : aucun courrier de surcharge ne parle d’une semaine légère
+ok 8 - Veille de match : aucun courrier de surcharge ne parle d’une semaine légère
+  ---
+  duration_ms: 15515.361738
+  type: 'test'
+  ...
+# Subtest: Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire
+ok 9 - Courriers de repos : les effets suivent les libellés, « contre » devant l’adversaire
+  ---
+  duration_ms: 0.655001
+  type: 'test'
+  ...
+# Subtest: Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond
+ok 10 - Séance de la semaine : Gabi donne un avis qui suit la situation, et le suit s’il répond
+  ---
+  duration_ms: 31104.287714
+  type: 'test'
+  ...
+# Subtest: Rejeu d’un ancien journal : les trois formulations d’avant, sans avis ; la marque entre dans le journal
+ok 11 - Rejeu d’un ancien journal : les trois formulations d’avant, sans avis ; la marque entre dans le journal
+  ---
+  duration_ms: 16562.440339
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 249151.618941
+CD_CPU_PROFILE suite=tests/courrier-repos-varie.cjs user_s=296.17 system_s=13.43 wall_s=249.59 cpu_pct=124% max_rss_kb=3852136
+PASS tests/courrier-repos-varie.cjs (250 s)
+::endgroup::
+::group::tests/courrier-sans-limite-decisions.cjs
+Graine 4242, 3 matchs : 35 lettres avec la limite, 43 sans (à décision : 30 → 35) ; plan adverse 1 → 3
+Graine 99, 3 matchs : 34 lettres avec la limite, 43 sans (à décision : 29 → 35) ; plan adverse 0 → 3
+Graine 77, 3 matchs : 39 lettres avec la limite, 51 sans (à décision : 32 → 41) ; plan adverse 1 → 3
+TAP version 13
+# Subtest: Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 1 - Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 78839.213607
+  type: 'test'
+  ...
+# Subtest: Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 2 - Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 76531.90498
+  type: 'test'
+  ...
+# Subtest: Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 3 - Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 84529.550315
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239907.998051
+CD_CPU_PROFILE suite=tests/courrier-sans-limite-decisions.cjs user_s=280.39 system_s=7.53 wall_s=240.34 cpu_pct=119% max_rss_kb=2918380
+PASS tests/courrier-sans-limite-decisions.cjs (240 s)
+::endgroup::
+::group::tests/serie-defaites.cjs
+TAP version 13
+# Subtest: Une seule défaite : le mot du capitaine reste celui du moral, la sortie reste conseillée
+ok 1 - Une seule défaite : le mot du capitaine reste celui du moral, la sortie reste conseillée
+  ---
+  duration_ms: 13139.639694
+  type: 'test'
+  ...
+# Subtest: Deux défaites de suite : ton grave, sans proposer de sortie ; Gabi la conseille encore
+ok 2 - Deux défaites de suite : ton grave, sans proposer de sortie ; Gabi la conseille encore
+  ---
+  duration_ms: 12494.66895
+  type: 'test'
+  ...
+# Subtest: Trois défaites de suite : Gabi ne conseille plus gâteau ni sortie, le manager garde les choix
+ok 3 - Trois défaites de suite : Gabi ne conseille plus gâteau ni sortie, le manager garde les choix
+  ---
+  duration_ms: 12823.107443
+  type: 'test'
+  ...
+# Subtest: Sans la marque (ancien journal) : mot et conseils d’avant
+ok 4 - Sans la marque (ancien journal) : mot et conseils d’avant
+  ---
+  duration_ms: 13104.731087
+  type: 'test'
+  ...
+# Subtest: Données : trois textes graves, aucun ne propose de sortie ni ne donne un moral chiffré
+ok 5 - Données : trois textes graves, aucun ne propose de sortie ni ne donne un moral chiffré
+  ---
+  duration_ms: 0.364455
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51569.27792
+CD_CPU_PROFILE suite=tests/serie-defaites.cjs user_s=64.41 system_s=3.92 wall_s=51.98 cpu_pct=131% max_rss_kb=3158784
+PASS tests/serie-defaites.cjs (52 s)
+::endgroup::
+::group::tests/textes-jeu-base.cjs
+Textes du jeu de base : 1516 fichiers contrôlés PASS
+CD_CPU_PROFILE suite=tests/textes-jeu-base.cjs user_s=5.01 system_s=0.18 wall_s=4.98 cpu_pct=104% max_rss_kb=339208
+PASS tests/textes-jeu-base.cjs (5 s)
+::endgroup::
+::group::tests/bulles-phrases-gardees.cjs
+TAP version 13
+# Subtest: Les phrases explicatives et infobulles retirées ne reviennent pas
+ok 1 - Les phrases explicatives et infobulles retirées ne reviennent pas
+  ---
+  duration_ms: 3.098165
+  type: 'test'
+  ...
+# Subtest: Fiche joueur : le bouton « Disponibilité » grisé reste muet et le statut de vente se limite à la valeur
+ok 2 - Fiche joueur : le bouton « Disponibilité » grisé reste muet et le statut de vente se limite à la valeur
+  ---
+  duration_ms: 0.525022
+  type: 'test'
+  ...
+# Subtest: Aucune infobulle non vide nouvelle sur les écrans traités
+ok 3 - Aucune infobulle non vide nouvelle sur les écrans traités
+  ---
+  duration_ms: 2.826945
+  type: 'test'
+  ...
+# Subtest: Le compteur voit bien une infobulle ajoutée
+ok 4 - Le compteur voit bien une infobulle ajoutée
+  ---
+  duration_ms: 0.579022
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.61059
+CD_CPU_PROFILE suite=tests/bulles-phrases-gardees.cjs user_s=0.03 system_s=0.00 wall_s=0.03 cpu_pct=108% max_rss_kb=57312
+PASS tests/bulles-phrases-gardees.cjs (0 s)
+::endgroup::

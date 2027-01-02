@@ -1,0 +1,34 @@
+::group::tests/visages-jeunes-saison.cjs
+création moins de 20 ans 6464 sans visage jeune 0 [] visages changés 0 suivis 6444
+fin de saison moins de 20 ans 6467 sans visage jeune 0 [] visages changés 1 suivis 6482
+/home/runner/work/cadrage-debordement/cadrage-debordement/tests/visages-jeunes-saison.cjs:24
+  } catch (e) { if (textes.length < 2) throw e; console.log('arrêt après', textes.length, e.message); assert.ok(textes.length >= 3, e.message); } finally { jeu.fermer(); }
+                                       ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at releve (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/visages-jeunes-saison.cjs:16:49)
+    at un (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/visages-jeunes-saison.cjs:20:50)
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/visages-jeunes-saison.cjs:27:11)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/visages-jeunes-saison.cjs user_s=731.91 system_s=22.29 wall_s=672.83 cpu_pct=112% max_rss_kb=3189680
+::error file=tests/visages-jeunes-saison.cjs::Godot : ECHEC (1), durée 673 s, limite 900s
+::endgroup::

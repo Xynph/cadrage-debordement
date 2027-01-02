@@ -1,0 +1,6 @@
+tests/reprise-journal-barrage-japon.cjs
+tests/courrier-classe.cjs
+tests/reputation-manager.cjs
+tests/cap-president.cjs
+tests/jugement-saison.cjs
+tests/season-recap.cjs

@@ -1,0 +1,224 @@
+::group::tests/sonde-n31-montre.cjs
+TAP version 13
+AVANT essai (192) 192 encaissés -0.630 ± 0.355 marqués -0.391 ± 0.378 actions -1.833 ± 0.248 base encaissés 11.813 ± 0.475
+AVANT autres graines 768 encaissés -0.953 ± 0.199 marqués 0.009 ± 0.203 actions -2.031 ± 0.121 base encaissés 12.202 ± 0.239
+AVANT tout 960 encaissés -0.889 ± 0.175 marqués -0.071 ± 0.179 actions -1.992 ± 0.109 base encaissés 12.124 ± 0.213
+AVANT état des clubs par affiche 02d1 c83d b329 ad64 664c ee69 0e61 b707 40af 01d6 3b61 2179 3fe0 47f7 caed eb04 ff6a 8f02 5074 33ab e608 3391 bf88 3e9a 
+APRES essai (192) 192 encaissés -0.536 ± 0.359 marqués 0.052 ± 0.383 actions -1.740 ± 0.246 base encaissés 12.125 ± 0.471
+APRES autres graines 768 encaissés -0.740 ± 0.190 marqués -0.241 ± 0.205 actions -1.997 ± 0.118 base encaissés 11.993 ± 0.233
+APRES tout 960 encaissés -0.699 ± 0.168 marqués -0.182 ± 0.181 actions -1.946 ± 0.106 base encaissés 12.020 ± 0.209
+APRES état des clubs par affiche 02d1 c83d b329 ad64 664c ee69 0e61 b707 40af 01d6 3b61 2179 3fe0 47f7 caed 66a6 a557 5e4c 27cb 4dba fc42 bd9b 15bd aba9 
+# Subtest: sonde montre
+ok 1 - sonde montre
+  ---
+  duration_ms: 723393.770785
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 723399.37115
+CD_CPU_PROFILE suite=tests/sonde-n31-montre.cjs user_s=1522.92 system_s=13.01 wall_s=723.43 cpu_pct=212% max_rss_kb=2963704
+PASS tests/sonde-n31-montre.cjs (724 s)
+::endgroup::
+::group::tests/sonde-n31-composition.cjs
+CREER AVANT snapshot {} 1070 ms true 
+new_career {"club":102,"mode":"world-champ"} 12362 ms true 
+new_career {"club":102,"mode":"world-champ","start":"veille"} 30232 ms true 
+
+CREER APRES snapshot {} 1067 ms true 
+new_career {"club":102,"mode":"world-champ"} 12450 ms true 
+new_career {"club":102,"mode":"world-champ","start":"veille"} 30978 ms true 
+
+CREER AVANT snapshot {} 1096 ms true 
+new_career {"club":102,"mode":"world-champ"} 12373 ms true 
+new_career {"club":102,"mode":"world-champ","start":"veille"} 30282 ms true 
+
+CREER APRES snapshot {} 1070 ms true 
+new_career {"club":102,"mode":"world-champ"} 12353 ms true 
+new_career {"club":102,"mode":"world-champ","start":"veille"} 30736 ms true 
+
+== AVANT 
+N31 froid 298.346 scripts chargés 0 []
+N31 tiède 234.923
+N31 tiède 231.529
+N31 tiède 233.471
+CD_PRECHAUFFAGE {"composition_ms":298.3,"effectif":61,"en_cache":61,"etape_max_ms":34.1,"images_reprise":35}
+FAIL (chrono): 1re Composition construite en 298 ms, budget 250 ms
+== APRES 
+N31 froid 299.842 scripts chargés 0 []
+N31 tiède 232.966
+N31 tiède 237.181
+N31 tiède 225.983
+CD_PRECHAUFFAGE {"composition_ms":299.8,"effectif":61,"en_cache":61,"etape_max_ms":35.2,"images_reprise":34}
+FAIL (chrono): 1re Composition construite en 300 ms, budget 250 ms
+== AVANT 
+N31 froid 296.391 scripts chargés 0 []
+N31 tiède 224.72
+N31 tiède 240.07
+N31 tiède 238.376
+CD_PRECHAUFFAGE {"composition_ms":296.4,"effectif":61,"en_cache":61,"etape_max_ms":34.9,"images_reprise":37}
+FAIL (chrono): 1re Composition construite en 296 ms, budget 250 ms
+== APRES 
+N31 froid 270.942 scripts chargés 0 []
+N31 tiède 222.932
+N31 tiède 226.259
+N31 tiède 234.303
+CD_PRECHAUFFAGE {"composition_ms":270.9,"effectif":61,"en_cache":61,"etape_max_ms":42.1,"images_reprise":37}
+FAIL (chrono): 1re Composition construite en 271 ms, budget 250 ms
+== AVANT (scripts déjà chargés)
+N31 froid 298.428 scripts chargés 0 []
+N31 tiède 234.28
+N31 tiède 234.535
+N31 tiède 245.509
+CD_PRECHAUFFAGE {"composition_ms":298.4,"effectif":61,"en_cache":61,"etape_max_ms":35.8,"images_reprise":34}
+FAIL (chrono): 1re Composition construite en 298 ms, budget 250 ms
+== APRES (scripts déjà chargés)
+N31 froid 302.654 scripts chargés 0 []
+N31 tiède 228.233
+N31 tiède 230.287
+N31 tiède 232.76
+CD_PRECHAUFFAGE {"composition_ms":302.7,"effectif":61,"en_cache":61,"etape_max_ms":35.5,"images_reprise":35}
+FAIL (chrono): 1re Composition construite en 303 ms, budget 250 ms
+TAP version 13
+# Subtest: sonde composition
+ok 1 - sonde composition
+  ---
+  duration_ms: 395120.977398
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 395127.93861
+CD_CPU_PROFILE suite=tests/sonde-n31-composition.cjs user_s=455.88 system_s=24.75 wall_s=395.16 cpu_pct=121% max_rss_kb=2133616
+PASS tests/sonde-n31-composition.cjs (397 s)
+::endgroup::
+::group::tests/deepen-analytics-real-ui.cjs
+TAP version 13
+# Subtest: Analyses : vraie application, activation, rencontre, lecture et reprise
+not ok 1 - Analyses : vraie application, activation, rencontre, lecture et reprise
+  ---
+  duration_ms: 90285.260988
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/deepen-analytics-real-ui.cjs:4:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    spawnSync /home/runner/work/_temp/godot-sdk/Godot_v4.7.2-stable_linux.x86_64 ETIMEDOUT
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/deepen-analytics-real-ui.cjs:16:257)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90293.787208
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/deepen-analytics-real-ui.cjs user_s=300.82 system_s=6.84 wall_s=90.33 cpu_pct=340% max_rss_kb=1382000
+::error file=tests/deepen-analytics-real-ui.cjs::Godot : ECHEC (1), durée 90 s, limite 900s
+::endgroup::
+::group::tests/godot-guide.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TTS RÉEL NON EXÉCUTÉ : aucune voix française sur headless
+LAYOUT coach-1280-etendu-long rect=[P: (359.0, 203.968), S: (492.0, 339.0)] min=(0.0, 0.0) app=(1280.0, 800.0)
+LAYOUT coach-1280-options rect=[P: (770.0, 242.968), S: (492.0, 508.0)] min=(0.0, 0.0) app=(1280.0, 800.0)
+LAYOUT coach-1280-compact rect=[P: (663.0, 564.968), S: (140.0, 34.0)] min=(0.0, 0.0) app=(1280.0, 800.0)
+LAYOUT coach-1440-texte-normal rect=[P: (186.0, 515.3482), S: (492.0, 220.0)] min=(0.0, 0.0) app=(1440.0, 900.0)
+LAYOUT coach-1440-etendu-long rect=[P: (458.0, 276.3482), S: (492.0, 339.0)] min=(0.0, 0.0) app=(1440.0, 900.0)
+LAYOUT coach-1440-compact rect=[P: (906.0, 813.3482), S: (140.0, 34.0)] min=(0.0, 0.0) app=(1440.0, 900.0)
+LAYOUT coach-1920-etendu-long rect=[P: (1410.0, 428.291), S: (492.0, 339.0)] min=(0.0, 0.0) app=(1920.0, 1080.0)
+LAYOUT coach-1920-compact rect=[P: (434.0, 997.291), S: (140.0, 34.0)] min=(0.0, 0.0) app=(1920.0, 1080.0)
+COACH GREEN : 265 contrôles ; 0 échec(s)
+Preuves coach : /tmp/tmp.whQBBEsMTb/suite.6ntU05/cd-guide-bCNN5z
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL: Réponse native terminée
+FAIL: Calendrier réel : rencontre disponible le jour du coup d’envoi
+Preuves coach : /tmp/tmp.whQBBEsMTb/suite.6ntU05/cd-guide-pN4R05
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COACH WRITE ERROR : 51 contrôles ; 0 échec(s)
+Preuves coach : /tmp/tmp.whQBBEsMTb/suite.6ntU05/cd-guide-eqtV8k
+TAP version 13
+# Subtest: Coach natif : general (profil, interactions et invariance)
+ok 1 - Coach natif : general (profil, interactions et invariance)
+  ---
+  duration_ms: 48469.532002
+  type: 'test'
+  ...
+# Subtest: Coach natif : match (profil, interactions et invariance)
+not ok 2 - Coach natif : match (profil, interactions et invariance)
+  ---
+  duration_ms: 45514.787071
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-guide.cjs:5:107'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    FAIL: Réponse native terminée
+    FAIL: Calendrier réel : rencontre disponible le jour du coup d’envoi
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-guide.cjs:28:44)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Coach natif : write-error (profil, interactions et invariance)
+ok 3 - Coach natif : write-error (profil, interactions et invariance)
+  ---
+  duration_ms: 39892.022351
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 133885.800632
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-guide.cjs user_s=148.77 system_s=11.35 wall_s=133.92 cpu_pct=119% max_rss_kb=1973300
+::error file=tests/godot-guide.cjs::Godot : ECHEC (1), durée 134 s, limite 900s
+::endgroup::

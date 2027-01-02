@@ -1,0 +1,10 @@
+tests/godot-conversations-ecran.cjs
+tests/godot-transferts-ecrans.cjs
+tests/godot-transferts-remplissage.cjs
+tests/godot-recrutement-da.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-salaires-affichage.cjs
+tests/godot-nuit10-gestion.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/godot-raccourcis-clavier.cjs
+tests/godot-fenetres-natives.cjs

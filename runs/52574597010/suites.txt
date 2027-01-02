@@ -1,0 +1,7 @@
+tests/godot-match-arrets-ecran.cjs
+tests/godot-match-temps-forts.cjs
+tests/godot-cris-banc.cjs
+tests/godot-planche-direct-tableau.cjs
+tests/godot-conseil-adjoint.cjs
+tests/godot-banc-lisible.cjs
+tests/godot-amicaux-direct.cjs

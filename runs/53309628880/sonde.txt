@@ -1,0 +1,13 @@
+SIG0 {"club":29,"l":[],"jeunes":0} id,name,pos,fam,age,birthYear,ageEstimated,rating,condition,injury,salary,lnrGroup,lnrNationality,skillBase,skills,attributesV2,gameplayPosition,hiddenTraitsV2,potential,lnrRatingsVersion,dev,rosterProfile,contractEnd,satisfaction,appearanceId,familiarite,rq,rh,roleContrat
+SIGFIN saison 1 contrats finissant chez nous, rang de salaire [] effectif 40
+SIG 1 arr total 1.68 salaire<=3:0.28 niveau<=3:0.53 salaire<=5:0.37 niveau<=5:0.66 salaire<=8:0.55 niveau<=8:0.84 salaire<=10:0.64 niveau<=10:0.95 salaire<=12:0.72 niveau<=12:1.05 salaire<=15:0.84 niveau<=15:1.10
+SIG 1 libre total 0.61 salaire<=3:0.03 niveau<=3:0.02 salaire<=5:0.04 niveau<=5:0.03 salaire<=8:0.07 niveau<=8:0.07 salaire<=10:0.09 niveau<=10:0.07 salaire<=12:0.09 niveau<=12:0.07 salaire<=15:0.11 niveau<=15:0.09
+SIG 1 jeunes total 3.25 salaire<=3:0.42 niveau<=3:0.03 salaire<=5:0.57 niveau<=5:0.10 salaire<=8:0.68 niveau<=8:0.15 salaire<=10:0.77 niveau<=10:0.16 salaire<=12:0.96 niveau<=12:0.18 salaire<=15:1.01 niveau<=15:0.19
+SIG 1 prol total 0.00 salaire<=3:0.00 niveau<=3:0.00 salaire<=5:0.00 niveau<=5:0.00 salaire<=8:0.00 niveau<=8:0.00 salaire<=10:0.00 niveau<=10:0.00 salaire<=12:0.00 niveau<=12:0.00 salaire<=15:0.00 niveau<=15:0.00
+SIGNOUS 1 {"id":29,"n":39,"arr":[],"libre":[],"jeunes":[],"prol":[],"fins":0}
+SIGFIN saison 2 contrats finissant chez nous, rang de salaire [] effectif 39
+SIG 2 arr total 1.77 salaire<=3:0.18 niveau<=3:0.47 salaire<=5:0.32 niveau<=5:0.66 salaire<=8:0.51 niveau<=8:0.84 salaire<=10:0.60 niveau<=10:0.93 salaire<=12:0.72 niveau<=12:1.00 salaire<=15:0.82 niveau<=15:1.11
+SIG 2 libre total 1.17 salaire<=3:0.01 niveau<=3:0.02 salaire<=5:0.03 niveau<=5:0.03 salaire<=8:0.04 niveau<=8:0.04 salaire<=10:0.05 niveau<=10:0.06 salaire<=12:0.09 niveau<=12:0.09 salaire<=15:0.15 niveau<=15:0.16
+SIG 2 jeunes total 3.63 salaire<=3:0.33 niveau<=3:0.01 salaire<=5:0.47 niveau<=5:0.04 salaire<=8:0.69 niveau<=8:0.05 salaire<=10:0.95 niveau<=10:0.09 salaire<=12:0.99 niveau<=12:0.11 salaire<=15:1.13 niveau<=15:0.17
+SIG 2 prol total 0.00 salaire<=3:0.00 niveau<=3:0.00 salaire<=5:0.00 niveau<=5:0.00 salaire<=8:0.00 niveau<=8:0.00 salaire<=10:0.00 niveau<=10:0.00 salaire<=12:0.00 niveau<=12:0.00 salaire<=15:0.00 niveau<=15:0.00
+SIGNOUS 2 {"id":29,"n":36,"arr":[],"libre":[],"jeunes":[],"prol":[],"fins":0}

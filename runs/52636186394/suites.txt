@@ -1,0 +1,6 @@
+tests/jugement-saison.cjs
+tests/jugement-saison-suite.cjs
+tests/conseil-mi-saison.cjs
+tests/finitions-renvoi.cjs
+tests/courrier-changement-club.cjs
+tests/continuer-rythmes.cjs

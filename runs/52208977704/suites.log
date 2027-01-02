@@ -1,0 +1,95 @@
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 383 vérifications
+
+Preuves Finances : /tmp/tmp.sGv5TrriQR/suite.ezwJZw/cd-finances-ecran-kPNIgM
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=106.81 system_s=5.05 wall_s=128.73 cpu_pct=86% max_rss_kb=2686492
+PASS tests/godot-finances-ecran.cjs (128 s)
+::endgroup::
+::group::tests/finitions-renvoi.cjs
+TAP version 13
+# Subtest: poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+ok 1 - poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+  ---
+  duration_ms: 7776.490186
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+ok 2 - pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+  ---
+  duration_ms: 668.17517
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+ok 3 - pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+  ---
+  duration_ms: 95.552357
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+ok 4 - nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+  ---
+  duration_ms: 648.220435
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+ok 5 - pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+  ---
+  duration_ms: 99.877658
+  type: 'test'
+  ...
+# Subtest: même club : pré-contrat inchangé
+ok 6 - même club : pré-contrat inchangé
+  ---
+  duration_ms: 78.018529
+  type: 'test'
+  ...
+# Subtest: nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+ok 7 - nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+  ---
+  duration_ms: 2663.965593
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+ok 8 - nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+  ---
+  duration_ms: 2618.077026
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+ok 9 - nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+  ---
+  duration_ms: 1231.248558
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+ok 10 - nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+  ---
+  duration_ms: 2256.590433
+  type: 'test'
+  ...
+# Subtest: sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre
+ok 11 - sauvegarde d’après un renvoi, sans club puis reparti : importée depuis l’écran titre
+  ---
+  duration_ms: 21569.879245
+  type: 'test'
+  ...
+# Subtest: Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+ok 12 - Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+  ---
+  duration_ms: 86966.739947
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126848.58825
+CD_CPU_PROFILE suite=tests/finitions-renvoi.cjs user_s=165.24 system_s=9.85 wall_s=136.94 cpu_pct=127% max_rss_kb=3865520
+PASS tests/finitions-renvoi.cjs (137 s)
+::endgroup::

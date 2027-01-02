@@ -1,0 +1,10 @@
+tests/club-mail-delegation.cjs
+tests/arrivee-club.cjs
+tests/arrivee-club-changement.cjs
+tests/courrier-classe.cjs
+tests/club-mail.cjs
+tests/journal-marques.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-courrier-club.cjs
+tests/godot-courrier-depart-suivi.cjs
+tests/godot-courrier-matin.cjs

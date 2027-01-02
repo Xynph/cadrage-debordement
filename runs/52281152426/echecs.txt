@@ -1,0 +1,16 @@
+== suites (1) (code 1)
+FAIL: Le guide avance : pas 4, le XV (stage)
+FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)
+FAIL: Le guide avance : pas 5, le recrutement (stage)
+FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)
+FAIL: Les 5 pas faits : guide terminé (profil)
+FAIL: Gabi du guide absent (5 pas faits)
+FAIL: Gabi du guide absent (carrière rechargée, terminé)
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_GUIDAGE \d+ controles, 0 echec/. Input:
+  'FAIL: Le guide avance : pas 4, le XV (stage)\n' +

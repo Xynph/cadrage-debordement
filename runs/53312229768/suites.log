@@ -1,0 +1,4 @@
+::group::tests/arrivee-club-jour-29.cjs
+CD_CPU_PROFILE suite=tests/arrivee-club-jour-29.cjs user_s=0.01 system_s=0.00 wall_s=0.02 cpu_pct=100% max_rss_kb=41008
+PASS tests/arrivee-club-jour-29.cjs (0 s)
+::endgroup::

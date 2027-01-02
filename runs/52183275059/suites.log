@@ -1,0 +1,638 @@
+::group::tests/godot-match-gestes.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:0)
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: make_view (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:184)
+          GDScript backtrace (most recent call first):
+              [0] make_view (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:184)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:237)
+SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:239)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:239)
+
+TAP version 13
+# Subtest: Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+ok 1 - Gestes de match : la séquence rejouée est exactement celle que produit le moteur
+  ---
+  duration_ms: 19922.982446
+  type: 'test'
+  ...
+# Subtest: Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+not ok 2 - Gestes de match : touche portée, ballon porté et essai aplati suivent les faits du moteur
+  ---
+  duration_ms: 120064.311165
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+              at: GDScript::reload (res://match_view.gd:925)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:0)
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd" with error "Compilation failed".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: make_view (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:184)
+              GDScript backtrace (most recent call first):
+                  [0] make_view (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:184)
+                  [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:237)
+    SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+              at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:239)
+              GDScript backtrace (most recent call first):
+                  [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.gd:239)
+    
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-gestes.cjs:16:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139993.620482
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-gestes.cjs user_s=35.36 system_s=1.34 wall_s=140.47 cpu_pct=26% max_rss_kb=1373300
+::error file=tests/godot-match-gestes.cjs::Godot : ECHEC (1), durée 140 s, limite 900s
+::endgroup::
+::group::tests/godot-match-formations.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+
+Proof: /tmp/tmp.GCN2WuzAPq/suite.2LzMQ3/cd-match-formations-J8tghG
+TAP version 13
+# Subtest: Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+not ok 1 - Native match: bound 3-4-1 scrums, scrum exit and lineout formation
+  ---
+  duration_ms: 90097.73671
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+              at: GDScript::reload (res://match_view.gd:925)
+              GDScript backtrace (most recent call first):
+                  [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+    ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+       GDScript backtrace (most recent call first):
+           [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+              GDScript backtrace (most recent call first):
+                  [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.gd:633)
+    
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-formations.cjs:11:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90104.710256
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-formations.cjs user_s=0.37 system_s=0.08 wall_s=90.14 cpu_pct=0% max_rss_kb=141624
+::error file=tests/godot-match-formations.cjs::Godot : ECHEC (1), durée 90 s, limite 900s
+::endgroup::
+::group::tests/godot-match-contacts.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+          GDScript backtrace (most recent call first):
+              [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+
+Proof: /tmp/tmp.GCN2WuzAPq/suite.42cBLk/cd-match-contacts-GqIpvl
+TAP version 13
+# Subtest: Native match: tackle at the end of the carry, ruck gathering and try applause
+not ok 1 - Native match: tackle at the end of the carry, ruck gathering and try applause
+  ---
+  duration_ms: 60011.889457
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+              at: GDScript::reload (res://match_view.gd:925)
+              GDScript backtrace (most recent call first):
+                  [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+    ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+       GDScript backtrace (most recent call first):
+           [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+              GDScript backtrace (most recent call first):
+                  [0] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.gd:159)
+    
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-contacts.cjs:11:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60018.566931
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-contacts.cjs user_s=0.33 system_s=0.07 wall_s=60.04 cpu_pct=0% max_rss_kb=141432
+::error file=tests/godot-match-contacts.cjs::Godot : ECHEC (1), durée 60 s, limite 900s
+::endgroup::
+::group::tests/godot-match-ralenti-essai.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_RALENTI_ESSAI {"contre_un_poteau":{"cote":-1.0,"gene":0.95,"hauteur":2.8,"retrait":8.0},"course_devant_les_poteaux":{"cote":1.0,"gene":0.32,"retrait":-6.0},"course_le_long_d_un_poteau":{"cote":1.0,"gene":1.33,"retrait":12.0},"essai_entre_les_poteaux":{"cote":-1.0,"gene":3.3,"retrait":16.0},"gros_plan_1.5":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"gros_plan_3.0":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"pied_de_poteau":{"cote":-1.0,"gene":0.3,"retrait":4.0}}
+MATCH_RALENTI_ESSAI_CHECKS 51 failures=0
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:0)
+ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+          GDScript backtrace (most recent call first):
+              [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+              [1] ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:630)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:47)
+              [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+          at: ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:631)
+          GDScript backtrace (most recent call first):
+              [0] ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:631)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:47)
+              [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+          GDScript backtrace (most recent call first):
+              [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+              [1] ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:711)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:48)
+              [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+          at: ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:712)
+          GDScript backtrace (most recent call first):
+              [0] ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:712)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:48)
+              [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+          GDScript backtrace (most recent call first):
+              [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+              [1] sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:739)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:49)
+              [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+          at: sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:740)
+          GDScript backtrace (most recent call first):
+              [0] sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:740)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:49)
+              [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+
+TAP version 13
+# Subtest: Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+not ok 1 - Ralenti de l’essai : autre angle, état d’avant remis, mention RALENTI
+  ---
+  duration_ms: 8828.121492
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      '\n' +
+      'MATCH_RALENTI_ESSAI {"contre_un_poteau":{"cote":-1.0,"gene":0.95,"hauteur":2.8,"retrait":8.0},"course_devant_les_poteaux":{"cote":1.0,"gene":0.32,"retrait":-6.0},"course_le_long_d_un_poteau":{"cote":1.0,"gene":1.33,"retrait":12.0},"essai_entre_les_poteaux":{"cote":-1.0,"gene":3.3,"retrait":16.0},"gros_plan_1.5":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"gros_plan_3.0":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"pied_de_poteau":{"cote":-1.0,"gene":0.3,"retrait":4.0}}\n' +
+      'MATCH_RALENTI_ESSAI_CHECKS 51 failures=0\n' +
+      `SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.\n` +
+      '          at: GDScript::reload (res://match_view.gd:925)\n' +
+      'SCRIPT ERROR: Compile Error: Failed to compile depended scripts.\n' +
+      '          at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:0)\n' +
+      'ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd" with error "Compilation failed".\n' +
+      '   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.\n" +
+      '          at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)\n' +
+      '              [1] ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:630)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:47)\n' +
+      '              [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)\n' +
+      "SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')\n" +
+      '          at: ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:631)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:631)\n' +
+      '              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:47)\n' +
+      '              [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.\n" +
+      '          at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)\n' +
+      '              [1] ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:711)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:48)\n' +
+      '              [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)\n' +
+      "SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')\n" +
+      '          at: ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:712)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:712)\n' +
+      '              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:48)\n' +
+      '              [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.\n" +
+      '          at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)\n' +
+      '              [1] sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:739)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:49)\n' +
+      '              [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)\n' +
+      "SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')\n" +
+      '          at: sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:740)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:740)\n' +
+      '              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:49)\n' +
+      '              [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MATCH_RALENTI_ESSAI {"contre_un_poteau":{"cote":-1.0,"gene":0.95,"hauteur":2.8,"retrait":8.0},"course_devant_les_poteaux":{"cote":1.0,"gene":0.32,"retrait":-6.0},"course_le_long_d_un_poteau":{"cote":1.0,"gene":1.33,"retrait":12.0},"essai_entre_les_poteaux":{"cote":-1.0,"gene":3.3,"retrait":16.0},"gros_plan_1.5":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"gros_plan_3.0":{"cote":1.0,"encombrement":0.0,"gene":0.06,"retrait":6.0},"pied_de_poteau":{"cote":-1.0,"gene":0.3,"retrait":4.0}}
+    MATCH_RALENTI_ESSAI_CHECKS 51 failures=0
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+              at: GDScript::reload (res://match_view.gd:925)
+    SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+              at: GDScript::reload (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:0)
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd" with error "Compilation failed".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+              GDScript backtrace (most recent call first):
+                  [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+                  [1] ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:630)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:47)
+                  [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+    SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+              at: ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:631)
+              GDScript backtrace (most recent call first):
+                  [0] ralenti_complet (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:631)
+                  [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:47)
+                  [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+              GDScript backtrace (most recent call first):
+                  [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+                  [1] ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:711)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:48)
+                  [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+    SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+              at: ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:712)
+              GDScript backtrace (most recent call first):
+                  [0] ralenti_abrege (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:712)
+                  [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:48)
+                  [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+              GDScript backtrace (most recent call first):
+                  [0] preparer_essai (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:586)
+                  [1] sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:739)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:49)
+                  [3] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+    SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+              at: sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:740)
+              GDScript backtrace (most recent call first):
+                  [0] sans_enregistrement (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:740)
+                  [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:49)
+                  [2] mention (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.gd:536)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-ralenti-essai.cjs:19:43)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8834.621272
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-ralenti-essai.cjs user_s=8.46 system_s=0.35 wall_s=8.86 cpu_pct=99% max_rss_kb=636424
+::error file=tests/godot-match-ralenti-essai.cjs::Godot : ECHEC (1), durée 9 s, limite 900s
+::endgroup::
+::group::tests/godot-match-bras-lies.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS_MAINS {}
+BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.12
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+       [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+       [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+          at: _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)
+          GDScript backtrace (most recent call first):
+              [0] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS_MAINS {}
+BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.121
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+       [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+       [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+SCRIPT ERROR: Invalid call. Nonexistent function 'apply_frame' in base 'Nil'.
+          at: _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)
+          GDScript backtrace (most recent call first):
+              [0] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+
+TAP version 13
+# Subtest: Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+not ok 1 - Ballon porté jusqu’aux replis d’après l’essai : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 350.019703
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-bras-lies.cjs:21:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      '\n' +
+      'BANC_CONTACTS_MAINS {}\n' +
+      'BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.12\n' +
+      `SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.\n` +
+      '          at: GDScript::reload (res://match_view.gd:925)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '              [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)\n' +
+      'ERROR: Failed to load script "res://match_view.gd" with error "Parse error".\n' +
+      '   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\n' +
+      '   GDScript backtrace (most recent call first):\n' +
+      '       [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '       [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)\n' +
+      '       [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.\n" +
+      '          at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '              [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)\n' +
+      "SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.\n" +
+      '          at: _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)\n' +
+      '              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    BANC_CONTACTS_MAINS {}
+    BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.12
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+              at: GDScript::reload (res://match_view.gd:925)
+              GDScript backtrace (most recent call first):
+                  [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+                  [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+    ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+       GDScript backtrace (most recent call first):
+           [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+           [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+           [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              GDScript backtrace (most recent call first):
+                  [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+                  [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+    SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+              at: _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)
+              GDScript backtrace (most recent call first):
+                  [0] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)
+                  [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    banc (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-bras-lies.cjs:16:45)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-bras-lies.cjs:22:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+not ok 2 - Mêlée, de l’arrivée au paquet qui s’ouvre : bras, épaules et bustes ne se traversent pas
+  ---
+  duration_ms: 592.543833
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-bras-lies.cjs:21:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /SCRIPT ERROR|Parse Error|ERROR:/. Input:
+    
+    'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+      '\n' +
+      'BANC_CONTACTS_MAINS {}\n' +
+      'BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.121\n' +
+      `SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.\n` +
+      '          at: GDScript::reload (res://match_view.gd:925)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '              [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)\n' +
+      'ERROR: Failed to load script "res://match_view.gd" with error "Parse error".\n' +
+      '   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\n' +
+      '   GDScript backtrace (most recent call first):\n' +
+      '       [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '       [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)\n' +
+      '       [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.\n" +
+      '          at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)\n' +
+      '              [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)\n' +
+      '              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)\n' +
+      "SCRIPT ERROR: Invalid call. Nonexistent function 'apply_frame' in base 'Nil'.\n" +
+      '          at: _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)\n' +
+      '          GDScript backtrace (most recent call first):\n' +
+      '              [0] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)\n' +
+      '              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    BANC_CONTACTS_MAINS {}
+    BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.121
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+              at: GDScript::reload (res://match_view.gd:925)
+              GDScript backtrace (most recent call first):
+                  [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+                  [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+    ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+       at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+       GDScript backtrace (most recent call first):
+           [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+           [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+           [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+              at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              GDScript backtrace (most recent call first):
+                  [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+                  [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+                  [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+    SCRIPT ERROR: Invalid call. Nonexistent function 'apply_frame' in base 'Nil'.
+              at: _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)
+              GDScript backtrace (most recent call first):
+                  [0] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)
+                  [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+    
+  operator: 'doesNotMatch'
+  stack: |-
+    banc (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-bras-lies.cjs:16:45)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-match-bras-lies.cjs:22:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 949.449505
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-match-bras-lies.cjs user_s=0.50 system_s=0.09 wall_s=0.98 cpu_pct=61% max_rss_kb=144676
+::error file=tests/godot-match-bras-lies.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+::endgroup::

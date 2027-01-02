@@ -1,0 +1,29 @@
+::group::tests/world-division-changee.cjs
+DIAG {"rep":71,"dette":0,"cash":2800000,"m":34800,"lim":181069.80000000002,"places":13,"eff":40,"vivier":947,"mieux":155,"acc":155,"payables":155,"xv":[78,66,69,70,70,79,70,70,64,63,59,71,68,null,66],"ex":[[61,310,20],[63,380,21],[62,460,22],[59,540,23],[59,270,24],[60,420,25],[59,560,26],[57,630,27],[63,310,22],[65,400,21],[66,480,20],[59,440,19]],"haut":[75,75,72,72,71,69,69,68,68,67,67,67,67,67,67,67,67,67,67,67]}
+DIAG2 {"avant":40,"apres":40,"neuf":0,"promus":["Bloemfontein Orange XV recrute Samisoni Nasau pour 9 000 € (11 clubs intéressés).","Midland Spires recrute Jaehyun HAN pour 1 000 € (besoin : Demi de mêlée).","Flèches d’Higashi-Osaka recrute Cédric MARECHAL pour 1 000 € (besoin : Demi d’ouverture).","Centaure Périgord XV recrute Raphaël Peyrot pour 1 000 € (besoin : Ailier).","Trentwood Archers recrute Arthur Boyer pour 2 000 € (besoin : Troisième ligne).","Blackthorn Borough recrute Alex Bagnall pour 2 000 € (besoin : Troisième ligne).","Tourbillons du Kyushu recrute Atsushi SASAHARA pour 1 000 € (besoin : Demi d’ouverture).","Vents Rouges d’Osaka recrute Mpho HLONGWANE pour 1 000 € (besoin : Demi d’ouverture).","Midland Spires recrute Geoffrey TERRIER pour 1 000 € (besoin : Arrière).","Rouen Seine Rugby recrute Rhydian TUDOR pour 1 000 € (besoin : Troisième ligne).","Navettes d’Aichi recrute Aneurin BLETHYN pour 1 000 € (besoin : Ailier).","Massy Sud Rugby recrute Pablo VACHER pour 1 000 € (besoin : Troisième ligne).","Vienne Rhône Rugby recrute Rhodri RUSHTON pour 1 000 € (besoin : Demi de mêlée).","Dauphins de Bourgoin recrute Mickaël FRANCOIS pour 1 000 € (besoin : Pilier gauche).","Centaure Périgord XV recrute Dylan BOSWELL pour 1 000 € (besoin : Demi d’ouverture).","Flèches d’Higashi-Osaka recrute Matéo FAYE pour 1 000 € (besoin : Arrière).","Carcassonne Cité XV recrute Erwan Maurin pour 2 000 € (besoin : Troisième ligne ; 2 clubs intéressés).","Trentwood Archers recrute Sota KITANO pour 5 000 € (besoin : Pilier droit).","Requins de Koto recrute Andries Naudé pour 1 000 € (besoin : Ailier).","Penmar Tides recrute Wade BROCKLEHURST pour 1 000 € (besoin : Talonneur)."],"autres":["Bloemfontein Orange XV recrute Samisoni Nasau pour 9 000 € (11 clubs intéressés).","Midland Spires recrute Jaehyun HAN pour 1 000 € (besoin : Demi de mêlée).","Flèches d’Higashi-Osaka recrute Cédric MARECHAL pour 1 000 € (besoin : Demi d’ouverture).","Centaure Périgord XV recrute Raphaël Peyrot pour 1 000 € (besoin : Ailier).","Trentwood Archers recrute Arthur Boyer pour 2 000 € (besoin : Troisième ligne).","Blackthorn Borough recrute Alex Bagnall pour 2 000 € (besoin : Troisième ligne)."],"rapport":{"clubId":14,"season":2,"renewed":0,"released":0,"retired":0,"recruited":0,"promoted":0,"emergency":0,"fees":0},"re":0,"div":["elite","elite",true,"function",false]}
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: le promu recrute
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/world-division-changee.cjs:41:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/world-division-changee.cjs user_s=63.43 system_s=1.62 wall_s=55.39 cpu_pct=117% max_rss_kb=1759536
+::error file=tests/world-division-changee.cjs::Godot : ECHEC (1), durée 55 s, limite 900s
+::endgroup::

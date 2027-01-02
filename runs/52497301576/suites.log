@@ -1,0 +1,554 @@
+::group::tests/poids-leviers.cjs
+TAP version 13
+# Subtest: Prix : neutre au prix d’usage, +1 au prix juste, −1 loin ; prix juste décalé dans les deux sens
+ok 1 - Prix : neutre au prix d’usage, +1 au prix juste, −1 loin ; prix juste décalé dans les deux sens
+  ---
+  duration_ms: 0.687535
+  type: 'test'
+  ...
+# Subtest: Partenaire : nul aux résultats attendus, plafonné à 10 % dans les deux sens
+ok 2 - Partenaire : nul aux résultats attendus, plafonné à 10 % dans les deux sens
+  ---
+  duration_ms: 0.185048
+  type: 'test'
+  ...
+# Subtest: Projets : utiles si l’effectif en a besoin, surcoût sinon
+ok 3 - Projets : utiles si l’effectif en a besoin, surcoût sinon
+  ---
+  duration_ms: 0.104122
+  type: 'test'
+  ...
+# Subtest: Carrière : règle posée à la création, écritures de la semaine, neutre sans choix, coupure ; sans la règle, rien
+ok 4 - Carrière : règle posée à la création, écritures de la semaine, neutre sans choix, coupure ; sans la règle, rien
+  ---
+  duration_ms: 29350.569929
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29357.450983
+CD_CPU_PROFILE suite=tests/poids-leviers.cjs user_s=35.92 system_s=2.74 wall_s=30.14 cpu_pct=128% max_rss_kb=2796644
+PASS tests/poids-leviers.cjs (31 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 0.876216
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 31646.536632
+  type: 'test'
+  ...
+# Subtest: Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+ok 3 - Listes de joueurs : la masse du club est lue une fois par passe, mêmes refus qu’un joueur à la fois
+  ---
+  duration_ms: 12866.790723
+  type: 'test'
+  ...
+# Subtest: Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+ok 4 - Conseil : raisons de refus, dans l’ordre, et montant demandé au pas
+  ---
+  duration_ms: 0.256096
+  type: 'test'
+  ...
+# Subtest: Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+ok 5 - Départ : de la marge et des cadres prolongeables au club joué ; rallonge accordée ou refusée
+  ---
+  duration_ms: 50569.76028
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95091.699019
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=120.90 system_s=6.33 wall_s=95.51 cpu_pct=133% max_rss_kb=3644752
+PASS tests/budget-salaires.cjs (95 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 99 marques, 2093 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.82 system_s=0.09 wall_s=0.80 cpu_pct=113% max_rss_kb=156652
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 52052.710335
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52066.153806
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=63.49 system_s=4.74 wall_s=52.74 cpu_pct=129% max_rss_kb=3268564
+PASS tests/effets-simules-rejeu-main.cjs (53 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 42547.172659
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42552.86983
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=51.68 system_s=2.54 wall_s=43.20 cpu_pct=125% max_rss_kb=2843928
+PASS tests/banc-ancienne-carriere-calendrier.cjs (43 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 55159.316151
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55165.576299
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=68.82 system_s=3.39 wall_s=55.83 cpu_pct=129% max_rss_kb=2962584
+PASS tests/reprise-base-dettes-monde.cjs (56 s)
+::endgroup::
+::group::tests/billetterie-staff-reels.cjs
+billetterie-staff-reels PASS : billet 14 €, abonnement 147 €, grosse affiche 21 €, 7240 spectateurs estimés, recette estimée 24500 €, staff 1069400 €/an
+CD_CPU_PROFILE suite=tests/billetterie-staff-reels.cjs user_s=65.76 system_s=3.03 wall_s=54.40 cpu_pct=126% max_rss_kb=2414016
+PASS tests/billetterie-staff-reels.cjs (54 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.9 min, préparations comprises), 10 en PR ; 470 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=19.07 system_s=0.89 wall_s=19.38 cpu_pct=103% max_rss_kb=151336
+PASS tests/ci-godot-nuit.cjs (19 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 60/59/60/63/63/57/64/62 -> 39/41/41/42/45/39/41/43 min
+ci-shard-replay PASS : pic rejoué 10×2 90/88/89/93/90/87/90/93 min -> 23×3 39/41/41/42/45/39/41/43 min (estimation, pas une mesure) ; 1789 suites, 470 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=50.78 system_s=2.02 wall_s=51.79 cpu_pct=101% max_rss_kb=152380
+PASS tests/ci-shard-replay.cjs (52 s)
+::endgroup::
+::group::tests/salaires-credibles.cjs
+TAP version 13
+# Subtest: À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+ok 1 - À niveau égal, l’écart de salaire dû à l’histoire du joueur est resserré
+  ---
+  duration_ms: 2.673606
+  type: 'test'
+  ...
+# Subtest: Plancher de championnat : posé sur les nouvelles carrières seulement
+ok 2 - Plancher de championnat : posé sur les nouvelles carrières seulement
+  ---
+  duration_ms: 1.322831
+  type: 'test'
+  ...
+# Subtest: Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+ok 3 - Jeune promu : contrat espoir du club, sous la médiane des titulaires ; carrière d’avant : rien
+  ---
+  duration_ms: 1.03333
+  type: 'test'
+  ...
+# Subtest: Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+ok 4 - Jeunes du centre : sous les pros selon l’âge, sans toucher aux plus âgés
+  ---
+  duration_ms: 0.821326
+  type: 'test'
+  ...
+# Subtest: Vrai moteur : nouvelle carrière, promotion et reprise identiques
+ok 5 - Vrai moteur : nouvelle carrière, promotion et reprise identiques
+  ---
+  duration_ms: 18791.162693
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18803.22956
+CD_CPU_PROFILE suite=tests/salaires-credibles.cjs user_s=23.99 system_s=1.43 wall_s=19.21 cpu_pct=132% max_rss_kb=2266104
+PASS tests/salaires-credibles.cjs (20 s)
+::endgroup::
+::group::tests/budget-transferts.cjs
+TAP version 13
+# Subtest: Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+ok 1 - Formule : exemple du GDD (Castres), plancher, plafond, matelas, refus et part des ventes
+  ---
+  duration_ms: 1.095364
+  type: 'test'
+  ...
+# Subtest: Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+ok 2 - Rallonge (R3 bis) et report (R5) : montant demandé, décision du président, caisse limitante, report plafonné
+  ---
+  duration_ms: 0.636998
+  type: 'test'
+  ...
+# Subtest: Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+ok 3 - Critère 9 : changer les valeurs du JSON change l’enveloppe sans modifier le code
+  ---
+  duration_ms: 0.172731
+  type: 'test'
+  ...
+# Subtest: Audit d’équilibre du 20/12/2026 : taux 3 % et facteur confiance 0,5 ; ancienne ligne de journal : 1,5 % et 0,75
+ok 4 - Audit d’équilibre du 20/12/2026 : taux 3 % et facteur confiance 0,5 ; ancienne ligne de journal : 1,5 % et 0,75
+  ---
+  duration_ms: 0.572072
+  type: 'test'
+  ...
+# Subtest: Moteur : une ligne de journal d’avant (nativeAncienEnveloppe) refixe l’enveloppe avec les réglages d’avant
+ok 5 - Moteur : une ligne de journal d’avant (nativeAncienEnveloppe) refixe l’enveloppe avec les réglages d’avant
+  ---
+  duration_ms: 9915.130788
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+ok 6 - Moteur Monde : enveloppe, refus, débits, matelas, président, recettes, saison, carrière antérieure
+  ---
+  duration_ms: 43540.287344
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+ok 7 - Moteur Monde : rallonge accordée, refusée (confiance, part, plafond), caisse limitante, report et changement de club
+  ---
+  duration_ms: 36151.073225
+  type: 'test'
+  ...
+# Subtest: Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+ok 8 - Critère 8 : carrière antérieure sans enveloppe : calculée à la lecture, sans erreur ni réécriture
+  ---
+  duration_ms: 21396.504153
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111013.413641
+CD_CPU_PROFILE suite=tests/budget-transferts.cjs user_s=131.38 system_s=8.42 wall_s=111.42 cpu_pct=125% max_rss_kb=3021632
+PASS tests/budget-transferts.cjs (111 s)
+::endgroup::
+::group::tests/salaires-joker-recalage-plafond.cjs
+TAP version 13
+# Subtest: Monde : le salaire du joker entre dans la masse et le contrat au plafond individuel
+ok 1 - Monde : le salaire du joker entre dans la masse et le contrat au plafond individuel
+  ---
+  duration_ms: 12922.496816
+  type: 'test'
+  ...
+# Subtest: Monde : un club géré conserve des contrats valides si le recalage garde un facteur de 10
+ok 2 - Monde : un club géré conserve des contrats valides si le recalage garde un facteur de 10
+  ---
+  duration_ms: 11772.296822
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24700.012738
+CD_CPU_PROFILE suite=tests/salaires-joker-recalage-plafond.cjs user_s=31.11 system_s=1.64 wall_s=25.10 cpu_pct=130% max_rss_kb=2416824
+PASS tests/salaires-joker-recalage-plafond.cjs (25 s)
+::endgroup::
+::group::tests/perimetre-plafond-prolongation.cjs
+TAP version 13
+# Subtest: Monde : le Bureau peut mandater au plafond et le libre conserve sa demande externe
+ok 1 - Monde : le Bureau peut mandater au plafond et le libre conserve sa demande externe
+  ---
+  duration_ms: 22802.714802
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22807.474367
+CD_CPU_PROFILE suite=tests/perimetre-plafond-prolongation.cjs user_s=28.18 system_s=1.65 wall_s=23.19 cpu_pct=128% max_rss_kb=2500192
+PASS tests/perimetre-plafond-prolongation.cjs (23 s)
+::endgroup::
+::group::tests/argent-annonce-vrai.cjs
+TAP version 13
+# Subtest: Monde : le disponible annoncé par une offre est le disponible après la vente
+ok 1 - Monde : le disponible annoncé par une offre est le disponible après la vente
+  ---
+  duration_ms: 24678.176169
+  type: 'test'
+  ...
+# Subtest: Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+ok 2 - Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+  ---
+  duration_ms: 12837.843471
+  type: 'test'
+  ...
+# Subtest: Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+ok 3 - Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+  ---
+  duration_ms: 12830.772804
+  type: 'test'
+  ...
+# Subtest: Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+ok 4 - Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+  ---
+  duration_ms: 26366.623384
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+ok 5 - Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+  ---
+  duration_ms: 27516.238329
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+ok 6 - Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+  ---
+  duration_ms: 28481.952072
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+ok 7 - Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+  ---
+  duration_ms: 24288.707255
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157008.700835
+CD_CPU_PROFILE suite=tests/argent-annonce-vrai.cjs user_s=197.64 system_s=7.98 wall_s=157.45 cpu_pct=130% max_rss_kb=3488580
+PASS tests/argent-annonce-vrai.cjs (158 s)
+::endgroup::
+::group::tests/prevision-saison-tresorerie.cjs
+Prévision de la saison : OK (fin 5635200 → 6072200, 1 derby(s)).
+CD_CPU_PROFILE suite=tests/prevision-saison-tresorerie.cjs user_s=21.22 system_s=1.63 wall_s=18.11 cpu_pct=126% max_rss_kb=2520380
+PASS tests/prevision-saison-tresorerie.cjs (18 s)
+::endgroup::
+::group::tests/investissements-excedents.cjs
+TAP version 13
+# Subtest: Découpe : trois parts entières dont la somme est exactement le montant
+ok 1 - Découpe : trois parts entières dont la somme est exactement le montant
+  ---
+  duration_ms: 1.381296
+  type: 'test'
+  ...
+# Subtest: Répartition : total 1, installations nulles au niveau 10, staff nul sans staff, orientations
+ok 2 - Répartition : total 1, installations nulles au niveau 10, staff nul sans staff, orientations
+  ---
+  duration_ms: 0.905555
+  type: 'test'
+  ...
+# Subtest: Installations : la cagnotte atteint le devis, le niveau monte, le coût est retenu
+ok 3 - Installations : la cagnotte atteint le devis, le niveau monte, le coût est retenu
+  ---
+  duration_ms: 0.506795
+  type: 'test'
+  ...
+# Subtest: Staff : un point au plus faible des cinq rôles, 3 points par personne et par saison, plafond 85
+ok 4 - Staff : un point au plus faible des cinq rôles, 3 points par personne et par saison, plafond 85
+  ---
+  duration_ms: 0.464988
+  type: 'test'
+  ...
+# Subtest: Accueil : le niveau monte avec la cagnotte, plafond 5, non entretenu il se dégrade
+ok 5 - Accueil : le niveau monte avec la cagnotte, plafond 5, non entretenu il se dégrade
+  ---
+  duration_ms: 0.28195
+  type: 'test'
+  ...
+# Subtest: facteurAccueil : 1 à 1,125, borné
+ok 6 - facteurAccueil : 1 à 1,125, borné
+  ---
+  duration_ms: 0.146543
+  type: 'test'
+  ...
+# Subtest: Orienter et courrier : parts mises à jour, orientation inconnue refusée, vars lisibles
+ok 7 - Orienter et courrier : parts mises à jour, orientation inconnue refusée, vars lisibles
+  ---
+  duration_ms: 3.398733
+  type: 'test'
+  ...
+# Subtest: Résumé pour Club > Infrastructures : avancement des travaux et de l’accueil, dépense bornée, staff
+ok 8 - Résumé pour Club > Infrastructures : avancement des travaux et de l’accueil, dépense bornée, staff
+  ---
+  duration_ms: 0.659648
+  type: 'test'
+  ...
+# Subtest: Budget de club : l’accueil relève seulement billetterie et boutique d’un match à domicile
+ok 9 - Budget de club : l’accueil relève seulement billetterie et boutique d’un match à domicile
+  ---
+  duration_ms: 6.509364
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésorerie inchangée hors accueil
+ok 10 - Moteur Monde : trois lignes pour un montant, chantiers aboutis, trésorerie inchangée hors accueil
+  ---
+  duration_ms: 71603.071576
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : un chantier d’installations du président ne bloque pas l’achat du manager
+ok 11 - Moteur Monde : un chantier d’installations du président ne bloque pas l’achat du manager
+  ---
+  duration_ms: 13434.556171
+  type: 'test'
+  ...
+# Subtest: Courrier : une seule fois par saison, une orientation, la seconde refusée
+ok 12 - Courrier : une seule fois par saison, une orientation, la seconde refusée
+  ---
+  duration_ms: 15461.63489
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100522.764606
+CD_CPU_PROFILE suite=tests/investissements-excedents.cjs user_s=121.73 system_s=6.68 wall_s=100.96 cpu_pct=127% max_rss_kb=3060636
+PASS tests/investissements-excedents.cjs (101 s)
+::endgroup::
+::group::tests/finances-classement.cjs
+TAP version 13
+# Subtest: Estimations : positions de 0 à 1, médiane au milieu, fourchette réduite à un point pour notre club
+ok 1 - Estimations : positions de 0 à 1, médiane au milieu, fourchette réduite à un point pour notre club
+  ---
+  duration_ms: 1.587418
+  type: 'test'
+  ...
+# Subtest: Estimations : stables d’un appel à l’autre, resserrées par un bon staff, différentes d’une saison à l’autre
+ok 2 - Estimations : stables d’un appel à l’autre, resserrées par un bon staff, différentes d’une saison à l’autre
+  ---
+  duration_ms: 0.538315
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : chaque club du championnat a sa position, sans montant et sans toucher à la carrière
+ok 3 - Moteur Monde : chaque club du championnat a sa position, sans montant et sans toucher à la carrière
+  ---
+  duration_ms: 13839.31658
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13847.013888
+CD_CPU_PROFILE suite=tests/finances-classement.cjs user_s=17.16 system_s=1.24 wall_s=14.24 cpu_pct=129% max_rss_kb=2038592
+PASS tests/finances-classement.cjs (14 s)
+::endgroup::
+::group::tests/sante-financiere.cjs
+TAP version 13
+# Subtest: Étiquette : caisse nette rapportée à la réserve, dette et découvert rendent fragile
+ok 1 - Étiquette : caisse nette rapportée à la réserve, dette et découvert rendent fragile
+  ---
+  duration_ms: 0.73824
+  type: 'test'
+  ...
+# Subtest: Historique : trois saisons au plus, une par saison, en milliers d’euros
+ok 2 - Historique : trois saisons au plus, une par saison, en milliers d’euros
+  ---
+  duration_ms: 0.720168
+  type: 'test'
+  ...
+# Subtest: Aide aux relégués : Top 14 → Pro D2 seulement, 0,6 M€ puis 0,3 M€ (dispositif LNR 2025-2026)
+ok 3 - Aide aux relégués : Top 14 → Pro D2 seulement, 0,6 M€ puis 0,3 M€ (dispositif LNR 2025-2026)
+  ---
+  duration_ms: 0.827735
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : historique tenu à la clôture, classement financier, aide posée à la descente puis versée
+ok 4 - Moteur Monde : historique tenu à la clôture, classement financier, aide posée à la descente puis versée
+  ---
+  duration_ms: 13819.305049
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13827.293619
+CD_CPU_PROFILE suite=tests/sante-financiere.cjs user_s=17.30 system_s=1.17 wall_s=14.21 cpu_pct=129% max_rss_kb=1916716
+PASS tests/sante-financiere.cjs (14 s)
+::endgroup::
+::group::tests/recap-financier-cloture.cjs
+TAP version 13
+# Subtest: Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+ok 1 - Monde : le récap présente les écritures de clôture sans les comptabiliser deux fois
+  ---
+  duration_ms: 49863.456674
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49868.465259
+CD_CPU_PROFILE suite=tests/recap-financier-cloture.cjs user_s=60.38 system_s=2.86 wall_s=50.27 cpu_pct=125% max_rss_kb=2310428
+PASS tests/recap-financier-cloture.cjs (51 s)
+::endgroup::

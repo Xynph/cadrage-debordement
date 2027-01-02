@@ -1,0 +1,21 @@
+== captures création (choix du club, options de carrière ; 1080p) (code 1)
+# ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+# FAIL: Continuer s’arrête sur la décision des amicaux
+# FAIL: Arrêt le jour de la reprise
+# FAIL: La reprise s’ouvre d’elle-même sur la décision
+# FAIL: Option rodage à domicile disponible
+# FAIL: Continuer annonce La reprise (« ACTION À FAIRE »)
+# FAIL: Reprise déjà ouverte : le choix des amicaux s’allume
+# FAIL: Reprise déjà ouverte : aucune avance, même écran
+# FAIL: Programme retenu par le moteur
+# FAIL: Stage : carte « Stage foncier »
+# FAIL: Stage : effets de « Stage foncier » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage de cohésion »
+# FAIL: Stage : effets de « Stage de cohésion » écrits avant le choix ([])
+# FAIL: Stage : carte « Stage technico-tactique »
+# FAIL: Stage : effets de « Stage technico-tactique » écrits avant le choix ([])
+== captures création du manager (720p, 1080p, 1440p) (code 1)
+not ok 1 - Création, quatre écrans Identité, Visage, Parcours, Personnage : visages par genre et âge, fiche, identité dans la carrière
+    ERROR: Parameter "synth" is null.
+    ERROR: Error calling method from 'any': 'GDScript::<anonymous lambda>': Cannot convert argument 1 from Object to Object.
+  code: 'ERR_TEST_FAILURE'

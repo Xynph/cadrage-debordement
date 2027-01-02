@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "au_contact" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://match_view.gd:925)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+ERROR: Failed to load script "res://match_view.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+       [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+       [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:107)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+SCRIPT ERROR: Invalid call. Nonexistent function 'apply_frame' in base 'Nil'.
+          at: _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)
+          GDScript backtrace (most recent call first):
+              [0] _melee (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:112)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:175)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+          GDScript backtrace (most recent call first):
+              [0] _vue (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:26)
+              [1] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:146)
+              [2] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+SCRIPT ERROR: Invalid access to property or key '_gestes' on a base object of type 'Nil'.
+          at: _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)
+          GDScript backtrace (most recent call first):
+              [0] _maul (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:147)
+              [1] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tools/match-filme/banc_contacts.gd:177)
+BANC_CONTACTS_MAINS {}
+BANC_CONTACTS_FIN images=0 calcul_ms_par_image=0.0 duree_s=0.183

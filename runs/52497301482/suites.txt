@@ -1,0 +1,11 @@
+tests/boutons-fermes.cjs
+tests/godot-strategie-finances.cjs
+tests/godot-projet-sportif.cjs
+tests/godot-billetterie.cjs
+tests/godot-finances-ecran.cjs
+tests/godot-budget-transferts.cjs
+tests/godot-nego-donnant.cjs
+tests/godot-libelles-financiers.cjs
+tests/godot-contract-negotiation.cjs
+tests/godot-contrats-coup-oeil.cjs
+tests/godot-salaires-affichage.cjs

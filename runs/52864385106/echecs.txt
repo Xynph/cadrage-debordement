@@ -1,0 +1,20 @@
+== suites (10) (code 1)
+not ok 1 - Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+  name: 'AssertionError'
+::error file=tests/godot-gabi-variete.cjs::Godot : ECHEC (1), durée 2 s, limite 900s
+== captures vestiaire (causerie avant la décision, six tons ; après, réactions colorées ; 1080p et 720p) (code 1)
+SCRIPT ERROR: Invalid access to property or key 'queued_action' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'queued_action' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.
+SCRIPT ERROR: Invalid access to property or key 'management_ui' on a base object of type 'Control (Host)'.

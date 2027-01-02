@@ -1,0 +1,16 @@
+== suites (8) (code 1)
+not ok 1 - Chaque phrase dit vrai : score avant et après, moment, doublé, triplé, bonus
+  name: 'AssertionError'
+::error file=tests/match-commentaire.cjs::Godot : ECHEC (1), durée 19 s, limite 900s
+not ok 1 - Entracte (DA) : maquette, liens actifs sans fenêtre, un seul aplat doré, panneau d’arrêt, clavier
+    FAIL: Fin serrée 1280x720 : horloge « lente » un cran plus lente (3.00 s)
+    FAIL: Fin serrée 1280x720 : horloge « normale » un cran plus lente (1.50 s)
+    FAIL: Fin serrée 1280x720 : horloge « rapide » un cran plus lente (0.60 s)
+    FAIL: Fin serrée 1280x720 : horloge « eclair » un cran plus lente (0.25 s)
+    FAIL: Fin serrée 1920x1080 : horloge « lente » un cran plus lente (3.00 s)
+    FAIL: Fin serrée 1920x1080 : horloge « normale » un cran plus lente (1.50 s)
+    FAIL: Fin serrée 1920x1080 : horloge « rapide » un cran plus lente (0.60 s)
+    FAIL: Fin serrée 1920x1080 : horloge « eclair » un cran plus lente (0.25 s)
+    FAIL: Fin serrée 2560x1440 : horloge « lente » un cran plus lente (3.00 s)
+    FAIL: Fin serrée 2560x1440 : horloge « normale » un cran plus lente (1.50 s)
+    FAIL: Fin serrée 2560x1440 : horloge « rapide » un cran plus lente (0.60 s)

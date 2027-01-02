@@ -1,0 +1,11 @@
+== captures Préparer la suite (rencontres, reprise, objectif, essai des contrats ; 720p, 1080p, 1440p) (code 1)
+# FAIL : trois-rencontres 720 : aucune place sur une autre (2)
+# FAIL : absent-choisi 720 : aucune place sur une autre (2)
+# FAIL : place-choisie 720 : aucune place sur une autre (2)
+# FAIL : reprise 720 : aucune place sur une autre (2)
+not ok 1 - Préparer la suite : trois rencontres, reprise dans la feuille, objectif, essai des contrats
+    FAIL : trois-rencontres 720 : aucune place sur une autre (2)
+    FAIL : absent-choisi 720 : aucune place sur une autre (2)
+    FAIL : place-choisie 720 : aucune place sur une autre (2)
+    FAIL : reprise 720 : aucune place sur une autre (2)
+  name: 'AssertionError'

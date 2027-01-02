@@ -1,0 +1,10 @@
+tests/budget-salaires.cjs
+tests/joker-medical.cjs
+tests/marche-demande-passe.cjs
+tests/projection-marche-memo.cjs
+tests/interclub-market-monde.cjs
+tests/salaire-annonce-recrue.cjs
+tests/precontrat-place-saison-suivante.cjs
+tests/recherche-ciblee.cjs
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs

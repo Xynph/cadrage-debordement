@@ -1,0 +1,78 @@
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 10992.46374
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    ARRIVEE_GROUPE {"checks":17354,"failures":["arrivee_centre au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » touche « Axel Castagné · Responsable du centre »","arrivee_predecesseur au mot long 720 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »","arrivee_predecesseur au mot long 900 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »","arrivee_predecesseur au mot long 1080 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »","accueil froid 1440 : « Très controversé » sort de sa carte","arrivee_predecesseur au mot long 1440 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »"]}
+    
+    + actual - expected
+    
+    + [
+    +   'arrivee_centre au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » touche « Axel Castagné · Responsable du centre »',
+    +   'arrivee_predecesseur au mot long 720 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »',
+    +   'arrivee_predecesseur au mot long 900 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »',
+    +   'arrivee_predecesseur au mot long 1080 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »',
+    +   'accueil froid 1440 : « Très controversé » sort de sa carte',
+    +   'arrivee_predecesseur au mot long 1440 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'arrivee_centre au mot long 720 : « Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui. Alors parle clair, travaille dur et laisse le terrain répondre. » touche « Axel Castagné · Responsable du centre »'
+    1: 'arrivee_predecesseur au mot long 720 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »'
+    2: 'arrivee_predecesseur au mot long 900 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »'
+    3: 'arrivee_predecesseur au mot long 1080 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »'
+    4: 'accueil froid 1440 : « Très controversé » sort de sa carte'
+    5: 'arrivee_predecesseur au mot long 1440 : « Celui d’avant » touche « Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match. »'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.cjs:27:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10999.711137
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=10.29 system_s=0.70 wall_s=11.03 cpu_pct=99% max_rss_kb=819836
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 11 s, limite 900s
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 645 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 76585.141669
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76592.859837
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=68.21 system_s=2.96 wall_s=76.62 cpu_pct=92% max_rss_kb=1593728
+PASS tests/godot-courrier-arrivee.cjs (76 s)
+::endgroup::

@@ -1,0 +1,1 @@
+CD_ACC_OUTPUT=/home/runner/work/_temp/resultats/captures/accords

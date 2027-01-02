@@ -1,0 +1,10 @@
+tests/pack-partout.cjs
+tests/pack-talents.cjs
+tests/club-preview-pack.cjs
+tests/press-identity-pack.cjs
+tests/venue-identity-pack.cjs
+tests/staff-packs.cjs
+tests/pack-noms-competitions-v5.cjs
+tests/board-pack-entraineur.cjs
+tests/native-manager-career-pack.cjs
+tests/noms-base-pack-monde.cjs

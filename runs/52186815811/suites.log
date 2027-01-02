@@ -1,0 +1,640 @@
+::group::tests/prolongations-staff-groupe-complet.cjs
+avant 32 joueurs, après 36
+Toulouse : 33 joueurs avant, 38 après ; masse 195820 / limite 200035
+TAP version 13
+# Subtest: Plan pur : une ou deux vedettes partent, le groupe reste complet et payable
+ok 1 - Plan pur : une ou deux vedettes partent, le groupe reste complet et payable
+  ---
+  duration_ms: 4.609138
+  type: 'test'
+  ...
+# Subtest: Plan pur : rien ne change si le groupe est complet ou si l’argent suffit ; bornes et consigne respectées
+ok 2 - Plan pur : rien ne change si le groupe est complet ou si l’argent suffit ; bornes et consigne respectées
+  ---
+  duration_ms: 1.726749
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : groupe gardé, vedette encore négociable, ancien journal à l’identique
+ok 3 - Carrière Monde : groupe gardé, vedette encore négociable, ancien journal à l’identique
+  ---
+  duration_ms: 15841.964147
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15854.410354
+CD_CPU_PROFILE suite=tests/prolongations-staff-groupe-complet.cjs user_s=19.76 system_s=1.06 wall_s=16.33 cpu_pct=127% max_rss_kb=1149932
+PASS tests/prolongations-staff-groupe-complet.cjs (16 s)
+::endgroup::
+::group::tests/prolongations-staff.cjs
+Toulouse : 9 prolongés, 14 laissés partir (plafond, budget, plafond, plafond, budget, budget, plafond, budget, budget, budget, niveau, niveau, niveau, niveau)
+TAP version 13
+# Subtest: Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+ok 1 - Plan pur : utiles prolongés dans la limite du club, jamais au-dessus du plafond
+  ---
+  duration_ms: 1.517134
+  type: 'test'
+  ...
+# Subtest: Plan pur : consignes économe et jeunes, profondeur et effectif
+ok 2 - Plan pur : consignes économe et jeunes, profondeur et effectif
+  ---
+  duration_ms: 0.300503
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+ok 3 - Carrière Monde : le directeur sportif tranche, écrit, et le manager garde la main
+  ---
+  duration_ms: 28398.864484
+  type: 'test'
+  ...
+# Subtest: Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+ok 4 - Filet de la bascule de saison : échéances tranchées avant le départ des joueurs libres, mêmes décisions
+  ---
+  duration_ms: 18188.54743
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46598.5081
+CD_CPU_PROFILE suite=tests/prolongations-staff.cjs user_s=52.62 system_s=3.65 wall_s=47.15 cpu_pct=119% max_rss_kb=2814792
+PASS tests/prolongations-staff.cjs (47 s)
+::endgroup::
+::group::tests/prolongations-staff-credit-juillet.cjs
+Premiership Monde : le crédit de juillet couvre la prolongation et le précontrat signé.
+CD_CPU_PROFILE suite=tests/prolongations-staff-credit-juillet.cjs user_s=14.79 system_s=0.65 wall_s=12.05 cpu_pct=128% max_rss_kb=717576
+PASS tests/prolongations-staff-credit-juillet.cjs (12 s)
+::endgroup::
+::group::tests/prolongations-staff-engagement-retraite.cjs
+TAP version 13
+# Subtest: Monde : le filet réserve le salaire d’un joueur sous contrat pour sa dernière saison
+ok 1 - Monde : le filet réserve le salaire d’un joueur sous contrat pour sa dernière saison
+  ---
+  duration_ms: 35872.909891
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35878.288568
+CD_CPU_PROFILE suite=tests/prolongations-staff-engagement-retraite.cjs user_s=41.45 system_s=1.93 wall_s=36.43 cpu_pct=119% max_rss_kb=2462960
+PASS tests/prolongations-staff-engagement-retraite.cjs (37 s)
+::endgroup::
+::group::tests/prolongations-staff-engagements.cjs
+Pacifique S4 : prolongation sans recrue et avec vente signée, refus au plafond avec recrue seule, départ signé respecté.
+CD_CPU_PROFILE suite=tests/prolongations-staff-engagements.cjs user_s=14.18 system_s=0.66 wall_s=11.58 cpu_pct=128% max_rss_kb=709644
+PASS tests/prolongations-staff-engagements.cjs (11 s)
+::endgroup::
+::group::tests/prolongations-staff-plafond-juillet.cjs
+Premiership Monde : le crédit du joueur vendu ne finance ni la prolongation du directeur ni celle demandée par courrier.
+CD_CPU_PROFILE suite=tests/prolongations-staff-plafond-juillet.cjs user_s=63.47 system_s=2.46 wall_s=55.04 cpu_pct=119% max_rss_kb=1893880
+PASS tests/prolongations-staff-plafond-juillet.cjs (55 s)
+::endgroup::
+::group::tests/prolongations-staff-profondeur-juillet.cjs
+Monde : la vente et le pré-contrat signés comptent dans la profondeur, puis se matérialisent à la bascule.
+CD_CPU_PROFILE suite=tests/prolongations-staff-profondeur-juillet.cjs user_s=63.75 system_s=2.51 wall_s=55.01 cpu_pct=120% max_rss_kb=1853772
+PASS tests/prolongations-staff-profondeur-juillet.cjs (55 s)
+::endgroup::
+::group::tests/prolongations-staff-promesse-reprise.cjs
+TAP version 13
+# Subtest: Monde : le montant promis reste au courrier et la paie de rentrée laisse la place au second cadre
+ok 1 - Monde : le montant promis reste au courrier et la paie de rentrée laisse la place au second cadre
+  ---
+  duration_ms: 45115.600367
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45121.044003
+CD_CPU_PROFILE suite=tests/prolongations-staff-promesse-reprise.cjs user_s=52.13 system_s=2.54 wall_s=45.64 cpu_pct=119% max_rss_kb=2726748
+PASS tests/prolongations-staff-promesse-reprise.cjs (46 s)
+::endgroup::
+::group::tests/prolongations-staff-reception.cjs
+TAP version 13
+# Subtest: Monde : la lettre et l’annonce d’une ancienne prolongation conservent leurs montants à la reprise
+ok 1 - Monde : la lettre et l’annonce d’une ancienne prolongation conservent leurs montants à la reprise
+  ---
+  duration_ms: 21140.621409
+  type: 'test'
+  ...
+# Subtest: Monde : « Le prolonger quand même » annonce le salaire signé dans sa réponse
+ok 2 - Monde : « Le prolonger quand même » annonce le salaire signé dans sa réponse
+  ---
+  duration_ms: 17238.70031
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38385.410344
+CD_CPU_PROFILE suite=tests/prolongations-staff-reception.cjs user_s=45.55 system_s=2.73 wall_s=38.97 cpu_pct=123% max_rss_kb=2640284
+PASS tests/prolongations-staff-reception.cjs (39 s)
+::endgroup::
+::group::tests/prolongations-staff-retour-pret-juillet.cjs
+Premiership Monde : le retour d’un prêté compte dans le plafond de juillet du courrier (projection commune au directeur sportif).
+CD_CPU_PROFILE suite=tests/prolongations-staff-retour-pret-juillet.cjs user_s=50.15 system_s=3.17 wall_s=43.11 cpu_pct=123% max_rss_kb=2655224
+PASS tests/prolongations-staff-retour-pret-juillet.cjs (43 s)
+::endgroup::
+::group::tests/prolongations-staff-retraite.cjs
+TAP version 13
+# Subtest: Carrière Monde 2032-33 : une dernière saison jouable, en mars comme à la bascule
+ok 1 - Carrière Monde 2032-33 : une dernière saison jouable, en mars comme à la bascule
+  ---
+  duration_ms: 16163.373066
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16168.672546
+CD_CPU_PROFILE suite=tests/prolongations-staff-retraite.cjs user_s=19.53 system_s=0.77 wall_s=16.61 cpu_pct=122% max_rss_kb=804152
+PASS tests/prolongations-staff-retraite.cjs (17 s)
+::endgroup::
+::group::tests/prolongations-staff-salaire-promis.cjs
+TAP version 13
+# Subtest: Monde : le salaire est plafonné dès la signature après « décision automatique »
+ok 1 - Monde : le salaire est plafonné dès la signature après « décision automatique »
+  ---
+  duration_ms: 16216.748646
+  type: 'test'
+  ...
+# Subtest: Monde : le salaire est plafonné dès la signature après « Prolonger quand même »
+ok 2 - Monde : le salaire est plafonné dès la signature après « Prolonger quand même »
+  ---
+  duration_ms: 18978.057511
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35200.861093
+CD_CPU_PROFILE suite=tests/prolongations-staff-salaire-promis.cjs user_s=40.55 system_s=2.81 wall_s=35.78 cpu_pct=121% max_rss_kb=2682948
+PASS tests/prolongations-staff-salaire-promis.cjs (36 s)
+::endgroup::
+::group::tests/prolongations-staff-sauvegarde.cjs
+TAP version 13
+# Subtest: Monde : une prolongation déléguée à 99 000 € ne bloque pas la rentrée
+ok 1 - Monde : une prolongation déléguée à 99 000 € ne bloque pas la rentrée
+  ---
+  duration_ms: 37900.425982
+  type: 'test'
+  ...
+# Subtest: Monde : reprise d’une ancienne prolongation au-delà de la borne
+ok 2 - Monde : reprise d’une ancienne prolongation au-delà de la borne
+  ---
+  duration_ms: 47187.114257
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85094.491794
+CD_CPU_PROFILE suite=tests/prolongations-staff-sauvegarde.cjs user_s=99.05 system_s=4.29 wall_s=85.66 cpu_pct=120% max_rss_kb=2944516
+PASS tests/prolongations-staff-sauvegarde.cjs (85 s)
+::endgroup::
+::group::tests/reprise-prolongations-staff-monde.cjs
+TAP version 13
+# Subtest: Monde : la prolongation de mars journalisée par main est reprise avec son débit
+ok 1 - Monde : la prolongation de mars journalisée par main est reprise avec son débit
+  ---
+  duration_ms: 11777.221429
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+ok 2 - Monde : une nouvelle décision de mars conserve le calcul de juillet à la reprise
+  ---
+  duration_ms: 23622.513999
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81816.146052
+CD_CPU_PROFILE suite=tests/reprise-prolongations-staff-monde.cjs user_s=94.07 system_s=4.57 wall_s=82.48 cpu_pct=119% max_rss_kb=3193344
+PASS tests/reprise-prolongations-staff-monde.cjs (83 s)
+::endgroup::
+::group::tests/conseil-retraite-prolongation.cjs
+TAP version 13
+# Subtest: Monde : le conseil reconnaît la dernière saison que le filet peut signer
+ok 1 - Monde : le conseil reconnaît la dernière saison que le filet peut signer
+  ---
+  duration_ms: 33291.592885
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33296.881347
+CD_CPU_PROFILE suite=tests/conseil-retraite-prolongation.cjs user_s=39.34 system_s=1.45 wall_s=33.80 cpu_pct=120% max_rss_kb=1596944
+PASS tests/conseil-retraite-prolongation.cjs (34 s)
+::endgroup::
+::group::tests/contrats-role-conseil.cjs
+TAP version 13
+# Subtest: Rôle déduit de la hiérarchie : places du XV par famille de poste, puis rotation, espoir (≤ 21 ans) ou appoint
+ok 1 - Rôle déduit de la hiérarchie : places du XV par famille de poste, puis rotation, espoir (≤ 21 ans) ou appoint
+  ---
+  duration_ms: 2.243938
+  type: 'test'
+  ...
+# Subtest: Enregistrement : migration d’une ancienne sauvegarde, rôle rattaché au contrat en cours, promesse explicite gardée
+ok 2 - Enregistrement : migration d’une ancienne sauvegarde, rôle rattaché au contrat en cours, promesse explicite gardée
+  ---
+  duration_ms: 0.858523
+  type: 'test'
+  ...
+# Subtest: Conseil du staff : prolonger, partir, vendre, vente, garder selon l’échéance, le niveau, l’âge et le salaire
+ok 3 - Conseil du staff : prolonger, partir, vendre, vente, garder selon l’échéance, le niveau, l’âge et le salaire
+  ---
+  duration_ms: 0.501715
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : rôle et conseil envoyés à l’écran, rôles enregistrés, promesse à la prolongation, migration
+ok 4 - Carrière Monde : rôle et conseil envoyés à l’écran, rôles enregistrés, promesse à la prolongation, migration
+  ---
+  duration_ms: 17521.368989
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17531.790217
+CD_CPU_PROFILE suite=tests/contrats-role-conseil.cjs user_s=21.55 system_s=1.19 wall_s=17.66 cpu_pct=128% max_rss_kb=1107976
+PASS tests/contrats-role-conseil.cjs (17 s)
+::endgroup::
+::group::tests/contre-offre-renouvellement-plafond.cjs
+TAP version 13
+# Subtest: Monde : la contre-offre à 100 000 € se signe et la rentrée se recharge
+ok 1 - Monde : la contre-offre à 100 000 € se signe et la rentrée se recharge
+  ---
+  duration_ms: 60482.206666
+  type: 'test'
+  ...
+# Subtest: Monde : le staff laisse au manager le dossier ouvert au plafond
+ok 2 - Monde : le staff laisse au manager le dossier ouvert au plafond
+  ---
+  duration_ms: 14944.028661
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75435.501447
+CD_CPU_PROFILE suite=tests/contre-offre-renouvellement-plafond.cjs user_s=88.28 system_s=3.73 wall_s=76.05 cpu_pct=120% max_rss_kb=2889956
+PASS tests/contre-offre-renouvellement-plafond.cjs (76 s)
+::endgroup::
+::group::tests/prets-entrants-carriere.cjs
+INFO recruteurs 75 écart moyen 2.0
+TAP version 13
+# Subtest: Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué
+ok 1 - Emprunt accepté : masse à notre part, ni prolongé ni vendu, retour à l’échéance, journal rejoué
+  ---
+  duration_ms: 114251.6218
+  type: 'test'
+  ...
+# Subtest: 1er juillet : l’emprunté rentre avant les fins de contrat, jamais traité comme un des nôtres
+ok 2 - 1er juillet : l’emprunté rentre avant les fins de contrat, jamais traité comme un des nôtres
+  ---
+  duration_ms: 75242.675314
+  type: 'test'
+  ...
+# Subtest: Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après
+ok 3 - Feuille des candidats : rien d’écrit ni de journalisé, rien de caché, masse de la jauge avant et après
+  ---
+  duration_ms: 25826.897987
+  type: 'test'
+  ...
+# Subtest: Avant-saison : dates au jour affiché, retour avant la reprise, paie jusqu’à l’échéance, journal rejoué
+ok 4 - Avant-saison : dates au jour affiché, retour avant la reprise, paie jusqu’à l’échéance, journal rejoué
+  ---
+  duration_ms: 86035.177687
+  type: 'test'
+  ...
+# Subtest: Argent : le prêteur paie sa part au même barème et aux mêmes charges que nous, l’audit des flux la connaît
+ok 5 - Argent : le prêteur paie sa part au même barème et aux mêmes charges que nous, l’audit des flux la connaît
+  ---
+  duration_ms: 40557.262952
+  type: 'test'
+  ...
+# Subtest: Emprunté en sélection puis sur la feuille : appelé, rentré, il joue ; un retour de prêt pendant la sélection ne casse rien
+ok 6 - Emprunté en sélection puis sur la feuille : appelé, rentré, il joue ; un retour de prêt pendant la sélection ne casse rien
+  ---
+  duration_ms: 171942.364505
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 513869.018618
+CD_CPU_PROFILE suite=tests/prets-entrants-carriere.cjs user_s=612.55 system_s=34.78 wall_s=514.61 cpu_pct=125% max_rss_kb=4171868
+PASS tests/prets-entrants-carriere.cjs (515 s)
+::endgroup::
+::group::tests/prolongation-masse-engagee.cjs
+TAP version 13
+# Subtest: Monde : la prolongation respecte la masse engagée — fiche
+ok 1 - Monde : la prolongation respecte la masse engagée — fiche
+  ---
+  duration_ms: 15894.46771
+  type: 'test'
+  ...
+# Subtest: Monde : la prolongation respecte la masse engagée — bureau
+ok 2 - Monde : la prolongation respecte la masse engagée — bureau
+  ---
+  duration_ms: 16845.123625
+  type: 'test'
+  ...
+# Subtest: Monde : la prolongation respecte la masse engagée — staff
+ok 3 - Monde : la prolongation respecte la masse engagée — staff
+  ---
+  duration_ms: 12800.317512
+  type: 'test'
+  ...
+# Subtest: Monde : la prolongation respecte la masse engagée — salaire immédiat
+ok 4 - Monde : la prolongation respecte la masse engagée — salaire immédiat
+  ---
+  duration_ms: 16751.460952
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62299.090405
+CD_CPU_PROFILE suite=tests/prolongation-masse-engagee.cjs user_s=75.08 system_s=4.05 wall_s=62.88 cpu_pct=125% max_rss_kb=3310040
+PASS tests/prolongation-masse-engagee.cjs (63 s)
+::endgroup::
+::group::tests/masse-unique.cjs
+TAP version 13
+# Subtest: Avantage de logement : Finances, salaires de la semaine et devis comptent la même masse
+ok 1 - Avantage de logement : Finances, salaires de la semaine et devis comptent la même masse
+  ---
+  duration_ms: 19629.947363
+  type: 'test'
+  ...
+# Subtest: Masse de la saison suivante (directeur sportif) : le logement des joueurs qui continuent y est compté
+ok 2 - Masse de la saison suivante (directeur sportif) : le logement des joueurs qui continuent y est compté
+  ---
+  duration_ms: 17326.923867
+  type: 'test'
+  ...
+# Subtest: Prêt sortant accepté, entrée d’effectif, salaires relevés : Finances suit tout de suite
+ok 3 - Prêt sortant accepté, entrée d’effectif, salaires relevés : Finances suit tout de suite
+  ---
+  duration_ms: 45971.718844
+  type: 'test'
+  ...
+# Subtest: Accord conclu : la masse affichée suit l’effectif et compte les accords signés du 1er juillet
+ok 4 - Accord conclu : la masse affichée suit l’effectif et compte les accords signés du 1er juillet
+  ---
+  duration_ms: 29968.656464
+  type: 'test'
+  ...
+# Subtest: Masse identique après sauvegarde et rechargement
+ok 5 - Masse identique après sauvegarde et rechargement
+  ---
+  duration_ms: 32612.684921
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145518.375328
+CD_CPU_PROFILE suite=tests/masse-unique.cjs user_s=162.64 system_s=10.83 wall_s=146.08 cpu_pct=118% max_rss_kb=3081128
+PASS tests/masse-unique.cjs (146 s)
+::endgroup::
+::group::tests/transferts-1er-juillet.cjs
+TAP version 13
+# Subtest: Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+ok 1 - Le 1er juillet : achat, vente, prêt, pré-contrat, prolongation et libre signé sont exécutés à la date annoncée
+  ---
+  duration_ms: 120717.663716
+  type: 'test'
+  ...
+# Subtest: Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+ok 2 - Ancien journal et ancienne sauvegarde : une ligne sans la marque `juillet` se rejoue comme avant, le rattrapage vient ensuite
+  ---
+  duration_ms: 70389.176829
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191114.808358
+CD_CPU_PROFILE suite=tests/transferts-1er-juillet.cjs user_s=217.44 system_s=12.93 wall_s=191.67 cpu_pct=120% max_rss_kb=3355880
+PASS tests/transferts-1er-juillet.cjs (192 s)
+::endgroup::
+::group::tests/rejeu-ancien-journal-juillet.cjs
+TAP version 13
+# Subtest: Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+ok 1 - Ancien journal de main rejoué à l’identique sur la branche (1er juillet franchi sans la marque)
+  ---
+  duration_ms: 33046.332013
+  type: 'test'
+  ...
+# Subtest: Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+ok 2 - Ancien journal de main puis « Saison suivante » sur la branche : même état que main après la bascule
+  ---
+  duration_ms: 49292.166788
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82351.112251
+CD_CPU_PROFILE suite=tests/rejeu-ancien-journal-juillet.cjs user_s=95.13 system_s=4.96 wall_s=83.30 cpu_pct=120% max_rss_kb=3348668
+PASS tests/rejeu-ancien-journal-juillet.cjs (83 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 69576.606675
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69583.078035
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=82.61 system_s=4.57 wall_s=70.45 cpu_pct=123% max_rss_kb=2898608
+PASS tests/reprise-base-dettes-monde.cjs (71 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 66267.713537
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66543.888473
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=76.50 system_s=6.47 wall_s=67.36 cpu_pct=123% max_rss_kb=3496732
+PASS tests/effets-simules-rejeu-main.cjs (67 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 53996.711295
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54002.470466
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=63.10 system_s=3.55 wall_s=54.85 cpu_pct=121% max_rss_kb=2785680
+PASS tests/banc-ancienne-carriere-calendrier.cjs (55 s)
+::endgroup::
+::group::tests/marche-ia-journal-main.cjs
+Journal de main : 5 actions rejouées selon les règles du marché de main.
+CD_CPU_PROFILE suite=tests/marche-ia-journal-main.cjs user_s=21.22 system_s=1.46 wall_s=17.64 cpu_pct=128% max_rss_kb=1752880
+PASS tests/marche-ia-journal-main.cjs (17 s)
+::endgroup::
+::group::tests/responsabilites.cjs
+OK responsabilites (1/3 : contrats, séances, charges, individuel, personne, consignes en direct, reprendre, import hostile)
+CD_CPU_PROFILE suite=tests/responsabilites.cjs user_s=222.52 system_s=19.75 wall_s=206.73 cpu_pct=117% max_rss_kb=3041796
+PASS tests/responsabilites.cjs (207 s)
+::endgroup::
+::group::tests/regles-officielles-2026-27.cjs
+Top 14, masses de départ (M€) : 10.69 10.34 10.31 10.51 10.92 10.47 10.01 10.85 10.69 10.64 10.76 10.41 9.82 7.24
+Libres JIFF : 4/90 (français : 4/6)
+Règlement officiel 2026-27 : OK
+CD_CPU_PROFILE suite=tests/regles-officielles-2026-27.cjs user_s=64.72 system_s=4.20 wall_s=56.05 cpu_pct=122% max_rss_kb=3285968
+PASS tests/regles-officielles-2026-27.cjs (56 s)
+::endgroup::
+::group::tests/godot-prolongations-staff.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROLONGATIONS_STAFF 17 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-prolongations-staff.cjs user_s=0.52 system_s=0.08 wall_s=0.83 cpu_pct=72% max_rss_kb=148784
+PASS tests/godot-prolongations-staff.cjs (1 s)
+::endgroup::
+::group::tests/godot-prolongations-staff-carriere.cjs
+Prolongations (Godot) : {"controles":211,"detail":"Le directeur sportif tranche en mars les échéances que tu n'as pas réglées, dans la masse que le club s'autorise et sous le plafond de la ligue ; chaque décision arrive au courrier, annulable. Consigne : équilibre. Cette saison : 9 prolongés, 14 laissés partir.","failures":[]}
+Captures : /tmp/tmp.K9yjEvgmAm/suite.HHVYWx/rl27-prolongations-captures-KAWobQ
+TAP version 13
+# Subtest: Contrats : case des prolongations au staff dans le vrai jeu
+ok 1 - Contrats : case des prolongations au staff dans le vrai jeu
+  ---
+  duration_ms: 46161.054214
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46166.368345
+CD_CPU_PROFILE suite=tests/godot-prolongations-staff-carriere.cjs user_s=51.09 system_s=3.76 wall_s=46.70 cpu_pct=117% max_rss_kb=2238456
+PASS tests/godot-prolongations-staff-carriere.cjs (47 s)
+::endgroup::

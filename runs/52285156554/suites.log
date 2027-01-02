@@ -1,0 +1,294 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=69
+Carrières partagées du lot : 69 s
+::group::tests/godot-staff-fiche.cjs
+Fiche du staff (Godot) : 6119 contrôles
+Captures : /tmp/tmp.3LX87KItgx/suite.hCaZSL/rl27-staff-fiche-captures-GRFPbP
+TAP version 13
+# Subtest: Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+ok 1 - Fiche du staff : mêmes pièces que la fiche joueur, trois tailles sans défilement
+  ---
+  duration_ms: 47166.09436
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47170.742381
+CD_CPU_PROFILE suite=tests/godot-staff-fiche.cjs user_s=44.54 system_s=2.84 wall_s=47.53 cpu_pct=99% max_rss_kb=2630824
+PASS tests/godot-staff-fiche.cjs (48 s)
+::endgroup::
+::group::tests/godot-mentorat-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENTORAT_ECRAN checks=13524 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-mentorat-ecran.cjs user_s=12.27 system_s=0.26 wall_s=15.52 cpu_pct=80% max_rss_kb=565884
+PASS tests/godot-mentorat-ecran.cjs (15 s)
+::endgroup::
+::group::tests/godot-rapport-recruteur.cjs
+TAP version 13
+RAPPORT_RECRUTEUR {"checks":269,"failures":[]}
+# Subtest: Rapport du recruteur
+    # Subtest: Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+    ok 1 - Rapport du recruteur : lettre, liste comparée, tuiles, prêt
+      ---
+      duration_ms: 47138.199224
+      type: 'test'
+      ...
+RAPPORT_RECRUTEUR {"checks":197,"failures":[]}
+    # Subtest: Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+    ok 2 - Rapport du recruteur : avis du staff et observations ciblées en carrière Monde
+      ---
+      duration_ms: 177554.503584
+      type: 'test'
+      ...
+    1..2
+ok 1 - Rapport du recruteur
+  ---
+  duration_ms: 177558.501625
+  type: 'suite'
+  ...
+1..1
+# tests 2
+# suites 1
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177561.884247
+CD_CPU_PROFILE suite=tests/godot-rapport-recruteur.cjs user_s=281.73 system_s=14.58 wall_s=177.58 cpu_pct=166% max_rss_kb=2080484
+PASS tests/godot-rapport-recruteur.cjs (178 s)
+::endgroup::
+::group::tests/godot-club-da.cjs
+TAP version 13
+# Subtest: Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+ok 1 - Club DA : tableau de bord, conseil, sous-pages du staff, aucune fenêtre
+  ---
+  duration_ms: 68185.924471
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68191.380505
+CD_CPU_PROFILE suite=tests/godot-club-da.cjs user_s=70.91 system_s=2.07 wall_s=68.21 cpu_pct=106% max_rss_kb=1832732
+PASS tests/godot-club-da.cjs (68 s)
+::endgroup::
+::group::tests/godot-club-organigramme.cjs
+organigramme : 542 vérifications
+TAP version 13
+# Subtest: Club Organigramme : cercles, fiche au clic, retours et candidats du service
+ok 1 - Club Organigramme : cercles, fiche au clic, retours et candidats du service
+  ---
+  duration_ms: 55536.92064
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55542.121678
+CD_CPU_PROFILE suite=tests/godot-club-organigramme.cjs user_s=62.39 system_s=2.91 wall_s=55.56 cpu_pct=117% max_rss_kb=1959916
+PASS tests/godot-club-organigramme.cjs (56 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=7.60 system_s=0.25 wall_s=8.46 cpu_pct=92% max_rss_kb=602816
+PASS tests/godot-conversations-staff-ecran.cjs (8 s)
+::endgroup::
+::group::tests/godot-entity-projections.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENTITY_PROJECTIONS {"checks":21,"failures":[]}
+TAP version 13
+# Subtest: Consultations nation et staff ciblées, clavier et lecture pure des projections
+ok 1 - Consultations nation et staff ciblées, clavier et lecture pure des projections
+  ---
+  duration_ms: 6304.029687
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6309.142397
+CD_CPU_PROFILE suite=tests/godot-entity-projections.cjs user_s=6.04 system_s=0.24 wall_s=6.33 cpu_pct=99% max_rss_kb=566796
+PASS tests/godot-entity-projections.cjs (7 s)
+::endgroup::
+::group::tests/godot-nego-donnant.cjs
+Négociation donnant-donnant (Godot) : 2527 contrôles
+Captures : /tmp/tmp.3LX87KItgx/suite.5crnoy/rl27-nego-donnant-captures-3UogQO
+TAP version 13
+# Subtest: Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+ok 1 - Négociation donnant-donnant : prolongation signée et joueur libre rompu dans le vrai jeu
+  ---
+  duration_ms: 50594.995591
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50599.892734
+CD_CPU_PROFILE suite=tests/godot-nego-donnant.cjs user_s=54.21 system_s=3.16 wall_s=51.00 cpu_pct=112% max_rss_kb=2349216
+PASS tests/godot-nego-donnant.cjs (51 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":929,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.3LX87KItgx/suite.3th4gK/cd-preparation-ecran-0JvpcJ
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=112.92 system_s=3.87 wall_s=137.53 cpu_pct=84% max_rss_kb=1769940
+PASS tests/godot-preparation-ecran.cjs (137 s)
+::endgroup::
+::group::tests/godot-calendrier-entrainement.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CALENDRIER ENTRAINEMENT : 462 contrôles ; 0 échec(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CALENDRIER ENTRAINEMENT (vrais choix) : 293 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Calendrier d’entraînement : glisser permis et refusé, créneau, retirer, adjoint, ligne d’effets, 1280 / 1920
+ok 1 - Calendrier d’entraînement : glisser permis et refusé, créneau, retirer, adjoint, ligne d’effets, 1280 / 1920
+  ---
+  duration_ms: 49883.119825
+  type: 'test'
+  ...
+# Subtest: Calendrier d’entraînement, carrière à vrais choix : « ½ » puis séance éteinte, part annoncée au créneau
+ok 2 - Calendrier d’entraînement, carrière à vrais choix : « ½ » puis séance éteinte, part annoncée au créneau
+  ---
+  duration_ms: 31737.758171
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81626.031363
+CD_CPU_PROFILE suite=tests/godot-calendrier-entrainement.cjs user_s=96.44 system_s=7.56 wall_s=81.65 cpu_pct=127% max_rss_kb=1821132
+PASS tests/godot-calendrier-entrainement.cjs (82 s)
+::endgroup::
+::group::tests/godot-recherche.cjs
+Contrôles : 214
+ETAPE colonnes 27.0 s | ETAPE famille 46.7 s | ETAPE ouvertures 59.8 s | ETAPE vides 63.8 s | ETAPE actions 91.2 s | ETAPE fonctions 110.3 s
+TAP version 13
+# Subtest: Recherche : quatre familles, sans défilement ni texte coupé
+ok 1 - Recherche : quatre familles, sans défilement ni texte coupé
+  ---
+  duration_ms: 110862.288426
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110866.745641
+CD_CPU_PROFILE suite=tests/godot-recherche.cjs user_s=108.04 system_s=1.79 wall_s=110.89 cpu_pct=99% max_rss_kb=1420200
+PASS tests/godot-recherche.cjs (111 s)
+::endgroup::
+::group::tests/godot-style-de-jeu.cjs
+club 29.0 : lettres ["B-", "A-", "B+", "B-"], états { "correct": 16, "manque": 13, "atout": 11 }
+club 102.0 : lettres ["S", "B", "A-", "B+"], états { "atout": 18, "correct": 14, "manque": 8 }
+STYLE_DE_JEU 134 controles, 0 echec(s)
+TAP version 13
+# Subtest: Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+ok 1 - Style de jeu : calcul, onglet, colonne et rapport (carrière Monde)
+  ---
+  duration_ms: 63806.448262
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63810.865045
+CD_CPU_PROFILE suite=tests/godot-style-de-jeu.cjs user_s=70.57 system_s=3.03 wall_s=63.83 cpu_pct=115% max_rss_kb=1850892
+PASS tests/godot-style-de-jeu.cjs (64 s)
+::endgroup::
+::group::tests/godot-comparateur-joueurs.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPARATEUR JOUEURS : 21 contrôles ; 0 échecs
+DIAG Effectif 1440p : fenêtre=(2560, 1440) vert=12
+DIAG Fiche joueur 1440p : fenêtre=(2560, 1440) vert=12
+DIAG Marché contre effectif 1440p : fenêtre=(2560, 1440) vert=9
+DIAG Effectif 1080p : fenêtre=(1920, 1080) vert=12
+DIAG Fiche joueur 1080p : fenêtre=(1920, 1080) vert=12
+DIAG Marché contre effectif 1080p : fenêtre=(1920, 1080) vert=9
+DIAG Effectif 720p : fenêtre=(1280, 720) vert=12
+DIAG Fiche joueur 720p : fenêtre=(1280, 720) vert=12
+DIAG Marché contre effectif 720p : fenêtre=(1280, 720) vert=9
+COMPARATEUR ÉCRANS : 319 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+ok 1 - Comparateur de joueurs : logique du second choix, mémoire A/B et écarts sans nouvelle règle
+  ---
+  duration_ms: 340.350579
+  type: 'test'
+  ...
+# Subtest: Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+ok 2 - Comparateur de joueurs : vrai écran, case B vide puis second joueur au clic
+  ---
+  duration_ms: 84494.835846
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84840.622598
+CD_CPU_PROFILE suite=tests/godot-comparateur-joueurs.cjs user_s=48.57 system_s=2.99 wall_s=84.92 cpu_pct=60% max_rss_kb=1618944
+PASS tests/godot-comparateur-joueurs.cjs (84 s)
+::endgroup::

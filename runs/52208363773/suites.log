@@ -1,0 +1,237 @@
+::group::tests/godot-continuer.cjs
+TAP version 13
+Parcours de Continuer · 1198 contrôles réussis
+Parcours quotidien Godot · 28 contrôles réussis
+Arrivée de Continuer · contrôles réussis
+Action obligatoire Godot · 34 contrôles réussis
+Bulle et bouton rouge Godot · 482 contrôles réussis
+ERROR: The process 69432 does not exist or is not a child of the calling process.
+CD_CONTINUER premier arrêt : {"days":7.0,"from":"2026-07-13","queued":0.0,"stop":{"detail":"Gabi attend le programme des matchs amicaux : choisis dans « La reprise » ou confie-la-lui.","heure":"09:25","kind":"decision","label":"Décision attendue"},"to":"2026-07-20"} en 2683 ms
+ERROR: The process 71320 does not exist or is not a child of the calling process.
+Continuer Godot · 83 contrôles réussis
+Parcours de Continuer · 1365 contrôles réussis
+CD_CONTINUER répartition des huit clubs : 145 arrivées, Bureau 44 %, Réception 17 % des occasionnelles, ailleurs 46 %, 6 écrans
+# Subtest: Continuer
+    # Subtest: « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 1 - « Continuer » dans le vrai jeu, clubs 29,102,77,41 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 1194174.99417
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+    ok 2 - « Continuer » dans le vrai jeu, clubs 7,55,13,17 : arrivées variées, libellé fixe, arrêts obligatoires intacts
+      ---
+      duration_ms: 938547.625716
+      type: 'test'
+      ...
+    # Subtest: Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+    ok 3 - Bouton principal « Continuer » et « Jour suivant » (règles d’interface)
+      ---
+      duration_ms: 2521.853265
+      type: 'test'
+      ...
+    # Subtest: Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+    ok 4 - Arrivée de « Continuer » : arrêts obligatoires intacts, du neuf seulement, choix déterministe, mémoire
+      ---
+      duration_ms: 46477.65696
+      type: 'test'
+      ...
+    # Subtest: Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+    ok 5 - Courrier obligatoire : bouton rouge « ACTION À FAIRE », aucune avance tant que l’action n’est pas faite
+      ---
+      duration_ms: 35841.274726
+      type: 'test'
+      ...
+    # Subtest: Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+    ok 6 - Bulle de Gabi : jamais sur le bouton rouge « ACTION À FAIRE » (2560, 1920, 1280)
+      ---
+      duration_ms: 68237.697848
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+    ok 7 - « Continuer » dans le jeu : panneau, arrêt motivé, « Arrêter », « Jour suivant » encore là
+      ---
+      duration_ms: 96789.900238
+      type: 'test'
+      ...
+    # Subtest: « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+    ok 8 - « Continuer » dans le vrai jeu : répartition des arrivées sur les huit clubs
+      ---
+      duration_ms: 5748.982776
+      type: 'test'
+      ...
+    1..8
+ok 1 - Continuer
+  ---
+  duration_ms: 1194175.893289
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1194182.487791
+CD_CPU_PROFILE suite=tests/godot-continuer.cjs user_s=2928.45 system_s=135.47 wall_s=1194.23 cpu_pct=256% max_rss_kb=2305908
+PASS tests/godot-continuer.cjs (1194 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 32713.851156
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32720.978932
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=38.17 system_s=2.14 wall_s=32.75 cpu_pct=123% max_rss_kb=1560688
+PASS tests/godot-barre-temps.cjs (33 s)
+::endgroup::
+::group::tests/godot-selections-groupe.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GROUPE SELECTION 326 controles, 0 echec
+
+TAP version 13
+# Subtest: Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+ok 1 - Groupe de la sélection : remplacer un convoqué depuis la feuille de match, dans le vrai jeu Godot
+  ---
+  duration_ms: 150901.938535
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150909.102823
+CD_CPU_PROFILE suite=tests/godot-selections-groupe.cjs user_s=188.55 system_s=8.02 wall_s=150.94 cpu_pct=130% max_rss_kb=1888692
+PASS tests/godot-selections-groupe.cjs (151 s)
+::endgroup::
+::group::tests/godot-selections-robustesse.cjs
+TAP version 13
+# Subtest: Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+ok 1 - Sélections Monde à 720p : courriers vers Offres, tri et défilement au clavier
+  ---
+  duration_ms: 50815.872252
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50823.154364
+CD_CPU_PROFILE suite=tests/godot-selections-robustesse.cjs user_s=60.29 system_s=2.39 wall_s=50.85 cpu_pct=123% max_rss_kb=1769092
+PASS tests/godot-selections-robustesse.cjs (51 s)
+::endgroup::
+::group::tests/godot-recrutement-base.cjs
+MESURE filtrage par le nom 100.525 ms
+RECRUTEMENT_BASE 70 contrôles, 1 échec
+FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+TAP version 13
+# Subtest: Recrutement : Base des joueurs
+not ok 1 - Recrutement : Base des joueurs
+  ---
+  duration_ms: 61449.721211
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:13:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MESURE filtrage par le nom 100.525 ms
+    RECRUTEMENT_BASE 70 contrôles, 1 échec
+    FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MESURE filtrage par le nom 100.525 ms
+    RECRUTEMENT_BASE 70 contrôles, 1 échec
+    FAIL: Base des joueurs, filtres : rien hors de la fenêtre [" [P: (254.2678, 185.1031), S: (940.8729, 822.5333)]"]
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/recrutement-fm.cjs:33:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61457.023489
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-recrutement-base.cjs user_s=71.87 system_s=3.43 wall_s=61.49 cpu_pct=122% max_rss_kb=1848572
+::error file=tests/godot-recrutement-base.cjs::Godot : ECHEC (1), durée 62 s, limite 900s
+::endgroup::
+::group::tests/godot-agenda-calendrier.cjs
+AGENDA CALENDRIER : 88 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+ok 1 - Agenda du calendrier : lignes du club, routage, petite fenêtre du match et Échap (carrière Monde)
+  ---
+  duration_ms: 62340.435376
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62347.400804
+CD_CPU_PROFILE suite=tests/godot-agenda-calendrier.cjs user_s=71.15 system_s=3.90 wall_s=62.38 cpu_pct=120% max_rss_kb=1718524
+PASS tests/godot-agenda-calendrier.cjs (62 s)
+::endgroup::
+::group::tests/godot-meme-semaine.cjs
+MEME-SEMAINE 24 controles, 0 echec
+TAP version 13
+# Subtest: Comme la semaine dernière (carrière Monde)
+ok 1 - Comme la semaine dernière (carrière Monde)
+  ---
+  duration_ms: 190397.261036
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190589.733226
+CD_CPU_PROFILE suite=tests/godot-meme-semaine.cjs user_s=206.28 system_s=19.64 wall_s=191.13 cpu_pct=118% max_rss_kb=2908640
+PASS tests/godot-meme-semaine.cjs (191 s)
+::endgroup::

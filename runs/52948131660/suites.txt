@@ -1,0 +1,3 @@
+tests/diplomes-manager.cjs
+tests/passe-manager.cjs
+tests/passe-manager-mots.cjs

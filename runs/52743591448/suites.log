@@ -1,0 +1,147 @@
+::group::tests/recit-apres-match.cjs
+TAP version 13
+# Subtest: Victoires : chaque scénario a son cas
+ok 1 - Victoires : chaque scénario a son cas
+  ---
+  duration_ms: 1.550668
+  type: 'test'
+  ...
+# Subtest: Défaites et nuls
+ok 2 - Défaites et nuls
+  ---
+  duration_ms: 0.338792
+  type: 'test'
+  ...
+# Subtest: Priorités, départage, prolongation, aller-retour et fil incomplet
+ok 3 - Priorités, départage, prolongation, aller-retour et fil incomplet
+  ---
+  duration_ms: 0.208549
+  type: 'test'
+  ...
+# Subtest: Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+ok 4 - Tournures : dites seulement si leur fait est vrai, aucun gabarit visible
+  ---
+  duration_ms: 1.252757
+  type: 'test'
+  ...
+# Subtest: Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+ok 5 - Variété : trente victoires ordinaires de suite dans une saison, aucune tournure deux fois avant la fin du défilé
+  ---
+  duration_ms: 0.901446
+  type: 'test'
+  ...
+# Subtest: Souvenir : le plus rare d’abord, rien quand il n’y a rien
+ok 6 - Souvenir : le plus rare d’abord, rien quand il n’y a rien
+  ---
+  duration_ms: 1.432092
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11.603453
+CD_CPU_PROFILE suite=tests/recit-apres-match.cjs user_s=0.03 system_s=0.00 wall_s=0.03 cpu_pct=100% max_rss_kb=49664
+PASS tests/recit-apres-match.cjs (0 s)
+::endgroup::
+::group::tests/recit-apres-match-monde.cjs
+1 5-32 large | Submergés : 27 points d’écart | - 
+2 35-36 bonusArrache | Accrochés malgré tout : un point après la sirène | - 
+3 24-30 bonusPerdu | Il restait un point à sauver. Perdu à la 78e | - 
+TAP version 13
+# Subtest: Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+ok 1 - Trois vrais matchs : un titre à chaque bilan, tous vrais, tous différents
+  ---
+  duration_ms: 51304.91793
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51309.082693
+CD_CPU_PROFILE suite=tests/recit-apres-match-monde.cjs user_s=63.04 system_s=2.34 wall_s=51.72 cpu_pct=126% max_rss_kb=2028172
+PASS tests/recit-apres-match-monde.cjs (51 s)
+::endgroup::
+::group::tests/godot-apres-match.cjs
+TAP version 13
+# Subtest: Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+ok 1 - Après-match : verdict, pourquoi, classement complet, liens et aucune fenêtre
+  ---
+  duration_ms: 7893.400151
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7898.080821
+CD_CPU_PROFILE suite=tests/godot-apres-match.cjs user_s=6.25 system_s=0.47 wall_s=7.92 cpu_pct=84% max_rss_kb=583880
+PASS tests/godot-apres-match.cjs (8 s)
+::endgroup::
+::group::tests/godot-apres-match-bilan.cjs
+APRES_MATCH_BILAN barres 7/7 · absentes du moteur : []
+Après-match bilan Godot · 327 contrôles réussis
+TAP version 13
+# Subtest: Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+ok 1 - Après-match : bilan en chiffres, grand bandeau, vrais clics et trois tailles
+  ---
+  duration_ms: 140358.200274
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140363.262487
+CD_CPU_PROFILE suite=tests/godot-apres-match-bilan.cjs user_s=169.68 system_s=12.71 wall_s=140.38 cpu_pct=129% max_rss_kb=1879588
+PASS tests/godot-apres-match-bilan.cjs (141 s)
+::endgroup::
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=227.21 system_s=9.76 wall_s=187.89 cpu_pct=126% max_rss_kb=3283672
+PASS tests/reprise-journal-barrage-japon.cjs (188 s)
+::endgroup::
+::group::tests/bonus-fin-de-match.cjs
+# offensif, 100 fins de match : {"base":{"victoire":0.69,"nul":0.11,"defaite":0.2,"bonusOffensif":0.29,"bonusDefensif":0.16,"points":3.43,"essaisMarques":0.94,"essaisEncaisses":0.85,"ballonsPerdus":1.79,"actions":21.61},"viser":{"victoire":0.71,"nul":0.14,"defaite":0.15,"bonusOffensif":0.42,"bonusDefensif":0.11,"points":3.65,"essaisMarques":1.3,"essaisEncaisses":0.84,"ballonsPerdus":2.11,"actions":21.4},"securiser":{"victoire":0.67,"nul":0.07,"defaite":0.26,"bonusOffensif":0.29,"bonusDefensif":0.24,"points":3.35,"essaisMarques":0.72,"essaisEncaisses":0.67,"ballonsPerdus":1.44,"actions":22.08}}
+TAP version 13
+# Subtest: barème du bonus lu dans les classements, situations et choix de l’IA
+ok 1 - barème du bonus lu dans les classements, situations et choix de l’IA
+  ---
+  duration_ms: 38689.996706
+  type: 'test'
+  ...
+# Subtest: consignes de fin de match : gain et risque mesurés
+ok 2 - consignes de fin de match : gain et risque mesurés
+  ---
+  duration_ms: 74504.256779
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113204.671543
+CD_CPU_PROFILE suite=tests/bonus-fin-de-match.cjs user_s=142.41 system_s=7.38 wall_s=113.81 cpu_pct=131% max_rss_kb=3133552
+PASS tests/bonus-fin-de-match.cjs (114 s)
+::endgroup::

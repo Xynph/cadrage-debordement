@@ -1,0 +1,8 @@
+::group::tests/godot-vue-direct.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+VUE_DIRECT 228 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-vue-direct.cjs user_s=156.53 system_s=16.20 wall_s=156.43 cpu_pct=110% max_rss_kb=2851868
+PASS tests/godot-vue-direct.cjs (157 s)
+::endgroup::

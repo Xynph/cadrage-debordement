@@ -1,0 +1,41 @@
+::group::tests/godot-arrivee-groupe.cjs
+TAP version 13
+# Subtest: Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  ---
+  duration_ms: 9263.00993
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9268.052121
+CD_CPU_PROFILE suite=tests/godot-arrivee-groupe.cjs user_s=8.35 system_s=0.66 wall_s=9.29 cpu_pct=96% max_rss_kb=818068
+PASS tests/godot-arrivee-groupe.cjs (9 s)
+::endgroup::
+::group::tests/godot-courrier-arrivee.cjs
+COURRIER_ARRIVEE 649 controles, 0 echec(s)
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 65238.79521
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65244.51491
+CD_CPU_PROFILE suite=tests/godot-courrier-arrivee.cjs user_s=54.27 system_s=2.55 wall_s=65.27 cpu_pct=87% max_rss_kb=1589912
+PASS tests/godot-courrier-arrivee.cjs (66 s)
+::endgroup::

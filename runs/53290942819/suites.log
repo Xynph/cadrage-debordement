@@ -1,0 +1,70 @@
+::group::tests/godot-enveloppe-lettre.cjs
+TAP version 13
+# Subtest: Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+not ok 1 - Lettre de l’ancien coach : enveloppe, ouverture, réouverture
+  ---
+  duration_ms: 31848.716605
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+    ENVELOPPE {"checks":181,"failures":["Juste après le mot du président : [\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"arrivee_predecesseur\", \"arrivee_club\"]","rouverte 720 : plus rien ne bouge ni ne retient les clics","rouverte 900 : plus rien ne bouge ni ne retient les clics","rouverte 1080 : plus rien ne bouge ni ne retient les clics","rouverte 1440 : plus rien ne bouge ni ne retient les clics","Space : ouverte, elle ne retient plus","Enter : ouverte, elle ne retient plus","retour après sortie : plus rien ne bouge ni ne retient les clics"]}
+    FAIL: Juste après le mot du président : ["", "", "", "", "", "", "", "", "", "", "arrivee_predecesseur", "arrivee_club"]
+    FAIL: rouverte 720 : plus rien ne bouge ni ne retient les clics
+    FAIL: rouverte 900 : plus rien ne bouge ni ne retient les clics
+    FAIL: rouverte 1080 : plus rien ne bouge ni ne retient les clics
+    FAIL: rouverte 1440 : plus rien ne bouge ni ne retient les clics
+    FAIL: Space : ouverte, elle ne retient plus
+    FAIL: Enter : ouverte, elle ne retient plus
+    FAIL: retour après sortie : plus rien ne bouge ni ne retient les clics
+    
+    + actual - expected
+    
+    + [
+    +   'Juste après le mot du président : ["", "", "", "", "", "", "", "", "", "", "arrivee_predecesseur", "arrivee_club"]',
+    +   'rouverte 720 : plus rien ne bouge ni ne retient les clics',
+    +   'rouverte 900 : plus rien ne bouge ni ne retient les clics',
+    +   'rouverte 1080 : plus rien ne bouge ni ne retient les clics',
+    +   'rouverte 1440 : plus rien ne bouge ni ne retient les clics',
+    +   'Space : ouverte, elle ne retient plus',
+    +   'Enter : ouverte, elle ne retient plus',
+    +   'retour après sortie : plus rien ne bouge ni ne retient les clics'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Juste après le mot du président : ["", "", "", "", "", "", "", "", "", "", "arrivee_predecesseur", "arrivee_club"]'
+    1: 'rouverte 720 : plus rien ne bouge ni ne retient les clics'
+    2: 'rouverte 900 : plus rien ne bouge ni ne retient les clics'
+    3: 'rouverte 1080 : plus rien ne bouge ni ne retient les clics'
+    4: 'rouverte 1440 : plus rien ne bouge ni ne retient les clics'
+    5: 'Space : ouverte, elle ne retient plus'
+    6: 'Enter : ouverte, elle ne retient plus'
+    7: 'retour après sortie : plus rien ne bouge ni ne retient les clics'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-enveloppe-lettre.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31854.32043
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-enveloppe-lettre.cjs user_s=32.54 system_s=1.72 wall_s=31.87 cpu_pct=107% max_rss_kb=1613072
+::error file=tests/godot-enveloppe-lettre.cjs::Godot : ECHEC (1), durée 32 s, limite 900s
+::endgroup::

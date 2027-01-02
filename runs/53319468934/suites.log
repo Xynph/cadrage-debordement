@@ -1,0 +1,351 @@
+::group::tests/reactivite-projection-verification.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+not ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 52880.434695
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-verification.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    parcours {"segment":"consignes","verifyProjection":true,"verifyMemo":true,"verifyCleanCopy":true} : native-systems:31109
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+                                                                                        ^
+    
+    Error: Mémoire de projection périmée : interclubMarket.
+        at Object.projectParts (native-systems:31109:91)
+        at evalmachine.<anonymous>:1:15
+        at Script.runInContext (node:vm:149:12)
+        at Object.runInContext (node:vm:301:6)
+        at run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+        at projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+        at /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+        at sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+        at snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+        at attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    
+    Node.js v22.23.5
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    Object.projectParts (native-systems:31109:91)
+    evalmachine.<anonymous>:1:15
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+    projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+    /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+    sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+    snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+    attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    parcoursIsole (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/reactivite-projection-parcours.cjs:109:10)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-verification.cjs:17:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52886.972245
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification.cjs user_s=65.49 system_s=4.45 wall_s=53.38 cpu_pct=131% max_rss_kb=1877428
+::error file=tests/reactivite-projection-verification.cjs::Godot : ECHEC (1), durée 53 s, limite 900s
+::endgroup::
+::group::tests/reactivite-projection-verification-semaines.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+not ok 1 - Projection par sections, mode vérification, semaines : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 104108.215969
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-verification-semaines.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    parcours {"segment":"semaines","verifyProjection":true,"verifyMemo":true,"verifyCleanCopy":true} : native-systems:31109
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+                                                                                        ^
+    
+    Error: Mémoire de projection périmée : interclubMarket.
+        at Object.projectParts (native-systems:31109:91)
+        at evalmachine.<anonymous>:1:15
+        at Script.runInContext (node:vm:149:12)
+        at Object.runInContext (node:vm:301:6)
+        at run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+        at projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+        at /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+        at sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+        at snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+        at attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    
+    Node.js v22.23.5
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    Object.projectParts (native-systems:31109:91)
+    evalmachine.<anonymous>:1:15
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+    projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+    /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+    sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+    snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+    attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    parcoursIsole (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/reactivite-projection-parcours.cjs:109:10)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-verification-semaines.cjs:17:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104114.9672
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-semaines.cjs user_s=132.82 system_s=7.98 wall_s=104.59 cpu_pct=134% max_rss_kb=1890240
+::error file=tests/reactivite-projection-verification-semaines.cjs::Godot : ECHEC (1), durée 105 s, limite 900s
+::endgroup::
+::group::tests/reactivite-projection-verification-direct.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+not ok 1 - Projection par sections, mode vérification, direct : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 111067.880288
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-verification-direct.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    parcours {"segment":"direct","verifyProjection":true,"verifyMemo":true,"verifyCleanCopy":true} : native-systems:31109
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+                                                                                        ^
+    
+    Error: Mémoire de projection périmée : interclubMarket.
+        at Object.projectParts (native-systems:31109:91)
+        at evalmachine.<anonymous>:1:15
+        at Script.runInContext (node:vm:149:12)
+        at Object.runInContext (node:vm:301:6)
+        at run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+        at projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+        at /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+        at sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+        at snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+        at attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    
+    Node.js v22.23.5
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    Object.projectParts (native-systems:31109:91)
+    evalmachine.<anonymous>:1:15
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+    projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+    /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+    sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+    snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+    attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    parcoursIsole (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/reactivite-projection-parcours.cjs:109:10)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-verification-direct.cjs:17:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111074.370177
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification-direct.cjs user_s=139.75 system_s=5.99 wall_s=111.56 cpu_pct=130% max_rss_kb=2012820
+::error file=tests/reactivite-projection-verification-direct.cjs::Godot : ECHEC (1), durée 111 s, limite 900s
+::endgroup::
+::group::tests/reactivite-projection-decisions.cjs
+TAP version 13
+# Subtest: Charge, délégation, axe et plan de travail : mêmes modèles et même profil, sans recalcul du marché
+not ok 1 - Charge, délégation, axe et plan de travail : mêmes modèles et même profil, sans recalcul du marché
+  ---
+  duration_ms: 68947.772629
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-decisions.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    parcours {"verifyProjection":true,"verifyMemo":true,"verifyCleanCopy":true} : native-systems:31109
+           if(nativeVerifyMemo){const fresh=JSON.stringify(d.project());if(fresh!==text)throw Error('Mémoire de projection périmée : '+key+'.');}
+                                                                                        ^
+    
+    Error: Mémoire de projection périmée : interclubMarket.
+        at Object.projectParts (native-systems:31109:91)
+        at evalmachine.<anonymous>:1:15
+        at Script.runInContext (node:vm:149:12)
+        at Object.runInContext (node:vm:301:6)
+        at run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+        at projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+        at /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+        at sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+        at snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+        at attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    
+    Node.js v22.23.5
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    Object.projectParts (native-systems:31109:91)
+    evalmachine.<anonymous>:1:15
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+    projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+    /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+    sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+    snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+    attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+    Object.parcoursIsole (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/reactivite-projection-parcours.cjs:109:10)
+    parcoursIsole (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/reactivite-projection-decisions-parcours.cjs:59:44)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/reactivite-projection-decisions.cjs:20:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68954.508518
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/reactivite-projection-decisions.cjs user_s=82.67 system_s=5.71 wall_s=69.43 cpu_pct=127% max_rss_kb=1776112
+::error file=tests/reactivite-projection-decisions.cjs::Godot : ECHEC (1), durée 70 s, limite 900s
+::endgroup::
+::group::tests/reactivite-projection-refus.cjs
+TAP version 13
+# Subtest: Commande refusée : réponse légère « rien n’a changé », même modèle reconstruit
+ok 1 - Commande refusée : réponse légère « rien n’a changé », même modèle reconstruit
+  ---
+  duration_ms: 19647.330898
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19653.54755
+CD_CPU_PROFILE suite=tests/reactivite-projection-refus.cjs user_s=23.77 system_s=1.63 wall_s=20.24 cpu_pct=125% max_rss_kb=2072876
+PASS tests/reactivite-projection-refus.cjs (20 s)
+::endgroup::
+::group::tests/marche-date-selections.cjs
+TAP version 13
+# Subtest: date des sélections : listes du marché reprises ; convocation changée : listes refaites
+not ok 1 - date des sélections : listes du marché reprises ; convocation changée : listes refaites
+  ---
+  duration_ms: 18357.400831
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/marche-date-selections.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: 'Mémoire de projection périmée : interclubMarket.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.projectParts (native-systems:31109:91)
+    evalmachine.<anonymous>:1:15
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    run (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:381:35)
+    projectLifeSections (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1196:16)
+    /home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1134
+    sub (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1753:44)
+    snapshotProjection (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1225:1115)
+    attempt (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:1208:165)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18366.313229
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/marche-date-selections.cjs user_s=24.50 system_s=0.96 wall_s=18.90 cpu_pct=134% max_rss_kb=1111860
+::error file=tests/marche-date-selections.cjs::Godot : ECHEC (1), durée 19 s, limite 900s
+::endgroup::
+::group::tests/continuer-listes-gardees.cjs
+TAP version 13
+# Subtest: Mémoire des écrans : recalcul seulement quand le résultat peut changer
+ok 1 - Mémoire des écrans : recalcul seulement quand le résultat peut changer
+  ---
+  duration_ms: 5.630588
+  type: 'test'
+  ...
+# Subtest: Jour ordinaire : « Entre clubs » repris, identique à un calcul complet ; clic pressé ou non, même carrière
+ok 2 - Jour ordinaire : « Entre clubs » repris, identique à un calcul complet ; clic pressé ou non, même carrière
+  ---
+  duration_ms: 298544.680265
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 298560.252169
+CD_CPU_PROFILE suite=tests/continuer-listes-gardees.cjs user_s=353.19 system_s=20.57 wall_s=299.17 cpu_pct=124% max_rss_kb=3436760
+PASS tests/continuer-listes-gardees.cjs (299 s)
+::endgroup::

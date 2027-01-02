@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BANC_CONTACTS maul couples=93621 bras_bras=0.056/4 bras_corps=0.153/1 bustes_tetes=0.0/0 jambes=0.138/93
+BANC_CONTACTS touche couples=10243 bras_bras=0.053/1 bras_corps=0.02/0 bustes_tetes=0.0/0 jambes=0.037/0
+BANC_CONTACTS debout couples=1203 bras_bras=0.108/22 bras_corps=0.069/0 bustes_tetes=0.0/0 jambes=0.117/6
+BANC_CONTACTS_MAINS {"maul":[0.523,9289,0.192,83532]}
+BANC_CONTACTS_FIN images=1887 calcul_ms_par_image=15.78 duree_s=59.086

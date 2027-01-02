@@ -1,0 +1,12 @@
+tests/ci-godot-nuit.cjs
+tests/ci-shard-replay.cjs
+tests/prepa-depart.cjs
+tests/journal-marques.cjs
+tests/match-pourquoi.cjs
+tests/godot-match-pourquoi.cjs
+tests/godot-apres-match.cjs
+tests/native-match-talks.cjs
+tests/match-talks-pronostic-qualites.cjs
+tests/match-talks-pronostic-fin-commande.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/match-notes.cjs

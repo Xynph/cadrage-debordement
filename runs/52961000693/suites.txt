@@ -1,0 +1,13 @@
+tests/courrier-classe.cjs
+tests/courrier-changement-club.cjs
+tests/reputation-manager.cjs
+tests/reprise-journal-barrage-japon.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/reprise-base-dettes-monde.cjs
+tests/banc-ancienne-carriere-calendrier.cjs
+tests/espacements-echelle.cjs
+tests/textes-jeu-base.cjs
+tests/ci-shard-replay.cjs
+tests/journal-marques.cjs
+tests/passe-manager-reprise.cjs
+tests/passe-manager.cjs

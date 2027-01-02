@@ -1,0 +1,8 @@
+tests/godot-reactivite-tous-ecrans.cjs
+tests/godot-reactivite-interface.cjs
+tests/godot-ouverture-ecrans.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/godot-recrutement-base.cjs
+tests/godot-suivi-etoiles.cjs
+tests/godot-fenetres-natives.cjs
+tests/godot-entity-navigation.cjs

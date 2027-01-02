@@ -1,0 +1,3 @@
+tests/selections-effets-simules.cjs
+tests/effets-simules-rejeu-main.cjs
+tests/tests-physiques.cjs

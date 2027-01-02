@@ -1,0 +1,10 @@
+tests/marche-ia-arbitrage.cjs
+tests/marche-ia-journal-main.cjs
+tests/marche-ia-renouvellement-sans-pret.cjs
+tests/marche-libres-credibles.cjs
+tests/marche-libres-debut-saison.cjs
+tests/masse-clubs-geres.cjs
+tests/nationale-equilibre.cjs
+tests/plafond-clubs-ia.cjs
+tests/plancher-apres-descente.cjs
+tests/player-population-seasons.cjs

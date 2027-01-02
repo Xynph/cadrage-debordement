@@ -1,0 +1,14 @@
+== suites (12) (code 1)
+FAIL: L'entretien s'ouvre en Réception, déclinable, sans avancer
+ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+ERROR: Signal 'process_frame' is already connected to given callable 'GDScript::_quand_pret' in that object.
+FAIL: Tout répondu, « Continuer » avance
+not ok 1 - Premier jour : rien ne se saute tant qu’une réponse est attendue
+  name: 'AssertionError'
+::error file=tests/godot-presse-arrivee.cjs::Godot : ECHEC (1), durée 28 s, limite 900s
+not ok 1 - Règle du courrier : lire et trancher avant le lendemain
+    FAIL: Le temps a avancé : actions ["entretien:invitation:scene:1:5:102:1", "entretien:invitation:scene:1:5:102:2"] ; décisions [] ; non lus 0 ; commande advance_until_event
+  name: 'AssertionError'
+::error file=tests/godot-regle-courrier.cjs::Godot : ECHEC (1), durée 42 s, limite 900s

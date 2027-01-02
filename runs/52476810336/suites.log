@@ -1,0 +1,325 @@
+::group::tests/budget-rechargement-2026.cjs
+TAP version 13
+::error file=tests/budget-rechargement-2026.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/world-nouvelle-saison-rapide.cjs
+{"saison1Ms":264976,"nextSeasonMs":14911,"snapshotMs":670,"limiteMs":20000,"notes":130950,"vivier":59}
+CD_CPU_PROFILE suite=tests/world-nouvelle-saison-rapide.cjs user_s=314.20 system_s=5.55 wall_s=293.20 cpu_pct=109% max_rss_kb=2933680
+PASS tests/world-nouvelle-saison-rapide.cjs (293 s)
+::endgroup::
+::group::tests/nouvelle-saison-parallele.cjs
+TAP version 13
+# Subtest: Monde club 7 : « Nouvelle saison » au 12/07, été vécu jour par jour, sauvegarde rechargée à l'identique
+ok 1 - Monde club 7 : « Nouvelle saison » au 12/07, été vécu jour par jour, sauvegarde rechargée à l'identique
+  ---
+  duration_ms: 121389.537935
+  type: 'test'
+  ...
+# Subtest: Monde club 7 : reprise décalée au 19/07 par le manager, « Nouvelle saison » s'ouvre ce jour-là
+ok 2 - Monde club 7 : reprise décalée au 19/07 par le manager, « Nouvelle saison » s'ouvre ce jour-là
+  ---
+  duration_ms: 56258.72664
+  type: 'test'
+  ...
+# Subtest: Monde club 7 : ligne de journal sans la marque, ancienne règle (bouton au 16/08, été repris à la reprise)
+ok 3 - Monde club 7 : ligne de journal sans la marque, ancienne règle (bouton au 16/08, été repris à la reprise)
+  ---
+  duration_ms: 32972.464205
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210649.7323
+CD_CPU_PROFILE suite=tests/nouvelle-saison-parallele.cjs user_s=240.65 system_s=15.23 wall_s=211.22 cpu_pct=121% max_rss_kb=3365720
+PASS tests/nouvelle-saison-parallele.cjs (211 s)
+::endgroup::
+::group::tests/rejeu-journal-accord.cjs
+TAP version 13
+# Subtest: Monde : accord, signature et consigne repris depuis 0e3c3a408
+ok 1 - Monde : accord, signature et consigne repris depuis 0e3c3a408
+  ---
+  duration_ms: 7106.157621
+  type: 'test'
+  ...
+# Subtest: Monde : accord, signature et consigne repris depuis 1b502ecc1
+ok 2 - Monde : accord, signature et consigne repris depuis 1b502ecc1
+  ---
+  duration_ms: 7112.085262
+  type: 'test'
+  ...
+# Subtest: Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+ok 3 - Monde : sans marque, le rejeu garde le calcul de main même si la prime est refusée
+  ---
+  duration_ms: 6265.267186
+  type: 'test'
+  ...
+# Subtest: Monde : une nouvelle offre conserve son régime après reprise
+ok 4 - Monde : une nouvelle offre conserve son régime après reprise
+  ---
+  duration_ms: 11238.13164
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46949.764142
+CD_CPU_PROFILE suite=tests/rejeu-journal-accord.cjs user_s=54.26 system_s=4.49 wall_s=47.54 cpu_pct=123% max_rss_kb=3711612
+PASS tests/rejeu-journal-accord.cjs (48 s)
+::endgroup::
+::group::tests/reprise-rejeu-date.cjs
+TAP version 13
+# Subtest: Monde : le journal conserve la durée validée à la fin de saison
+    # Subtest: ancien 2 août
+    ok 1 - ancien 2 août
+      ---
+      duration_ms: 1.024754
+      type: 'test'
+      ...
+    # Subtest: ancien 12 juillet
+    ok 2 - ancien 12 juillet
+      ---
+      duration_ms: 0.509858
+      type: 'test'
+      ...
+    # Subtest: nouveau 12 juillet
+    ok 3 - nouveau 12 juillet
+      ---
+      duration_ms: 0.547715
+      type: 'test'
+      ...
+    1..3
+ok 1 - Monde : le journal conserve la durée validée à la fin de saison
+  ---
+  duration_ms: 45178.254455
+  type: 'test'
+  ...
+1..1
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45184.285454
+CD_CPU_PROFILE suite=tests/reprise-rejeu-date.cjs user_s=53.58 system_s=3.38 wall_s=45.72 cpu_pct=124% max_rss_kb=3035300
+PASS tests/reprise-rejeu-date.cjs (46 s)
+::endgroup::
+::group::tests/rejeu-carriere-en-cours-fins-juillet.cjs
+TAP version 13
+# Subtest: Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+ok 1 - Carrière en cours : rejeu à l’identique puis rattrapage du 1er juillet
+  ---
+  duration_ms: 31877.892167
+  type: 'test'
+  ...
+# Subtest: Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+ok 2 - Carrière en cours : « Saison suivante » après rejeu donne le même état que main
+  ---
+  duration_ms: 44979.61894
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76873.008422
+CD_CPU_PROFILE suite=tests/rejeu-carriere-en-cours-fins-juillet.cjs user_s=89.19 system_s=5.93 wall_s=77.79 cpu_pct=122% max_rss_kb=3296668
+PASS tests/rejeu-carriere-en-cours-fins-juillet.cjs (77 s)
+::endgroup::
+::group::tests/devis-renfort-signe-monde.cjs
+TAP version 13
+# Subtest: Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+ok 1 - Monde : le devis et le reçu engagent les salaires du joker et des espoirs effectivement signés
+  ---
+  duration_ms: 27371.426513
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27376.529958
+CD_CPU_PROFILE suite=tests/devis-renfort-signe-monde.cjs user_s=30.02 system_s=2.50 wall_s=27.91 cpu_pct=116% max_rss_kb=2330452
+PASS tests/devis-renfort-signe-monde.cjs (28 s)
+::endgroup::
+::group::tests/salaires-joker-recalage-plafond.cjs
+TAP version 13
+# Subtest: Monde : le salaire du joker entre dans la masse et le contrat au plafond individuel
+ok 1 - Monde : le salaire du joker entre dans la masse et le contrat au plafond individuel
+  ---
+  duration_ms: 15869.713159
+  type: 'test'
+  ...
+# Subtest: Monde : un club géré conserve des contrats valides si le recalage garde un facteur de 10
+ok 2 - Monde : un club géré conserve des contrats valides si le recalage garde un facteur de 10
+  ---
+  duration_ms: 14991.344143
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30866.805567
+CD_CPU_PROFILE suite=tests/salaires-joker-recalage-plafond.cjs user_s=36.42 system_s=2.11 wall_s=31.41 cpu_pct=122% max_rss_kb=2419380
+PASS tests/salaires-joker-recalage-plafond.cjs (32 s)
+::endgroup::
+::group::tests/recherche-ciblee.cjs
+TAP version 13
+# Subtest: Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+ok 1 - Table des rôles du moteur = table de l’écran (fiche_roles.gd)
+  ---
+  duration_ms: 1.536801
+  type: 'test'
+  ...
+# Subtest: Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+ok 2 - Priorité et recruteurs : nombre de nouveaux joueurs et semaines de travail
+  ---
+  duration_ms: 0.23945
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+ok 3 - Carrière Monde : mission payée, critères tenus, nouveaux joueurs observés, recherche continue relancée
+  ---
+  duration_ms: 217911.358231
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217921.314084
+CD_CPU_PROFILE suite=tests/recherche-ciblee.cjs user_s=241.32 system_s=12.34 wall_s=218.49 cpu_pct=116% max_rss_kb=2813084
+PASS tests/recherche-ciblee.cjs (218 s)
+::endgroup::
+::group::tests/projection-marche-memo.cjs
+TAP version 13
+# Subtest: marché : une demande de salaire de base par joueur et par passe
+ok 1 - marché : une demande de salaire de base par joueur et par passe
+  ---
+  duration_ms: 11945.945927
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11951.105125
+CD_CPU_PROFILE suite=tests/projection-marche-memo.cjs user_s=15.04 system_s=0.65 wall_s=12.37 cpu_pct=126% max_rss_kb=737212
+PASS tests/projection-marche-memo.cjs (13 s)
+::endgroup::
+::group::tests/marche-demande-passe.cjs
+TAP version 13
+# Subtest: Monde : une passe de la liste « Entre clubs » lit les forces des clubs une seule fois
+ok 1 - Monde : une passe de la liste « Entre clubs » lit les forces des clubs une seule fois
+  ---
+  duration_ms: 16671.419712
+  type: 'test'
+  ...
+# Subtest: Monde : une passe de la liste « Entre clubs » ne lit pas la confiance et calcule une fois notre place
+ok 2 - Monde : une passe de la liste « Entre clubs » ne lit pas la confiance et calcule une fois notre place
+  ---
+  duration_ms: 16189.336466
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32866.686191
+CD_CPU_PROFILE suite=tests/marche-demande-passe.cjs user_s=37.87 system_s=2.57 wall_s=33.41 cpu_pct=121% max_rss_kb=2657384
+PASS tests/marche-demande-passe.cjs (33 s)
+::endgroup::
+::group::tests/salaire-annonce-recrue.cjs
+TAP version 13
+# Subtest: Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+ok 1 - Sous contrat : liste, recherche ciblée, rapports enregistrés et négociation annoncent le même salaire
+  ---
+  duration_ms: 217456.108641
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217463.097215
+CD_CPU_PROFILE suite=tests/salaire-annonce-recrue.cjs user_s=236.41 system_s=14.50 wall_s=218.00 cpu_pct=115% max_rss_kb=3331884
+PASS tests/salaire-annonce-recrue.cjs (218 s)
+::endgroup::
+::group::tests/precontrat-place-saison-suivante.cjs
+TAP version 13
+# Subtest: Pré-contrat : refusé quand la saison suivante est pleine (raison des achats), accepté avec une place ou un départ prévu
+ok 1 - Pré-contrat : refusé quand la saison suivante est pleine (raison des achats), accepté avec une place ou un départ prévu
+  ---
+  duration_ms: 44472.314113
+  type: 'test'
+  ...
+# Subtest: Pré-contrat accepté avant le contrôle de place : repris tel quel au rechargement du journal
+ok 2 - Pré-contrat accepté avant le contrôle de place : repris tel quel au rechargement du journal
+  ---
+  duration_ms: 24657.831518
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69136.706625
+CD_CPU_PROFILE suite=tests/precontrat-place-saison-suivante.cjs user_s=75.88 system_s=5.53 wall_s=69.69 cpu_pct=116% max_rss_kb=2879176
+PASS tests/precontrat-place-saison-suivante.cjs (70 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.9 min, préparations comprises), 10 en PR ; 470 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=19.85 system_s=1.61 wall_s=20.74 cpu_pct=103% max_rss_kb=145492
+PASS tests/ci-godot-nuit.cjs (21 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 59/58/59/61/62/57/65/61 -> 40/40/40/44/43/39/40/43 min
+ci-shard-replay PASS : pic rejoué 10×2 89/88/88/95/89/87/90/95 min -> 23×3 40/40/40/44/43/39/40/43 min (estimation, pas une mesure) ; 1787 suites, 470 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=53.64 system_s=3.79 wall_s=56.17 cpu_pct=102% max_rss_kb=150292
+PASS tests/ci-shard-replay.cjs (56 s)
+::endgroup::

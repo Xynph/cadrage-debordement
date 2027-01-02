@@ -1,0 +1,17 @@
+tests/world-division-changee.cjs
+tests/journal-marques.cjs
+tests/club-directions.cjs
+tests/club-directions-pack-renvoi.cjs
+tests/club-directions-pack-selection.cjs
+tests/world-objectif-president.cjs
+tests/world-objectif-division.cjs
+tests/world-objectif-reprise-montee.cjs
+tests/world-objectif-montee-coupure.cjs
+tests/world-objectif-montee-bureau.cjs
+tests/clauses-montee-declenchees.cjs
+tests/clauses-montee-plafond.cjs
+tests/world-direction-journal-montee.cjs
+tests/montants-courrier-et-montee.cjs
+tests/fins-de-contrat-1er-juillet.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs

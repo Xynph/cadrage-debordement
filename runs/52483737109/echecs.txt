@@ -1,0 +1,6 @@
+== suites (2) (code 1)
+FAIL: 2560 : Suivi, colonne Saison d'après les lettres, cran 2 (22 / 27)
+not ok 1 - Pastilles de tendance : composant, fiche, Développement, Formation, Effectif
+    FAIL: 2560 : Suivi, colonne Saison d'après les lettres, cran 2 (22 / 27)
+  name: 'AssertionError'
+::error file=tests/godot-chevrons.cjs::Godot : ECHEC (1), durée 44 s, limite 900s

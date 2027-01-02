@@ -1,0 +1,49 @@
+CD_PREPARATION groupe=dossier-adverse wall_s=72
+Carrières partagées du lot : 72 s
+::group::tests/godot-reprise.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+APERÇU DU CLUB : ready
+REPRISE UI : 497 contrôles ; 0 échecs
+
+Preuves reprise : /tmp/tmp.yWY3skX9UB/suite.y9LqEB/oval-reprise-ui-Gqgwb0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "amicaux", "option": "staff" }
+SDK_CALENDAR_COMMAND reprise_decide { "decision": "stage", "option": "staff" }
+PROGRAMME DE PRÉ-SAISON : 84 contrôles ; 0 échecs
+
+TAP version 13
+# Subtest: Reprise : départ choisi à la création et décision de reprise dans la Préparation
+ok 1 - Reprise : départ choisi à la création et décision de reprise dans la Préparation
+  ---
+  duration_ms: 53442.366276
+  type: 'test'
+  ...
+# Subtest: Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+ok 2 - Pré-saison : phases, séances dès la reprise, amical dans la semaine, réglage par le manager
+  ---
+  duration_ms: 64579.895922
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118027.517127
+CD_CPU_PROFILE suite=tests/godot-reprise.cjs user_s=111.20 system_s=6.17 wall_s=118.05 cpu_pct=99% max_rss_kb=1793256
+PASS tests/godot-reprise.cjs (118 s)
+::endgroup::
+::group::tests/godot-preparation-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PREPARATION_ECRAN {"controles":921,"failures":[]}
+
+Preuves Préparation : /tmp/tmp.yWY3skX9UB/suite.pDTFfl/cd-preparation-ecran-9XXiT0
+CD_CPU_PROFILE suite=tests/godot-preparation-ecran.cjs user_s=114.91 system_s=3.99 wall_s=137.24 cpu_pct=86% max_rss_kb=1806344
+PASS tests/godot-preparation-ecran.cjs (137 s)
+::endgroup::

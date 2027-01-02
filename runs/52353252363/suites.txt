@@ -1,0 +1,2 @@
+tests/interclub-market-champ-monde.cjs
+tests/reprise-journal-suspendus-dimanche.cjs

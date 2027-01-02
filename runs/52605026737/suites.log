@@ -1,0 +1,105 @@
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 31098.645563
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31104.018518
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.65 system_s=1.84 wall_s=31.13 cpu_pct=114% max_rss_kb=1575052
+PASS tests/godot-raccourcis-clavier.cjs (31 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 30723.299544
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30728.70186
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.72 system_s=1.80 wall_s=30.75 cpu_pct=115% max_rss_kb=1572940
+PASS tests/godot-raccourcis-clavier.cjs (31 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 30635.800951
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30641.193121
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.51 system_s=1.81 wall_s=30.66 cpu_pct=115% max_rss_kb=1724944
+PASS tests/godot-raccourcis-clavier.cjs (30 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 30629.779523
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30635.094917
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.57 system_s=1.75 wall_s=30.66 cpu_pct=115% max_rss_kb=1578400
+PASS tests/godot-raccourcis-clavier.cjs (31 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 81 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 30349.563441
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30354.917637
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=33.38 system_s=1.72 wall_s=30.38 cpu_pct=115% max_rss_kb=1573820
+PASS tests/godot-raccourcis-clavier.cjs (30 s)
+::endgroup::

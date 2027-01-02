@@ -1,0 +1,3 @@
+tests/godot-point-de-crise.cjs
+tests/selections-annonce-rejeu.cjs
+tests/selections-annonce.cjs

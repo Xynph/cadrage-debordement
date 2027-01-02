@@ -1,0 +1,137 @@
+CD_PREPARATION groupe=direct wall_s=112
+Carrières partagées du lot : 112 s
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ARRET_2D pause de la régie en route : min 5.0 état 0 attente true cmd pause file  pause false arrêt  attendu carton-10 marque carton-10 envoyée false gel2d false retard true montré 8 erreur «  »
+ARRET_2D panneau ouvert : CARTON JAUNE · 5′ ; min 5.0 état 0 attente false cmd pause file  pause true arrêt carton-10 attendu  marque  envoyée false gel2d false retard true montré 11 erreur «  »
+ARRET_2D match relancé après carton-10, minute 5.0
+ARRET_2D minute 7.0 : 1 pause(s) de la régie tenue(s), 1 reprise(s), 0 arrêt(s) direct(s), gestes ["sync", "discret"]
+MATCH_ARRETS_ECRAN_2D 16 controles, 0 echec(s)
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=206.47 system_s=15.56 wall_s=188.51 cpu_pct=117% max_rss_kb=3073720
+PASS tests/godot-match-arrets-ecran.cjs (188 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ARRET_2D pause de la régie en route : min 5.0 état 0 attente true cmd pause file  pause false arrêt  attendu carton-10 marque carton-10 envoyée false gel2d false retard true montré 8 erreur «  »
+ARRET_2D panneau ouvert : CARTON JAUNE · 5′ ; min 5.0 état 0 attente false cmd pause file  pause true arrêt carton-10 attendu  marque  envoyée false gel2d false retard true montré 11 erreur «  »
+ARRET_2D match relancé après carton-10, minute 5.0
+ARRET_2D minute 7.0 : 1 pause(s) de la régie tenue(s), 1 reprise(s), 0 arrêt(s) direct(s), gestes ["sync", "discret"]
+MATCH_ARRETS_ECRAN_2D 16 controles, 0 echec(s)
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=211.44 system_s=15.82 wall_s=191.85 cpu_pct=118% max_rss_kb=3042100
+PASS tests/godot-match-arrets-ecran.cjs (192 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ARRET_2D pause de la régie en route : min 5.0 état 0 attente true cmd pause file  pause false arrêt  attendu carton-10 marque carton-10 envoyée false gel2d false retard true montré 8 erreur «  »
+ARRET_2D panneau ouvert : CARTON JAUNE · 5′ ; min 5.0 état 0 attente false cmd pause file  pause true arrêt carton-10 attendu  marque  envoyée false gel2d false retard true montré 11 erreur «  »
+ARRET_2D match relancé après carton-10, minute 5.0
+ARRET_2D minute 7.0 : 1 pause(s) de la régie tenue(s), 1 reprise(s), 0 arrêt(s) direct(s), gestes ["sync", "discret"]
+MATCH_ARRETS_ECRAN_2D 16 controles, 0 echec(s)
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=207.22 system_s=15.70 wall_s=189.74 cpu_pct=117% max_rss_kb=3063060
+PASS tests/godot-match-arrets-ecran.cjs (190 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ARRET_2D pause de la régie en route : min 5.0 état 0 attente true cmd pause file  pause false arrêt  attendu carton-10 marque carton-10 envoyée false gel2d false retard true montré 8 erreur «  »
+ARRET_2D panneau ouvert : CARTON JAUNE · 5′ ; min 5.0 état 0 attente false cmd pause file  pause true arrêt carton-10 attendu  marque  envoyée false gel2d false retard true montré 11 erreur «  »
+ARRET_2D match relancé après carton-10, minute 5.0
+ARRET_2D minute 7.0 : 1 pause(s) de la régie tenue(s), 1 reprise(s), 0 arrêt(s) direct(s), gestes ["sync", "discret"]
+MATCH_ARRETS_ECRAN_2D 16 controles, 0 echec(s)
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=208.14 system_s=15.67 wall_s=189.71 cpu_pct=117% max_rss_kb=3046428
+PASS tests/godot-match-arrets-ecran.cjs (190 s)
+::endgroup::
+::group::tests/godot-match-arrets-ecran.cjs
+Vrai match (etendus) : temps fort 42′ avec hand-fault, puis 3 minute(s)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATCH_ARRETS_VRAI_MATCH {"2d":2,"3d":1,"liaison":0}
+BANC_APRES_MESURE 1280, 1 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s) densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1280, 5 changement(s), un titulaire usé densite=0.5 rangee=234.0 colonnes=[15.0, 13.0, 92.0, 20.0, 54.0, 20.0]
+BANC_APRES_MESURE 1920, 1 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s) densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 146.0, 21.0, 84.0, 42.0]
+BANC_APRES_MESURE 1920, 5 changement(s), un titulaire usé densite=0.75 rangee=366.0 colonnes=[23.0, 20.0, 137.0, 21.0, 93.0, 42.0]
+BANC_APRES_MESURE 2560, 1 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 195.0, 28.0, 115.0, 56.0]
+BANC_APRES_MESURE 2560, 5 changement(s) densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 194.0, 28.0, 115.0, 57.0]
+BANC_APRES_MESURE 2560, 5 changement(s), un titulaire usé densite=1.0 rangee=490.0 colonnes=[30.0, 26.0, 181.0, 28.0, 128.0, 57.0]
+MATCH_ARRETS_ECRAN 434 controles, 0 echec
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ARRET_2D pause de la régie en route : min 5.0 état 0 attente true cmd pause file  pause false arrêt  attendu carton-10 marque carton-10 envoyée false gel2d false retard true montré 8 erreur «  »
+ARRET_2D panneau ouvert : CARTON JAUNE · 5′ ; min 5.0 état 0 attente false cmd pause file  pause true arrêt carton-10 attendu  marque  envoyée false gel2d false retard true montré 11 erreur «  »
+ARRET_2D match relancé après carton-10, minute 5.0
+ARRET_2D minute 7.0 : 1 pause(s) de la régie tenue(s), 1 reprise(s), 0 arrêt(s) direct(s), gestes ["sync", "discret"]
+MATCH_ARRETS_ECRAN_2D 16 controles, 0 echec(s)
+
+CD_CPU_PROFILE suite=tests/godot-match-arrets-ecran.cjs user_s=209.39 system_s=15.78 wall_s=190.71 cpu_pct=118% max_rss_kb=3086768
+PASS tests/godot-match-arrets-ecran.cjs (190 s)
+::endgroup::

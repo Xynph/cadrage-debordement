@@ -1,0 +1,4 @@
+ATTR {"graine":4242,"profil":"faible","saison":1,"rang":3,"sur":14,"points":74,"progression":1.44,"jeunes":2.44,"note":59.72,"masse":15060,"joueurs":32,"moral":92,"confiance":98,"valeurs":[5]}
+ATTR {"graine":4242,"profil":"fort","saison":1,"rang":8,"sur":14,"points":59,"progression":1.25,"jeunes":2.13,"note":59.53,"masse":15160,"joueurs":32,"moral":89,"confiance":88,"valeurs":[16]}
+ATTR {"graine":4242,"profil":"moyen","saison":1,"rang":7,"sur":14,"points":64,"progression":1.22,"jeunes":2.06,"note":59.5,"masse":15060,"joueurs":32,"moral":93,"confiance":92,"valeurs":[10]}
+DELAI

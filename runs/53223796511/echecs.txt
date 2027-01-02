@@ -1,0 +1,4 @@
+== suites (2) (code 1)
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+  name: 'AssertionError'
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 11 s, limite 900s

@@ -1,0 +1,16 @@
+tests/godot-courrier-adieux.cjs
+tests/godot-courrier-arbitre.cjs
+tests/godot-courrier-bilan.cjs
+tests/godot-courrier-club.cjs
+tests/godot-courrier-defis.cjs
+tests/godot-courrier-depart-suivi.cjs
+tests/godot-courrier-matin.cjs
+tests/godot-courrier-replie.cjs
+tests/godot-courriers-reponses-apres-match.cjs
+tests/godot-reception-da.cjs
+tests/godot-reception-lettre-a.cjs
+tests/godot-reception-liste-a.cjs
+tests/godot-reception-lus-ordre.cjs
+tests/godot-reception-medicale.cjs
+tests/godot-reception-tout-lu.cjs
+tests/godot-fenetres-natives.cjs

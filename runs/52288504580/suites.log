@@ -1,0 +1,507 @@
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"nombre points de suspension | AcademyPathwayPane/Panel/Label[3]":5,"points de suspension | AcademyPathwayPane/Panel/Label[3]":38,"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 101538.539191
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101542.267629
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=83.61 system_s=2.43 wall_s=101.56 cpu_pct=84% max_rss_kb=1234860
+PASS tests/godot-plancher-tous-ecrans-720.cjs (102 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"effectif-condition":{"champ ou menu coupé | RosterSearch":3},"effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":3},"effectif-prets":{"champ ou menu coupé | RosterSearch":3},"effectif-tous":{"champ ou menu coupé | RosterSearch":3},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":1},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":3},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":3},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":3},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":3},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 103396.276805
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103400.671942
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=85.81 system_s=2.55 wall_s=103.42 cpu_pct=85% max_rss_kb=1272368
+PASS tests/godot-plancher-tous-ecrans-1080.cjs (103 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"effectif-condition":{"champ ou menu coupé | RosterSearch":6},"effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"effectif-fin-contrat":{"champ ou menu coupé | RosterSearch":6},"effectif-prets":{"champ ou menu coupé | RosterSearch":6},"effectif-tous":{"champ ou menu coupé | RosterSearch":6},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"formation":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-0":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-1":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-2":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-onglet-3":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-pros":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"formation-tous":{"se touchent | AcademyTilePepites/Label[1] | AcademyTilePepites/Label[2]":2},"noms-longs-effectif-condition":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-developpement":{"champ ou menu coupé | RosterSearch":6},"noms-longs-effectif-ensemble":{"champ ou menu coupé | RosterSearch":6},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-effectif-colonnes":{"champ ou menu coupé | RosterSearch":6},"plus-effectif-equilibre":{"champ ou menu coupé | RosterSearch":6},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 0 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 103313.14662
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103317.640522
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=85.89 system_s=2.57 wall_s=103.34 cpu_pct=85% max_rss_kb=1343556
+PASS tests/godot-plancher-tous-ecrans-1440.cjs (104 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.GW7Vwvxol2/suite.BAqk2c/oval-immersive08-kP5DpO
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=167.62 system_s=13.12 wall_s=170.20 cpu_pct=106% max_rss_kb=1987580
+PASS tests/godot-immersive08.cjs (170 s)
+::endgroup::
+::group::tests/godot-finances-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK finances-ecran : 397 vérifications
+
+Preuves Finances : /tmp/tmp.GW7Vwvxol2/suite.EmBbU9/cd-finances-ecran-oPjld2
+CD_CPU_PROFILE suite=tests/godot-finances-ecran.cjs user_s=114.93 system_s=8.90 wall_s=141.36 cpu_pct=87% max_rss_kb=3024748
+PASS tests/godot-finances-ecran.cjs (141 s)
+::endgroup::
+::group::tests/godot-menu-pause.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+menu pause godot : 326 contrôles, 0 échecs
+TAP version 13
+# Subtest: Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+ok 1 - Menu pause : carte de la carrière, clavier gardé, aucune sortie nouvelle en match
+  ---
+  duration_ms: 28708.635165
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28712.928433
+CD_CPU_PROFILE suite=tests/godot-menu-pause.cjs user_s=25.75 system_s=2.04 wall_s=28.73 cpu_pct=96% max_rss_kb=1481020
+PASS tests/godot-menu-pause.cjs (29 s)
+::endgroup::
+::group::tests/godot-raccourcis-clavier.cjs
+RACCOURCIS : 80 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Raccourcis clavier de la carrière Monde
+ok 1 - Raccourcis clavier de la carrière Monde
+  ---
+  duration_ms: 24218.890975
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24223.417999
+CD_CPU_PROFILE suite=tests/godot-raccourcis-clavier.cjs user_s=25.71 system_s=1.97 wall_s=24.24 cpu_pct=114% max_rss_kb=1577116
+PASS tests/godot-raccourcis-clavier.cjs (24 s)
+::endgroup::
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 442.4, contrat 451.2 ; bases 166.0 / 166.0 ; bas lettres 170.9 / coupe 170.9 px
+DEFAUTS_1280 Attributs 1296 noms, 0 coupés ; SON RÔLE 0/36 hors pastille ; 0/162 lignes de rôle trop courtes
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+DEFAUTS_1280 Lecteur : « Autoroute de nuit » 108 / 110 px, police 13
+DEFAUTS_1280 Staff : 18 lignes, 0 coupés
+Défauts 1280 (Godot) : 36 contrôles, 0 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 118868.035372
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118873.613672
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=119.30 system_s=14.69 wall_s=119.27 cpu_pct=112% max_rss_kb=2890040
+PASS tests/godot-defauts-1280.cjs (120 s)
+::endgroup::
+::group::tests/godot-gabi-bandeau.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_PHASE demarrage 7574
+GABI_PHASE creation_carriere 7510
+GABI_PHASE reunions_club 817
+GABI_PHASE mise_en_page 271
+GABI_ZONES { "Réception": 50, "Effectif": 401, "Composition": 232, "Préparation": 41, "Recrutement": 98, "Club": 71, "Finances": 65, "Classements": 90, "Formation": 129 } legere=Préparation
+GABI_PHASE bandeaux 3024
+GABI_BULLE_MS effectif=15.211 zones=401
+GABI_BULLE_RECOUVRE effectif=10
+GABI_PHASE bulle 1491
+GABI_PHASE bureau 420
+GABI_PHASE coupe 449
+GABI_BANDEAU 486 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-bandeau.cjs user_s=24.79 system_s=1.84 wall_s=23.66 cpu_pct=112% max_rss_kb=1224932
+PASS tests/godot-gabi-bandeau.cjs (23 s)
+::endgroup::
+::group::tests/godot-conversations-groupe-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_GROUPE_ECRAN checks=100 failures=0
+WARNING: 10 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-groupe-ecran.cjs user_s=5.90 system_s=0.46 wall_s=6.79 cpu_pct=93% max_rss_kb=582336
+PASS tests/godot-conversations-groupe-ecran.cjs (7 s)
+::endgroup::
+::group::tests/godot-conversations-staff-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CONVERSATIONS_STAFF_ECRAN checks=86 failures=0
+WARNING: 12 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+CD_CPU_PROFILE suite=tests/godot-conversations-staff-ecran.cjs user_s=5.94 system_s=0.46 wall_s=6.98 cpu_pct=91% max_rss_kb=607868
+PASS tests/godot-conversations-staff-ecran.cjs (7 s)
+::endgroup::
+::group::tests/godot-ligne-retour-decision.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Ligne de retour : 137 contrôles, 0 échecs
+Preuves ligne de retour : /tmp/tmp.GW7Vwvxol2/suite.2CIQfm/cd-ligne-retour-W0GFU8
+TAP version 13
+# Subtest: Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+ok 1 - Ligne de retour d’action (« Conférence tenue ») sur une ligne à 1920×1080 et 1280×720, tous écrans du pied de page
+  ---
+  duration_ms: 90245.202382
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90249.580021
+CD_CPU_PROFILE suite=tests/godot-ligne-retour-decision.cjs user_s=218.98 system_s=7.44 wall_s=90.27 cpu_pct=250% max_rss_kb=1835180
+PASS tests/godot-ligne-retour-decision.cjs (91 s)
+::endgroup::
+::group::tests/godot-barre-temps.cjs
+Barre du temps Godot · 53 contrôles réussis
+TAP version 13
+# Subtest: Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+ok 1 - Barre du haut : date, heure, CONTINUER / TRAITEMENT / MESSAGES, bouton rouge prioritaire, mode calme
+  ---
+  duration_ms: 20306.414618
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20310.867113
+CD_CPU_PROFILE suite=tests/godot-barre-temps.cjs user_s=22.73 system_s=1.87 wall_s=20.33 cpu_pct=120% max_rss_kb=1515500
+PASS tests/godot-barre-temps.cjs (20 s)
+::endgroup::
+::group::tests/godot-carriere-mobilite.cjs
+Mobilité (Godot) : {"controles":645,"failures":[],"mesures":{"1280x720":{"cible":24.4,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7},"1920x1080":{"cible":24.8,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7},"2560x1440":{"cible":33.1,"ecussons":15,"etiquettes":15,"lignes":113,"texte":12.7}}}
+Captures : /tmp/tmp.GW7Vwvxol2/suite.AXoIOB/rl27-mobilite-captures-fYHes7
+TAP version 13
+# Subtest: Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+ok 1 - Carrière › Mobilité : carte du monde déplaçable et postes ouverts
+  ---
+  duration_ms: 140645.551791
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140653.11687
+CD_CPU_PROFILE suite=tests/godot-carriere-mobilite.cjs user_s=139.07 system_s=16.41 wall_s=141.06 cpu_pct=110% max_rss_kb=2843732
+PASS tests/godot-carriere-mobilite.cjs (141 s)
+::endgroup::
+::group::tests/godot-competitions-limites.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMPETITIONS LIMITES : 10 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Compétitions Monde : ouverture, prochains matchs, archives et club non engagé
+ok 1 - Compétitions Monde : ouverture, prochains matchs, archives et club non engagé
+  ---
+  duration_ms: 21614.516373
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21621.105416
+CD_CPU_PROFILE suite=tests/godot-competitions-limites.cjs user_s=24.46 system_s=1.71 wall_s=22.02 cpu_pct=118% max_rss_kb=1734392
+PASS tests/godot-competitions-limites.cjs (22 s)
+::endgroup::
+::group::tests/godot-feuille-fm.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-prodige_convoite-1", "choix": "prime" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+FEUILLE FM 254 controles, 0 echec
+
+TAP version 13
+# Subtest: Feuille de match « comme FM » dans le vrai jeu Godot
+ok 1 - Feuille de match « comme FM » dans le vrai jeu Godot
+  ---
+  duration_ms: 84825.497564
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84830.388854
+CD_CPU_PROFILE suite=tests/godot-feuille-fm.cjs user_s=103.68 system_s=8.59 wall_s=84.85 cpu_pct=132% max_rss_kb=1837664
+PASS tests/godot-feuille-fm.cjs (85 s)
+::endgroup::
+::group::tests/godot-marche-besoins.cjs
+Marché par besoin de poste (Godot 1280) : 1479 contrôles
+TAP version 13
+# Subtest: Marché entre clubs par besoin de poste · 1280
+ok 1 - Marché entre clubs par besoin de poste · 1280
+  ---
+  duration_ms: 61976.328212
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61980.914171
+CD_CPU_PROFILE suite=tests/godot-marche-besoins.cjs user_s=71.66 system_s=3.01 wall_s=62.00 cpu_pct=120% max_rss_kb=1787244
+PASS tests/godot-marche-besoins.cjs (62 s)
+::endgroup::
+::group::tests/godot-effectif-retour-fiche.cjs
+AVANT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:11926","lnr:11926","lnr:947","lnr:947","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11182","lnr:11182","lnr:2807","lnr:2807","lnr:11923","lnr:11923","lnr:876","lnr:876","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":120,"search":"a","sort":"Niveau"}
+APRES-BOUTON {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:11926","lnr:11926","lnr:947","lnr:947","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11182","lnr:11182","lnr:2807","lnr:2807","lnr:11923","lnr:11923","lnr:876","lnr:876","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":120,"search":"a","sort":"Niveau"}
+APRES-PRECEDENT {"champ":"a","descending":true,"family":"Avants","ids":["lnr:1441","lnr:1441","lnr:12522","lnr:12522","lnr:11925","lnr:11925","lnr:8724","lnr:8724","lnr:2482","lnr:2482","lnr:8242","lnr:8242","lnr:1521","lnr:1521","lnr:11918","lnr:11918","lnr:1714","lnr:1714","lnr:12654","lnr:12654","lnr:2718","lnr:2718","lnr:11926","lnr:11926","lnr:947","lnr:947","lnr:13408","lnr:13408","lnr:12405","lnr:12405","lnr:11182","lnr:11182","lnr:2807","lnr:2807","lnr:11923","lnr:11923","lnr:876","lnr:876","lnr:3123","lnr:3123","lnr:11784","lnr:11784","lnr:12754","lnr:12754"],"position":"Tous","roster_filter":"Avants","roster_sort":"Niveau","scroll":120,"search":"a","sort":"Niveau"}
+NOUVEAU-CLUB {"champ":"","descending":false,"family":"Tous","ids":["lnr:2674","lnr:2674","lnr:2349","lnr:2349","lnr:2100","lnr:2100","lnr:1248","lnr:1248","lnr:13650","lnr:13650","lnr:2565","lnr:2565","lnr:2669","lnr:2669","lnr:1885","lnr:1885","lnr:11813","lnr:11813","lnr:2484","lnr:2484","lnr:13442","lnr:13442","lnr:2658","lnr:2658","lnr:13711","lnr:13711","lnr:2102","lnr:2102","lnr:14043","lnr:14043","lnr:1105","lnr:1105","lnr:1378","lnr:1378","lnr:2391","lnr:2391","lnr:13651","lnr:13651","lnr:2569","lnr:2569","lnr:690","lnr:690","lnr:416","lnr:416","lnr:13737","lnr:13737","lnr:1209","lnr:1209","lnr:663","lnr:663","lnr:25053","lnr:25053","lnr:2633","lnr:2633","lnr:462","lnr:462","lnr:11682","lnr:11682","lnr:25054","lnr:25054","lnr:11730","lnr:11730","lnr:2607","lnr:2607","lnr:1812","lnr:1812","lnr:12599","lnr:12599","lnr:1460","lnr:1460","lnr:11937","lnr:11937","lnr:13649","lnr:13649","lnr:1807","lnr:1807","lnr:25055","lnr:25055","lnr:2609","lnr:2609","lnr:651","lnr:651","lnr:12404","lnr:12404","lnr:2753","lnr:2753","lnr:299","lnr:299","lnr:11741","lnr:11741","lnr:12628","lnr:12628","lnr:280","lnr:280","lnr:2612","lnr:2612","lnr:12618","lnr:12618","lnr:2657","lnr:2657","lnr:11728","lnr:11728","lnr:12620","lnr:12620","lnr:13731","lnr:13731","lnr:707","lnr:707","lnr:2628","lnr:2628","lnr:13653","lnr:13653"],"position":"Tous","roster_filter":"Tous","roster_sort":"Poste","scroll":0,"search":"","sort":"Poste"}
+EFFECTIF RETOUR FICHE checks=41 failures=0
+TAP version 13
+# Subtest: Effectif : filtre, tri, recherche et défilement retrouvés au retour d’une fiche
+ok 1 - Effectif : filtre, tri, recherche et défilement retrouvés au retour d’une fiche
+  ---
+  duration_ms: 36621.839336
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36626.653541
+CD_CPU_PROFILE suite=tests/godot-effectif-retour-fiche.cjs user_s=40.65 system_s=3.23 wall_s=36.65 cpu_pct=119% max_rss_kb=1737052
+PASS tests/godot-effectif-retour-fiche.cjs (37 s)
+::endgroup::
+::group::tests/godot-recrutement-plan.cjs
+MESURE ouverture du Recrutement 407.292 ms
+RECRUTEMENT_PLAN 71 contrôles, 0 échec
+TAP version 13
+# Subtest: Recrutement : onglets et Plan d’effectif
+ok 1 - Recrutement : onglets et Plan d’effectif
+  ---
+  duration_ms: 23842.490707
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23847.233933
+CD_CPU_PROFILE suite=tests/godot-recrutement-plan.cjs user_s=25.23 system_s=1.86 wall_s=23.87 cpu_pct=113% max_rss_kb=1219900
+PASS tests/godot-recrutement-plan.cjs (24 s)
+::endgroup::

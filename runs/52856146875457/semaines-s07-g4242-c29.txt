@@ -1,0 +1,1 @@
+{"etat":"g4242-c29-s7.br","jours":14,"depuis":"2032-10-05","appuis":10,"genres":{"rendez_vous":1,"info:courrier":4,"info:veille":1,"match":1,"info:lendemain":1,"conversation":2},"medianeMs":2821,"maxMs":10496,"exportOctets":24706379,"refus":[]}

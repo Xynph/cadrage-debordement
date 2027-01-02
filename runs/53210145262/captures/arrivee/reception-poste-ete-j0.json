@@ -1,0 +1,432 @@
+[
+ {
+  "cat": "Compétitions",
+  "de": "Sélections",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Retour en club",
+  "statut": "",
+  "texte": "Tu diriges Valence Romans Drôme XV.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Sélections",
+  "heure": "09:00",
+  "jour": "2027-06-30",
+  "objet": "Convocations internationales : 2 joueurs",
+  "statut": "",
+  "texte": "Géorgie (Tests internationaux 2027) : Akaki SURMANIDZE ; du 28 juin 2027 au 18 juillet 2027 inclus.\nPortugal (Tests internationaux 2027) : Luís REIS ; du 28 juin 2027 au 18 juillet 2027 inclus.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Sélections",
+  "heure": "09:00",
+  "jour": "2027-06-30",
+  "objet": "Les postes de sélectionneur",
+  "statut": "",
+  "texte": "Consulte les sélections ouvertes aux candidatures. Tu peux garder ton club ou te consacrer à une sélection.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Service de presse",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Présentation à la presse",
+  "statut": "",
+  "texte": "Valence Romans Drôme XV · Saison 2027-2028 · Semaine 1.\n\nLes journalistes t’attendent. Publie tes réponses pour poursuivre.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Service de presse",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Conférence de bilan",
+  "statut": "",
+  "texte": "Grenoble Alpes XV · Saison 2026-2027 · Semaine 47.\n\nCe rendez-vous est passé.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Service de presse",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Présentation à la presse",
+  "statut": "",
+  "texte": "Grenoble Alpes XV · Saison 2026-2027 · Semaine 2.\n\nTes réponses ont été publiées.",
+  "type": ""
+ },
+ {
+  "cat": "Médical",
+  "de": "Le médecin du club",
+  "heure": "08:45",
+  "jour": "2027-08-16",
+  "objet": "Un absent de plus : Pacôme MEUNIER",
+  "statut": "nouveau",
+  "texte": "Un nom s’ajoute à ma liste, celui de Pacôme MEUNIER (troisième ligne). Touché en match à domicile contre Chambéry Massif XV (17-13, le 31/07), il a passé ses examens depuis. Nature de la blessure : lésion des adducteurs.\n\nIl lui faut 2 semaines ; je vise le 30/08. Pas de sprint ni de jeu au pied tant que l'aine tire : on reprend par la course en ligne.\n\nIl devrait être rétabli pour le prochain match contre Aurillac Cantal XV (04/09). La liste à jour : Mickaël BECHET (fracture du tibia, 26 sem.), Pacôme MEUNIER (lésion des adducteurs, 2 sem.).\n\n— Le médecin du club",
+  "type": "blessure"
+ },
+ {
+  "cat": "Médical",
+  "de": "Le médecin du club",
+  "heure": "09:35",
+  "jour": "2027-08-16",
+  "objet": "Mickaël BECHET rejoint l’infirmerie",
+  "statut": "nouveau",
+  "texte": "Fracture du tibia pour Mickaël BECHET (arrière). Le match joué sur le terrain de Dax Adour XV (47-32, le 14/08) laisse des traces.\n\nTibia enclouté : l'appui revient vite, le terrain beaucoup plus tard. On vise un retour sans appréhension. Mon estimation : 26 semaines, donc un retour vers le 14/02.\n\nTu ne pourras pas l’inscrire sur la feuille pour Aurillac Cantal XV (04/09). À soigner en ce moment : Mickaël BECHET (fracture du tibia, 26 sem.), Pacôme MEUNIER (lésion des adducteurs, 2 sem.).\n\n— Le médecin du club",
+  "type": "blessure"
+ },
+ {
+  "cat": "Staff",
+  "de": "Julien Chauvin, directeur sportif",
+  "heure": "10:30",
+  "jour": "2027-08-16",
+  "objet": "Mouvements dans le staff",
+  "statut": "nouveau",
+  "texte": "Point rapide sur l’encadrement.\n\nArrivés au club : Zac HAYWARD (Adjoint).\n\nC’est mon jugement, pas une vérité : l’écran du staff te permet de revenir sur un choix. Et si tu préfères que je dépense moins, donne-moi la consigne.\n\n— Julien Chauvin, directeur sportif",
+  "type": "ds_staff"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Le président",
+  "heure": "14:50",
+  "jour": "2027-07-05",
+  "objet": "On ne repart pas ensemble",
+  "statut": "info",
+  "texte": "Coach, je sors du conseil et je te l’annonce moi-même : ton contrat s’arrête, tu ne seras pas sur le banc la saison prochaine.\n\nOn attendait la première place, on finit 16e sur 16, à 15 places de l’objectif. Avec une confiance à 34 sur 100, je n’avais plus d’argument.\n\nMerci pour 1 saison au club. Des postes s’ouvrent cet été : regarde-les sans attendre.\n\n— Le président",
+  "type": "renvoi_saison"
+ },
+ {
+  "cat": "Formation",
+  "de": "Le directeur du centre de formation",
+  "heure": "17:10",
+  "jour": "2027-07-03",
+  "objet": "Une pépite chez les Espoirs : Toa Matagi",
+  "statut": "classe",
+  "texte": "Coach, il faut que tu regardes Toa Matagi. Deuxième ligne, 19 ans, il crève l’écran chez les Espoirs, et sa marge de progression est réelle.\n\nIl a la tête bien faite, il arrive le premier à la muscu et il écoute. Les éducateurs du centre sont unanimes.\n\nJe pense qu’il est prêt à goûter au groupe pro : il signerait son premier contrat professionnel. Si tu préfères le laisser mûrir, il reste chez nous une saison de plus, et on le retrouvera plus solide.\n\n— Le directeur du centre de formation\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "pepite"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "12:25",
+  "jour": "2027-07-03",
+  "objet": "Rémy COSTE prolonge",
+  "statut": "classe",
+  "texte": "C’est signé pour Rémy COSTE : jusqu’à la fin de la saison 2029-2030, 10 400 € par an dès la saison prochaine. Il est à 10 400 € aujourd’hui.\n\nIl nous faut du nombre pour la saison prochaine, il fera l’affaire.\n\nTu as le dernier mot : si tu préfères le laisser filer, j’annule l’accord tant que la saison n’est pas finie.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_prolongation"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "10:50",
+  "jour": "2027-07-03",
+  "objet": "Pas de prolongation pour Octave FAUGERE",
+  "statut": "classe",
+  "texte": "J’ai tranché pour Octave FAUGERE : on ne le prolonge pas, il quittera le club à la fin de la saison.\n\nAu salaire qu’il demande, je ne pourrais plus payer un groupe complet la saison prochaine.\n\nC’est mon avis, pas une vérité : si tu le vois autrement, dis-le et je le prolonge quand même. Et si tu veux que je donne plus de place aux jeunes, je le ferai pour les suivants.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_depart"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "16:00",
+  "jour": "2027-07-02",
+  "objet": "J’ai prolongé Raphaël BOUDET",
+  "statut": "classe",
+  "texte": "Coach, comme convenu, j’ai réglé le contrat de Raphaël BOUDET (talonneur, 32 ans) : il reste au club jusqu’à la fin de la saison 2027-2028, à 25 480 € par an à partir de la saison prochaine (il touche 25 480 € aujourd’hui).\n\nIl nous faut du nombre pour la saison prochaine, il fera l’affaire.\n\nSi tu n’es pas d’accord, dis-le moi maintenant : j’annule, il partira libre à la fin de son contrat et on récupère la prime. Et si tu veux que je serre davantage les cordons de la bourse, je m’adapterai pour les suivants.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_prolongation"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "10:55",
+  "jour": "2027-07-02",
+  "objet": "Je laisse partir Owen TANNER",
+  "statut": "classe",
+  "texte": "Coach, je ne prolongerai pas Owen TANNER (deuxième ligne, 27 ans). Son contrat s’achève en fin de saison et il partira libre.\n\nLe garder nous ferait dépasser la masse salariale que le club s’autorise.\n\nSi tu tiens à lui, je peux encore le prolonger, tant que le plafond de la ligue le permet. Tu peux aussi me demander de miser davantage sur les jeunes pour les prochaines échéances.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_depart"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "17:00",
+  "jour": "2027-07-02",
+  "objet": "Bastien MORICE prolonge",
+  "statut": "classe",
+  "texte": "C’est signé pour Bastien MORICE : jusqu’à la fin de la saison 2029-2030, 72 280 € par an dès la saison prochaine. Il est à 72 280 € aujourd’hui.\n\nOn manque de monde à son poste pour la saison prochaine.\n\nTu as le dernier mot : si tu préfères le laisser filer, j’annule l’accord tant que la saison n’est pas finie.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_prolongation"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "15:50",
+  "jour": "2027-07-01",
+  "objet": "Pas de prolongation pour Maika LOMANI",
+  "statut": "classe",
+  "texte": "J’ai tranché pour Maika LOMANI : on ne le prolonge pas, il quittera le club à la fin de la saison.\n\nLe garder nous ferait dépasser la masse salariale que le club s’autorise.\n\nC’est mon avis, pas une vérité : si tu le vois autrement, dis-le et je le prolonge quand même. Et si tu veux que je donne plus de place aux jeunes, je le ferai pour les suivants.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_depart"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "13:15",
+  "jour": "2027-07-01",
+  "objet": "J’ai prolongé Pablo VACHER",
+  "statut": "classe",
+  "texte": "Coach, comme convenu, j’ai réglé le contrat de Pablo VACHER (troisième ligne, 25 ans) : il reste au club jusqu’à la fin de la saison 2029-2030, à 32 240 € par an à partir de la saison prochaine (il touche 32 240 € aujourd’hui).\n\nIl compte à son poste, je préfère ne pas prendre le risque de le perdre.\n\nSi tu n’es pas d’accord, dis-le moi maintenant : j’annule, il partira libre à la fin de son contrat et on récupère la prime. Et si tu veux que je serre davantage les cordons de la bourse, je m’adapterai pour les suivants.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_prolongation"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "15:05",
+  "jour": "2027-07-01",
+  "objet": "Je laisse partir Evan CAYLA",
+  "statut": "classe",
+  "texte": "Coach, je ne prolongerai pas Evan CAYLA (centre, 26 ans). Son contrat s’achève en fin de saison et il partira libre.\n\nLe garder nous ferait dépasser la masse salariale que le club s’autorise.\n\nSi tu tiens à lui, je peux encore le prolonger, tant que le plafond de la ligue le permet. Tu peux aussi me demander de miser davantage sur les jeunes pour les prochaines échéances.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_depart"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "17:55",
+  "jour": "2027-06-30",
+  "objet": "Marius POIRIER prolonge",
+  "statut": "classe",
+  "texte": "C’est signé pour Marius POIRIER : jusqu’à la fin de la saison 2029-2030, 70 720 € par an dès la saison prochaine. Il est à 70 720 € aujourd’hui.\n\nIl compte à son poste, je préfère ne pas prendre le risque de le perdre.\n\nTu as le dernier mot : si tu préfères le laisser filer, j’annule l’accord tant que la saison n’est pas finie.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_prolongation"
+ },
+ {
+  "cat": "Conseil",
+  "de": "Aurélien Mas, directeur sportif",
+  "heure": "10:45",
+  "jour": "2027-06-30",
+  "objet": "Pas de prolongation pour Akaki SURMANIDZE",
+  "statut": "classe",
+  "texte": "J’ai tranché pour Akaki SURMANIDZE : on ne le prolonge pas, il quittera le club à la fin de la saison.\n\nLe garder nous ferait dépasser la masse salariale que le club s’autorise.\n\nC’est mon avis, pas une vérité : si tu le vois autrement, dis-le et je le prolonge quand même. Et si tu veux que je donne plus de place aux jeunes, je le ferai pour les suivants.\n\n— Aurélien Mas, directeur sportif\n\nSans réponse de ta part, le dossier a été classé.",
+  "type": "ds_depart"
+ },
+ {
+  "cat": "Transferts",
+  "de": "Le directeur sportif",
+  "heure": "10:25",
+  "jour": "2027-06-30",
+  "objet": "Mercato : plus qu’une semaine",
+  "statut": "info",
+  "texte": "Coach, il nous reste une semaine : le mercato ferme le 30 juin 2027. Tout accord conclu d’ici là prendra effet le 1er juillet 2027.\n\nSi tu veux répondre à une offre, c’est dans Recrutement, onglet Offres reçues.\n\n— Le directeur sportif",
+  "type": "mercato_derniere"
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Le service communication",
+  "heure": "20:15",
+  "jour": "2027-06-30",
+  "objet": "Bilan du championnat",
+  "statut": "info",
+  "texte": "Champion : Béziers Orb XV\nFinaliste : Nevers Loire XV\nNotre classement : 16\n\n— Le service communication",
+  "type": "bilan_championnat"
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Staff : Zac HAYWARD rejoint l’équipe",
+  "statut": "",
+  "texte": "Le directeur sportif a engagé Zac HAYWARD (adjoint).",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Retour de tournée",
+  "statut": "",
+  "texte": "Retour de tournée : 1 international rejoint le groupe (Taniela RAVOUVOU). Le staff le remet en route progressivement.",
+  "type": ""
+ },
+ {
+  "cat": "Médical",
+  "de": "Service médical",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Match amical 2/3",
+  "statut": "",
+  "texte": "Match amical 2/3 : Dax Adour XV 32-47 Valence Romans Drôme XV (à l’extérieur). Jeunes du centre : Tiago Gaspar 31 min, Maxence Maurin 44 min, Enzo Brunet 46 min. Blessé : Mickaël BECHET (26 semaines).",
+  "type": ""
+ },
+ {
+  "cat": "Médical",
+  "de": "Service médical",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Match amical 1/3",
+  "statut": "",
+  "texte": "Match amical 1/3 : Valence Romans Drôme XV 17-13 Chambéry Massif XV (à domicile). Jeunes du centre : Tiago Gaspar 31 min, Maxence Maurin 44 min, Enzo Brunet 30 min. Blessé : Pacôme MEUNIER (4 semaines).",
+  "type": ""
+ },
+ {
+  "cat": "Staff",
+  "de": "Staff technique",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Fin du stage de préparation (stage équilibré)",
+  "statut": "",
+  "texte": "Fin du stage de préparation (stage équilibré) : aucun écart avec la préparation habituelle.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Retour de tournée",
+  "statut": "",
+  "texte": "Retour de tournée : 1 international rejoint le groupe (Luka CHKHEIDZE). Le staff le remet en route progressivement.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Gabi a arrêté l’orientation du stage à ta place",
+  "statut": "",
+  "texte": "Gabi a arrêté l’orientation du stage à ta place : stage équilibré.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Gabi a arrêté le programme des matchs amicaux à ta place",
+  "statut": "",
+  "texte": "Gabi a arrêté le programme des matchs amicaux à ta place : programme équilibré.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Nouvelle génération",
+  "statut": "",
+  "texte": "Nouvelle génération : 19 jeunes de 16 ans se présentent au centre de formation. Choisis ceux que tu gardes en Juniors.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Une nouvelle saison commence",
+  "statut": "",
+  "texte": "Une nouvelle saison commence. Le prochain objectif est devant nous.",
+  "type": ""
+ },
+ {
+  "cat": "Formation",
+  "de": "Centre de formation",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Tu rejoins Valence Romans Drôme XV",
+  "statut": "",
+  "texte": "Tu rejoins Valence Romans Drôme XV. Les comptes, effectifs et espoirs de chaque club sont conserves.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Swansea Baie XV s’est mis d’accord avec Johannesburg Highveld XV pour…",
+  "statut": "",
+  "texte": "Swansea Baie XV s’est mis d’accord avec Johannesburg Highveld XV pour Felix BARRACLOUGH (pilier droit) : il arrivera le 1er juillet.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Orléans Ligériens change de président",
+  "statut": "",
+  "texte": "Orléans Ligériens change de président : Jordan Massot, dirigeant prudent, arrive pour remettre les comptes en ordre.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Marcq Métropole XV change de président",
+  "statut": "",
+  "texte": "Marcq Métropole XV change de président : Bruno Couderc, dirigeant prudent, arrive pour remettre les comptes en ordre.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Oyonnax Haut-Bugey XV se sépare de son entraîneur Guillaume Aubin à…",
+  "statut": "",
+  "texte": "Oyonnax Haut-Bugey XV se sépare de son entraîneur Guillaume Aubin à l’intersaison après une saison décevante ; Axel Viguier prend l’équipe.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "22 contrats expirent à la fin de cette saison",
+  "statut": "",
+  "texte": "22 contrats expirent à la fin de cette saison. Consulte les fiches des joueurs dans Effectif pour anticiper les départs.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Le président finance le club sur sa fortune",
+  "statut": "",
+  "texte": "Le président finance le club sur sa fortune. Il te l’a dit en face : cette saison, il comblera jusqu’à 1,05 M€ de pertes. Au-delà, il te demandera des comptes.",
+  "type": ""
+ },
+ {
+  "cat": "Club",
+  "de": "Secrétariat du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "La masse salariale passe de 2 906 800 € à 2 941 120 € par an.",
+  "statut": "",
+  "texte": "La masse salariale passe de 2 906 800 € à 2 941 120 € par an.",
+  "type": ""
+ },
+ {
+  "cat": "Conseil",
+  "de": "Direction du club",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Descente",
+  "statut": "",
+  "texte": "Descente : 17 contrats prévoyaient une baisse de salaire en cas de relégation. La masse salariale passe de 3,31 M€ à 2,91 M€ par an.",
+  "type": ""
+ },
+ {
+  "cat": "Compétitions",
+  "de": "Organisateur des compétitions",
+  "heure": "09:00",
+  "jour": "2027-08-16",
+  "objet": "Leicester Soar Rugby",
+  "statut": "",
+  "texte": "Leicester Soar Rugby : le mécène se retire après une saison au fond du classement. Le club est repris par un groupe actionnaire, plus regardant sur les comptes.",
+  "type": ""
+ }
+]

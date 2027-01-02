@@ -1,0 +1,2 @@
+tests/godot-chevrons.cjs
+tests/godot-centre-cartes.cjs

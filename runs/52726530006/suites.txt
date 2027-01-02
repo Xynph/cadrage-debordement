@@ -1,0 +1,10 @@
+tests/godot-courrier-matin.cjs
+tests/godot-regle-courrier.cjs
+tests/godot-rythme-avancee.cjs
+tests/godot-courrier-club.cjs
+tests/godot-reception-tout-lu.cjs
+tests/godot-reception-da.cjs
+tests/godot-immersive-reception.cjs
+tests/godot-continuer.cjs
+tests/meteo-veille.cjs
+tests/courrier-routine-variete.cjs

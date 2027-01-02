@@ -1,0 +1,95 @@
+::group::tests/godot-gabi-guidage.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_GUIDAGE 1341 controles, 13 echecs
+TRACE amicaux rect=[P: (1350.005, 82.83436), S: (103.7298, 36.52457)] fen=(1920, 1080) waiting=false cmd=club_meeting_continue route=Préparation sub=reprise texte=Rodage guide=[P: (1345.622, 79.91239), S: (324.3381, 42.3685)]
+TRACE pressed amicaux
+TRACE apres waiting=false cmd=reprise_decide ok=true survol=
+TRACE stage rect=[P: (254.2678, 141.2737), S: (397.3873, 657.4422)] fen=(1920, 1080) waiting=true cmd=club_sheet route=Préparation sub=reprise texte= guide=[P: (254.2678, 141.2737), S: (1642.145, 657.4422)]
+TRACE pressed stage
+TRACE apres waiting=false cmd=club_sheet ok=true survol=
+FAIL: Le guide avance : pas 4, le XV (stage)
+FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)
+FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)
+FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)
+FAIL: Le guide avance : pas 5, le recrutement (stage)
+FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)
+FAIL: Les 5 pas faits : guide terminé (profil)
+FAIL: Gabi du guide absent (5 pas faits)
+FAIL: Gabi du guide absent (carrière rechargée, terminé)
+
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /GABI_GUIDAGE \d+ controles, 0 echec/. Input:
+
+'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+  '\n' +
+  'GABI_GUIDAGE 1341 controles, 13 echecs\n' +
+  'TRACE amicaux rect=[P: (1350.005, 82.83436), S: (103.7298, 36.52457)] fen=(1920, 1080) waiting=false cmd=club_meeting_continue route=Préparation sub=reprise texte=Rodage guide=[P: (1345.622, 79.91239), S: (324.3381, 42.3685)]\n' +
+  'TRACE pressed amicaux\n' +
+  'TRACE apres waiting=false cmd=reprise_decide ok=true survol=\n' +
+  'TRACE stage rect=[P: (254.2678, 141.2737), S: (397.3873, 657.4422)] fen=(1920, 1080) waiting=true cmd=club_sheet route=Préparation sub=reprise texte= guide=[P: (254.2678, 141.2737), S: (1642.145, 657.4422)]\n' +
+  'TRACE pressed stage\n' +
+  'TRACE apres waiting=false cmd=club_sheet ok=true survol=\n' +
+  'FAIL: Le guide avance : pas 4, le XV (stage)\n' +
+  'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+  'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+  'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+  'FAIL: Le guide avance : pas 5, le recrutement (stage)\n' +
+  'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+  'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+  'FAIL: Gabi du guide absent (5 pas faits)\n' +
+  'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n'
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-gabi-guidage.cjs:21:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n' +
+    '\n' +
+    'GABI_GUIDAGE 1341 controles, 13 echecs\n' +
+    'TRACE amicaux rect=[P: (1350.005, 82.83436), S: (103.7298, 36.52457)] fen=(1920, 1080) waiting=false cmd=club_meeting_continue route=Préparation sub=reprise texte=Rodage guide=[P: (1345.622, 79.91239), S: (324.3381, 42.3685)]\n' +
+    'TRACE pressed amicaux\n' +
+    'TRACE apres waiting=false cmd=reprise_decide ok=true survol=\n' +
+    'TRACE stage rect=[P: (254.2678, 141.2737), S: (397.3873, 657.4422)] fen=(1920, 1080) waiting=true cmd=club_sheet route=Préparation sub=reprise texte= guide=[P: (254.2678, 141.2737), S: (1642.145, 657.4422)]\n' +
+    'TRACE pressed stage\n' +
+    'TRACE apres waiting=false cmd=club_sheet ok=true survol=\n' +
+    'FAIL: Le guide avance : pas 4, le XV (stage)\n' +
+    'FAIL: Pas 4 hors Composition : spot sur Tactique (RepriseDecisionOptions_stage)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1280×720)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1280×720)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 1920×1080)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 1920×1080)\n' +
+    'FAIL: Cible « LineupAutomatic » (Nav_Bureau) (Composition 2560×1440)\n' +
+    'FAIL: Le spot entoure « LineupAutomatic » (Composition 2560×1440)\n' +
+    'FAIL: Le guide avance : pas 5, le recrutement (stage)\n' +
+    'FAIL: Pas 5 : spot sur Recrutement (Nav_Bureau)\n' +
+    'FAIL: Les 5 pas faits : guide terminé (profil)\n' +
+    'FAIL: Gabi du guide absent (5 pas faits)\n' +
+    'FAIL: Gabi du guide absent (carrière rechargée, terminé)\n',
+  expected: /GABI_GUIDAGE \d+ controles, 0 echec/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-gabi-guidage.cjs user_s=193.32 system_s=11.19 wall_s=102.75 cpu_pct=199% max_rss_kb=1954476
+::error file=tests/godot-gabi-guidage.cjs::Godot : ECHEC (1), durée 102 s, limite 900s
+::endgroup::

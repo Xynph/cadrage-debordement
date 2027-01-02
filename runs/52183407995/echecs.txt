@@ -1,0 +1,4 @@
+== suites (26) (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: sans précontrat signé, 48 500 € par semaine sont autorisés
+::error file=tests/prolongations-staff-engagements.cjs::Godot : ECHEC (1), durée 9 s, limite 900s

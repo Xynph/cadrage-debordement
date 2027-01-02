@@ -1,0 +1,213 @@
+::group::tests/argent-annonce-vrai.cjs
+TAP version 13
+# Subtest: Monde : le disponible annoncé par une offre est le disponible après la vente
+ok 1 - Monde : le disponible annoncé par une offre est le disponible après la vente
+  ---
+  duration_ms: 38556.414443
+  type: 'test'
+  ...
+# Subtest: Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+ok 2 - Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+  ---
+  duration_ms: 20088.524386
+  type: 'test'
+  ...
+# Subtest: Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+ok 3 - Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+  ---
+  duration_ms: 20728.134459
+  type: 'test'
+  ...
+# Subtest: Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+ok 4 - Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+  ---
+  duration_ms: 39962.02774
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+ok 5 - Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+  ---
+  duration_ms: 47904.84841
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+ok 6 - Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+  ---
+  duration_ms: 48416.907313
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+ok 7 - Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+  ---
+  duration_ms: 36001.901811
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 251671.053614
+CD_CPU_PROFILE suite=tests/argent-annonce-vrai.cjs user_s=297.33 system_s=11.42 wall_s=252.37 cpu_pct=122% max_rss_kb=3245616
+PASS tests/argent-annonce-vrai.cjs (252 s)
+::endgroup::
+::group::tests/a2r-president.cjs
+TAP version 13
+# Subtest: A2R : niveaux par part des recettes, tolérance, pas d’aggravation automatique
+ok 1 - A2R : niveaux par part des recettes, tolérance, pas d’aggravation automatique
+  ---
+  duration_ms: 1.104371
+  type: 'test'
+  ...
+# Subtest: A2R : situation de fin de saison avec le soutien promis du propriétaire, et la dette
+ok 2 - A2R : situation de fin de saison avec le soutien promis du propriétaire, et la dette
+  ---
+  duration_ms: 0.448166
+  type: 'test'
+  ...
+# Subtest: A2R : réponse de l’actionnaire (association, montant, déterminisme)
+ok 3 - A2R : réponse de l’actionnaire (association, montant, déterminisme)
+  ---
+  duration_ms: 1.515627
+  type: 'test'
+  ...
+# Subtest: A2R : homologation des recrues et masse des clubs gérés
+ok 4 - A2R : homologation des recrues et masse des clubs gérés
+  ---
+  duration_ms: 3.933868
+  type: 'test'
+  ...
+# Subtest: Président : déclenchement après un achat, joueurs désignés hors des douze meilleurs
+ok 5 - Président : déclenchement après un achat, joueurs désignés hors des douze meilleurs
+  ---
+  duration_ms: 1.210188
+  type: 'test'
+  ...
+# Subtest: Courrier : types, variables présentes, réponses
+ok 6 - Courrier : types, variables présentes, réponses
+  ---
+  duration_ms: 0.985638
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : audition de juin, mesures, courrier, apport, appel, échéance, fin au mercato d’été
+ok 7 - Moteur Monde : audition de juin, mesures, courrier, apport, appel, échéance, fin au mercato d’été
+  ---
+  duration_ms: 36302.705891
+  type: 'test'
+  ...
+# Subtest: Président : tempérament des clubs gérés (4 à 8 mois entre deux interventions)
+ok 8 - Président : tempérament des clubs gérés (4 à 8 mois entre deux interventions)
+  ---
+  duration_ms: 0.470398
+  type: 'test'
+  ...
+# Subtest: Moteur Monde : le président désigne des ventes, un seul courrier, vend à l’échéance ou renonce
+ok 9 - Moteur Monde : le président désigne des ventes, un seul courrier, vend à l’échéance ou renonce
+  ---
+  duration_ms: 23913.018765
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60236.894955
+CD_CPU_PROFILE suite=tests/a2r-president.cjs user_s=70.06 system_s=4.08 wall_s=60.92 cpu_pct=121% max_rss_kb=2778044
+PASS tests/a2r-president.cjs (61 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 81 marques, 1715 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.92 system_s=0.13 wall_s=0.88 cpu_pct=120% max_rss_kb=186108
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/a2r-reprise-sauvegarde-main.cjs
+TAP version 13
+# Subtest: Monde : l’apport A2R d’une sauvegarde de main est repris dans Finances au chargement
+ok 1 - Monde : l’apport A2R d’une sauvegarde de main est repris dans Finances au chargement
+  ---
+  duration_ms: 25223.90827
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25230.992774
+CD_CPU_PROFILE suite=tests/a2r-reprise-sauvegarde-main.cjs user_s=29.66 system_s=2.22 wall_s=25.90 cpu_pct=123% max_rss_kb=2667604
+PASS tests/a2r-reprise-sauvegarde-main.cjs (26 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 87514.700735
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87523.338817
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=104.85 system_s=5.14 wall_s=88.54 cpu_pct=124% max_rss_kb=2970476
+PASS tests/reprise-base-dettes-monde.cjs (88 s)
+::endgroup::
+::group::tests/godot-a2r-president.cjs
+A2R (Godot) : {"a2r":"L'A2R (Autorité de régulation du rugby)\nCONSEIL\n· lun. 17 août, 11:40\nÀ FAIRE · avant le 24 août\nDécision de l’A2R : 2 000 000 € à trouver avant le 30 juin\nRÉPONSE REQUISE\nAVANT LE 24 AOÛT\nDemander l’apport au propriétaire\nAVIS DE GABI\nFaire appel de la décision\nFrais 15 000 € ; mesure allégée si l’","controles":15,"failures":[],"president":"Le président\nCONSEIL\n· lun. 17 août, 15:55\nÀ FAIRE · avant le 24 août\nIl faut vendre avant le 7 septembre\nRÉPONSE REQUISE\nAVANT LE 24 AOÛT\nLes mettre sur la liste des transferts\nAVIS DE GABI\nLe laisser les vendre tout de suite\nPlaider pour deux semaines de plus\nDéléguer à Gabi\nCoach, j’ai épluché le"} · moteur : {"date":"2026-08-17","niveau":3,"president":["Simon LECLERC","Lény LAFONT","Diego VERA"],"mails":[{"id":"mail-1","type":"a2r_apport"},{"id":"mail-2","type":"reprise_president"}]}
+Captures : /tmp/tmp.zOgfdlPOlf/suite.yXe8ZT/rl27-a2r-captures-NDQhRD
+TAP version 13
+# Subtest: A2R et président : courriers lisibles et réponses depuis le mail dans le vrai jeu
+ok 1 - A2R et président : courriers lisibles et réponses depuis le mail dans le vrai jeu
+  ---
+  duration_ms: 54327.289872
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54334.398091
+CD_CPU_PROFILE suite=tests/godot-a2r-president.cjs user_s=60.84 system_s=4.11 wall_s=54.97 cpu_pct=118% max_rss_kb=2249808
+PASS tests/godot-a2r-president.cjs (55 s)
+::endgroup::
+::group::tests/godot-vente-joueurs.cjs
+Vente de joueurs (Godot) : {"controles":86,"failures":[],"offres":3}
+Captures : /tmp/tmp.zOgfdlPOlf/suite.C50Yjd/rl27-vente-captures-54teul
+TAP version 13
+# Subtest: Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+ok 1 - Vente de joueurs : offres reçues, confirmation, fiche, Effectif et courrier dans le vrai jeu
+  ---
+  duration_ms: 73123.44723
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73132.834781
+CD_CPU_PROFILE suite=tests/godot-vente-joueurs.cjs user_s=78.94 system_s=5.31 wall_s=73.80 cpu_pct=114% max_rss_kb=2638216
+PASS tests/godot-vente-joueurs.cjs (74 s)
+::endgroup::

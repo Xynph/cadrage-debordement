@@ -1,0 +1,297 @@
+::group::tests/poids-leviers.cjs
+fichiers PrototypeGodot PrototypeGodot/donnees.json PrototypeGodot/journal-actions.jsonl PrototypeGodot/profil.lock false
+TAP version 13
+# Subtest: Prix : neutre au prix d’usage, +1 au prix juste, −1 loin ; prix juste décalé dans les deux sens
+ok 1 - Prix : neutre au prix d’usage, +1 au prix juste, −1 loin ; prix juste décalé dans les deux sens
+  ---
+  duration_ms: 1.073591
+  type: 'test'
+  ...
+# Subtest: Partenaire : nul aux résultats attendus, plafonné à 10 % dans les deux sens
+ok 2 - Partenaire : nul aux résultats attendus, plafonné à 10 % dans les deux sens
+  ---
+  duration_ms: 0.215073
+  type: 'test'
+  ...
+# Subtest: Projets : utiles si l’effectif en a besoin, surcoût sinon
+ok 3 - Projets : utiles si l’effectif en a besoin, surcoût sinon
+  ---
+  duration_ms: 0.21915
+  type: 'test'
+  ...
+# Subtest: Carrière : règle posée à la création, écritures de la semaine, neutre sans choix ; sans la règle, rien
+ok 4 - Carrière : règle posée à la création, écritures de la semaine, neutre sans choix ; sans la règle, rien
+  ---
+  duration_ms: 43783.981503
+  type: 'test'
+  ...
+# Subtest: Journal : création rejouée avec la règle après une coupure
+not ok 5 - Journal : création rejouée avec la règle après une coupure
+  ---
+  duration_ms: 17044.838788
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/poids-leviers.cjs:82:1'
+  failureType: 'testCodeFailure'
+  error: 'Le jeu est déjà ouvert sur cet ordinateur. Ferme l’autre fenêtre, puis relance-le.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createBridge (/home/runner/work/cadrage-debordement/cadrage-debordement/native/engine/worker.cjs:238:61)
+    ouvrir (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:36:18)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/poids-leviers.cjs:95:11)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60841.141181
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/poids-leviers.cjs user_s=72.07 system_s=4.77 wall_s=61.54 cpu_pct=124% max_rss_kb=3079024
+::error file=tests/poids-leviers.cjs::Godot : ECHEC (1), durée 61 s, limite 900s
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 98 marques, 2072 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=1.12 system_s=0.12 wall_s=1.14 cpu_pct=108% max_rss_kb=160956
+PASS tests/journal-marques.cjs (2 s)
+::endgroup::
+::group::tests/budget-salaires.cjs
+TAP version 13
+# Subtest: Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+ok 1 - Formule : marge, plancher de marge, budget de la saison passée, plafond du club, refus
+  ---
+  duration_ms: 1.176915
+  type: 'test'
+  ...
+# Subtest: Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+ok 2 - Carrière : budget posé à la création, refus au-delà, virement, prolongation ; sans la règle, rien
+  ---
+  duration_ms: 55414.571292
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55425.577244
+CD_CPU_PROFILE suite=tests/budget-salaires.cjs user_s=65.00 system_s=3.25 wall_s=56.01 cpu_pct=121% max_rss_kb=2905764
+PASS tests/budget-salaires.cjs (56 s)
+::endgroup::
+::group::tests/billetterie-staff-reels.cjs
+billetterie-staff-reels PASS : billet 14 €, abonnement 147 €, grosse affiche 21 €, 7240 spectateurs estimés, recette estimée 24500 €, staff 1069400 €/an
+CD_CPU_PROFILE suite=tests/billetterie-staff-reels.cjs user_s=99.39 system_s=4.82 wall_s=85.64 cpu_pct=121% max_rss_kb=2515280
+PASS tests/billetterie-staff-reels.cjs (85 s)
+::endgroup::
+::group::tests/native-club-strategy.cjs
+Stratégie native : sponsors, formation, projets, supporters, devis34semaines et rollback/reprise PASS.
+::error file=tests/native-club-strategy.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+::endgroup::
+::group::tests/argent-annonce-vrai.cjs
+TAP version 13
+# Subtest: Monde : le disponible annoncé par une offre est le disponible après la vente
+ok 1 - Monde : le disponible annoncé par une offre est le disponible après la vente
+  ---
+  duration_ms: 38304.111013
+  type: 'test'
+  ...
+# Subtest: Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+ok 2 - Monde : la vente proposée pour le prêt respecte le plafond et le courrier dit ce qui reste dû
+  ---
+  duration_ms: 19550.67103
+  type: 'test'
+  ...
+# Subtest: Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+ok 3 - Monde : la vente imposée par le président à un club géré respecte le plafond de l’indemnité
+  ---
+  duration_ms: 19957.413651
+  type: 'test'
+  ...
+# Subtest: Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+ok 4 - Monde : la fin de saison prévue suit une dépense du jour et ne compte pas deux fois la réception jouée
+  ---
+  duration_ms: 39514.441859
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+ok 5 - Monde : le récap annonce la caisse à laquelle la saison est close, compte ouvert
+  ---
+  duration_ms: 56974.025959
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+ok 6 - Monde : le récap annonce la caisse à laquelle la saison est close, compte déjà clos
+  ---
+  duration_ms: 57376.95433
+  type: 'test'
+  ...
+# Subtest: Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+ok 7 - Monde : le récap annonce la caisse à laquelle la saison est close, carrière sans budget de saison
+  ---
+  duration_ms: 35647.891728
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 267341.180075
+CD_CPU_PROFILE suite=tests/argent-annonce-vrai.cjs user_s=312.21 system_s=11.63 wall_s=268.14 cpu_pct=120% max_rss_kb=3431636
+PASS tests/argent-annonce-vrai.cjs (268 s)
+::endgroup::
+::group::tests/prevision-saison-tresorerie.cjs
+Prévision de la saison : OK (fin 5635200 → 6072200, 1 derby(s)).
+CD_CPU_PROFILE suite=tests/prevision-saison-tresorerie.cjs user_s=33.14 system_s=2.42 wall_s=29.47 cpu_pct=120% max_rss_kb=2520552
+PASS tests/prevision-saison-tresorerie.cjs (30 s)
+::endgroup::
+::group::tests/depart-serein.cjs
+TAP version 13
+# Subtest: Premier jour : un club de chaque championnat, confiance « Solide » et finances saines
+ok 1 - Premier jour : un club de chaque championnat, confiance « Solide » et finances saines
+  ---
+  duration_ms: 173057.59753
+  type: 'test'
+  ...
+# Subtest: Tous les clubs de toutes les divisions : confiance « Solide », plus haute chez les favoris
+ok 2 - Tous les clubs de toutes les divisions : confiance « Solide », plus haute chez les favoris
+  ---
+  duration_ms: 15903.90356
+  type: 'test'
+  ...
+# Subtest: Sans la règle, la carrière se crée comme avant (confiance 60, aucune marque)
+ok 3 - Sans la règle, la carrière se crée comme avant (confiance 60, aucune marque)
+  ---
+  duration_ms: 15456.110738
+  type: 'test'
+  ...
+# Subtest: Renvoyé, le poste repris en cours de saison s’ouvre aussi « Solide »
+ok 4 - Renvoyé, le poste repris en cours de saison s’ouvre aussi « Solide »
+  ---
+  duration_ms: 20345.55965
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224773.90874
+CD_CPU_PROFILE suite=tests/depart-serein.cjs user_s=245.05 system_s=10.22 wall_s=225.48 cpu_pct=113% max_rss_kb=2979920
+PASS tests/depart-serein.cjs (225 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 77615.455168
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77635.073814
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=91.02 system_s=6.91 wall_s=78.63 cpu_pct=124% max_rss_kb=3239868
+PASS tests/effets-simules-rejeu-main.cjs (79 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 86379.234127
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86388.46997
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=102.04 system_s=5.09 wall_s=87.38 cpu_pct=122% max_rss_kb=2791616
+PASS tests/reprise-base-dettes-monde.cjs (87 s)
+::endgroup::
+::group::tests/ci-godot-nuit.cjs
+ci-godot-nuit PASS : 16 lots Godot en batterie complète (pire lot planifié 40.9 min, préparations comprises), 10 en PR ; 470 suites
+CD_CPU_PROFILE suite=tests/ci-godot-nuit.cjs user_s=30.87 system_s=1.78 wall_s=31.72 cpu_pct=102% max_rss_kb=147092
+PASS tests/ci-godot-nuit.cjs (32 s)
+::endgroup::
+::group::tests/ci-shard-replay.cjs
+poids anciens -> nouveaux (pic rejoué 7×3) : 54/54/54/56/57/53/60/60 -> 40/40/40/44/43/39/40/43 min
+ci-shard-replay PASS : pic rejoué 10×2 89/88/88/95/89/87/90/95 min -> 23×3 40/40/40/44/43/39/40/43 min (estimation, pas une mesure) ; 1788 suites, 470 suites Godot en 10 jobs
+CD_CPU_PROFILE suite=tests/ci-shard-replay.cjs user_s=72.73 system_s=4.35 wall_s=75.52 cpu_pct=102% max_rss_kb=149160
+PASS tests/ci-shard-replay.cjs (76 s)
+::endgroup::
+::group::tests/godot-strategie-finances.cjs
+Stratégie · Finances (Godot) : {"controles":528,"failures":[]}
+PREVISION avant signature : saison fin=2956300.0 caisse=2300000.0
+PREVISION après signature : saison fin=3371800.0 caisse=2420000.0
+Captures : /tmp/tmp.1LTbPCZMNQ/suite.lJY5U2/rl27-bureau-financier-captures-NGJEZ6
+TAP version 13
+# Subtest: Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Stratégie · Finances : bureau financier sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 61411.272367
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61418.334867
+CD_CPU_PROFILE suite=tests/godot-strategie-finances.cjs user_s=64.50 system_s=4.16 wall_s=62.05 cpu_pct=110% max_rss_kb=2102104
+PASS tests/godot-strategie-finances.cjs (62 s)
+::endgroup::
+::group::tests/godot-projet-sportif.cjs
+Projet sportif (Godot) : {"controles":459,"failures":[]}
+Captures : /tmp/tmp.1LTbPCZMNQ/suite.NThNb6/rl27-projet-captures-fsCT44
+TAP version 13
+# Subtest: Projet sportif : feuille de route sans défilement et décisions en un clic dans le vrai jeu
+ok 1 - Projet sportif : feuille de route sans défilement et décisions en un clic dans le vrai jeu
+  ---
+  duration_ms: 61800.396423
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61807.419285
+CD_CPU_PROFILE suite=tests/godot-projet-sportif.cjs user_s=67.30 system_s=4.59 wall_s=62.44 cpu_pct=115% max_rss_kb=2100552
+PASS tests/godot-projet-sportif.cjs (62 s)
+::endgroup::

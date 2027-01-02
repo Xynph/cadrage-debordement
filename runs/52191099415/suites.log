@@ -1,0 +1,312 @@
+::group::tests/recuperation-semaine.cjs
+TAP version 13
+# Subtest: la condition monte chaque jour ; avant, elle attendait la séance
+ok 1 - la condition monte chaque jour ; avant, elle attendait la séance
+  ---
+  duration_ms: 1.677645
+  type: 'test'
+  ...
+# Subtest: le matin du match : même condition, même charge, mêmes blessés qu’avant
+ok 2 - le matin du match : même condition, même charge, mêmes blessés qu’avant
+  ---
+  duration_ms: 0.971457
+  type: 'test'
+  ...
+# Subtest: la séance annoncée ne dépend pas du jour où on la regarde
+ok 3 - la séance annoncée ne dépend pas du jour où on la regarde
+  ---
+  duration_ms: 5.562212
+  type: 'test'
+  ...
+# Subtest: un effet reçu dans la semaine reste après la séance ; la semaine se sauvegarde
+ok 4 - un effet reçu dans la semaine reste après la séance ; la semaine se sauvegarde
+  ---
+  duration_ms: 1678.121883
+  type: 'test'
+  ...
+# Subtest: une condition à décimales ne dépasse jamais 100 ni la valeur du jour du match
+ok 5 - une condition à décimales ne dépasse jamais 100 ni la valeur du jour du match
+  ---
+  duration_ms: 1615.966177
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191811.036267
+CD_CPU_PROFILE suite=tests/recuperation-semaine.cjs user_s=218.90 system_s=9.58 wall_s=192.57 cpu_pct=118% max_rss_kb=2865744
+PASS tests/recuperation-semaine.cjs (193 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 77 mails · 36 types · 30 réponses · 29 arrêts informatifs · 353 s
+Types : meteo, pepite, rumeur, temps_de_jeu, article, analyse_video, defaite_recit, bilan_match, president, blessure, tour_championnats, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, plan_adverse, cadre_rdv, seance_adjoint, defi_conseil, anniversaire, entraineur_arrieres, contrats, critique, retour_blesse, relance_temps_de_jeu, point_crise, kine_bilan, tests_physiques, sponsor, surcharge, prolongation, discipline, defi_conseil_bilan
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, temps_de_jeu/plus_tard, president/bilan, bilan_match/gabi:conquete, blessure/progressif, blessure/progressif, blessure/progressif, moral_groupe/sortie, agent/rapport, tour_championnats/gabi:vestiaire, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, plan_adverse/composition, cadre_rdv/recevoir, seance_adjoint/garder, entraineur_arrieres/pied, anniversaire/gabi:feter, retour_blesse/progressif, critique/calme, relance_temps_de_jeu/franchise, tests_physiques/gabi:maintenir, kine_bilan/programme, sponsor/objectif, surcharge/alleger, prolongation/reporter, discipline/appel
+Durée totale 367 s {"creation":34849,"reponses":32288,"controles":8902,"partie":352587}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 1.140857
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.568009
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 369288.762833
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 369302.148253
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=410.41 system_s=27.85 wall_s=369.96 cpu_pct=118% max_rss_kb=3350904
+PASS tests/club-mail.cjs (370 s)
+::endgroup::
+::group::tests/finitions-renvoi.cjs
+TAP version 13
+# Subtest: poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+ok 1 - poste accepté : « aujourd’hui » un lundi avant la séance, « lundi » en milieu de semaine
+  ---
+  duration_ms: 12411.210062
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+ok 2 - pré-contrat du club quitté : le joueur le rejoint quand même, la prime n’est pas perdue
+  ---
+  duration_ms: 1051.458257
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+ok 3 - pré-contrat du club quitté : départ signé vers un autre club, honoré aussi
+  ---
+  duration_ms: 151.104636
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+ok 4 - nouveau club : son joueur signé par l’ancien club est annoncé partant, sans prolongation ni vente
+  ---
+  duration_ms: 1011.595862
+  type: 'test'
+  ...
+# Subtest: pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+ok 5 - pré-contrat du club quitté : joueur prolongé entre-temps, il tombe et la prime revient à la caisse du club
+  ---
+  duration_ms: 153.737699
+  type: 'test'
+  ...
+# Subtest: même club : pré-contrat inchangé
+ok 6 - même club : pré-contrat inchangé
+  ---
+  duration_ms: 108.262194
+  type: 'test'
+  ...
+# Subtest: nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+ok 7 - nouveau club : le pré-contrat qu’il avait signé avant l’arrivée du manager est annoncé et honoré
+  ---
+  duration_ms: 4368.578788
+  type: 'test'
+  ...
+# Subtest: nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+ok 8 - nouveau club : son joueur déjà engagé ailleurs part à la date prévue, sans prolongation, vente ni seconde approche
+  ---
+  duration_ms: 4299.577899
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+ok 9 - nouveau club : joueur déjà vendu avant l’arrivée du manager, annoncé partant et jamais prolongé
+  ---
+  duration_ms: 2107.98706
+  type: 'test'
+  ...
+# Subtest: nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+ok 10 - nouveau club : joueur déjà acheté avant l’arrivée du manager, annoncé
+  ---
+  duration_ms: 3601.607015
+  type: 'test'
+  ...
+# Subtest: Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+ok 11 - Express : « Continuer » s’arrête sur l’avertissement, l’ultimatum et le renvoi
+  ---
+  duration_ms: 134356.665328
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163870.872456
+CD_CPU_PROFILE suite=tests/finitions-renvoi.cjs user_s=206.54 system_s=11.77 wall_s=179.99 cpu_pct=121% max_rss_kb=3787000
+PASS tests/finitions-renvoi.cjs (180 s)
+::endgroup::
+::group::tests/reprise-ancien-journal-semaine.cjs
+# avance de 10 jours jusqu’au 2026-12-28, 7 avec les séances d’une semaine passée
+TAP version 13
+# Subtest: Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique
+ok 1 - Ancien journal : un « Continuer » qui franchit une semaine est repris en entier, carrière identique
+  ---
+  duration_ms: 663653.102362
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 663870.259592
+CD_CPU_PROFILE suite=tests/reprise-ancien-journal-semaine.cjs user_s=796.48 system_s=37.25 wall_s=664.49 cpu_pct=125% max_rss_kb=2326640
+PASS tests/reprise-ancien-journal-semaine.cjs (664 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 6.607572
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 12307.859273
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 12079.655688
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 41388.257748
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82709.203471
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=100.35 system_s=6.91 wall_s=83.33 cpu_pct=128% max_rss_kb=1938680
+PASS tests/sauvegarde-journal-monde.cjs (83 s)
+::endgroup::
+::group::tests/courrier-changement-club.cjs
+TAP version 13
+# Subtest: prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+ok 1 - prise de poste : rien de l’ancien club ne reste à répondre, le courrier reste consultable
+  ---
+  duration_ms: 16653.755089
+  type: 'test'
+  ...
+# Subtest: journal d’avant le correctif : la boîte passe telle quelle
+ok 2 - journal d’avant le correctif : la boîte passe telle quelle
+  ---
+  duration_ms: 15763.919947
+  type: 'test'
+  ...
+# Subtest: conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+ok 3 - conseil : trois temps, une lettre à chaque étape, jamais sans nouveau bilan
+  ---
+  duration_ms: 75221.867574
+  type: 'test'
+  ...
+# Subtest: conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+ok 4 - conseil : ultimatum sous 35 ; une ligne de journal d’avant garde 30
+  ---
+  duration_ms: 1440.654946
+  type: 'test'
+  ...
+# Subtest: conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+ok 5 - conseil : l’ultimatum manqué et la confiance sous 15 mènent au renvoi ; sans club, le temps avance
+  ---
+  duration_ms: 10916.019777
+  type: 'test'
+  ...
+# Subtest: conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+ok 6 - conseil : protégé les premières semaines, après la dernière journée et avec le réglage détente
+  ---
+  duration_ms: 8501.477195
+  type: 'test'
+  ...
+# Subtest: sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+ok 7 - sans club : un club écrit le lundi, sa lettre se décline ou se prend, poste pris le lundi
+  ---
+  duration_ms: 19797.122309
+  type: 'test'
+  ...
+# Subtest: sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+ok 8 - sans club : candidatures ouvertes pendant la saison, un club à sa portée accepte ; carrière d’avant inchangée
+  ---
+  duration_ms: 19768.472234
+  type: 'test'
+  ...
+# Subtest: conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+ok 9 - conseil : ce qui ne suit pas le manager, la sélection qu’il garde
+  ---
+  duration_ms: 12031.656696
+  type: 'test'
+  ...
+# Subtest: conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+ok 10 - conseil : objectif tenu, un avertissement possible mais ni ultimatum ni renvoi
+  ---
+  duration_ms: 9237.583751
+  type: 'test'
+  ...
+# Subtest: conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+ok 11 - conseil : une baisse sans nouveau bilan (caisse dans le rouge, semaine sans match) ne déclenche rien
+  ---
+  duration_ms: 322.834656
+  type: 'test'
+  ...
+# Subtest: conseil : le prix du sursis est écrit en euros
+ok 12 - conseil : le prix du sursis est écrit en euros
+  ---
+  duration_ms: 7177.729203
+  type: 'test'
+  ...
+# Subtest: conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+ok 13 - conseil : sauvegarde rouverte au même point, journal rejoué à l’identique
+  ---
+  duration_ms: 103367.45324
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 302122.930116
+CD_CPU_PROFILE suite=tests/courrier-changement-club.cjs user_s=375.04 system_s=17.98 wall_s=317.47 cpu_pct=123% max_rss_kb=4424428
+PASS tests/courrier-changement-club.cjs (318 s)
+::endgroup::

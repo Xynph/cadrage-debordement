@@ -1,0 +1,474 @@
+::group::tests/preparer-suite.cjs
+preparer-suite : ok
+CD_CPU_PROFILE suite=tests/preparer-suite.cjs user_s=155.01 system_s=10.04 wall_s=136.55 cpu_pct=120% max_rss_kb=3472156
+PASS tests/preparer-suite.cjs (136 s)
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-DEFAUT [effectif-planificateur] : sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 613 contrôles ; 1 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (1) ["sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 114260.333116
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    omponents.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:96)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] cible (res://ui/immersive08/components.gd:101)
+             [1] _cible_id (res://ui/immersive08/components.gd:147)
+             [2] _cibles_sous (res://ui/immersive08/components.gd:139)
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 131 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-720.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114265.530015
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=99.78 system_s=3.30 wall_s=114.29 cpu_pct=90% max_rss_kb=1422372
+::error file=tests/godot-plancher-tous-ecrans-720.cjs::Godot : ECHEC (1), durée 115 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1080.cjs
+PLANCHER-TOUS-DEFAUT [effectif-planificateur] : sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧
+PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 1 échec(s)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (1) ["sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1080p
+  ---
+  duration_ms: 117896.562738
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER-TOUS-DEFAUT [effectif-planificateur] : sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧
+    PLANCHER-TOUS-MESURES 1080 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":13},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":9},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":111},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":111},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":21}}
+    PLANCHER-TOUS : 151 vues à 1920 × 1080, 0 textes sous 12 px réels, 1 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 610 contrôles ; 1 échec(s)
+    ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (1) ["sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 143 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1080.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117902.611655
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1080.cjs user_s=103.12 system_s=3.20 wall_s=117.93 cpu_pct=90% max_rss_kb=1424620
+::error file=tests/godot-plancher-tous-ecrans-1080.cjs::Godot : ECHEC (1), durée 118 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-1440.cjs
+PLANCHER-TOUS-DEFAUT [effectif-planificateur] : sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧
+PLANCHER-TOUS-DEFAUT [plus-revue-article] : sur un filet « Alder Fen XV » ⟦sur un filet | RevueArticlePanneau/Label[22] | RevuePapier/ColorRect[34]⟧
+PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+PLANCHER-TOUS : 610 contrôles ; 2 échec(s)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (1) ["sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧"]
+FAIL: [plus-revue-article] : aucun défaut de mise en page nouveau (1) ["sur un filet « Alder Fen XV » ⟦sur un filet | RevueArticlePanneau/Label[22] | RevuePapier/ColorRect[34]⟧"]
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+not ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 1440p
+  ---
+  duration_ms: 118113.232564
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PLANCHER-TOUS-DEFAUT [effectif-planificateur] : sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧
+    PLANCHER-TOUS-DEFAUT [plus-revue-article] : sur un filet « Alder Fen XV » ⟦sur un filet | RevueArticlePanneau/Label[22] | RevuePapier/ColorRect[34]⟧
+    PLANCHER-TOUS-MESURES 1440 {"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"points de suspension | FinisseursLigne#_#/Label[1]":16},"fiche-joueur-c-0":{"se touchent | FullPlayerNumber | PlayerOtherRoles":12},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":146},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":146},"reglages":{"champ ou menu coupé | PreferencesAutosave_semaine":17},"selections-availability":{"nombre points de suspension | DispoMatch_#/VBoxContainer/Label[2]":4,"points de suspension | DispoMatch_#/VBoxContainer/Label[2]":24}}
+    PLANCHER-TOUS : 151 vues à 2560 × 1440, 0 textes sous 12 px réels, 2 défauts de mise en page nouveaux
+    PLANCHER-TOUS : 610 contrôles ; 2 échec(s)
+    ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+    ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+    ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+    FAIL: [effectif-planificateur] : aucun défaut de mise en page nouveau (1) ["sur un filet « Tester un contrat » ⟦sur un filet | PlanTerrainPanneau/ColorRect[5] | PlanTester⟧"]
+    FAIL: [plus-revue-article] : aucun défaut de mise en page nouveau (1) ["sur un filet « Alder Fen XV » ⟦sur un filet | RevueArticlePanneau/Label[22] | RevuePapier/ColorRect[34]⟧"]
+    WARNING: 12 RIDs of type "CanvasItem" were leaked.
+       at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+    WARNING: 165 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+       at: cleanup (core/object/object.cpp:2536)
+    ERROR: 2 resources still in use at exit (run with --verbose for details).
+       at: clear (core/io/resource.cpp:822)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-plancher-tous-ecrans-1440.cjs:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118119.25329
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-1440.cjs user_s=104.34 system_s=3.23 wall_s=118.14 cpu_pct=91% max_rss_kb=1424696
+::error file=tests/godot-plancher-tous-ecrans-1440.cjs::Godot : ECHEC (1), durée 118 s, limite 900s
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 61406.630681
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61412.295809
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=63.20 system_s=3.87 wall_s=61.44 cpu_pct=109% max_rss_kb=1774940
+PASS tests/godot-composition.cjs (61 s)
+::endgroup::
+::group::tests/godot-delegue-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 111 controles, 26 echecs
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (6)
+
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-25" }
+DELEGUE_COMPOSITION 111 controles, 26 echecs
+FAIL: Carnet : conseil de fatigue : Fais le tri dans les fins de contrat : qui reste, qui part, et dis-le-leur.
+FAIL: Bulle de Gabi au Bureau : conseil de fatigue (sortant → entrant)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Poste 13 : le remplaçant frais est titulaire
+FAIL: Poste 15 : le remplaçant frais est titulaire
+FAIL: Poste 8 : le remplaçant frais est titulaire
+FAIL: Poste 11 : le remplaçant frais est titulaire
+FAIL: Poste 7 : le remplaçant frais est titulaire
+FAIL: Poste 9 : le remplaçant frais est titulaire
+FAIL: L'alerte est réglée pour les joueurs remplacés (11 -> 11)
+FAIL: Gabi confirme : « C'est fait »
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Bulle : 0 ligne(s) pour 6 remplacement(s)
+FAIL: Bulle : pastille « +N » (0) pour 6 remplacement(s)
+FAIL: Autant de remplacements appliqués (0) qu'annoncés (0 + 0)
+FAIL: Un titulaire fatigué remis sur la feuille : un seul remplacement proposé (6)
+
+
+1 !== 0
+
+    at Object.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-delegue-composition.cjs:56:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-delegue-composition.cjs user_s=178.81 system_s=13.64 wall_s=170.73 cpu_pct=112% max_rss_kb=3007676
+::error file=tests/godot-delegue-composition.cjs::Godot : ECHEC (1), durée 171 s, limite 900s
+::endgroup::
+::group::tests/godot-premiere-heure.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE defis
+PHASE accueil
+PHASE apres-14-jours
+PHASE connu
+ACCUEIL {"club":"1.0","connu":true,"debut":"2026-07-13","vus":[]} last=club_meeting_continue 
+PREMIERE_HEURE 56 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-premiere-heure.cjs user_s=53.96 system_s=3.88 wall_s=52.06 cpu_pct=111% max_rss_kb=1843372
+PASS tests/godot-premiere-heure.cjs (52 s)
+::endgroup::
+::group::tests/godot-gabi-composition.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Réception du portrait de composition : 19 contrôles, 0 échecs
+TAP version 13
+# Subtest: Gabi : image fixe, pose selon la page et le moment
+ok 1 - Gabi : image fixe, pose selon la page et le moment
+  ---
+  duration_ms: 619.714926
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 625.265018
+CD_CPU_PROFILE suite=tests/godot-gabi-composition.cjs user_s=0.18 system_s=0.05 wall_s=0.65 cpu_pct=36% max_rss_kb=123632
+PASS tests/godot-gabi-composition.cjs (1 s)
+::endgroup::
+::group::tests/godot-meme-semaine.cjs
+MEME-SEMAINE 24 controles, 0 echec
+TAP version 13
+# Subtest: Comme la semaine dernière (carrière Monde)
+ok 1 - Comme la semaine dernière (carrière Monde)
+  ---
+  duration_ms: 180142.447381
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180149.629331
+CD_CPU_PROFILE suite=tests/godot-meme-semaine.cjs user_s=181.97 system_s=19.77 wall_s=180.64 cpu_pct=111% max_rss_kb=2962856
+PASS tests/godot-meme-semaine.cjs (181 s)
+::endgroup::
+::group::tests/reactivite-projection-verification.cjs
+TAP version 13
+# Subtest: Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+ok 1 - Projection par sections, mode vérification, consignes et lectures : mêmes modèles et même profil que la projection d’avant
+  ---
+  duration_ms: 90476.769494
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90481.945021
+CD_CPU_PROFILE suite=tests/reactivite-projection-verification.cjs user_s=101.26 system_s=8.93 wall_s=90.86 cpu_pct=121% max_rss_kb=2025716
+PASS tests/reactivite-projection-verification.cjs (90 s)
+::endgroup::

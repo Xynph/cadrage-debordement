@@ -1,0 +1,83 @@
+::group::tests/club-preview-pack.cjs
+vestiaire de création : mêmes joueurs, noms et photos que la carrière
+CD_CPU_PROFILE suite=tests/club-preview-pack.cjs user_s=14.36 system_s=0.72 wall_s=11.56 cpu_pct=130% max_rss_kb=1077140
+PASS tests/club-preview-pack.cjs (12 s)
+::endgroup::
+::group::tests/club-preview.cjs
+TAP version 13
+# Subtest: club_preview : contrat, lecture seule, déterminisme et cohérence avec la carrière Monde créée
+ok 1 - club_preview : contrat, lecture seule, déterminisme et cohérence avec la carrière Monde créée
+  ---
+  duration_ms: 25994.449486
+  type: 'test'
+  ...
+# club_preview (ms) : 233, 20, 22
+# Subtest: Carrière ouverte : l’aperçu de club et les défis de départ arrivent jusqu’à l’écran
+ok 2 - Carrière ouverte : l’aperçu de club et les défis de départ arrivent jusqu’à l’écran
+  ---
+  duration_ms: 16472.414945
+  type: 'test'
+  ...
+# Subtest: club_preview ne change rien à la carrière créée ensuite (même graine, même état)
+ok 3 - club_preview ne change rien à la carrière créée ensuite (même graine, même état)
+  ---
+  duration_ms: 18553.746182
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61032.152412
+CD_CPU_PROFILE suite=tests/club-preview.cjs user_s=74.82 system_s=3.69 wall_s=61.48 cpu_pct=127% max_rss_kb=3151852
+PASS tests/club-preview.cjs (61 s)
+::endgroup::
+::group::tests/pack-talents.cjs
+TAP version 13
+# Subtest: Rubrique talents : potentiels relevés et joueurs ajoutés à la création, la note ne bouge pas
+ok 1 - Rubrique talents : potentiels relevés et joueurs ajoutés à la création, la note ne bouge pas
+  ---
+  duration_ms: 70404.869367
+  type: 'test'
+  ...
+# Subtest: Temps forts du match : les panneaux suivent les noms du pack, comme le fil
+ok 2 - Temps forts du match : les panneaux suivent les noms du pack, comme le fil
+  ---
+  duration_ms: 133703.205043
+  type: 'test'
+  ...
+# Subtest: Pack sans rubrique talents : effectifs identiques au jeu de base
+ok 3 - Pack sans rubrique talents : effectifs identiques au jeu de base
+  ---
+  duration_ms: 33324.965031
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237444.003077
+CD_CPU_PROFILE suite=tests/pack-talents.cjs user_s=276.59 system_s=20.26 wall_s=237.89 cpu_pct=124% max_rss_kb=3552548
+PASS tests/pack-talents.cjs (238 s)
+::endgroup::
+::group::tests/noms-base-pack-monde.cjs
+{"passed":true,"ancienneCarriere":58,"nouveauxNomsVerifies":5704,"pack":5}
+CD_CPU_PROFILE suite=tests/noms-base-pack-monde.cjs user_s=63.25 system_s=4.41 wall_s=52.08 cpu_pct=129% max_rss_kb=3267320
+PASS tests/noms-base-pack-monde.cjs (52 s)
+::endgroup::
+::group::tests/pack-repli-monde.cjs
+Pack retiré : reprise, match joué, aperçu et création Monde avec les noms de base, sans alerte PASS
+Manifeste altéré : création et import Monde en repli, liaison préservée et réinstallation réparatrice PASS
+Import ZIP : refus lisible et détail réservé au journal technique PASS
+Fichiers installés : ordre d’installation conservé PASS
+CD_CPU_PROFILE suite=tests/pack-repli-monde.cjs user_s=160.14 system_s=11.09 wall_s=136.93 cpu_pct=125% max_rss_kb=3205672
+PASS tests/pack-repli-monde.cjs (137 s)
+::endgroup::

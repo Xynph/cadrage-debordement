@@ -1,0 +1,49 @@
+TAP version 13
+# Subtest: Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+not ok 1 - Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+  ---
+  duration_ms: 329410.576199
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-deux-semaines.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+    
+    SDK_CALENDAR_COMMAND doublon_staff { "fixtureId": "champ:2026:league:0:5" }
+    SDK_CALENDAR_COMMAND dilemme_decider { "id": "dilemme-prodige_convoite-1", "choix": "prime" }
+    SEMAINES {"checks":163,"failures":["Étoile retirée : l'actualité ancienne part"]}
+    libspeechd.so.2: cannot open shared object file: No such file or directory
+    WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+         at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+    FAIL: Étoile retirée : l'actualité ancienne part
+    
+    + actual - expected
+    
+    + [
+    +   "Étoile retirée : l'actualité ancienne part"
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: "Étoile retirée : l'actualité ancienne part"
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-deux-semaines.cjs:35:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 329473.229371

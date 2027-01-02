@@ -1,0 +1,5 @@
+== suites (1) (code 1)
+::error file=tests/tmp-mesure-attributs-1.cjs::Godot : ECHEC (124), durée 900 s, limite 900s
+== captures attributs du staff (720p, 1080p, 1440p) (code 1)
+not ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  name: 'AssertionError'

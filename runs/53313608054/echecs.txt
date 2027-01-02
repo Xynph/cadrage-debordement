@@ -1,0 +1,6 @@
+== suites (10) (code 1)
+not ok 1 - Réception : deux semaines de courrier, étoile gardée, ligne discrète en bas de la liste
+    FAIL: Le moteur dit la durée de garde
+    FAIL: Assez de lettres (2)
+  name: 'AssertionError'
+::error file=tests/godot-courrier-deux-semaines.cjs::Godot : ECHEC (1), durée 69 s, limite 900s

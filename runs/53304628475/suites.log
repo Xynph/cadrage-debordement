@@ -1,0 +1,197 @@
+::group::tests/godot-grands-moments.cjs
+TAP version 13
+# Subtest: Grands moments : titre, montée, finale, finale perdue
+not ok 1 - Grands moments : titre, montée, finale, finale perdue
+  ---
+  duration_ms: 47624.355679
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+       [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:202)
+             [4] fermer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:104)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:202)
+             [4] fermer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:104)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    FAIL: finale_perdue sans détail : ["hors écran : Ce soir, ça fait mal. C’est le prix des belles saisons."]
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:212)
+             [4] fermer (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:104)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+    If you want to set size, change the anchors or consider using set_deferred().
+         at: _set_size (scene/gui/control.cpp:1519)
+         GDScript backtrace (most recent call first):
+             [0] _batir (res://ui/contextual/grand_moment_view.gd:161)
+             [1] update_frame (res://ui/contextual/grand_moment_view.gd:82)
+             [2] sync (res://ui/contextual/director.gd:295)
+             [3] revoir_moment (res://ui/contextual/director.gd:140)
+             [4] run (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:229)
+             [5] settle (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.gd:21)
+    
+    + actual - expected
+    
+    + [
+    +   'titre 1280 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1280 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1280 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1280 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'montee 1280 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1280 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1280 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1280 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'finale_perdue 1280 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1280 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1280 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1280 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1280 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1280 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'titre 1440 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1440 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1440 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1440 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'montee 1440 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1440 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1440 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1440 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'finale_perdue 1440 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1440 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1440 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1440 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1440 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1440 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'titre 1920 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1920 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1920 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 1920 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'montee 1920 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1920 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1920 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 1920 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'finale_perdue 1920 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1920 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1920 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1920 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1920 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 1920 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'titre 2560 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 2560 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 2560 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'titre 2560 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]',
+    +   'montee 2560 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 2560 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 2560 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'montee 2560 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]',
+    +   'finale_perdue 2560 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 2560 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 2560 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 2560 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 2560 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'finale_perdue 2560 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]',
+    +   'titre sans détail : ["hors écran : Personne n’a fait mieux de toute la saison."]',
+    +   'montee sans détail : ["hors écran : Même club, même vestiaire, et du monde plus costaud en face."]',
+    +   'finale_perdue sans détail : ["hors écran : Ce soir, ça fait mal. C’est le prix des belles saisons."]'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'titre 1280 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    1: 'titre 1280 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    2: 'titre 1280 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    3: 'titre 1280 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    4: 'montee 1280 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    5: 'montee 1280 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    6: 'montee 1280 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    7: 'montee 1280 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    8: 'finale_perdue 1280 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    9: 'finale_perdue 1280 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    10: 'finale_perdue 1280 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    11: 'finale_perdue 1280 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    12: 'finale_perdue 1280 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    13: 'finale_perdue 1280 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    14: 'titre 1440 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    15: 'titre 1440 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    16: 'titre 1440 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    17: 'titre 1440 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    18: 'montee 1440 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    19: 'montee 1440 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    20: 'montee 1440 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    21: 'montee 1440 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    22: 'finale_perdue 1440 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    23: 'finale_perdue 1440 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    24: 'finale_perdue 1440 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    25: 'finale_perdue 1440 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    26: 'finale_perdue 1440 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    27: 'finale_perdue 1440 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    28: 'titre 1920 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    29: 'titre 1920 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    30: 'titre 1920 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    31: 'titre 1920 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    32: 'montee 1920 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    33: 'montee 1920 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    34: 'montee 1920 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    35: 'montee 1920 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    36: 'finale_perdue 1920 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    37: 'finale_perdue 1920 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    38: 'finale_perdue 1920 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    39: 'finale_perdue 1920 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    40: 'finale_perdue 1920 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    41: 'finale_perdue 1920 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    42: 'titre 2560 à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    43: 'titre 2560 souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Bayonne Nive Rugby", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    44: 'titre 2560 long à 8/8 : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    45: 'titre 2560 long souvenir : ["hors écran : Trois points d’écart, et la coupe du bon côté.", "hors écran : Valence Romans Drôme XV", "hors écran : Saint-Germain-en-Laye Rugby Club", "hors écran : La saison prochaine : Élite française\\n21 victoires · 1 nul · 6 défaites"]'
+    46: 'montee 2560 à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    47: 'montee 2560 souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    48: 'montee 2560 long à 8/8 : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    49: 'montee 2560 long souvenir : ["hors écran : Le maillot ne change pas. Les affiches, si."]'
+    50: 'finale_perdue 2560 à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    51: 'finale_perdue 2560 à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    52: 'finale_perdue 2560 souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    53: 'finale_perdue 2560 long à 5/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    54: 'finale_perdue 2560 long à 8/8 : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    55: 'finale_perdue 2560 long souvenir : ["hors écran : La coupe part ailleurs. Le chemin, lui, reste à nous."]'
+    56: 'titre sans détail : ["hors écran : Personne n’a fait mieux de toute la saison."]'
+    57: 'montee sans détail : ["hors écran : Même club, même vestiaire, et du monde plus costaud en face."]'
+    58: 'finale_perdue sans détail : ["hors écran : Ce soir, ça fait mal. C’est le prix des belles saisons."]'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-grands-moments.cjs:26:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47633.12373
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-grands-moments.cjs user_s=55.33 system_s=3.28 wall_s=47.68 cpu_pct=122% max_rss_kb=1743908
+::error file=tests/godot-grands-moments.cjs::Godot : ECHEC (1), durée 48 s, limite 900s
+::endgroup::

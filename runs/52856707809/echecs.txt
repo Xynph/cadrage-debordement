@@ -1,0 +1,4 @@
+== suites (1) (code 1)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: noms du jeu de base restés à l’écran :
+::error file=tests/pack-partout.cjs::Godot : ECHEC (1), durée 246 s, limite 900s

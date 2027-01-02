@@ -1,0 +1,251 @@
+::group::tests/godot-fiche-club.cjs
+Fiche club (Godot) : 1080p {"effectif":63,"effectif_textes":212,"rapport_essais":19,"rapport_textes":142,"stats_textes":182,"vue_textes":129,"xv":15,"xv_textes":139} · 720p {"effectif":63,"effectif_textes":212,"rapport_essais":19,"rapport_textes":142,"stats_textes":182,"vue_textes":129,"xv":15,"xv_textes":139}
+TAP version 13
+# Subtest: Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+ok 1 - Fiche club (Godot, Monde) : classement et recherche, onglets, XV type, club du manager, 1080p et 720p
+  ---
+  duration_ms: 287193.236835
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287202.521071
+CD_CPU_PROFILE suite=tests/godot-fiche-club.cjs user_s=553.97 system_s=20.33 wall_s=288.00 cpu_pct=199% max_rss_kb=3072744
+PASS tests/godot-fiche-club.cjs (288 s)
+::endgroup::
+::group::tests/godot-prets.cjs
+INFO glisser lnr:1117 vers PretsClub_97
+INFO visage fiche du prêté v1fqqcs0:c5 · feuille v1fqqcs0:c5
+INFO visage effectif v1fqqcs0:c5
+PRETS 124 controles, 0 echec
+TAP version 13
+# Subtest: Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+ok 1 - Effectif › Prêts : glisser un joueur sur un club (carrière Monde)
+  ---
+  duration_ms: 107562.885349
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107570.008291
+CD_CPU_PROFILE suite=tests/godot-prets.cjs user_s=119.15 system_s=8.47 wall_s=108.17 cpu_pct=117% max_rss_kb=2863872
+PASS tests/godot-prets.cjs (109 s)
+::endgroup::
+::group::tests/godot-regen-portraits.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Portraits hors ligne : 853 contrôles ; 0 échec(s)
+Preuves portraits : /tmp/tmp.JkXJpwAkDn/suite.q8agLv/cd-regen-portraits-HqaPuZ
+TAP version 13
+# Subtest: Portraits hors ligne : profils partagés, continuité joueur/staff, cache borné et vrais crops
+ok 1 - Portraits hors ligne : profils partagés, continuité joueur/staff, cache borné et vrais crops
+  ---
+  duration_ms: 445.523054
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 452.202189
+CD_CPU_PROFILE suite=tests/godot-regen-portraits.cjs user_s=0.40 system_s=0.05 wall_s=0.48 cpu_pct=95% max_rss_kb=126364
+PASS tests/godot-regen-portraits.cjs (0 s)
+::endgroup::
+::group::tests/godot-liste-suivi.cjs
+suivi 487 contrôles
+TAP version 13
+# Subtest: Liste de suivi : entrée du rail, épinglage, onglets, tri, retrait, ancienne étoile du Recrutement
+ok 1 - Liste de suivi : entrée du rail, épinglage, onglets, tri, retrait, ancienne étoile du Recrutement
+  ---
+  duration_ms: 68893.132454
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68901.299895
+CD_CPU_PROFILE suite=tests/godot-liste-suivi.cjs user_s=80.88 system_s=4.26 wall_s=68.93 cpu_pct=123% max_rss_kb=1842404
+PASS tests/godot-liste-suivi.cjs (69 s)
+::endgroup::
+::group::tests/godot-composition-designations.cjs
+TAP version 13
+# Subtest: Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+ok 1 - Composition : trois désignations rapides confirmées dans l’ordre en carrière Monde
+  ---
+  duration_ms: 36943.292293
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36950.980089
+CD_CPU_PROFILE suite=tests/godot-composition-designations.cjs user_s=43.07 system_s=3.07 wall_s=36.98 cpu_pct=124% max_rss_kb=1584004
+PASS tests/godot-composition-designations.cjs (37 s)
+::endgroup::
+::group::tests/youth-portraits-origin.cjs
+TAP version 13
+# Subtest: La table de teintes embarquée suit le catalogue de la banque v2
+ok 1 - La table de teintes embarquée suit le catalogue de la banque v2
+  ---
+  duration_ms: 1245.820212
+  type: 'test'
+  ...
+# Subtest: Teintes par origine : pays du Pacifique et d’Afrique australe orientés, Europe majoritairement claire, variété gardée
+ok 2 - Teintes par origine : pays du Pacifique et d’Afrique australe orientés, Europe majoritairement claire, variété gardée
+  ---
+  duration_ms: 1265.236199
+  type: 'test'
+  ...
+# Subtest: Un jeune formé en France : la teinte suit son origine tirée par youthHeritage
+ok 3 - Un jeune formé en France : la teinte suit son origine tirée par youthHeritage
+  ---
+  duration_ms: 15275.632621
+  type: 'test'
+  ...
+# Subtest: Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)
+ok 4 - Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière sans repère)
+  ---
+  duration_ms: 14277.87424
+  type: 'test'
+  ...
+# Subtest: Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)
+ok 5 - Aucun doublon de nom dans un même club (effectif et centre), même quand la liste de noms du pays est épuisée (carrière avec repère)
+  ---
+  duration_ms: 3180.370335
+  type: 'test'
+  ...
+# Subtest: Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé
+ok 6 - Le même identifiant donne toujours le même nom et le même portrait quand le club n’a rien changé
+  ---
+  duration_ms: 107.531825
+  type: 'test'
+  ...
+# Subtest: Un identifiant renommé après la création garde son portrait : l’appearanceId salé reste la racine stable
+ok 7 - Un identifiant renommé après la création garde son portrait : l’appearanceId salé reste la racine stable
+  ---
+  duration_ms: 129.25998
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35495.357711
+CD_CPU_PROFILE suite=tests/youth-portraits-origin.cjs user_s=42.45 system_s=2.11 wall_s=36.18 cpu_pct=123% max_rss_kb=2368300
+PASS tests/youth-portraits-origin.cjs (36 s)
+::endgroup::
+::group::tests/fiche-club-monde.cjs
+fiche club : 3 feuilles pour le club 11, compteurs 29032 o (0.11 % de l'état, 24.7 Mio)
+TAP version 13
+# Subtest: XV le plus fréquent : feuilles connues, déterministe, format compact validé
+ok 1 - XV le plus fréquent : feuilles connues, déterministe, format compact validé
+  ---
+  duration_ms: 10.179266
+  type: 'test'
+  ...
+# Subtest: Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+ok 2 - Dernier XV aligné : quinze jetons par club, relu sur l’effectif actuel, validé
+  ---
+  duration_ms: 0.789284
+  type: 'test'
+  ...
+# Subtest: Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+ok 3 - Points forts / faibles : chaque indicateur comparé à la moyenne du championnat
+  ---
+  duration_ms: 1.526549
+  type: 'test'
+  ...
+# Subtest: Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+ok 4 - Fiche club en carrière Monde : feuilles réelles, XV type recalculé, lecture seule, ancienne sauvegarde, clubs suivis
+  ---
+  duration_ms: 142738.480116
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142761.292282
+CD_CPU_PROFILE suite=tests/fiche-club-monde.cjs user_s=163.41 system_s=8.73 wall_s=142.95 cpu_pct=120% max_rss_kb=2975004
+PASS tests/fiche-club-monde.cjs (143 s)
+::endgroup::
+::group::tests/projection-hot-paths.cjs
+TAP version 13
+# Subtest: planification : candidats dédoublonnés, première occurrence conservée (marché puis interclubs)
+ok 1 - planification : candidats dédoublonnés, première occurrence conservée (marché puis interclubs)
+  ---
+  duration_ms: 2.098958
+  type: 'test'
+  ...
+# Subtest: connaissance : copie par nœud identique à l’aller-retour JSON, sans partage entre nœuds
+ok 2 - connaissance : copie par nœud identique à l’aller-retour JSON, sans partage entre nœuds
+  ---
+  duration_ms: 1.760426
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.62553
+CD_CPU_PROFILE suite=tests/projection-hot-paths.cjs user_s=0.03 system_s=0.01 wall_s=0.05 cpu_pct=100% max_rss_kb=51108
+PASS tests/projection-hot-paths.cjs (0 s)
+::endgroup::
+::group::tests/godot-courrier-club.cjs
+TAP version 13
+# Subtest: Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+ok 1 - Courrier du club : réponse en un clic, écran concerné ouvert, arrêts informatifs sur l’écran utile
+  ---
+  duration_ms: 109882.318323
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109889.921917
+CD_CPU_PROFILE suite=tests/godot-courrier-club.cjs user_s=129.61 system_s=5.59 wall_s=109.92 cpu_pct=123% max_rss_kb=2120584
+PASS tests/godot-courrier-club.cjs (110 s)
+::endgroup::

@@ -1,0 +1,270 @@
+::group::tests/godot-pastille-cap.cjs
+PASTILLE CAP : 2 échec(s)
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+TAP version 13
+# Subtest: Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+not ok 1 - Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+  ---
+  duration_ms: 46893.539514
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    PASTILLE CAP : 2 échec(s)
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-pastille-cap.cjs:29:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46901.406848
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-pastille-cap.cjs user_s=48.49 system_s=2.55 wall_s=46.95 cpu_pct=108% max_rss_kb=1412824
+::error file=tests/godot-pastille-cap.cjs::Godot : ECHEC (1), durée 47 s, limite 900s
+::endgroup::
+::group::tests/godot-composition.cjs
+COMPOSITION : 246 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+ok 1 - Composition : variante 1, candidats dessous, première ligne, sans fenêtre (carrière Monde)
+  ---
+  duration_ms: 76103.442788
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76113.223608
+CD_CPU_PROFILE suite=tests/godot-composition.cjs user_s=83.19 system_s=4.53 wall_s=76.14 cpu_pct=115% max_rss_kb=1765188
+PASS tests/godot-composition.cjs (76 s)
+::endgroup::
+::group::tests/godot-coherence-chiffres.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COHÉRENCE DES CHIFFRES : 101 contrôles ; 0 échecs
+Preuves cohérence : /tmp/tmp.H2ApglW6fa/suite.ZKnbbl/cd-coherence-v2bqCc
+TAP version 13
+# Subtest: Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+ok 1 - Monde : chiffres identiques d’un écran à l’autre, prochaine rencontre partout, calendrier sans texte à largeur nulle
+  ---
+  duration_ms: 35728.511005
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35736.072905
+CD_CPU_PROFILE suite=tests/godot-coherence-chiffres.cjs user_s=40.41 system_s=2.72 wall_s=35.77 cpu_pct=120% max_rss_kb=1475152
+PASS tests/godot-coherence-chiffres.cjs (36 s)
+::endgroup::
+::group::tests/godot-precedemment.cjs
+PRECEDEMMENT reprise : PRÉCÉDEMMENT | 4 courriers à traiter → | Défaite | Brive Corrèze XV   27 – 31 | Division d’accession française · J1 | 3 essais à 5
+PRECEDEMMENT reprise 1280x720 ligne=true
+PRECEDEMMENT reprise 1600x900 ligne=true
+PRECEDEMMENT reprise 1920x1080 ligne=true
+PRECEDEMMENT reprise 2560x1440 ligne=true
+PRECEDEMMENT defaite 1280x720 ligne=true
+PRECEDEMMENT defaite 1600x900 ligne=true
+PRECEDEMMENT defaite 1920x1080 ligne=true
+PRECEDEMMENT defaite 2560x1440 ligne=true
+PRECEDEMMENT nul-un-courrier 1280x720 ligne=true
+PRECEDEMMENT nul-un-courrier 1600x900 ligne=true
+PRECEDEMMENT nul-un-courrier 1920x1080 ligne=true
+PRECEDEMMENT nul-un-courrier 2560x1440 ligne=true
+PRECEDEMMENT courriers-seuls 1280x720 ligne=true
+PRECEDEMMENT courriers-seuls 1600x900 ligne=true
+PRECEDEMMENT courriers-seuls 1920x1080 ligne=true
+PRECEDEMMENT courriers-seuls 2560x1440 ligne=true
+PRECEDEMMENT resultat-seul 1280x720 ligne=true
+PRECEDEMMENT resultat-seul 1600x900 ligne=true
+PRECEDEMMENT resultat-seul 1920x1080 ligne=true
+PRECEDEMMENT resultat-seul 2560x1440 ligne=true
+PRECEDEMMENT : 354 contrôles ; 0 échec(s)
+PRECEDEMMENT : 11 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+ok 1 - Précédemment : ligne du Bureau, 1280×720, 1920×1080 et 2560×1440
+  ---
+  duration_ms: 309283.719275
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 309293.698736
+CD_CPU_PROFILE suite=tests/godot-precedemment.cjs user_s=335.67 system_s=31.07 wall_s=309.62 cpu_pct=118% max_rss_kb=3221716
+PASS tests/godot-precedemment.cjs (310 s)
+::endgroup::
+::group::tests/godot-immersive08.cjs
+Illustrations immersive08 : 66 PNG vérifiés, treize références, empreintes et provenance.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-07-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-05" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-06" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-07" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-08" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-09" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-10" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-11" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-12" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-13" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-14" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-15" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-16" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-17" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-18" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-19" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-20" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-21" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-22" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-23" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-24" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-25" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-26" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-27" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-28" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-29" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-30" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-08-31" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-01" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-02" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-03" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-04" }
+SDK_CALENDAR_COMMAND advance_day { "fromDate": "2026-09-05" }
+DIAG journal : clic sans effet, bouton [P: (32.0, 32.0), S: (75.0, 31.0)] visible=false désactivé=false onglet= fenêtre=(2560, 1440)
+immersive08 : 766 contrôles, 0 échecs
+Preuves immersive08 : /tmp/tmp.H2ApglW6fa/suite.tZ0dGF/oval-immersive08-2PkPuI
+CD_CPU_PROFILE suite=tests/godot-immersive08.cjs user_s=300.45 system_s=19.08 wall_s=276.57 cpu_pct=115% max_rss_kb=1859980
+PASS tests/godot-immersive08.cjs (276 s)
+::endgroup::
+::group::tests/godot-investissements-excedents.cjs
+Investissements (Godot) : {"bloc":"Excédents réinvestis · 1 400 000 €\n|\nTravaux du niveau 3 · 7 % financés\n|\nAccueil du stade · niveau 0 / 5\n|\nStaff · aucune progression\nDépensé 152 000 € / 1 400 000 €\n","controles":8,"failures":[]} · moteur : {"montant":1400000,"depense":152000,"orientation":null,"parts":{"installations":0.35000000000000003,"staff":0.30000000000000004,"accueil":0.35000000000000003},"depenseParPart":{"installations":53200,"staff":45600,"accueil":53200},"installations":{"niveau":2,"max":10,"devis":750000,"avancement":0.07093333333333333,"achevesCetteSaison":0},"accueil":{"niveau":0,"max":5,"degrade":false,"gagnesCetteSaison":0,"avancement":0.2128,"effet":0},"staff":{"points":0,"personnes":0}}
+Captures : /tmp/tmp.H2ApglW6fa/suite.WJrLWj/rl27-invest-captures-QBtu7C
+TAP version 13
+# Subtest: Excédents réinvestis : chantiers du président visibles dans le vrai jeu
+ok 1 - Excédents réinvestis : chantiers du président visibles dans le vrai jeu
+  ---
+  duration_ms: 297892.33043
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 297902.680141
+CD_CPU_PROFILE suite=tests/godot-investissements-excedents.cjs user_s=328.15 system_s=26.14 wall_s=298.53 cpu_pct=118% max_rss_kb=2972788
+PASS tests/godot-investissements-excedents.cjs (299 s)
+::endgroup::
+::group::tests/godot-frise-saison.cjs
+FRISE_POS debut-premiers-pas 1280x720 journal_y=206.5 hauteur=272.9
+FRISE debut-premiers-pas 1280x720 frise=true page=true bandeau=true
+FRISE_POS debut-premiers-pas 1920x1080 journal_y=293.9 hauteur=495.3
+FRISE debut-premiers-pas 1920x1080 frise=true page=true bandeau=true
+FRISE_POS debut-sans-premiers-pas 1280x720 journal_y=165.0 hauteur=314.3
+FRISE debut-sans-premiers-pas 1280x720 frise=true page=true bandeau=true
+FRISE_POS debut-sans-premiers-pas 1920x1080 journal_y=243.5 hauteur=545.7
+FRISE debut-sans-premiers-pas 1920x1080 frise=true page=true bandeau=true
+FRISE SAISON : 229 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080
+ok 1 - Frise de la saison : bandeau du Bureau, 1280×720 et 1920×1080
+  ---
+  duration_ms: 34310.67405
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34318.448838
+CD_CPU_PROFILE suite=tests/godot-frise-saison.cjs user_s=38.26 system_s=2.57 wall_s=34.35 cpu_pct=118% max_rss_kb=1465444
+PASS tests/godot-frise-saison.cjs (34 s)
+::endgroup::
+::group::tests/godot-gabi-bandeau.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+GABI_PHASE demarrage 12292
+GABI_PHASE creation_carriere 14110
+GABI_PHASE reunions_club 1475
+GABI_PHASE mise_en_page 433
+GABI_ZONES { "Réception": 51, "Effectif": 396, "Composition": 232, "Préparation": 41, "Recrutement": 104, "Club": 71, "Finances": 65, "Classements": 90, "Formation": 129 } legere=Préparation
+GABI_PHASE bandeaux 4143
+GABI_BULLE_MS effectif=29.958 zones=396
+GABI_BULLE_RECOUVRE effectif=11
+GABI_PHASE bulle 1822
+GABI_PHASE bureau 485
+GABI_PHASE coupe 698
+GABI_BANDEAU 486 controles, 0 echec
+
+CD_CPU_PROFILE suite=tests/godot-gabi-bandeau.cjs user_s=42.78 system_s=2.70 wall_s=38.45 cpu_pct=118% max_rss_kb=1474828
+PASS tests/godot-gabi-bandeau.cjs (39 s)
+::endgroup::

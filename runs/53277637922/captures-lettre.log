@@ -1,0 +1,30 @@
+CAPTURE 1-caveat-courte (1920, 1080)
+CAPTURE 1-caveat-longue (1920, 1080)
+CAPTURE 2-kalam-courte (1920, 1080)
+CAPTURE 2-kalam-longue (1920, 1080)
+CAPTURE 3-marck-courte (1920, 1080)
+CAPTURE 3-marck-longue (1920, 1080)
+CAPTURE 1-caveat-courte (1280, 720)
+CAPTURE 1-caveat-longue (1280, 720)
+CAPTURE 2-kalam-courte (1280, 720)
+CAPTURE 2-kalam-longue (1280, 720)
+CAPTURE 3-marck-courte (1280, 720)
+CAPTURE 3-marck-longue (1280, 720)
+COURRIER_ARRIVEE 60 controles, 0 echec(s)
+ERROR: Parameter "synth" is null.
+TAP version 13
+# Subtest: Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+  ---
+  duration_ms: 88165.420602
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88170.814544

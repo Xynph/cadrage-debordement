@@ -1,0 +1,11 @@
+== suites (5) (code 1)
+not ok 1 - Gabi, demi-saison Monde : conseils, avis d’écran et mots d’après-match variés, vrais et courts
+  name: 'AssertionError'
+::error file=tests/godot-gabi-variete.cjs::Godot : ECHEC (1), durée 3 s, limite 900s
+FAIL: Finances : trésorerie négative signalée
+FAIL: Bureau jour de match : feuille bonne -> consigne générique : Trentwood Archers, c'est aujourd'hui. Regarde qui a la tête au match, ça se voit dès le matin.
+not ok 1 - Gabi adjoint : avis de chaque écran, conseils avec action, couche connaissance
+    FAIL: Finances : trésorerie négative signalée
+    FAIL: Bureau jour de match : feuille bonne -> consigne générique : Trentwood Archers, c'est aujourd'hui. Regarde qui a la tête au match, ça se voit dès le matin.
+  name: 'AssertionError'
+::error file=tests/godot-gabi-adjoint.cjs::Godot : ECHEC (1), durée 97 s, limite 900s

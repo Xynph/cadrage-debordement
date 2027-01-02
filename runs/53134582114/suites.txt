@@ -1,0 +1,6 @@
+tests/native-club-support-ui.cjs
+tests/godot-formation-da.cjs
+tests/boutons-fermes.cjs
+tests/espacements-echelle.cjs
+tests/textes-jeu-base.cjs
+tests/ci-shard-replay.cjs

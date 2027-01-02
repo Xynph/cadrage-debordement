@@ -1,0 +1,111 @@
+::group::tests/poids-leviers.cjs
+TAP version 13
+# Subtest: Prix : neutre au prix d’usage, +1 au prix juste, −1 loin ; prix juste décalé dans les deux sens
+ok 1 - Prix : neutre au prix d’usage, +1 au prix juste, −1 loin ; prix juste décalé dans les deux sens
+  ---
+  duration_ms: 0.814342
+  type: 'test'
+  ...
+# Subtest: Partenaire : nul aux résultats attendus, plafonné à 10 % dans les deux sens
+ok 2 - Partenaire : nul aux résultats attendus, plafonné à 10 % dans les deux sens
+  ---
+  duration_ms: 0.177166
+  type: 'test'
+  ...
+# Subtest: Projets : utiles si l’effectif en a besoin, surcoût sinon
+ok 3 - Projets : utiles si l’effectif en a besoin, surcoût sinon
+  ---
+  duration_ms: 0.168092
+  type: 'test'
+  ...
+# Subtest: Carrière : règle posée à la création, écritures de la semaine, neutre sans choix ; sans la règle, rien
+ok 4 - Carrière : règle posée à la création, écritures de la semaine, neutre sans choix ; sans la règle, rien
+  ---
+  duration_ms: 35556.49882
+  type: 'test'
+  ...
+# Subtest: Coupure : la carrière garde la règle et rejoue le prix fixé, à l’identique
+ok 5 - Coupure : la carrière garde la règle et rejoue le prix fixé, à l’identique
+  ---
+  duration_ms: 24149.259954
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59714.556335
+CD_CPU_PROFILE suite=tests/poids-leviers.cjs user_s=68.45 system_s=4.93 wall_s=60.45 cpu_pct=121% max_rss_kb=3184180
+PASS tests/poids-leviers.cjs (60 s)
+::endgroup::
+::group::tests/journal-marques.cjs
+ok journal-marques : 98 marques, 2072 lignes comparées
+CD_CPU_PROFILE suite=tests/journal-marques.cjs user_s=0.88 system_s=0.10 wall_s=0.90 cpu_pct=109% max_rss_kb=161496
+PASS tests/journal-marques.cjs (1 s)
+::endgroup::
+::group::tests/effets-simules-rejeu-main.cjs
+# 7 jours, matchs de loin : main {"teamMatches":44,"app":924,"blessures100":2.1645021645021645,"condition80":23.087806908031627,"charge":12.903679653679653} ; nouvelle version {"teamMatches":44,"app":924,"blessures100":4.004329004329004,"condition80":32.34689248450022,"charge":12.904761904761905}
+TAP version 13
+# Subtest: Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+ok 1 - Effets simulés : journal de main rejoué à l’identique, puis 7 jours marqués, journal mêlé repris
+  ---
+  duration_ms: 65016.988447
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65035.507579
+CD_CPU_PROFILE suite=tests/effets-simules-rejeu-main.cjs user_s=74.96 system_s=6.10 wall_s=65.88 cpu_pct=123% max_rss_kb=3251304
+PASS tests/effets-simules-rejeu-main.cjs (66 s)
+::endgroup::
+::group::tests/banc-ancienne-carriere-calendrier.cjs
+TAP version 13
+# Subtest: Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+ok 1 - Ancienne carrière continuée sur le lot : ancien banc pour son calendrier, Règle 3 pour les rencontres ajoutées
+  ---
+  duration_ms: 53048.008553
+  type: 'test'
+  ...
+# Graine 596969464 ; 1348 rencontres anciennes sans version, 16/16 ajoutées en Règle 3 (challenge:r16).
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53053.864741
+CD_CPU_PROFILE suite=tests/banc-ancienne-carriere-calendrier.cjs user_s=61.41 system_s=3.46 wall_s=53.89 cpu_pct=120% max_rss_kb=2728868
+PASS tests/banc-ancienne-carriere-calendrier.cjs (54 s)
+::endgroup::
+::group::tests/reprise-base-dettes-monde.cjs
+TAP version 13
+# Subtest: Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+ok 1 - Monde : une partie de l’ancien moteur reprend son journal à l’identique, puis continue comme la partie d’origine
+  ---
+  duration_ms: 67456.296092
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67462.524659
+CD_CPU_PROFILE suite=tests/reprise-base-dettes-monde.cjs user_s=78.92 system_s=4.46 wall_s=68.30 cpu_pct=122% max_rss_kb=2810504
+PASS tests/reprise-base-dettes-monde.cjs (68 s)
+::endgroup::

@@ -1,0 +1,71 @@
+FC infos {"emprunte":"lnr:13489","prete":"lnr:1037","accueil":17}
+FC-OK : comparer-juillet (1280, 720)
+FC-OK : comparer-juillet (1280, 720) : fermée
+FC-OK : voile levé
+FC-OK : comparer-juillet (1440, 900)
+FC-OK : comparer-juillet (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : comparer-juillet (1920, 1080)
+FC-OK : comparer-juillet (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-juillet (1280, 720)
+FC-OK : calendrier-juillet (1280, 720) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-juillet (1440, 900)
+FC-OK : calendrier-juillet (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-juillet (1920, 1080)
+FC-OK : calendrier-juillet (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : tenue (1280, 720)
+FC-OK : tenue (1280, 720) : fermée
+FC-OK : voile levé
+FC-OK : tenue (1440, 900)
+FC-OK : tenue (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : tenue (1920, 1080)
+FC-OK : tenue (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : conseil-avant-bilan (1280, 720)
+FC-OK : conseil-avant-bilan (1440, 900)
+FC-OK : conseil-avant-bilan (1920, 1080)
+FC-OK : emprunte-contrat (1280, 720)
+FC-OK : emprunte-contrat (1440, 900)
+FC-OK : emprunte-contrat (1920, 1080)
+FC-OK : prete-performances-debut (1280, 720)
+FC-OK : prete-performances-debut (1440, 900)
+FC-OK : prete-performances-debut (1920, 1080)
+FC-OK : prete-contrat-debut (1280, 720)
+FC-OK : prete-contrat-debut (1440, 900)
+FC-OK : prete-contrat-debut (1920, 1080)
+FC-OK : prete-performances-saison (1280, 720)
+FC-OK : prete-performances-saison (1440, 900)
+FC-OK : prete-performances-saison (1920, 1080)
+FC-OK : prete-contrat-saison (1280, 720)
+FC-OK : prete-contrat-saison (1440, 900)
+FC-OK : prete-contrat-saison (1920, 1080)
+FC-OK : comparer-saison (1280, 720)
+FC-OK : comparer-saison (1280, 720) : fermée
+FC-OK : voile levé
+FC-OK : comparer-saison (1440, 900)
+FC-OK : comparer-saison (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : comparer-saison (1920, 1080)
+FC-OK : comparer-saison (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-saison (1280, 720)
+FC-OK : calendrier-saison (1280, 720) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-saison (1440, 900)
+FC-OK : calendrier-saison (1440, 900) : fermée
+FC-OK : voile levé
+FC-OK : calendrier-saison (1920, 1080)
+FC-OK : calendrier-saison (1920, 1080) : fermée
+FC-OK : voile levé
+FC-OK : conseil-avec-bilans (1280, 720)
+FC-OK : conseil-avec-bilans (1440, 900)
+FC-OK : conseil-avec-bilans (1920, 1080)
+FC : 36 captures
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+ERROR: Parameter "synth" is null.
+   at: get_voices (platform/linuxbsd/tts_linux.cpp:197)

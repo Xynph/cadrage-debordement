@@ -1,0 +1,345 @@
+::group::tests/reprise-journal-barrage-japon.cjs
+Journal du parent : 14 actions reprises, graine et carrière sportive identiques (avec et sans repère des noms).
+CD_CPU_PROFILE suite=tests/reprise-journal-barrage-japon.cjs user_s=227.93 system_s=9.75 wall_s=187.95 cpu_pct=126% max_rss_kb=3294236
+PASS tests/reprise-journal-barrage-japon.cjs (188 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.830277
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.806179
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.089485
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.215639
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 145835.2568
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145845.497059
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=162.20 system_s=10.25 wall_s=146.29 cpu_pct=117% max_rss_kb=3057820
+PASS tests/courrier-classe.cjs (147 s)
+::endgroup::
+::group::tests/reputation-manager.cjs
+LETTRES 9 étés sur 10
+LETTRES_VARIETE {"total":14,"tournures":6,"textes":14,"ecartTournure":6,"ecartClub":5}
+TAP version 13
+# Subtest: au départ : même réputation avec et sans la règle
+ok 1 - au départ : même réputation avec et sans la règle
+  ---
+  duration_ms: 68.550419
+  type: 'test'
+  ...
+# Subtest: faits d’une saison : titre, dépassé, maintien, rien pour une saison moyenne ; notée une seule fois
+ok 2 - faits d’une saison : titre, dépassé, maintien, rien pour une saison moyenne ; notée une seule fois
+  ---
+  duration_ms: 437.131518
+  type: 'test'
+  ...
+# Subtest: arrivé depuis moins de dix semaines : la saison n’est ni sa gloire ni sa faute
+ok 3 - arrivé depuis moins de dix semaines : la saison n’est ni sa gloire ni sa faute
+  ---
+  duration_ms: 79.085662
+  type: 'test'
+  ...
+# Subtest: le titre compte tout de suite, puis s’efface un peu chaque saison ; bornes tenues
+ok 4 - le titre compte tout de suite, puis s’efface un peu chaque saison ; bornes tenues
+  ---
+  duration_ms: 81.992095
+  type: 'test'
+  ...
+# Subtest: renvoi : la réputation gardée sans club baisse, une seule fois ; le palmarès reste
+ok 5 - renvoi : la réputation gardée sans club baisse, une seule fois ; le palmarès reste
+  ---
+  duration_ms: 78.397314
+  type: 'test'
+  ...
+# Subtest: belle saison : une lettre au plus, d’un club plus coté qui accepte vraiment ; candidature ouverte
+ok 6 - belle saison : une lettre au plus, d’un club plus coté qui accepte vraiment ; candidature ouverte
+  ---
+  duration_ms: 1778.004582
+  type: 'test'
+  ...
+# Subtest: lettres : tournures à la suite, aucune reprise avant les cinq autres, jamais deux étés le même club
+ok 7 - lettres : tournures à la suite, aucune reprise avant les cinq autres, jamais deux étés le même club
+  ---
+  duration_ms: 108.615046
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : rien n’est noté, aucune lettre, réputation d’avant
+ok 8 - carrière créée sans la règle : rien n’est noté, aucune lettre, réputation d’avant
+  ---
+  duration_ms: 75.948472
+  type: 'test'
+  ...
+# Subtest: mots de l’échelle : du plus bas au plus haut, accordés
+ok 9 - mots de l’échelle : du plus bas au plus haut, accordés
+  ---
+  duration_ms: 1.32935
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2846.482113
+CD_CPU_PROFILE suite=tests/reputation-manager.cjs user_s=15.88 system_s=1.56 wall_s=13.14 cpu_pct=132% max_rss_kb=2525464
+PASS tests/reputation-manager.cjs (13 s)
+::endgroup::
+::group::tests/cap-president.cjs
+CAP_VARIETE {"total":360,"differents":223,"plusProche":15}
+ATTEND_VARIETE {"total":90,"differents":33,"plusProche":6}
+TAP version 13
+# Subtest: à l’arrivée : un échelon au-dessus de l’objectif annuel, dans trois ans
+ok 1 - à l’arrivée : un échelon au-dessus de l’objectif annuel, dans trois ans
+  ---
+  duration_ms: 2.956781
+  type: 'test'
+  ...
+# Subtest: jamais moins exigeant que l’objectif annuel, sur tous les objectifs et championnats
+ok 2 - jamais moins exigeant que l’objectif annuel, sur tous les objectifs et championnats
+  ---
+  duration_ms: 1.837338
+  type: 'test'
+  ...
+# Subtest: il tient trois saisons, puis repart ; tenu avant l’heure, il monte d’un cran ; objectif plus dur, il est revu
+ok 3 - il tient trois saisons, puis repart ; tenu avant l’heure, il monte d’un cran ; objectif plus dur, il est revu
+  ---
+  duration_ms: 0.491894
+  type: 'test'
+  ...
+# Subtest: montée et descente : cap refait aussitôt
+ok 4 - montée et descente : cap refait aussitôt
+  ---
+  duration_ms: 0.212912
+  type: 'test'
+  ...
+# Subtest: objectifs oubliés après quinze saisons : le cap ne saute pas d’une année à l’autre
+ok 5 - objectifs oubliés après quinze saisons : le cap ne saute pas d’une année à l’autre
+  ---
+  duration_ms: 4.41161
+  type: 'test'
+  ...
+# Subtest: phrases : complètes, bien élidées, jamais la même deux saisons de suite, sur 30 saisons et 12 clubs
+ok 6 - phrases : complètes, bien élidées, jamais la même deux saisons de suite, sur 30 saisons et 12 clubs
+  ---
+  duration_ms: 26.315252
+  type: 'test'
+  ...
+# Subtest: « Ce qui t’attend » : faits vrais, sujets et tournures qui tournent
+ok 7 - « Ce qui t’attend » : faits vrais, sujets et tournures qui tournent
+  ---
+  duration_ms: 1.212183
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43.307935
+CD_CPU_PROFILE suite=tests/cap-president.cjs user_s=0.08 system_s=0.01 wall_s=0.07 cpu_pct=143% max_rss_kb=62468
+PASS tests/cap-president.cjs (0 s)
+::endgroup::
+::group::tests/jugement-saison.cjs
+TAP version 13
+# Subtest: seuils de la sévérité équilibrée
+ok 1 - seuils de la sévérité équilibrée
+  ---
+  duration_ms: 1.25585
+  type: 'test'
+  ...
+# Subtest: saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 2 - saison ratée en « elite » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 67.754182
+  type: 'test'
+  ...
+# Subtest: saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 3 - saison ratée en « accession » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 74.586311
+  type: 'test'
+  ...
+# Subtest: saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 4 - saison ratée en « prem » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 73.352273
+  type: 'test'
+  ...
+# Subtest: saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 5 - saison ratée en « urc » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 71.137652
+  type: 'test'
+  ...
+# Subtest: saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 6 - saison ratée en « srp » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 70.932727
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 7 - saison ratée en « jlo-d1 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 78.767561
+  type: 'test'
+  ...
+# Subtest: saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 8 - saison ratée en « jlo-d2 » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 72.652144
+  type: 'test'
+  ...
+# Subtest: saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 9 - saison ratée en « nationale » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 78.475545
+  type: 'test'
+  ...
+# Subtest: saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+ok 10 - saison ratée en « champ » : quatre places de retard et 39 de confiance, renvoyé, une seule fois
+  ---
+  duration_ms: 74.189439
+  type: 'test'
+  ...
+# Subtest: trois places de retard, confiance de 40, objectif tenu : il reste
+ok 11 - trois places de retard, confiance de 40, objectif tenu : il reste
+  ---
+  duration_ms: 382.760573
+  type: 'test'
+  ...
+# Subtest: champion sans la première place de la saison régulière : objectif tenu, il reste
+ok 12 - champion sans la première place de la saison régulière : objectif tenu, il reste
+  ---
+  duration_ms: 71.709787
+  type: 'test'
+  ...
+# Subtest: arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+ok 13 - arrivé depuis moins de dix semaines, conseil en mode détente, objectif fixé par le manager lui-même : il reste
+  ---
+  duration_ms: 304.675765
+  type: 'test'
+  ...
+# Subtest: club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+ok 14 - club monté la saison d’avant : même règle, sans indulgence ni sévérité de plus
+  ---
+  duration_ms: 154.297449
+  type: 'test'
+  ...
+# Subtest: carrière créée sans la règle : rien après la dernière journée, même très loin
+ok 15 - carrière créée sans la règle : rien après la dernière journée, même très loin
+  ---
+  duration_ms: 73.688392
+  type: 'test'
+  ...
+# Subtest: dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie
+ok 16 - dix-sept saisons du bilan du 27/12 : 3 ratées sur 4 renvoyées, aucune moyenne, aucune réussie
+  ---
+  duration_ms: 1378.005755
+  type: 'test'
+  ...
+# Subtest: la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+ok 17 - la lettre dit la place, l’objectif, le retard, la confiance et la suite, dans les trois formulations ; elle arrête « Continuer »
+  ---
+  duration_ms: 80.453408
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3238.83248
+CD_CPU_PROFILE suite=tests/jugement-saison.cjs user_s=17.17 system_s=1.35 wall_s=13.55 cpu_pct=136% max_rss_kb=1938400
+PASS tests/jugement-saison.cjs (13 s)
+::endgroup::
+::group::tests/season-recap.cjs
+TAP version 13
+# Subtest: Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+ok 1 - Citation du conseil : le rang n’est cité que s’il est l’objectif manqué
+  ---
+  duration_ms: 1.179214
+  type: 'test'
+  ...
+# Subtest: Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+ok 2 - Citations cohérentes avec le verdict, la confiance, les finances et le vestiaire (matrice)
+  ---
+  duration_ms: 85.250617
+  type: 'test'
+  ...
+# Subtest: Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+ok 3 - Citation de la relève : jamais « la relève a pris sa place » avec beaucoup de blessures
+  ---
+  duration_ms: 0.992252
+  type: 'test'
+  ...
+# Subtest: Meilleure place : la plus longue période à cette place
+ok 4 - Meilleure place : la plus longue période à cette place
+  ---
+  duration_ms: 0.867102
+  type: 'test'
+  ...
+# club 40 : CHAMPION {"res":"A+","jou":"A","rel":"B-","fin":"A","sup":"A","con":"A+","gen":"A"} blessures 28
+# club 13 : RELÉGUÉ {"res":"D","jou":"C-","rel":"A-","fin":"A","sup":"D","con":"D","gen":"C"} blessures 26
+# Subtest: Récap de la saison passée : saison réussie et saison ratée (deux processus)
+ok 5 - Récap de la saison passée : saison réussie et saison ratée (deux processus)
+  ---
+  duration_ms: 338377.725982
+  type: 'test'
+  ...
+# Subtest: Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+ok 6 - Soirée de fin de saison : le club hors des phases finales est « NON QUALIFIÉ », jamais « ÉLIMINÉ »
+  ---
+  duration_ms: 0.627859
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 338470.822627
+CD_CPU_PROFILE suite=tests/season-recap.cjs user_s=730.60 system_s=26.40 wall_s=338.77 cpu_pct=223% max_rss_kb=3885504
+PASS tests/season-recap.cjs (339 s)
+::endgroup::

@@ -1,0 +1,3 @@
+tests/match-notes.cjs
+tests/match-pourquoi.cjs
+tests/godot-match-pourquoi.cjs

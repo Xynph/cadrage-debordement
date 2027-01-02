@@ -1,0 +1,118 @@
+::group::tests/godot-transfert-bilan.cjs
+Godot Monde · 1280x720 · BILAN TRANSFERT OK · (1280, 720)
+Godot Monde · 1920x1080 · BILAN TRANSFERT OK · (1920, 1080)
+TAP version 13
+# Subtest: Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+ok 1 - Godot Monde : ouvrir et replier le bilan dans le dossier conclu
+  ---
+  duration_ms: 120399.509788
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120405.91327
+CD_CPU_PROFILE suite=tests/godot-transfert-bilan.cjs user_s=134.86 system_s=9.69 wall_s=120.83 cpu_pct=119% max_rss_kb=3066128
+PASS tests/godot-transfert-bilan.cjs (121 s)
+::endgroup::
+::group::tests/godot-transfert-vente-plafond.cjs
+TAP version 13
+# Subtest: La zone de relance en vente prévoit la pastille « Plafond »
+ok 1 - La zone de relance en vente prévoit la pastille « Plafond »
+  ---
+  duration_ms: 0.72062
+  type: 'test'
+  ...
+# Subtest: Monde : le modèle distingue un palier autorisé, un plafond atteint et une offre déjà relancée
+    # Subtest: Godot : seules les relances bloquées par le plafond portent la pastille
+    ok 1 - Godot : seules les relances bloquées par le plafond portent la pastille
+      ---
+      duration_ms: 6584.373855
+      type: 'test'
+      ...
+    1..1
+ok 2 - Monde : le modèle distingue un palier autorisé, un plafond atteint et une offre déjà relancée
+  ---
+  duration_ms: 18168.703474
+  type: 'test'
+  ...
+1..2
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18175.185179
+CD_CPU_PROFILE suite=tests/godot-transfert-vente-plafond.cjs user_s=20.98 system_s=1.21 wall_s=18.55 cpu_pct=119% max_rss_kb=1344660
+PASS tests/godot-transfert-vente-plafond.cjs (19 s)
+::endgroup::
+::group::tests/godot-transferts-ecrans.cjs
+Écrans de transfert (Godot) : 358 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 201212.32682
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 201217.483114
+CD_CPU_PROFILE suite=tests/godot-transferts-ecrans.cjs user_s=221.89 system_s=13.35 wall_s=201.65 cpu_pct=116% max_rss_kb=2720412
+PASS tests/godot-transferts-ecrans.cjs (201 s)
+::endgroup::
+::group::tests/godot-transferts-remplissage.cjs
+Écrans de transfert (Godot) : 65 contrôles
+TAP version 13
+# Subtest: Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+ok 1 - Écrans de transfert : liste, offre au club, réponse du club, fil, retours
+  ---
+  duration_ms: 80102.408191
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80107.480778
+CD_CPU_PROFILE suite=tests/godot-transferts-remplissage.cjs user_s=91.53 system_s=5.95 wall_s=80.55 cpu_pct=121% max_rss_kb=2709984
+PASS tests/godot-transferts-remplissage.cjs (81 s)
+::endgroup::
+::group::tests/godot-transferts-rival.cjs
+Rival dans l’affaire (Godot) : 83 contrôles, issue de la surenchère : ecarte
+TAP version 13
+# Subtest: Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+ok 1 - Écrans de transfert : rival en lice, surenchère, se retirer, perdu · 1280
+  ---
+  duration_ms: 59128.416306
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59133.474613
+CD_CPU_PROFILE suite=tests/godot-transferts-rival.cjs user_s=68.82 system_s=4.22 wall_s=59.55 cpu_pct=122% max_rss_kb=2763776
+PASS tests/godot-transferts-rival.cjs (59 s)
+::endgroup::

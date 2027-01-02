@@ -1,0 +1,1 @@
+{"etat":null,"date":"2026-10-03","jours":82,"medianeMs":1763,"maxMs":5706,"exportOctets":16329636}

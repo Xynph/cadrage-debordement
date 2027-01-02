@@ -1,0 +1,5 @@
+== revue E mi-temps et fin (code 3)
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+ERROR: Parameter "synth" is null.
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+ERROR: Parameter "synth" is null.

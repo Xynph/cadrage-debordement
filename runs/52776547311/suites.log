@@ -1,0 +1,948 @@
+[... tronqué : 106952 octets, fin conservée ...]
+ "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-9", "heure": "16:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-21" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-22 arrivée message
+APPUI 2026-09-22 lit seance_adjoint+rep
+APPUI 2026-09-23 arrivée info
+APPUI 2026-09-23 lit agent+rep
+APPUI 2026-09-23 lit moral_groupe+rep
+APPUI 2026-09-24 arrivée message
+APPUI 2026-09-24 lit analyste+rep
+APPUI 2026-09-24 lit entraineur_arrieres+rep
+APPUI 2026-09-25 arrivée info
+APPUI 2026-09-25 lit anniversaire+rep / pelouse / rapport_centre / arbitre+rep / meteo+rep
+APPUI 2026-09-25 lit plan_adverse+rep
+APPUI 2026-09-26 arrivée match
+APPUI 2026-09-27 arrivée info
+APPUI 2026-09-27 lit cadre_rdv+rep
+APPUI 2026-09-27 lit affluence+rep / article+rep
+APPUI 2026-09-27 lit analyse_video
+APPUI 2026-09-27 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-09-27", "to": "2026-09-27", "stop": { "kind": "info", "label": "Courrier", "detail": "Alasdair MCCULLOCH : Un mot des cadres", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-25", "joueur": "world:champ:7c8b8a958fb0522bb063", "heure": "13:40" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-27" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-28 arrivée rendez_vous
+APPUI 2026-09-28 lit anniversaire+rep / rivaux / tour_championnats+rep / actualite: XV de la 2e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Craig ASPINALL (9,5), Trentwood Archers.
+APPUI 2026-09-28 lit actualite: Kyle FAIRCLOUGH est blessé après la rencontre : 13 semaines d’indispon
+APPUI 2026-09-28 lit actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa
+APPUI 2026-09-28 lit actualite: Défaite : AFN 22 – 42 TWA.
+APPUI 2026-09-28 lit blessure+rep
+APPUI 2026-09-28 lit kine_bilan+rep
+APPUI 2026-09-28 lit surcharge+rep
+APPUI 2026-09-28 lit bilan_match+rep
+APPUI 2026-09-28 lit debut_jeune
+APPUI 2026-09-28 lit defi_conseil
+APPUI 2026-09-28 lit defaite_recit
+APPUI 2026-09-28 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-09-28", "to": "2026-09-28", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Hawthorn College XV du 02/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Kyle FAIRCLOUGH (13 sem.). Le staff médical détaille le protocole. · Gabi, ton adjoint : À froid, après Trentwood Archers · Le médecin du club : Le verdict pour Kyle FAIRCLOUGH · Le service communication : La semaine chez les autres · Le kiné du club : Lundi à l’infirmerie · L\'intendant : De quoi trinquer", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-32", "mails": ["mail-32", "mail-33", "mail-34", "mail-35", "mail-37"], "elements": 7.0, "heure": "11:05" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-28" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-28 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-09-28", "to": "2026-09-28", "stop": { "kind": "info", "label": "Courrier", "detail": "Le préparateur physique : Point charge : Darren DOWNES", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-31", "joueur": "world:champ:1716f7319d2a66daaf26", "heure": "11:10" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-28" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-29 arrivée message
+APPUI 2026-09-29 lit seance_adjoint+rep
+APPUI 2026-09-30 arrivée message
+APPUI 2026-09-30 lit anniversaire+rep
+APPUI 2026-09-30 lit analyste+rep
+APPUI 2026-10-01 arrivée international
+APPUI 2026-10-01 lit international_event
+APPUI 2026-10-01 lit plan_adverse+rep
+APPUI 2026-10-01 lit arbitre+rep / meteo+rep
+APPUI 2026-10-01 lit entraineur_avants+rep
+APPUI 2026-10-01 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-01", "to": "2026-10-01", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Hawthorn College XV du 02/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, déplacement à Hawthorn College XV : feuille de match complète (23). Adversaire : Hawthorn College XV 2e, nous 12e, forme V-V. · Le staff technique : Rien à craindre du ciel · La commission des arbitres : Le match de demain a son arbitre · L\'entraîneur des avants : Du travail pour le huit de devant · Gabi, ton adjoint : Le plan d’en face", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-42", "mail-43", "mail-44", "mail-45"], "elements": 6.0, "heure": "13:35" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-02 arrivée match
+APPUI 2026-10-02 lit contrats
+APPUI 2026-10-02 lit anniversaire+rep
+APPUI 2026-10-03 arrivée info
+APPUI 2026-10-03 lit critique+rep
+APPUI 2026-10-03 lit article+rep
+APPUI 2026-10-03 lit analyse_video
+APPUI 2026-10-05 arrivée rendez_vous
+APPUI 2026-10-05 lit tour_championnats+rep / actualite: XV de la 3e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Aled PRYDDERCH (9,2), Hawthorn College XV.
+APPUI 2026-10-05 lit actualite: Darren DOWNES est blessé après la rencontre : 1 semaine d’indisponibil
+APPUI 2026-10-05 lit actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa
+APPUI 2026-10-05 lit actualite: Défaite : HCX 42 – 36 AFN.
+APPUI 2026-10-05 lit actualite: Bilan de direction : -15 confiance (résultats 50 %, finances 15 %, for
+APPUI 2026-10-05 lit international_event
+APPUI 2026-10-05 lit scene_invitation
+APPUI 2026-10-05 lit surcharge+rep
+APPUI 2026-10-05 lit point_crise
+APPUI 2026-10-05 lit kine_bilan+rep
+APPUI 2026-10-05 lit blessure+rep
+APPUI 2026-10-05 lit tests_physiques+rep
+APPUI 2026-10-05 lit actualite: Vestiaire : rassembler · Moral ▲ · Cohésion ▲▲
+APPUI 2026-10-05 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-05", "to": "2026-10-05", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Rosegate Knights du 10/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Le médecin du club : On perd Darren DOWNES pour une semaine · Le service communication : Rien de renversant ailleurs · Le kiné du club : Soins du lundi · Le préparateur physique : Tests du mois", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-54", "mails": ["mail-54", "mail-55", "mail-56", "mail-57"], "elements": 5.0, "heure": "11:05" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-05" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-05 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-05", "to": "2026-10-05", "stop": { "kind": "info", "label": "Courrier", "detail": "Le responsable de la formation : On va vite avec Darcy SUTCLIFFE", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-53", "joueur": "world:champ:d334db157f04b0713c49", "heure": "11:10" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-05" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-06 arrivée message
+APPUI 2026-10-06 lit seance_adjoint+rep
+APPUI 2026-10-07 arrivée message
+APPUI 2026-10-07 lit moral_groupe+rep
+APPUI 2026-10-08 arrivée message
+APPUI 2026-10-08 lit analyste+rep
+APPUI 2026-10-09 arrivée dilemme
+APPUI 2026-10-09 lit pelouse / arbitre+rep / meteo+rep
+APPUI 2026-10-09 lit plan_adverse+rep
+APPUI 2026-10-09 lit sponsor+rep
+APPUI 2026-10-09 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-09", "to": "2026-10-09", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Rosegate Knights du 10/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, réception de Rosegate Knights : feuille de match complète (23). Adversaire : Rosegate Knights 10e, nous 13e, forme D-D-V. · Le staff technique : Averses annoncées · Le directeur commercial : Le sponsor principal est inquiet · La commission des arbitres : Arbitre de demain contre Rosegate Knights · Gabi, ton adjoint : Avant ta feuille de match", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-61", "mail-62", "mail-63", "mail-65"], "elements": 6.0, "heure": "09:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-09" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-10 arrivée match
+APPUI 2026-10-10 lit tests_reprise
+APPUI 2026-10-10 lit retour_blesse+rep
+APPUI 2026-10-11 arrivée info
+APPUI 2026-10-11 lit affluence+rep / article+rep
+APPUI 2026-10-11 lit analyse_video
+APPUI 2026-10-12 arrivée rendez_vous
+APPUI 2026-10-12 lit blessure+rep
+APPUI 2026-10-12 lit rivaux / tour_championnats+rep / actualite: XV de la 4e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Monty ABBOTT (9,5), Alder Fen XV.
+APPUI 2026-10-12 lit actualite: Alasdair MCCULLOCH est blessé après la rencontre : 1 semaine d’indispo
+APPUI 2026-10-12 lit actualite: Angus FORBES est blessé après la rencontre : 19 semaines d’indisponibi
+APPUI 2026-10-12 lit actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa
+APPUI 2026-10-12 lit actualite: Victoire : AFN 32 – 20 RGK.
+APPUI 2026-10-12 lit actualite: Rapport du responsable de la formation — au niveau du groupe pro : Fin
+APPUI 2026-10-12 lit actualite: Joueur du mois à Alder Fen XV : Monty ABBOTT (7,7 de moyenne).
+APPUI 2026-10-12 lit scene_invitation
+APPUI 2026-10-12 lit kine_bilan+rep
+APPUI 2026-10-12 lit blessure+rep
+APPUI 2026-10-12 lit surcharge+rep
+APPUI 2026-10-12 lit bilan_match+rep
+APPUI 2026-10-12 lit dilemme_suite
+APPUI 2026-10-12 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-10-12", "to": "2026-10-12", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Greycliff Ravens du 17/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Angus FORBES (19 sem.). Le staff médical détaille le protocole. · Gabi, ton adjoint : Pour préparer la suite · Le médecin du club : Blessure d’Angus FORBES : ce qu’il faut savoir · Le médecin du club : Alasdair MCCULLOCH rejoint l’infirmerie · Le service communication : Semaine sans coup de tonnerre · Le kiné du club : Du monde sur ma table", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-73", "mails": ["mail-73", "mail-74", "mail-75", "mail-76", "mail-77"], "elements": 7.0, "heure": "12:25" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-12" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-12 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-10-12", "to": "2026-10-12", "stop": { "kind": "info", "label": "Courrier", "detail": "Shaun BOWKER, capitaine : Jacob BLACKBURN veut continuer", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-72", "joueur": "world:champ:6972f82edce12c845d43", "heure": "12:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-12" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-13 arrivée conversation
+APPUI 2026-10-13 lit scene_invitation
+APPUI 2026-10-13 lit seance_adjoint+rep
+APPUI 2026-10-13 lit anniversaire+rep
+APPUI 2026-10-13 lit prolongation+rep
+APPUI 2026-10-13 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-13", "to": "2026-10-13", "stop": { "kind": "info", "label": "Courrier", "detail": "L\'agent de Darcy SUTCLIFFE : Prolongation de Darcy SUTCLIFFE", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-79", "joueur": "world:champ:d334db157f04b0713c49", "heure": "11:45" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-13" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-14 arrivée conversation
+APPUI 2026-10-14 lit scene_invitation
+APPUI 2026-10-15 arrivée conversation
+APPUI 2026-10-15 lit scene_invitation
+APPUI 2026-10-15 lit analyste+rep
+APPUI 2026-10-15 lit entraineur_arrieres+rep
+APPUI 2026-10-16 arrivée rendez_vous
+APPUI 2026-10-16 lit arbitre+rep / meteo+rep
+APPUI 2026-10-16 lit press_invitation
+APPUI 2026-10-16 lit scene_invitation
+APPUI 2026-10-16 lit plan_adverse+rep
+APPUI 2026-10-16 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-16", "to": "2026-10-16", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Greycliff Ravens du 17/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, déplacement à Greycliff Ravens : feuille de match complète (23). Adversaire : Greycliff Ravens 2e, nous 11e, forme D-V-V-V. · Le staff technique : Le vent s’invite · La commission des arbitres : Fiche arbitre avant Greycliff Ravens · Gabi, ton adjoint : Dans la tête de Greycliff Ravens", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-84", "mail-85", "mail-86"], "elements": 5.0, "heure": "10:05" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-17 arrivée match
+APPUI 2026-10-17 lit retour_blesse+rep
+APPUI 2026-10-17 lit scene_invitation
+APPUI 2026-10-17 lit tests_reprise
+APPUI 2026-10-18 arrivée info
+APPUI 2026-10-18 lit analyse_video
+APPUI 2026-10-18 lit article+rep
+APPUI 2026-10-19 arrivée conversation
+APPUI 2026-10-19 lit kine_bilan+rep
+APPUI 2026-10-19 lit surcharge+rep
+APPUI 2026-10-19 lit rivaux / tour_championnats+rep / actualite: XV de la 5e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Curtis WHITAKER (9,6), Greycliff Ravens.
+APPUI 2026-10-19 lit actualite: Défaite : GCR 34 – 3 AFN.
+APPUI 2026-10-19 lit scene_invitation
+APPUI 2026-10-19 lit bilan_match+rep
+APPUI 2026-10-19 lit defaite_recit
+APPUI 2026-10-19 lit offre_transfert
+APPUI 2026-10-19 lit defi_conseil_bilan
+APPUI 2026-10-19 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-19", "to": "2026-10-19", "stop": { "kind": "info", "label": "Courrier", "detail": "Gabi, ton adjoint : Ce que disent les chiffres · Le service communication : Tableau d’affichage · Le kiné du club : L’infirmerie cette semaine", "type": "courrier", "nature": "info", "ecran": "Réception", "mail": "mail-94", "mails": ["mail-94", "mail-95", "mail-96"], "elements": 3.0, "heure": "11:20" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-19" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-19 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-19", "to": "2026-10-19", "stop": { "kind": "info", "label": "Courrier", "detail": "Le kiné : Toujours les mêmes : Kurt WAKEFIELD", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-92", "joueur": "world:champ:0a3aaed6a8197f2426b7", "heure": "11:25" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-19" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-20 arrivée message
+APPUI 2026-10-20 lit seance_adjoint+rep
+APPUI 2026-10-21 arrivée info
+APPUI 2026-10-21 lit moral_groupe+rep
+APPUI 2026-10-21 lit agent+rep
+APPUI 2026-10-22 arrivée message
+APPUI 2026-10-22 lit entraineur_avants+rep
+APPUI 2026-10-23 arrivée message
+APPUI 2026-10-23 lit rapport_centre
+APPUI 2026-10-24 arrivée info
+APPUI 2026-10-26 arrivée 
+APPUI 2026-10-26 lit kine_bilan+rep
+APPUI 2026-10-26 lit offre_transfert
+APPUI 2026-10-26 lit dilemme_suite
+APPUI 2026-10-26 lit president+rep
+APPUI 2026-10-26 sur place, Réception CONTINUER | { "days": 0.0, "from": "2026-10-26", "to": "2026-10-26", "stop": { "kind": "info", "label": "Courrier", "detail": "Le président : Point avec la présidence", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-106", "heure": "12:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-26" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-27 arrivée message
+APPUI 2026-10-27 lit seance_adjoint+rep
+APPUI 2026-10-29 arrivée message
+APPUI 2026-10-29 lit analyste+rep
+APPUI 2026-10-30 arrivée dilemme
+APPUI 2026-10-30 lit arbitre+rep / meteo+rep
+APPUI 2026-10-30 lit plan_adverse+rep
+APPUI 2026-10-30 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-30", "to": "2026-10-30", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Midland Spires du 31/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, déplacement à Midland Spires : feuille de match complète (23). Adversaire : Midland Spires 2e, nous 12e, forme V-V-V-V-D. · Le staff technique : Un temps pour jouer · La commission des arbitres : Un nom à noter pour demain · Gabi, ton adjoint : Leur carte à jouer", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-110", "mail-111", "mail-112"], "elements": 5.0, "heure": "09:40" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-30" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-31 arrivée match
+APPUI 2026-10-31 lit cap_joueur
+APPUI 2026-11-01 arrivée international
+APPUI 2026-11-01 lit international_event
+APPUI 2026-11-01 lit cadre_rdv+rep
+APPUI 2026-11-01 lit analyse_video
+APPUI 2026-11-01 lit article+rep
+APPUI 2026-11-01 lit discipline+rep
+APPUI 2026-11-01 lit doublon
+APPUI 2026-11-01 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Bilan du match", "detail": "Défaite 17-59 à Midland Spires. Infirmerie : 3 indisponibles. · Le quotidien régional : Lu au petit-déjeuner", "type": "lendemain", "nature": "info", "ecran": "Réception", "mail": "mail-117", "mails": ["mail-117"], "elements": 2.0, "heure": "15:35" }, "queued": 3.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-01 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Courrier", "detail": "Le directeur sportif : Match du samedi 7 novembre : un groupe amputé", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-114", "heure": "19:55" }, "queued": 2.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-01 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Courrier", "detail": "Alasdair MCCULLOCH : Besoin d’échanger", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-115", "joueur": "world:champ:7c8b8a958fb0522bb063", "heure": "20:00" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-01 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Courrier", "detail": "La commission de discipline : Commission de discipline", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-116", "heure": "20:05" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-02 arrivée doublon
+APPUI 2026-11-02 lit rivaux / tour_championnats+rep / actualite: XV de la 6e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Aidan NOONAN (9,6), Midland Spires.
+APPUI 2026-11-02 lit actualite: Défaite : MDS 59 – 17 AFN.
+APPUI 2026-11-02 lit actualite: Bilan de direction : -15 confiance (résultats 50 %, finances 15 %, for
+APPUI 2026-11-02 lit tests_physiques+rep
+APPUI 2026-11-02 lit kine_bilan+rep
+APPUI 2026-11-02 lit commotion_exception+rep
+APPUI 2026-11-02 lit bilan_match+rep
+APPUI 2026-11-02 lit blessure+rep
+APPUI 2026-11-02 lit offre_transfert
+APPUI 2026-11-02 lit defaite_recit
+APPUI 2026-11-02 sur place, Recrutement CONTINUER | {  } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-02" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-02 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-02", "to": "2026-11-02", "stop": { "kind": "info", "label": "Courrier", "detail": "Le médecin du club : Alasdair MCCULLOCH : retour au 7e jour envisageable", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-120", "joueur": "world:champ:7c8b8a958fb0522bb063", "heure": "09:55" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-02" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-03 arrivée info
+APPUI 2026-11-03 lit commotion+rep
+APPUI 2026-11-03 lit seance_adjoint+rep
+APPUI 2026-11-04 arrivée message
+APPUI 2026-11-04 lit anniversaire+rep
+APPUI 2026-11-04 lit moral_groupe+rep
+APPUI 2026-11-05 arrivée message
+APPUI 2026-11-05 lit analyste+rep
+APPUI 2026-11-05 lit entraineur_arrieres+rep
+APPUI 2026-11-06 arrivée info
+APPUI 2026-11-06 lit pelouse / arbitre+rep / meteo+rep
+APPUI 2026-11-06 lit plan_adverse+rep
+APPUI 2026-11-06 lit contrats
+APPUI 2026-11-06 lit sponsor+rep
+APPUI 2026-11-07 arrivée match
+APPUI 2026-11-07 lit retour_blesse+rep
+APPUI 2026-11-07 lit tests_reprise
+APPUI 2026-11-08 arrivée info
+APPUI 2026-11-08 lit affluence+rep / article+rep
+APPUI 2026-11-08 lit doublon
+APPUI 2026-11-08 lit analyse_video
+APPUI 2026-11-08 lit critique+rep
+APPUI 2026-11-08 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-08", "to": "2026-11-08", "stop": { "kind": "info", "label": "Courrier", "detail": "Le directeur sportif : Doublon face à Severn Crown XV : 1 international manque", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-142", "heure": "16:15" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-08" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-09 arrivée rendez_vous
+APPUI 2026-11-09 lit blessure+rep
+APPUI 2026-11-09 lit rivaux / tour_championnats+rep / actualite: XV de la 7e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Elliot MERRITT (9,5), Westmoor Trail XV.
+APPUI 2026-11-09 lit actualite: Kurt WAKEFIELD est blessé après la rencontre : 4 semaines d’indisponib
+APPUI 2026-11-09 lit actualite: Défaite : AFN 14 – 41 WMT.
+APPUI 2026-11-09 lit actualite: Blackthorn Borough se sépare de son entraîneur Afa Faasavalu après 7 d
+APPUI 2026-11-09 lit scene_invitation
+APPUI 2026-11-09 lit surcharge+rep
+APPUI 2026-11-09 lit kine_bilan+rep
+APPUI 2026-11-09 lit point_crise
+APPUI 2026-11-09 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-09", "to": "2026-11-09", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Severn Crown XV du 15/11, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Kurt WAKEFIELD (4 sem.). Le staff médical détaille le protocole. · Le médecin du club : Examens de Kurt WAKEFIELD : blessure à l\'épaule · Marché des transferts : Les clubs bougent sur le marché dans une semaine : derniers jours pour boucler tes dossiers dans Recrutement. · Le service communication : Revue du week-end · Le kiné du club : Point kiné", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-150", "mails": ["mail-150", "mail-151", "mail-152"], "elements": 6.0, "heure": "11:05" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-09" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-09 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-11-09", "to": "2026-11-09", "stop": { "kind": "info", "label": "Courrier", "detail": "Le préparateur physique : Point charge : Joel BOOTH", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-149", "joueur": "world:champ:c6871ef632cfc151e5c9", "heure": "11:10" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-09" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-10 arrivée message
+APPUI 2026-11-10 lit seance_adjoint+rep
+APPUI 2026-11-10 lit dilemme_suite
+APPUI 2026-11-11 arrivée info
+APPUI 2026-11-11 lit agent+rep
+APPUI 2026-11-12 arrivée message
+APPUI 2026-11-12 lit entraineur_avants+rep
+APPUI 2026-11-13 arrivée message
+APPUI 2026-11-13 lit analyste+rep
+APPUI 2026-11-14 arrivée info
+APPUI 2026-11-14 lit arbitre+rep / meteo+rep
+APPUI 2026-11-14 lit plan_adverse+rep
+APPUI 2026-11-15 arrivée match
+APPUI 2026-11-16 arrivée international
+APPUI 2026-11-16 lit article+rep / tour_championnats+rep / actualite: XV de la 8e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Jack MIDDLETON (9,3), Severn Crown XV.
+APPUI 2026-11-16 lit actualite: Défaite : SCX 55 – 13 AFN.
+APPUI 2026-11-16 lit actualite: 9 contrats expirent à la fin de cette saison. Consulte les fiches des 
+APPUI 2026-11-16 lit actualite: Joueur du mois à Alder Fen XV : Piers BICKERSTAFF (7,1 de moyenne).
+APPUI 2026-11-16 lit international_event
+APPUI 2026-11-16 lit surcharge+rep
+APPUI 2026-11-16 lit kine_bilan+rep
+APPUI 2026-11-16 lit bilan_match+rep
+APPUI 2026-11-16 lit defi_conseil
+APPUI 2026-11-16 lit temps_de_jeu+rep
+APPUI 2026-11-16 lit analyse_video
+APPUI 2026-11-16 lit defaite_recit
+APPUI 2026-11-16 lit critique+rep
+APPUI 2026-11-16 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-16", "to": "2026-11-16", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Northmere Blues du 21/11, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Le quotidien régional : « Le club en crise ? » · Gabi, ton adjoint : Retour sur le 13-55 · Bilan du match : Défaite 13-55 à Severn Crown XV. Infirmerie : 4 indisponibles. · Le service communication : Vite lu, vite su · Le kiné du club : Ma liste avant Northmere Blues · Le quotidien régional : En page sport : « Les nôtres s’inclinent »", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-163", "mails": ["mail-163", "mail-166", "mail-167", "mail-168", "mail-169"], "elements": 7.0, "heure": "18:55" }, "queued": 2.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-16 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-11-16", "to": "2026-11-16", "stop": { "kind": "info", "label": "Courrier", "detail": "Le responsable de la formation : On va vite avec Jacob BLACKBURN", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-164", "joueur": "world:champ:6972f82edce12c845d43", "heure": "19:00" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-16 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-16", "to": "2026-11-16", "stop": { "kind": "info", "label": "Courrier", "detail": "Arthur BLOOMFIELD : Mon temps de jeu", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-165", "joueur": "world:champ:73f7001cc2f5b342e486", "heure": "19:05" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-17 arrivée message
+APPUI 2026-11-17 lit seance_adjoint+rep
+APPUI 2026-11-17 lit rivaux
+APPUI 2026-11-18 arrivée message
+APPUI 2026-11-18 lit moral_groupe+rep
+APPUI 2026-11-19 arrivée rendez_vous
+APPUI 2026-11-19 lit press_invitation
+APPUI 2026-11-19 lit analyste+rep
+APPUI 2026-11-20 arrivée info
+APPUI 2026-11-20 lit pelouse / rapport_centre / arbitre+rep / meteo+rep
+APPUI 2026-11-20 lit plan_adverse+rep
+APPUI 2026-11-21 arrivée match
+APPUI 2026-11-21 lit cap_joueur
+APPUI 2026-11-22 arrivée international
+APPUI 2026-11-22 lit international_event
+APPUI 2026-11-22 lit affluence+rep / article+rep
+APPUI 2026-11-22 lit critique+rep
+APPUI 2026-11-22 lit analyse_video
+APPUI 2026-11-22 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-22", "to": "2026-11-22", "stop": { "kind": "info", "label": "Courrier", "detail": "Le quotidien régional : Critiques après la série · Bilan du match : Défaite 24-37 contre Northmere Blues. Infirmerie : 4 indisponibles. · Le quotidien régional : « Un jour sans » · Le responsable de la billetterie : Northmere Blues n’a pas attiré la foule", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-182", "mails": ["mail-182", "mail-183", "mail-185"], "elements": 4.0, "heure": "16:25" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-22" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-23 arrivée dilemme
+APPUI 2026-11-23 lit blessure+rep
+APPUI 2026-11-23 lit kine_bilan+rep
+APPUI 2026-11-23 lit commotion+rep
+APPUI 2026-11-23 lit rivaux / tour_championnats+rep / actualite: XV de la 9e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Clay FENTON (9,3), Northmere Blues.
+APPUI 2026-11-23 lit actualite: Tom Stansfield, appelé du centre de formation, a disputé 8 minutes ave
+APPUI 2026-11-23 lit actualite: Défaite : AFN 24 – 37 NMB.
+APPUI 2026-11-23 lit actualite: Bilan de direction : -6 confiance (résultats 50 %, finances 15 %, form
+APPUI 2026-11-23 lit bilan_match+rep
+APPUI 2026-11-23 lit surcharge+rep
+APPUI 2026-11-23 lit renvoi_avertissement
+APPUI 2026-11-23 lit defaite_recit
+APPUI 2026-11-23 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-23", "to": "2026-11-23", "stop": { "kind": "info", "label": "Courrier", "detail": "Le président : On doit parler des résultats · Gabi, ton adjoint : Autour du café, on refait Northmere Blues · Le médecin du club : Mauvaise nouvelle du cabinet médical · Le service communication : Où en sont nos concurrents · Le kiné du club : Qui est encore aux soins", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-186", "mails": ["mail-186", "mail-190", "mail-191", "mail-192", "mail-193"], "elements": 5.0, "heure": "10:35" }, "queued": 2.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-23" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-23 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-11-23", "to": "2026-11-23", "stop": { "kind": "info", "label": "Courrier", "detail": "Le médecin du club : Piers BICKERSTAFF au repos : protocole commotion", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-188", "joueur": "world:champ:6f4f701b56eaef769087", "heure": "10:40" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-23" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-23 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-23", "to": "2026-11-23", "stop": { "kind": "info", "label": "Courrier", "detail": "Le kiné : Toujours les mêmes : Callum BOND", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-189", "joueur": "world:champ:9b7f326cee2f173345bb", "heure": "10:45" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-23" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-24 arrivée message
+APPUI 2026-11-24 lit seance_adjoint+rep
+APPUI 2026-11-26 arrivée message
+APPUI 2026-11-26 lit entraineur_arrieres+rep
+APPUI 2026-11-29 arrivée rendez_vous
+APPUIS {"au":"2026-11-29","du":"2026-09-18","echecs":[],"jour1":{"lectures":11,"lettres":14},"rythme":"equilibre","secondes":681,"semaines":{"1":{"autres":3,"avances":6,"lectures":31,"lettres":37,"matchs":1,"reponses":2},"10":{"autres":4,"avances":6,"lectures":20,"lettres":27,"matchs":1,"reponses":2},"11":{"avances":1},"2":{"autres":4,"avances":7,"lectures":23,"lettres":33,"matchs":1,"reponses":2},"3":{"autres":2,"avances":6,"lectures":21,"lettres":23,"matchs":1,"reponses":1},"4":{"autres":4,"avances":7,"lectures":29,"lettres":35,"matchs":1,"reponses":2},"5":{"autres":3,"avances":7,"lectures":22,"lettres":26,"matchs":1,"reponses":2},"6":{"autres":1,"avances":5,"lectures":7,"lettres":7,"reponses":1},"7":{"autres":7,"avances":7,"lectures":25,"lettres":29,"matchs":1,"reponses":4},"8":{"autres":3,"avances":7,"lectures":23,"lettres":29,"matchs":1,"reponses":2},"9":{"autres":3,"avances":7,"lectures":21,"lettres":25,"matchs":1,"reponses":2}},"types":{"actualite: 8 contrats expirent à la fin de cette saison. Consulte les fiches des ":1,"actualite: 9 contrats expirent à la fin de cette saison. Consulte les fiches des ":1,"actualite: Alasdair MCCULLOCH est blessé après la rencontre : 1 semaine d’indispo":1,"actualite: Angus FORBES est blessé après la rencontre : 19 semaines d’indisponibi":1,"actualite: Bilan de direction : -15 confiance (résultats 50 %, finances 15 %, for":2,"actualite: Bilan de direction : -6 confiance (résultats 50 %, finances 15 %, form":1,"actualite: Blackthorn Borough se sépare de son entraîneur Afa Faasavalu après 7 d":1,"actualite: Blake OLLERENSHAW s’est blessé pendant la rencontre : 14 semaines d’in":1,"actualite: Darren DOWNES est blessé après la rencontre : 1 semaine d’indisponibil":1,"actualite: Défaite : AFN 14 – 41 WMT.":1,"actualite: Défaite : AFN 22 – 42 TWA.":1,"actualite: Défaite : AFN 24 – 37 NMB.":1,"actualite: Défaite : GCR 34 – 3 AFN.":1,"actualite: Défaite : HCX 42 – 36 AFN.":1,"actualite: Défaite : MBR 29 – 25 AFN.":1,"actualite: Défaite : MDS 59 – 17 AFN.":1,"actualite: Défaite : SCX 55 – 13 AFN.":1,"actualite: Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés.":1,"actualite: Homme du match : Aidan NOONAN (9,6), Midland Spires.":1,"actualite: Homme du match : Aled PRYDDERCH (9,2), Hawthorn College XV.":1,"actualite: Homme du match : Clay FENTON (9,3), Northmere Blues.":1,"actualite: Homme du match : Craig ASPINALL (9,5), Trentwood Archers.":1,"actualite: Homme du match : Curtis WHITAKER (9,6), Greycliff Ravens.":1,"actualite: Homme du match : Elliot MERRITT (9,5), Westmoor Trail XV.":1,"actualite: Homme du match : Fraser BUSH (9,3), Meadowbridge Rovers.":1,"actualite: Homme du match : Jack MIDDLETON (9,3), Severn Crown XV.":1,"actualite: Homme du match : Monty ABBOTT (9,5), Alder Fen XV.":1,"actualite: Joueur du mois à Alder Fen XV : Monty ABBOTT (7,7 de moyenne).":1,"actualite: Joueur du mois à Alder Fen XV : Piers BICKERSTAFF (7,1 de moyenne).":1,"actualite: Kurt WAKEFIELD est blessé après la rencontre : 4 semaines d’indisponib":1,"actualite: Kyle FAIRCLOUGH est blessé après la rencontre : 13 semaines d’indispon":1,"actualite: Le centre accueille 45 jeunes de plus. Il compte désormais 60 jeunes :":1,"actualite: Le conseil fixe le budget salaires à 18 700 € par semaine.":1,"actualite: Le président finance le club sur sa fortune. Il te l’a dit en face : c":1,"actualite: Le responsable de la formation a repéré 2 cracks au centre : Reece Col":1,"actualite: Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle sais":1,"actualite: Quinze nouveaux Espoirs rejoignent le centre de formation, avec une co":1,"actualite: Rapport du responsable de la formation — au niveau du groupe pro : Fin":2,"actualite: Tom Stansfield, appelé du centre de formation, a disputé 8 minutes ave":1,"actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa":3,"actualite: Vestiaire : rassembler · Moral ▲ · Cohésion ▲▲":1,"actualite: Victoire : AFN 32 – 20 RGK.":1,"actualite: XV de la 1re journée · Division d’accession anglaise : 1 joueur de Ald":1,"actualite: XV de la 2e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 3e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 4e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 5e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 6e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 7e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 8e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 9e journée · Division d’accession anglaise : aucun joueur de ":1,"affluence+rep":4,"agent+rep":3,"analyse_video":9,"analyste+rep":8,"anniversaire+rep":6,"arbitre+rep":8,"article+rep":9,"bilan_match+rep":7,"blessure+rep":8,"cadre_rdv+rep":2,"cap_joueur":2,"commotion+rep":2,"commotion_exception+rep":1,"contrats":2,"critique+rep":4,"debut_jeune":1,"defaite_recit":6,"defi_conseil":2,"defi_conseil_bilan":1,"dilemme_suite":3,"discipline+rep":1,"doublon":2,"entraineur_arrieres+rep":4,"entraineur_avants+rep":3,"international_event":8,"kine_bilan+rep":10,"meteo+rep":9,"moral_groupe+rep":5,"offre_transfert":4,"pelouse":4,"plan_adverse+rep":9,"point_crise":2,"president+rep":2,"press_invitation":3,"prolongation+rep":1,"rapport_centre":3,"renvoi_avertissement":1,"retour_blesse+rep":3,"rivaux":8,"rumeur+rep":1,"scene_invitation":11,"seance_adjoint+rep":10,"sponsor+rep":2,"surcharge+rep":7,"temps_de_jeu+rep":1,"tests_physiques+rep":2,"tests_reprise":3,"tour_championnats+rep":9}}
+
+#### avant scripts/mesure-appuis-courrier.cjs --rythme equilibre --depart veille --semaines 10 --duree 1700 --detail
+APPUI 2026-09-18 lit actualite: Le centre accueille 45 jeunes de plus. Il compte désormais 60 jeunes : / actualite: 8 contrats expirent à la fin de cette saison. Consulte les fiches des  / actualite: Quinze nouveaux Espoirs rejoignent le centre de formation, avec une co / actualite: Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle sais
+APPUI 2026-09-18 lit actualite: Le président finance le club sur sa fortune. Il te l’a dit en face : c
+APPUI 2026-09-18 lit actualite: Le conseil fixe le budget salaires à 18 700 € par semaine.
+APPUI 2026-09-18 lit actualite: Le responsable de la formation a repéré 2 cracks au centre : Reece Col
+APPUI 2026-09-18 lit actualite: Rapport du responsable de la formation — au niveau du groupe pro : Fin
+APPUI 2026-09-18 lit actualite: Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés.
+APPUI 2026-09-18 lit press_invitation
+APPUI 2026-09-18 lit international_event
+APPUI 2026-09-18 lit international_event
+APPUI 2026-09-18 lit scene_invitation
+APPUI 2026-09-18 lit scene_invitation
+APPUI 2026-09-19 arrivée match
+APPUI 2026-09-19 lit meteo+rep
+APPUI 2026-09-19 lit plan_adverse+rep
+APPUI 2026-09-19 lit rumeur+rep
+APPUI 2026-09-19 lit offre_transfert
+APPUI 2026-09-19 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-09-19", "to": "2026-09-19", "stop": { "kind": "info", "label": "Courrier", "detail": "Le quotidien régional : Darcy SUTCLIFFE sur le départ ? · Le staff technique : Un peu d’air au stade · Gabi, ton adjoint : Meadowbridge Rovers : ils vont varier le jeu ?", "type": "courrier", "nature": "info", "ecran": "Réception", "mail": "mail-3", "mails": ["mail-3", "mail-1", "mail-4"], "elements": 3.0, "heure": "17:20" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-19" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-20 arrivée info
+APPUI 2026-09-20 lit analyse_video
+APPUI 2026-09-20 lit article+rep
+APPUI 2026-09-21 arrivée rendez_vous
+APPUI 2026-09-21 lit rivaux / actualite: XV de la 1re journée · Division d’accession anglaise : 1 joueur de Ald / actualite: Homme du match : Fraser BUSH (9,3), Meadowbridge Rovers.
+APPUI 2026-09-21 lit actualite: Blake OLLERENSHAW s’est blessé pendant la rencontre : 14 semaines d’in
+APPUI 2026-09-21 lit actualite: Défaite : MBR 29 – 25 AFN.
+APPUI 2026-09-21 lit international_event
+APPUI 2026-09-21 lit kine_bilan+rep
+APPUI 2026-09-21 lit blessure+rep
+APPUI 2026-09-21 lit bilan_match+rep
+APPUI 2026-09-21 lit defaite_recit
+APPUI 2026-09-21 lit president+rep
+APPUI 2026-09-21 lit tour_championnats+rep
+APPUI 2026-09-21 sur place, Réception CONTINUER | { "days": 0.0, "from": "2026-09-21", "to": "2026-09-21", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Trentwood Archers du 26/09, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Blake OLLERENSHAW (14 sem.). Le staff médical détaille le protocole. · Gabi, ton adjoint : Débrief : Meadowbridge Rovers · Le médecin du club : Bulletin médical : Blake OLLERENSHAW · Le service communication : Revue du week-end · Le kiné du club : Bilan de l’infirmerie : 1 absent", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-8", "mails": ["mail-8", "mail-10", "mail-11", "mail-12"], "elements": 6.0, "heure": "10:45" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-21" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-21 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-09-21", "to": "2026-09-21", "stop": { "kind": "info", "label": "Courrier", "detail": "Le président : Un mot du président", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-9", "heure": "16:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-21" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-22 arrivée message
+APPUI 2026-09-22 lit seance_adjoint+rep
+APPUI 2026-09-23 arrivée info
+APPUI 2026-09-23 lit agent+rep
+APPUI 2026-09-23 lit moral_groupe+rep
+APPUI 2026-09-24 arrivée message
+APPUI 2026-09-24 lit analyste+rep
+APPUI 2026-09-24 lit entraineur_arrieres+rep
+APPUI 2026-09-25 arrivée info
+APPUI 2026-09-25 lit pelouse / rapport_centre / meteo+rep
+APPUI 2026-09-25 lit plan_adverse+rep
+APPUI 2026-09-25 lit anniversaire+rep
+APPUI 2026-09-25 lit arbitre+rep
+APPUI 2026-09-26 arrivée match
+APPUI 2026-09-27 arrivée info
+APPUI 2026-09-27 lit cadre_rdv+rep
+APPUI 2026-09-27 lit affluence+rep
+APPUI 2026-09-27 lit article+rep
+APPUI 2026-09-27 lit analyse_video
+APPUI 2026-09-27 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-09-27", "to": "2026-09-27", "stop": { "kind": "info", "label": "Courrier", "detail": "Alasdair MCCULLOCH : Un mot des cadres", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-25", "joueur": "world:champ:7c8b8a958fb0522bb063", "heure": "13:40" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-27" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-28 arrivée rendez_vous
+APPUI 2026-09-28 lit rivaux / actualite: XV de la 2e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Craig ASPINALL (9,5), Trentwood Archers.
+APPUI 2026-09-28 lit actualite: Kyle FAIRCLOUGH est blessé après la rencontre : 13 semaines d’indispon
+APPUI 2026-09-28 lit actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa
+APPUI 2026-09-28 lit actualite: Défaite : AFN 22 – 42 TWA.
+APPUI 2026-09-28 lit blessure+rep
+APPUI 2026-09-28 lit kine_bilan+rep
+APPUI 2026-09-28 lit surcharge+rep
+APPUI 2026-09-28 lit bilan_match+rep
+APPUI 2026-09-28 lit anniversaire+rep
+APPUI 2026-09-28 lit debut_jeune
+APPUI 2026-09-28 lit tour_championnats+rep
+APPUI 2026-09-28 lit defi_conseil
+APPUI 2026-09-28 lit defaite_recit
+APPUI 2026-09-28 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-09-28", "to": "2026-09-28", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Hawthorn College XV du 02/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Kyle FAIRCLOUGH (13 sem.). Le staff médical détaille le protocole. · Gabi, ton adjoint : Trois enseignements contre Trentwood Archers · Le médecin du club : Kyle FAIRCLOUGH : Fracture de la cheville · Le service communication : Le tour du championnat · Le kiné du club : L’infirmerie cette semaine · L\'intendant : Gâteau au vestiaire", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-32", "mails": ["mail-32", "mail-33", "mail-34", "mail-35", "mail-37"], "elements": 7.0, "heure": "11:05" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-28" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-28 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-09-28", "to": "2026-09-28", "stop": { "kind": "info", "label": "Courrier", "detail": "Le préparateur physique : Point charge : Darren DOWNES", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-31", "joueur": "world:champ:1716f7319d2a66daaf26", "heure": "11:10" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-09-28" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-09-29 arrivée message
+APPUI 2026-09-29 lit seance_adjoint+rep
+APPUI 2026-09-30 arrivée message
+APPUI 2026-09-30 lit anniversaire+rep
+APPUI 2026-09-30 lit analyste+rep
+APPUI 2026-10-01 arrivée international
+APPUI 2026-10-01 lit international_event
+APPUI 2026-10-01 lit plan_adverse+rep
+APPUI 2026-10-01 lit meteo+rep
+APPUI 2026-10-01 lit arbitre+rep
+APPUI 2026-10-01 lit entraineur_avants+rep
+APPUI 2026-10-01 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-01", "to": "2026-10-01", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Hawthorn College XV du 02/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, déplacement à Hawthorn College XV : feuille de match complète (23). Adversaire : Hawthorn College XV 2e, nous 12e, forme V-V. · Le staff technique : Rien à craindre du ciel · La commission des arbitres : Désignation arbitrale · L\'entraîneur des avants : Notre conquête · Gabi, ton adjoint : Hawthorn College XV : ils vont jouer au près ?", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-42", "mail-43", "mail-44", "mail-45"], "elements": 6.0, "heure": "13:35" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-02 arrivée match
+APPUI 2026-10-02 lit contrats
+APPUI 2026-10-02 lit anniversaire+rep
+APPUI 2026-10-03 arrivée info
+APPUI 2026-10-03 lit critique+rep
+APPUI 2026-10-03 lit article+rep
+APPUI 2026-10-03 lit analyse_video
+APPUI 2026-10-05 arrivée rendez_vous
+APPUI 2026-10-05 lit actualite: XV de la 3e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Aled PRYDDERCH (9,2), Hawthorn College XV.
+APPUI 2026-10-05 lit actualite: Darren DOWNES est blessé après la rencontre : 1 semaine d’indisponibil
+APPUI 2026-10-05 lit actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa
+APPUI 2026-10-05 lit actualite: Défaite : HCX 42 – 36 AFN.
+APPUI 2026-10-05 lit actualite: Bilan de direction : -15 confiance (résultats 50 %, finances 15 %, for
+APPUI 2026-10-05 lit international_event
+APPUI 2026-10-05 lit scene_invitation
+APPUI 2026-10-05 lit surcharge+rep
+APPUI 2026-10-05 lit point_crise
+APPUI 2026-10-05 lit kine_bilan+rep
+APPUI 2026-10-05 lit tour_championnats+rep
+APPUI 2026-10-05 lit blessure+rep
+APPUI 2026-10-05 lit tests_physiques+rep
+APPUI 2026-10-05 lit actualite: Vestiaire : rassembler · Moral ▲ · Cohésion ▲▲
+APPUI 2026-10-05 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-05", "to": "2026-10-05", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Rosegate Knights du 10/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Le médecin du club : Bulletin médical : Darren DOWNES · Le service communication : La semaine chez les autres · Le kiné du club : Point médical hebdomadaire · Le préparateur physique : Tests du mois", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-54", "mails": ["mail-54", "mail-55", "mail-56", "mail-57"], "elements": 5.0, "heure": "11:05" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-05" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-05 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-05", "to": "2026-10-05", "stop": { "kind": "info", "label": "Courrier", "detail": "Le responsable de la formation : On va vite avec Darcy SUTCLIFFE", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-53", "joueur": "world:champ:d334db157f04b0713c49", "heure": "11:10" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-05" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-06 arrivée message
+APPUI 2026-10-06 lit seance_adjoint+rep
+APPUI 2026-10-07 arrivée message
+APPUI 2026-10-07 lit moral_groupe+rep
+APPUI 2026-10-08 arrivée message
+APPUI 2026-10-08 lit analyste+rep
+APPUI 2026-10-09 arrivée dilemme
+APPUI 2026-10-09 lit pelouse / meteo+rep
+APPUI 2026-10-09 lit plan_adverse+rep
+APPUI 2026-10-09 lit sponsor+rep
+APPUI 2026-10-09 lit arbitre+rep
+APPUI 2026-10-09 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-09", "to": "2026-10-09", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Rosegate Knights du 10/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, réception de Rosegate Knights : feuille de match complète (23). Adversaire : Rosegate Knights 10e, nous 13e, forme D-D-V. · Le staff technique : Averses annoncées · Le directeur commercial : Le sponsor principal est inquiet · La commission des arbitres : Arbitre de demain contre Rosegate Knights · Gabi, ton adjoint : Leur plan de jeu pour demain", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-61", "mail-62", "mail-63", "mail-65"], "elements": 6.0, "heure": "09:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-09" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-10 arrivée match
+APPUI 2026-10-10 lit tests_reprise
+APPUI 2026-10-10 lit retour_blesse+rep
+APPUI 2026-10-11 arrivée info
+APPUI 2026-10-11 lit affluence+rep
+APPUI 2026-10-11 lit article+rep
+APPUI 2026-10-11 lit analyse_video
+APPUI 2026-10-12 arrivée rendez_vous
+APPUI 2026-10-12 lit blessure+rep
+APPUI 2026-10-12 lit rivaux / actualite: XV de la 4e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Monty ABBOTT (9,5), Alder Fen XV.
+APPUI 2026-10-12 lit actualite: Alasdair MCCULLOCH est blessé après la rencontre : 1 semaine d’indispo
+APPUI 2026-10-12 lit actualite: Angus FORBES est blessé après la rencontre : 19 semaines d’indisponibi
+APPUI 2026-10-12 lit actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa
+APPUI 2026-10-12 lit actualite: Victoire : AFN 32 – 20 RGK.
+APPUI 2026-10-12 lit actualite: Rapport du responsable de la formation — au niveau du groupe pro : Fin
+APPUI 2026-10-12 lit actualite: Joueur du mois à Alder Fen XV : Monty ABBOTT (7,7 de moyenne).
+APPUI 2026-10-12 lit scene_invitation
+APPUI 2026-10-12 lit kine_bilan+rep
+APPUI 2026-10-12 lit tour_championnats+rep
+APPUI 2026-10-12 lit blessure+rep
+APPUI 2026-10-12 lit surcharge+rep
+APPUI 2026-10-12 lit bilan_match+rep
+APPUI 2026-10-12 lit dilemme_suite
+APPUI 2026-10-12 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-10-12", "to": "2026-10-12", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Greycliff Ravens du 17/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Angus FORBES (19 sem.). Le staff médical détaille le protocole. · Gabi, ton adjoint : À froid, après Rosegate Knights · Le médecin du club : Angus FORBES : Fracture de la cheville · Le médecin du club : Bulletin médical : Alasdair MCCULLOCH · Le service communication : Le tour du championnat · Le kiné du club : Bilan de l’infirmerie : 4 absents", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-73", "mails": ["mail-73", "mail-74", "mail-75", "mail-76", "mail-77"], "elements": 7.0, "heure": "12:25" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-12" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-12 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-10-12", "to": "2026-10-12", "stop": { "kind": "info", "label": "Courrier", "detail": "Shaun BOWKER, capitaine : Jacob BLACKBURN veut continuer", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-72", "joueur": "world:champ:6972f82edce12c845d43", "heure": "12:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-12" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-13 arrivée conversation
+APPUI 2026-10-13 lit scene_invitation
+APPUI 2026-10-13 lit seance_adjoint+rep
+APPUI 2026-10-13 lit anniversaire+rep
+APPUI 2026-10-13 lit prolongation+rep
+APPUI 2026-10-13 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-13", "to": "2026-10-13", "stop": { "kind": "info", "label": "Courrier", "detail": "L\'agent de Darcy SUTCLIFFE : Prolongation de Darcy SUTCLIFFE", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-79", "joueur": "world:champ:d334db157f04b0713c49", "heure": "11:45" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-13" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-14 arrivée conversation
+APPUI 2026-10-14 lit scene_invitation
+APPUI 2026-10-15 arrivée conversation
+APPUI 2026-10-15 lit scene_invitation
+APPUI 2026-10-15 lit analyste+rep
+APPUI 2026-10-15 lit entraineur_arrieres+rep
+APPUI 2026-10-16 arrivée rendez_vous
+APPUI 2026-10-16 lit meteo+rep
+APPUI 2026-10-16 lit press_invitation
+APPUI 2026-10-16 lit scene_invitation
+APPUI 2026-10-16 lit plan_adverse+rep
+APPUI 2026-10-16 lit arbitre+rep
+APPUI 2026-10-16 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-16", "to": "2026-10-16", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Greycliff Ravens du 17/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, déplacement à Greycliff Ravens : feuille de match complète (23). Adversaire : Greycliff Ravens 2e, nous 11e, forme D-V-V-V. · Le staff technique : Le vent s’invite · La commission des arbitres : Désignation arbitrale · Gabi, ton adjoint : Greycliff Ravens : ils vont jouer au large ?", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-84", "mail-85", "mail-86"], "elements": 5.0, "heure": "10:05" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-17 arrivée match
+APPUI 2026-10-17 lit retour_blesse+rep
+APPUI 2026-10-17 lit scene_invitation
+APPUI 2026-10-17 lit tests_reprise
+APPUI 2026-10-18 arrivée info
+APPUI 2026-10-18 lit analyse_video
+APPUI 2026-10-18 lit article+rep
+APPUI 2026-10-19 arrivée conversation
+APPUI 2026-10-19 lit kine_bilan+rep
+APPUI 2026-10-19 lit surcharge+rep
+APPUI 2026-10-19 lit rivaux / actualite: XV de la 5e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Curtis WHITAKER (9,6), Greycliff Ravens.
+APPUI 2026-10-19 lit actualite: Défaite : GCR 34 – 3 AFN.
+APPUI 2026-10-19 lit scene_invitation
+APPUI 2026-10-19 lit bilan_match+rep
+APPUI 2026-10-19 lit defaite_recit
+APPUI 2026-10-19 lit tour_championnats+rep
+APPUI 2026-10-19 lit offre_transfert
+APPUI 2026-10-19 lit defi_conseil_bilan
+APPUI 2026-10-19 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-19", "to": "2026-10-19", "stop": { "kind": "info", "label": "Courrier", "detail": "Gabi, ton adjoint : Débrief : Greycliff Ravens · Le service communication : La semaine chez les autres · Le kiné du club : Point médical hebdomadaire", "type": "courrier", "nature": "info", "ecran": "Réception", "mail": "mail-94", "mails": ["mail-94", "mail-95", "mail-96"], "elements": 3.0, "heure": "11:20" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-19" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-19 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-10-19", "to": "2026-10-19", "stop": { "kind": "info", "label": "Courrier", "detail": "Le kiné : Toujours les mêmes : Kurt WAKEFIELD", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-92", "joueur": "world:champ:0a3aaed6a8197f2426b7", "heure": "11:25" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-19" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-20 arrivée message
+APPUI 2026-10-20 lit seance_adjoint+rep
+APPUI 2026-10-21 arrivée info
+APPUI 2026-10-21 lit moral_groupe+rep
+APPUI 2026-10-21 lit agent+rep
+APPUI 2026-10-22 arrivée message
+APPUI 2026-10-22 lit entraineur_avants+rep
+APPUI 2026-10-23 arrivée message
+APPUI 2026-10-23 lit rapport_centre
+APPUI 2026-10-24 arrivée info
+APPUI 2026-10-26 arrivée 
+APPUI 2026-10-26 lit kine_bilan+rep
+APPUI 2026-10-26 lit offre_transfert
+APPUI 2026-10-26 lit dilemme_suite
+APPUI 2026-10-26 lit president+rep
+APPUI 2026-10-26 sur place, Réception CONTINUER | { "days": 0.0, "from": "2026-10-26", "to": "2026-10-26", "stop": { "kind": "info", "label": "Courrier", "detail": "Le président : Point avec la présidence", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-106", "heure": "12:30" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-26" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-27 arrivée message
+APPUI 2026-10-27 lit seance_adjoint+rep
+APPUI 2026-10-29 arrivée message
+APPUI 2026-10-29 lit analyste+rep
+APPUI 2026-10-30 arrivée dilemme
+APPUI 2026-10-30 lit meteo+rep
+APPUI 2026-10-30 lit plan_adverse+rep
+APPUI 2026-10-30 lit arbitre+rep
+APPUI 2026-10-30 sur place, Composition CONTINUER | { "days": 0.0, "from": "2026-10-30", "to": "2026-10-30", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Midland Spires du 31/10, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Veille de match : Demain, déplacement à Midland Spires : feuille de match complète (23). Adversaire : Midland Spires 2e, nous 12e, forme V-V-V-V-D. · Le staff technique : Un temps pour jouer · La commission des arbitres : Arbitre de demain contre Midland Spires · Gabi, ton adjoint : Leur plan de jeu pour demain", "type": "groupe", "nature": "info", "ecran": "Composition", "mails": ["mail-110", "mail-111", "mail-112"], "elements": 5.0, "heure": "09:40" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-10-30" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-10-31 arrivée match
+APPUI 2026-10-31 lit cap_joueur
+APPUI 2026-11-01 arrivée international
+APPUI 2026-11-01 lit international_event
+APPUI 2026-11-01 lit cadre_rdv+rep
+APPUI 2026-11-01 lit analyse_video
+APPUI 2026-11-01 lit article+rep
+APPUI 2026-11-01 lit discipline+rep
+APPUI 2026-11-01 lit doublon
+APPUI 2026-11-01 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Bilan du match", "detail": "Défaite 17-59 à Midland Spires. Infirmerie : 3 indisponibles. · Le quotidien régional : La presse après Midland Spires", "type": "lendemain", "nature": "info", "ecran": "Réception", "mail": "mail-117", "mails": ["mail-117"], "elements": 2.0, "heure": "15:35" }, "queued": 3.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-01 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Courrier", "detail": "Le directeur sportif : Match du samedi 7 novembre : un groupe amputé", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-114", "heure": "19:55" }, "queued": 2.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-01 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Courrier", "detail": "Alasdair MCCULLOCH : Besoin d’échanger", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-115", "joueur": "world:champ:7c8b8a958fb0522bb063", "heure": "20:00" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-01 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-01", "to": "2026-11-01", "stop": { "kind": "info", "label": "Courrier", "detail": "La commission de discipline : Commission de discipline", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-116", "heure": "20:05" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-01" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-02 arrivée doublon
+APPUI 2026-11-02 lit rivaux / actualite: XV de la 6e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Aidan NOONAN (9,6), Midland Spires.
+APPUI 2026-11-02 lit actualite: Défaite : MDS 59 – 17 AFN.
+APPUI 2026-11-02 lit actualite: Bilan de direction : -15 confiance (résultats 50 %, finances 15 %, for
+APPUI 2026-11-02 lit tests_physiques+rep
+APPUI 2026-11-02 lit kine_bilan+rep
+APPUI 2026-11-02 lit commotion_exception+rep
+APPUI 2026-11-02 lit bilan_match+rep
+APPUI 2026-11-02 lit blessure+rep
+APPUI 2026-11-02 lit offre_transfert
+APPUI 2026-11-02 lit tour_championnats+rep
+APPUI 2026-11-02 lit defaite_recit
+APPUI 2026-11-02 sur place, Recrutement CONTINUER | {  } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-02" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-02 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-02", "to": "2026-11-02", "stop": { "kind": "info", "label": "Courrier", "detail": "Le médecin du club : Alasdair MCCULLOCH : retour au 7e jour envisageable", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-120", "joueur": "world:champ:7c8b8a958fb0522bb063", "heure": "09:55" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-02" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-03 arrivée info
+APPUI 2026-11-03 lit commotion+rep
+APPUI 2026-11-03 lit seance_adjoint+rep
+APPUI 2026-11-04 arrivée message
+APPUI 2026-11-04 lit anniversaire+rep
+APPUI 2026-11-04 lit moral_groupe+rep
+APPUI 2026-11-05 arrivée message
+APPUI 2026-11-05 lit analyste+rep
+APPUI 2026-11-05 lit entraineur_arrieres+rep
+APPUI 2026-11-06 arrivée info
+APPUI 2026-11-06 lit pelouse / meteo+rep
+APPUI 2026-11-06 lit plan_adverse+rep
+APPUI 2026-11-06 lit contrats
+APPUI 2026-11-06 lit sponsor+rep
+APPUI 2026-11-06 lit arbitre+rep
+APPUI 2026-11-07 arrivée match
+APPUI 2026-11-07 lit retour_blesse+rep
+APPUI 2026-11-07 lit tests_reprise
+APPUI 2026-11-08 arrivée info
+APPUI 2026-11-08 lit affluence+rep
+APPUI 2026-11-08 lit doublon
+APPUI 2026-11-08 lit analyse_video
+APPUI 2026-11-08 lit critique+rep
+APPUI 2026-11-08 lit article+rep
+APPUI 2026-11-08 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-08", "to": "2026-11-08", "stop": { "kind": "info", "label": "Courrier", "detail": "Le directeur sportif : Doublon face à Severn Crown XV : 1 international manque", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-142", "heure": "16:15" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-08" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-09 arrivée rendez_vous
+APPUI 2026-11-09 lit blessure+rep
+APPUI 2026-11-09 lit rivaux / actualite: XV de la 7e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Elliot MERRITT (9,5), Westmoor Trail XV.
+APPUI 2026-11-09 lit actualite: Kurt WAKEFIELD est blessé après la rencontre : 4 semaines d’indisponib
+APPUI 2026-11-09 lit actualite: Défaite : AFN 14 – 41 WMT.
+APPUI 2026-11-09 lit actualite: Blackthorn Borough se sépare de son entraîneur Afa Faasavalu après 7 d
+APPUI 2026-11-09 lit scene_invitation
+APPUI 2026-11-09 lit surcharge+rep
+APPUI 2026-11-09 lit kine_bilan+rep
+APPUI 2026-11-09 lit point_crise
+APPUI 2026-11-09 lit tour_championnats+rep
+APPUI 2026-11-09 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-09", "to": "2026-11-09", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Severn Crown XV du 15/11, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Rapport médical : Absence longue : Kurt WAKEFIELD (4 sem.). Le staff médical détaille le protocole. · Le médecin du club : Bulletin médical : Kurt WAKEFIELD · Marché des transferts : Les clubs bougent sur le marché dans une semaine : derniers jours pour boucler tes dossiers dans Recrutement. · Le service communication : Revue du week-end · Le kiné du club : Bilan de l’infirmerie : 4 absents", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-150", "mails": ["mail-150", "mail-151", "mail-152"], "elements": 6.0, "heure": "11:05" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-09" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-09 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-11-09", "to": "2026-11-09", "stop": { "kind": "info", "label": "Courrier", "detail": "Le préparateur physique : Point charge : Joel BOOTH", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-149", "joueur": "world:champ:c6871ef632cfc151e5c9", "heure": "11:10" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-09" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-10 arrivée message
+APPUI 2026-11-10 lit seance_adjoint+rep
+APPUI 2026-11-10 lit dilemme_suite
+APPUI 2026-11-11 arrivée info
+APPUI 2026-11-11 lit agent+rep
+APPUI 2026-11-12 arrivée message
+APPUI 2026-11-12 lit entraineur_avants+rep
+APPUI 2026-11-13 arrivée message
+APPUI 2026-11-13 lit analyste+rep
+APPUI 2026-11-14 arrivée info
+APPUI 2026-11-14 lit meteo+rep
+APPUI 2026-11-14 lit plan_adverse+rep
+APPUI 2026-11-14 lit arbitre+rep
+APPUI 2026-11-15 arrivée match
+APPUI 2026-11-16 arrivée international
+APPUI 2026-11-16 lit actualite: XV de la 8e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Jack MIDDLETON (9,3), Severn Crown XV.
+APPUI 2026-11-16 lit actualite: Défaite : SCX 55 – 13 AFN.
+APPUI 2026-11-16 lit actualite: 9 contrats expirent à la fin de cette saison. Consulte les fiches des 
+APPUI 2026-11-16 lit actualite: Joueur du mois à Alder Fen XV : Piers BICKERSTAFF (7,1 de moyenne).
+APPUI 2026-11-16 lit international_event
+APPUI 2026-11-16 lit surcharge+rep
+APPUI 2026-11-16 lit kine_bilan+rep
+APPUI 2026-11-16 lit bilan_match+rep
+APPUI 2026-11-16 lit defi_conseil
+APPUI 2026-11-16 lit article+rep
+APPUI 2026-11-16 lit temps_de_jeu+rep
+APPUI 2026-11-16 lit analyse_video
+APPUI 2026-11-16 lit defaite_recit
+APPUI 2026-11-16 lit critique+rep
+APPUI 2026-11-16 lit tour_championnats+rep
+APPUI 2026-11-16 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-16", "to": "2026-11-16", "stop": { "kind": "info", "label": "Effectif trop juste", "detail": "Pour le match contre Northmere Blues du 21/11, personne de disponible pour la place de talonneur (n°2). Le meilleur espoir du centre de formation à ce poste montera pour ce match seulement, sauf si tu complètes l’effectif d’ici là. · Le quotidien régional : « Le club en crise ? » · Gabi, ton adjoint : À froid, après Severn Crown XV · Bilan du match : Défaite 13-55 à Severn Crown XV. Infirmerie : 4 indisponibles. · Le service communication : La semaine chez les autres · Le kiné du club : L’infirmerie cette semaine · Le quotidien régional : La presse après Severn Crown XV", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-163", "mails": ["mail-163", "mail-166", "mail-167", "mail-168", "mail-169"], "elements": 7.0, "heure": "18:55" }, "queued": 2.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-16 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-11-16", "to": "2026-11-16", "stop": { "kind": "info", "label": "Courrier", "detail": "Le responsable de la formation : On va vite avec Jacob BLACKBURN", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-164", "joueur": "world:champ:6972f82edce12c845d43", "heure": "19:00" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-16 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-16", "to": "2026-11-16", "stop": { "kind": "info", "label": "Courrier", "detail": "Arthur BLOOMFIELD : Mon temps de jeu", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-165", "joueur": "world:champ:73f7001cc2f5b342e486", "heure": "19:05" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-16" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-17 arrivée message
+APPUI 2026-11-17 lit seance_adjoint+rep
+APPUI 2026-11-17 lit rivaux
+APPUI 2026-11-18 arrivée message
+APPUI 2026-11-18 lit moral_groupe+rep
+APPUI 2026-11-19 arrivée rendez_vous
+APPUI 2026-11-19 lit press_invitation
+APPUI 2026-11-19 lit analyste+rep
+APPUI 2026-11-20 arrivée info
+APPUI 2026-11-20 lit pelouse / rapport_centre / meteo+rep
+APPUI 2026-11-20 lit arbitre+rep
+APPUI 2026-11-20 lit plan_adverse+rep
+APPUI 2026-11-21 arrivée match
+APPUI 2026-11-21 lit cap_joueur
+APPUI 2026-11-22 arrivée international
+APPUI 2026-11-22 lit international_event
+APPUI 2026-11-22 lit article+rep
+APPUI 2026-11-22 lit affluence+rep
+APPUI 2026-11-22 lit critique+rep
+APPUI 2026-11-22 lit analyse_video
+APPUI 2026-11-22 sur place, Classements CONTINUER | { "days": 0.0, "from": "2026-11-22", "to": "2026-11-22", "stop": { "kind": "info", "label": "Courrier", "detail": "Le quotidien régional : Critiques après la série · Bilan du match : Défaite 24-37 contre Northmere Blues. Infirmerie : 4 indisponibles. · Le quotidien régional : « Une défaite qui interroge » · Le responsable de la billetterie : Northmere Blues n’a pas attiré la foule", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-182", "mails": ["mail-182", "mail-183", "mail-185"], "elements": 4.0, "heure": "16:25" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-22" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-23 arrivée dilemme
+APPUI 2026-11-23 lit blessure+rep
+APPUI 2026-11-23 lit kine_bilan+rep
+APPUI 2026-11-23 lit commotion+rep
+APPUI 2026-11-23 lit rivaux / actualite: XV de la 9e journée · Division d’accession anglaise : aucun joueur de  / actualite: Homme du match : Clay FENTON (9,3), Northmere Blues.
+APPUI 2026-11-23 lit actualite: Tom Stansfield, appelé du centre de formation, a disputé 8 minutes ave
+APPUI 2026-11-23 lit actualite: Défaite : AFN 24 – 37 NMB.
+APPUI 2026-11-23 lit actualite: Bilan de direction : -6 confiance (résultats 50 %, finances 15 %, form
+APPUI 2026-11-23 lit bilan_match+rep
+APPUI 2026-11-23 lit surcharge+rep
+APPUI 2026-11-23 lit renvoi_avertissement
+APPUI 2026-11-23 lit defaite_recit
+APPUI 2026-11-23 lit tour_championnats+rep
+APPUI 2026-11-23 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-23", "to": "2026-11-23", "stop": { "kind": "info", "label": "Courrier", "detail": "Le président : On doit parler des résultats · Gabi, ton adjoint : Trois enseignements contre Northmere Blues · Le médecin du club : Piers BICKERSTAFF : Commotion cérébrale (protocole) · Le service communication : Revue du week-end · Le kiné du club : Point médical hebdomadaire", "type": "groupe", "nature": "info", "ecran": "Réception", "mail": "mail-186", "mails": ["mail-186", "mail-190", "mail-191", "mail-192", "mail-193"], "elements": 5.0, "heure": "10:35" }, "queued": 2.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-23" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-23 sur place, Effectif CONTINUER | { "days": 0.0, "from": "2026-11-23", "to": "2026-11-23", "stop": { "kind": "info", "label": "Courrier", "detail": "Le médecin du club : Piers BICKERSTAFF au repos : protocole commotion", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-188", "joueur": "world:champ:6f4f701b56eaef769087", "heure": "10:40" }, "queued": 1.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-23" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-23 sur place, Bureau CONTINUER | { "days": 0.0, "from": "2026-11-23", "to": "2026-11-23", "stop": { "kind": "info", "label": "Courrier", "detail": "Le kiné : Toujours les mêmes : Callum BOND", "type": "courrier", "nature": "action", "ecran": "Réception", "mail": "mail-189", "joueur": "world:champ:9b7f326cee2f173345bb", "heure": "10:45" }, "queued": 0.0 } | [] | { "command": "advance_until_event", "payload": { "fromDate": "2026-11-23" }, "label": "CONTINUER", "short": "Continuer" } | 0 []
+APPUI 2026-11-24 arrivée message
+APPUI 2026-11-24 lit seance_adjoint+rep
+APPUI 2026-11-26 arrivée message
+APPUI 2026-11-26 lit entraineur_arrieres+rep
+APPUI 2026-11-29 arrivée rendez_vous
+APPUIS {"au":"2026-11-29","du":"2026-09-18","echecs":[],"jour1":{"lectures":11,"lettres":14},"rythme":"equilibre","secondes":683,"semaines":{"1":{"autres":3,"avances":6,"lectures":32,"lettres":37,"matchs":1,"reponses":2},"10":{"autres":4,"avances":6,"lectures":23,"lettres":27,"matchs":1,"reponses":2},"11":{"avances":1},"2":{"autres":4,"avances":7,"lectures":29,"lettres":33,"matchs":1,"reponses":2},"3":{"autres":2,"avances":6,"lectures":22,"lettres":23,"matchs":1,"reponses":1},"4":{"autres":4,"avances":7,"lectures":32,"lettres":35,"matchs":1,"reponses":2},"5":{"autres":3,"avances":7,"lectures":24,"lettres":26,"matchs":1,"reponses":2},"6":{"autres":1,"avances":5,"lectures":7,"lettres":7,"reponses":1},"7":{"autres":7,"avances":7,"lectures":27,"lettres":29,"matchs":1,"reponses":4},"8":{"autres":3,"avances":7,"lectures":26,"lettres":29,"matchs":1,"reponses":2},"9":{"autres":3,"avances":7,"lectures":24,"lettres":25,"matchs":1,"reponses":2}},"types":{"actualite: 8 contrats expirent à la fin de cette saison. Consulte les fiches des ":1,"actualite: 9 contrats expirent à la fin de cette saison. Consulte les fiches des ":1,"actualite: Alasdair MCCULLOCH est blessé après la rencontre : 1 semaine d’indispo":1,"actualite: Angus FORBES est blessé après la rencontre : 19 semaines d’indisponibi":1,"actualite: Bilan de direction : -15 confiance (résultats 50 %, finances 15 %, for":2,"actualite: Bilan de direction : -6 confiance (résultats 50 %, finances 15 %, form":1,"actualite: Blackthorn Borough se sépare de son entraîneur Afa Faasavalu après 7 d":1,"actualite: Blake OLLERENSHAW s’est blessé pendant la rencontre : 14 semaines d’in":1,"actualite: Darren DOWNES est blessé après la rencontre : 1 semaine d’indisponibil":1,"actualite: Défaite : AFN 14 – 41 WMT.":1,"actualite: Défaite : AFN 22 – 42 TWA.":1,"actualite: Défaite : AFN 24 – 37 NMB.":1,"actualite: Défaite : GCR 34 – 3 AFN.":1,"actualite: Défaite : HCX 42 – 36 AFN.":1,"actualite: Défaite : MBR 29 – 25 AFN.":1,"actualite: Défaite : MDS 59 – 17 AFN.":1,"actualite: Défaite : SCX 55 – 13 AFN.":1,"actualite: Fin de la préparation : 4 matchs amicaux, 2 jeunes du centre lancés.":1,"actualite: Homme du match : Aidan NOONAN (9,6), Midland Spires.":1,"actualite: Homme du match : Aled PRYDDERCH (9,2), Hawthorn College XV.":1,"actualite: Homme du match : Clay FENTON (9,3), Northmere Blues.":1,"actualite: Homme du match : Craig ASPINALL (9,5), Trentwood Archers.":1,"actualite: Homme du match : Curtis WHITAKER (9,6), Greycliff Ravens.":1,"actualite: Homme du match : Elliot MERRITT (9,5), Westmoor Trail XV.":1,"actualite: Homme du match : Fraser BUSH (9,3), Meadowbridge Rovers.":1,"actualite: Homme du match : Jack MIDDLETON (9,3), Severn Crown XV.":1,"actualite: Homme du match : Monty ABBOTT (9,5), Alder Fen XV.":1,"actualite: Joueur du mois à Alder Fen XV : Monty ABBOTT (7,7 de moyenne).":1,"actualite: Joueur du mois à Alder Fen XV : Piers BICKERSTAFF (7,1 de moyenne).":1,"actualite: Kurt WAKEFIELD est blessé après la rencontre : 4 semaines d’indisponib":1,"actualite: Kyle FAIRCLOUGH est blessé après la rencontre : 13 semaines d’indispon":1,"actualite: Le centre accueille 45 jeunes de plus. Il compte désormais 60 jeunes :":1,"actualite: Le conseil fixe le budget salaires à 18 700 € par semaine.":1,"actualite: Le président finance le club sur sa fortune. Il te l’a dit en face : c":1,"actualite: Le responsable de la formation a repéré 2 cracks au centre : Reece Col":1,"actualite: Le vestiaire t’attend. À toi de donner le cap pour cette nouvelle sais":1,"actualite: Quinze nouveaux Espoirs rejoignent le centre de formation, avec une co":1,"actualite: Rapport du responsable de la formation — au niveau du groupe pro : Fin":2,"actualite: Tom Stansfield, appelé du centre de formation, a disputé 8 minutes ave":1,"actualite: Tom Stansfield, appelé du centre de formation, était sur la feuille sa":3,"actualite: Vestiaire : rassembler · Moral ▲ · Cohésion ▲▲":1,"actualite: Victoire : AFN 32 – 20 RGK.":1,"actualite: XV de la 1re journée · Division d’accession anglaise : 1 joueur de Ald":1,"actualite: XV de la 2e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 3e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 4e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 5e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 6e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 7e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 8e journée · Division d’accession anglaise : aucun joueur de ":1,"actualite: XV de la 9e journée · Division d’accession anglaise : aucun joueur de ":1,"affluence+rep":4,"agent+rep":3,"analyse_video":9,"analyste+rep":8,"anniversaire+rep":6,"arbitre+rep":8,"article+rep":9,"bilan_match+rep":7,"blessure+rep":8,"cadre_rdv+rep":2,"cap_joueur":2,"commotion+rep":2,"commotion_exception+rep":1,"contrats":2,"critique+rep":4,"debut_jeune":1,"defaite_recit":6,"defi_conseil":2,"defi_conseil_bilan":1,"dilemme_suite":3,"discipline+rep":1,"doublon":2,"entraineur_arrieres+rep":4,"entraineur_avants+rep":3,"international_event":8,"kine_bilan+rep":10,"meteo+rep":9,"moral_groupe+rep":5,"offre_transfert":4,"pelouse":4,"plan_adverse+rep":9,"point_crise":2,"president+rep":2,"press_invitation":3,"prolongation+rep":1,"rapport_centre":3,"renvoi_avertissement":1,"retour_blesse+rep":3,"rivaux":8,"rumeur+rep":1,"scene_invitation":11,"seance_adjoint+rep":10,"sponsor+rep":2,"surcharge+rep":7,"temps_de_jeu+rep":1,"tests_physiques+rep":2,"tests_reprise":3,"tour_championnats+rep":9}}
+
+# Subtest: mesure
+ok 1 - mesure
+  ---
+  duration_ms: 703746.140609
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 703749.700899
+CD_CPU_PROFILE suite=tests/godot-mesure-courrier-temp.cjs user_s=1838.96 system_s=76.52 wall_s=703.77 cpu_pct=272% max_rss_kb=2172332
+PASS tests/godot-mesure-courrier-temp.cjs (704 s)
+::endgroup::
+::group::tests/godot-regle-courrier.cjs
+TAP version 13
+# Subtest: Règle du courrier : lire et trancher avant le lendemain
+ok 1 - Règle du courrier : lire et trancher avant le lendemain
+  ---
+  duration_ms: 45930.212428
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45935.759749
+CD_CPU_PROFILE suite=tests/godot-regle-courrier.cjs user_s=55.63 system_s=2.35 wall_s=45.96 cpu_pct=126% max_rss_kb=1859768
+PASS tests/godot-regle-courrier.cjs (46 s)
+::endgroup::
+::group::tests/godot-courrier-matin.cjs
+MATIN Complet, arrêts sur place le 2026-09-21 : 12 prévus, 2 montrés
+MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. Sévérité par domaine : plutôt tolérant sur les rucks (2/5) ; sans manie en mêlée (3/5) ; sans manie sur le hors-jeu (3/5) ; sort vite les cartons (5/5). | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.
+MATIN premier jour : 7 lettres
+MATIN 442 controles, 1 echec(s)
+FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+TAP version 13
+# Subtest: Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+not ok 1 - Courrier du matin et note d’arrivée : une page, lisible aux trois tailles
+  ---
+  duration_ms: 116593.248845
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-matin.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. Sévérité par domaine : plutôt tolérant sur les rucks (2/5) ; sans manie en mêlée (3/5) ; sans manie sur le hors-jeu (3/5) ; sort vite les cartons (5/5). | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+    MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.
+    MATIN premier jour : 7 lettres
+    MATIN 442 controles, 1 echec(s)
+    FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+    
+    MATIN matin · LE COURRIER DU MATIN | Veille de match : voilà ce qui peut changer tes plans. | Le staff technique | Les buteurs sont prévenus | Du vent contre Trentwood Archers demain : une pénalité lointaine ne sera plus un cadeau. Le vent servira d’abord Trentwood Archers ; à nous de tenir jusqu’à la pause. | Le responsable de la pelouse | La pelouse pour Trentwood Archers | Tour du terrain fait ce matin : elle est propre, les feuilles sont ramassées. | Le directeur du centre de formation | Chez les jeunes ce mois-ci | Des noms reviennent dans les réunions : Reece Colclough (pilier gauche, 18 ans), Ryan Walmsley (talonneur, 17 ans), Ben Ramsbottom (deuxième ligne, 18 ans). Rien à décider, je te tiens au courant. | La commission des arbitres  ·  réponse possible | Trentwood Archers : l’arbitre est connu | Le nom est tombé : Tom Hallworth (GB). Pointilleux sur les cartons, laisse vivre les rucks. Avec ce profil, évite les fautes gratuites. Sévérité par domaine : plutôt tolérant sur les rucks (2/5) ; sans manie en mêlée (3/5) ; sans manie sur le hors-jeu (3/5) ; sort vite les cartons (5/5). | L'intendant  ·  réponse possible | Jour de fête pour Kyle FAIRCLOUGH | Notre pilier gauche a son anniversaire aujourd’hui. Kyle FAIRCLOUGH fait semblant que personne ne le sait.
+    MATIN arrivee · NOTE D’ARRIVÉE | J’ai fait le tour de la maison avant toi. | Staff technique | Le vestiaire t’attend | À toi de donner le cap pour cette nouvelle saison. | Centre de formation | Quinze nouveaux Espoirs rejoignent le centre de formation, avec une couverture des quinze postes | Évalue leur potentiel et prépare leur promotion. | Direction du club | 8 contrats expirent à la fin de cette saison | Consulte les fiches des joueurs dans Effectif pour anticiper les départs. | Centre de formation | Le centre accueille 45 jeunes de plus | Il compte désormais 60 jeunes : 30 Juniors et 30 Espoirs.
+    MATIN premier jour : 7 lettres
+    MATIN 442 controles, 1 echec(s)
+    FAIL: matin 720p : ligne entière sans défiler ([P: (559.512, 563.313), S: (675.5527, 90.78959)] dans [P: (559.512, 170.8677), S: (683.3625, 428.1473)])
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-courrier-matin.cjs:59:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116599.972169
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-courrier-matin.cjs user_s=135.38 system_s=8.60 wall_s=117.00 cpu_pct=123% max_rss_kb=2944272
+::error file=tests/godot-courrier-matin.cjs::Godot : ECHEC (1), durée 117 s, limite 900s
+::endgroup::
+::group::tests/courrier-routine-variete.cjs
+TAP version 13
+# Subtest: Données : tournures en nombre, différentes et lisibles sur une page
+ok 1 - Données : tournures en nombre, différentes et lisibles sur une page
+  ---
+  duration_ms: 1.410744
+  type: 'test'
+  ...
+# Subtest: Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+ok 2 - Page du matin : liste fermée, seulement des lettres que le moteur classe en routine
+  ---
+  duration_ms: 0.756294
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+ok 3 - Lettres hebdomadaires : huit tournures au moins, toutes différentes, tous les faits gardés
+  ---
+  duration_ms: 1.877218
+  type: 'test'
+  ...
+# Subtest: Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+ok 4 - Lettres hebdomadaires : chaque tournure se lit en entier, chaque fait y est dit
+  ---
+  duration_ms: 12987.382484
+  type: 'test'
+  ...
+# Subtest: Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+ok 5 - Une saison de veilles de match : la tournure la moins récente d’abord, la même suite à chaque fois
+  ---
+  duration_ms: 39475.037551
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52473.192302
+CD_CPU_PROFILE suite=tests/courrier-routine-variete.cjs user_s=65.82 system_s=3.95 wall_s=52.90 cpu_pct=131% max_rss_kb=3157008
+PASS tests/courrier-routine-variete.cjs (53 s)
+::endgroup::
+::group::tests/courrier-classe.cjs
+TAP version 13
+# Subtest: Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+ok 1 - Courrier du club : aucun type sans classe, classe cohérente avec les réponses
+  ---
+  duration_ms: 0.824626
+  type: 'test'
+  ...
+# Subtest: Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+ok 2 - Courrier du club : un courrier à échéance ou à trancher n'est jamais « à savoir »
+  ---
+  duration_ms: 0.727176
+  type: 'test'
+  ...
+# Subtest: Courrier du club : une décision répondue ou classée retombe à savoir
+ok 3 - Courrier du club : une décision répondue ou classée retombe à savoir
+  ---
+  duration_ms: 0.106851
+  type: 'test'
+  ...
+# Subtest: Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+ok 4 - Autres sources : chaque sorte est classée, chaque kind international du moteur aussi
+  ---
+  duration_ms: 1.248388
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : tout courrier du club projeté porte une classe fiable
+ok 5 - Carrière Monde : tout courrier du club projeté porte une classe fiable
+  ---
+  duration_ms: 145099.671465
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145110.225429
+CD_CPU_PROFILE suite=tests/courrier-classe.cjs user_s=165.44 system_s=8.60 wall_s=145.50 cpu_pct=119% max_rss_kb=3061316
+PASS tests/courrier-classe.cjs (145 s)
+::endgroup::
+::group::tests/club-mail.cjs
+2026-10-21 · 72 mails · 32 types · 27 réponses · 25 arrêts informatifs · 224 s
+Types : meteo, pepite, rumeur, article, analyse_video, bilan_match, president, blessure, tour_championnats, seance_adjoint, agent, moral_groupe, analyste, entraineur_avants, arbitre, rapport_centre, rapport_agent, affluence, kine_bilan, anniversaire, plan_adverse, contrats, retour_blesse, defi_conseil, sponsor, serie, surcharge, prolongation, entraineur_arrieres, temps_de_jeu, commotion_exception, commotion
+Réponses : rumeur/gabi:laisser, pepite/progresser, meteo/gabi:rien, article/gabi:saluer, blessure/progressif, president/bilan, bilan_match/gabi:conquete, seance_adjoint/garder, tour_championnats/gabi:vestiaire, moral_groupe/sortie, agent/rapport, arbitre/gabi:discipline, entraineur_avants/conquete, analyste/conquete, affluence/operation, kine_bilan/programme, plan_adverse/composition, anniversaire/gabi:feter, retour_blesse/progressif, sponsor/objectif, serie/gabi:feliciter, surcharge/alleger, prolongation/reporter, entraineur_arrieres/pied, temps_de_jeu/plus_tard, commotion_exception/specialiste, commotion/infirmerie
+Durée totale 235 s {"creation":22266,"reponses":17359,"controles":5868,"partie":223875}
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.771996
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 0.955044
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 236063.344311
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236072.567552
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=270.78 system_s=17.96 wall_s=236.49 cpu_pct=122% max_rss_kb=3338928
+PASS tests/club-mail.cjs (237 s)
+::endgroup::
+::group::tests/plan-adverse.cjs
+TAP version 13
+# Subtest: Plan adverse : mail de la veille, avant-match, coup d’envoi
+ok 1 - Plan adverse : mail de la veille, avant-match, coup d’envoi
+  ---
+  duration_ms: 109056.277629
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109062.349418
+CD_CPU_PROFILE suite=tests/plan-adverse.cjs user_s=122.44 system_s=12.13 wall_s=109.44 cpu_pct=122% max_rss_kb=2898584
+PASS tests/plan-adverse.cjs (109 s)
+::endgroup::
+::group::tests/arbitre-veille.cjs
+TAP version 13
+# Subtest: Arbitre : mail de la veille, avant-match et direct désignent le même arbitre
+ok 1 - Arbitre : mail de la veille, avant-match et direct désignent le même arbitre
+  ---
+  duration_ms: 110394.041169
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110400.05877
+CD_CPU_PROFILE suite=tests/arbitre-veille.cjs user_s=124.47 system_s=12.20 wall_s=110.78 cpu_pct=123% max_rss_kb=2925612
+PASS tests/arbitre-veille.cjs (111 s)
+::endgroup::
+::group::tests/analyste-video.cjs
+TAP version 13
+# Subtest: Carrière Monde : analyse vidéo gardée après le match, message « Analyse vidéo » en Réception
+ok 1 - Carrière Monde : analyse vidéo gardée après le match, message « Analyse vidéo » en Réception
+  ---
+  duration_ms: 148632.760571
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148639.118494
+CD_CPU_PROFILE suite=tests/analyste-video.cjs user_s=166.68 system_s=15.66 wall_s=149.03 cpu_pct=122% max_rss_kb=2971676
+PASS tests/analyste-video.cjs (149 s)
+::endgroup::
+::group::tests/club-mail-enseignements.cjs
+2026-10-05 bilan_match · Autour du café, on refait Hawthorn College XV · Tout le staff était d’accord sur un point : touche propre, 10 sur 11. Ensuite : on a occupé le terrain, 51 % de territoire. Et discipline tenue, 6 pénalités seulement. Avec ce 32-12, je mettrais notre plan de jeu au menu de la semaine.
+2026-09-28 bilan_match · À froid, après Trentwood Archers · 46-28 contre Trentwood Archers. Trois choses à garder en tête : mêlée en difficulté, 1 sur 3 conservées, puis buteur en délicatesse, 0 sur 1 face aux perches, et enfin 8 pénalités concédées et 2 cartons jaunes, trop de cadeaux. Pour moi la priorité de la semaine, c’est la conquête. Tu tranches ?
+2026-09-21 bilan_match · Meadowbridge Rovers, ce qu’il en reste · La victoire est derrière nous, 27-20. Il en reste trois constats : touche fragile, 7 sur 9 gagnées, discipline tenue, 8 pénalités seulement, on a occupé le terrain, 61 % de territoire. Le chantier que je propose : la conquête.
+2026-10-05 tour_championnats · Rien de renversant ailleurs · Les mieux classés ont fait le travail. Plus gros écart de la semaine : Rosegate Knights 48-25 face à Blackthorn Borough. Alder Fen XV (13 pts) mène ; aucune équipe ne s’envole.
+2026-09-28 tour_championnats · La semaine chez les autres · La hiérarchie a été respectée. Le score qui marque : Midland Spires 38-0 face à Penmar Tides. Le leader : Westmoor Trail XV (9 pts) ; aucune équipe ne s’envole.
+2026-09-22 tour_championnats · Les autres terrains · Trentwood Archers 41-20 face à Blackthorn Borough, c’est le score à retenir. Pour le reste, la logique a parlé : Trentwood Archers (4 pts) devant, et aucune équipe ne s’envole.
+TAP version 13
+# Subtest: Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi
+ok 1 - Carrière Monde : enseignements du match avec axe de semaine, tour du championnat le lundi
+  ---
+  duration_ms: 113267.578526
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113273.536735
+CD_CPU_PROFILE suite=tests/club-mail-enseignements.cjs user_s=130.97 system_s=6.78 wall_s=113.70 cpu_pct=121% max_rss_kb=3058604
+PASS tests/club-mail-enseignements.cjs (114 s)
+::endgroup::

@@ -1,0 +1,10 @@
+tests/zz-am-j1.cjs
+tests/zz-am-j3.cjs
+tests/prepa-depart.cjs
+tests/godot-match-pourquoi.cjs
+tests/godot-gabi-vestiaire.cjs
+tests/godot-vestiaire-semaine.cjs
+tests/journal-marques.cjs
+tests/match-pourquoi.cjs
+tests/native-match-talks.cjs
+tests/godot-apres-match.cjs

@@ -1,0 +1,10 @@
+tests/reprise-journal-barrage-japon.cjs
+tests/feuille-selection.cjs
+tests/feuille-selection-2.cjs
+tests/selections-groupe.cjs
+tests/godot-selection-direct.cjs
+tests/godot-doublon-ecran.cjs
+tests/godot-feuille-fm.cjs
+tests/godot-style-de-jeu.cjs
+tests/godot-joker-medical.cjs
+tests/transferts-1er-juillet.cjs

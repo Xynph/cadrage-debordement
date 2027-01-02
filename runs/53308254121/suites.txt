@@ -1,0 +1,7 @@
+tests/godot-enveloppe-lettre.cjs
+tests/godot-arrivee-groupe.cjs
+tests/godot-courrier-arrivee.cjs
+tests/godot-soundscape06.cjs
+tests/godot-soundscape06-assets.cjs
+tests/sons-enveloppe.cjs
+tests/godot-ambiance.cjs

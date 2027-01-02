@@ -1,0 +1,5 @@
+tests/godot-match-contacts.cjs
+tests/godot-match-gestes.cjs
+tests/godot-match-formations.cjs
+tests/godot-match-motion.cjs
+tests/godot-match-presentation.cjs

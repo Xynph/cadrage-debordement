@@ -1,0 +1,36 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+ATTR {"g":31,"cas":"temoin-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":9,"sur":16,"points":65,"masse":41750,"monde":{"n75":675,"n80":645,"n85":317,"n90":52,"moy":67.43,"dettes":1,"ecart":12.9,"domination":1.55},"blesses":200,"gains":[2,1.6,0.44,-0.69]}
+ATTR {"g":58,"cas":"temoin-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":13,"sur":16,"points":55,"masse":43180,"monde":{"n75":683,"n80":637,"n85":323,"n90":56,"moy":67.43,"dettes":0,"ecart":12.6,"domination":1.49},"blesses":195,"gains":[3,1.9,0.31,-0.69]}
+ATTR {"g":31,"cas":"temoin-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":15,"sur":16,"points":54,"masse":41750,"monde":{"n75":673,"n80":644,"n85":318,"n90":52,"moy":67.43,"dettes":1,"ecart":12.9,"domination":1.54},"blesses":232,"gains":[2,1.6,0.31,-0.69]}
+ATTR {"g":58,"cas":"temoin-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":13,"sur":16,"points":56,"masse":43180,"monde":{"n75":683,"n80":638,"n85":323,"n90":56,"moy":67.43,"dettes":0,"ecart":12.6,"domination":1.51},"blesses":192,"gains":[3,1.4,0.5,-0.69]}
+COUPE temoin-faible 31 s2 semaine 41
+COUPE temoin-fort 31 s2 semaine 42
+COUPE temoin-faible 58 s2 semaine 41
+COUPE temoin-fort 58 s2 semaine 43
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2876.60 system_s=14.90 wall_s=750.81 cpu_pct=385% max_rss_kb=2191136
+PASS tests/tmp-mesure-attributs-1.cjs (751 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ATTR {"g":58,"cas":"temoin-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":13,"sur":16,"points":61,"masse":40580,"monde":{"n75":626,"n80":615,"n85":349,"n90":50,"moy":68.31,"dettes":1,"ecart":12.7,"domination":1.47},"blesses":213,"gains":[null,1.22,-0.25,-0.69]}
+ATTR {"g":31,"cas":"temoin-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":10,"sur":16,"points":69,"masse":40390,"monde":{"n75":647,"n80":608,"n85":356,"n90":48,"moy":68.3,"dettes":2,"ecart":13.5,"domination":1.5},"blesses":171,"gains":[null,0.56,0.08,-0.67]}
+ATTR {"g":31,"cas":"temoin-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":15,"sur":16,"points":53,"masse":40690,"monde":{"n75":641,"n80":606,"n85":357,"n90":47,"moy":68.3,"dettes":4,"ecart":12.7,"domination":1.5},"blesses":282,"gains":[null,0.56,0.08,-0.67]}
+ATTR {"g":58,"cas":"temoin-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":10,"sur":16,"points":68,"masse":40780,"monde":{"n75":624,"n80":618,"n85":351,"n90":50,"moy":68.31,"dettes":1,"ecart":12.9,"domination":1.44},"blesses":249,"gains":[null,0.89,-0.17,-0.69]}
+ATTR {"g":2026,"cas":"temoin-fort","s":1,"note":"staff 61.2 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":11,"sur":16,"points":59,"masse":42080,"monde":{"n75":680,"n80":629,"n85":327,"n90":66,"moy":67.49,"dettes":2,"ecart":13.7,"domination":1.48},"blesses":95,"gains":[2,1.7,0.56,-0.69]}
+ATTR {"g":2026,"cas":"temoin-faible","s":1,"note":"staff 61.2 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":8,"sur":16,"points":67,"masse":42080,"monde":{"n75":680,"n80":629,"n85":327,"n90":66,"moy":67.49,"dettes":2,"ecart":13.7,"domination":1.48},"blesses":140,"gains":[2,1.5,0.44,-0.69]}
+ATTR {"g":5,"cas":"temoin-faible","s":1,"note":"staff 61.1 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":6,"sur":16,"points":71,"masse":42400,"monde":{"n75":660,"n80":655,"n85":324,"n90":53,"moy":67.44,"dettes":2,"ecart":12.5,"domination":1.47},"blesses":137,"gains":[3,1.8,0.25,-0.69]}
+ATTR {"g":5,"cas":"temoin-fort","s":1,"note":"staff 61.1 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":9,"sur":16,"points":68,"masse":42400,"monde":{"n75":660,"n80":655,"n85":324,"n90":53,"moy":67.44,"dettes":2,"ecart":12.5,"domination":1.48},"blesses":218,"gains":[3,1.7,0.38,-0.69]}
+COUPE temoin-fort 2026 s2 semaine 36
+COUPE temoin-fort 5 s2 semaine 34
+COUPE temoin-faible 5 s2 semaine 34
+COUPE temoin-faible 2026 s2 semaine 34
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2871.46 system_s=19.69 wall_s=747.26 cpu_pct=386% max_rss_kb=2170256
+PASS tests/tmp-mesure-attributs-2.cjs (747 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs
+ATTR {"g":2026,"cas":"temoin-fort","s":2,"note":"staff 61.2 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":14,"sur":16,"points":56,"masse":40490,"monde":{"n75":637,"n80":595,"n85":358,"n90":60,"moy":68.34,"dettes":1,"ecart":14.1,"domination":1.39},"blesses":180,"gains":[null,0.78,-0.08,-0.67]}
+ATTR {"g":5,"cas":"temoin-fort","s":2,"note":"staff 61.1 -> 80.5","pct":{"avants":0,"arrieres":0},"rang":16,"sur":16,"points":48,"masse":40660,"monde":{"n75":637,"n80":598,"n85":365,"n90":50,"moy":68.31,"dettes":2,"ecart":12.3,"domination":1.45},"blesses":82,"gains":[null,0.89,-0.08,-0.67]}
+ATTR {"g":5,"cas":"temoin-faible","s":2,"note":"staff 61.1 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":15,"sur":16,"points":44,"masse":40760,"monde":{"n75":638,"n80":599,"n85":363,"n90":50,"moy":68.29,"dettes":3,"ecart":12.3,"domination":1.45},"blesses":141,"gains":[null,0.67,-0.23,-0.67]}
+ATTR {"g":2026,"cas":"temoin-faible","s":2,"note":"staff 61.2 -> 55.7","pct":{"avants":0,"arrieres":0},"rang":9,"sur":16,"points":64,"masse":40290,"monde":{"n75":647,"n80":587,"n85":359,"n90":60,"moy":68.35,"dettes":2,"ecart":13.2,"domination":1.46},"blesses":215,"gains":[null,1.11,-0.23,-0.67]}
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-3.cjs user_s=552.93 system_s=5.58 wall_s=146.14 cpu_pct=382% max_rss_kb=1101456
+PASS tests/tmp-mesure-attributs-3.cjs (146 s)
+::endgroup::

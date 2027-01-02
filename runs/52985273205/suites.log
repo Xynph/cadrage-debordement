@@ -1,0 +1,21 @@
+::group::tests/tmp-mesure-attributs-1.cjs
+COUPE manager-faible 4242 s1 semaine 28
+COUPE manager-faible 7 s1 semaine 28
+COUPE manager-moyen 7 s1 semaine 28
+COUPE manager-fort 7 s1 semaine 27
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-1.cjs user_s=2794.49 system_s=66.06 wall_s=750.60 cpu_pct=381% max_rss_kb=2326604
+PASS tests/tmp-mesure-attributs-1.cjs (750 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-2.cjs
+ATTR {"g":7,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":12,"sur":16,"points":63,"masse":41480,"monde":{"n75":659,"n80":632,"n85":326,"n90":58,"moy":67.85,"dettes":1,"ecart":12.6,"domination":1.48},"blesses":164,"gains":[3,1.3,0.31,-0.69]}
+ATTR {"g":4242,"cas":"manager-faible","s":1,"note":"manager à 5","pct":{"avants":0.089,"arrieres":-0.015},"rang":13,"sur":16,"points":56,"masse":40470,"monde":{"n75":653,"n80":620,"n85":338,"n90":57,"moy":67.75,"dettes":1,"ecart":13.8,"domination":1.45},"blesses":191,"gains":[3,1.56,0.44,-0.75]}
+ATTR {"g":7,"cas":"manager-moyen","s":1,"note":"manager à 10","pct":{"avants":0.839,"arrieres":0.735},"rang":12,"sur":16,"points":59,"masse":41580,"monde":{"n75":659,"n80":632,"n85":326,"n90":58,"moy":67.84,"dettes":1,"ecart":12.6,"domination":1.49},"blesses":169,"gains":[3,1.2,0.25,-0.69]}
+ATTR {"g":7,"cas":"manager-fort","s":1,"note":"manager à 16","pct":{"avants":1.739,"arrieres":1.635},"rang":10,"sur":16,"points":69,"masse":41460,"monde":{"n75":659,"n80":632,"n85":326,"n90":58,"moy":67.84,"dettes":2,"ecart":12.6,"domination":1.51},"blesses":169,"gains":[2,1.5,0.13,-0.69]}
+COUPE manager-faible 4242 s2 semaine 6
+COUPE manager-fort 7 s2 semaine 5
+COUPE manager-faible 7 s2 semaine 6
+COUPE manager-moyen 7 s2 semaine 6
+CD_CPU_PROFILE suite=tests/tmp-mesure-attributs-2.cjs user_s=2804.75 system_s=60.15 wall_s=753.26 cpu_pct=380% max_rss_kb=2524832
+PASS tests/tmp-mesure-attributs-2.cjs (753 s)
+::endgroup::
+::group::tests/tmp-mesure-attributs-3.cjs

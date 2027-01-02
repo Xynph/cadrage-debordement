@@ -1,0 +1,4 @@
+tests/godot-effective-training-receipt.cjs
+tests/godot-match-action-review.cjs
+tests/godot-pack-ui.cjs
+tests/world-native-ui.cjs

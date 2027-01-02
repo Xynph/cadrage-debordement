@@ -1,0 +1,16 @@
+== suites (19) (code 1)
+FAIL: Rectangle du gabarit approuvé · RosterSearch · [P: (836.6998, 245.0926), S: (288.1903, 40.89188)] / [P: (836.6998, 245.0926), S: (265.7971, 40.89187)]
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+FAIL: Rectangle du gabarit approuvé · RosterSearch · [P: (836.6998, 245.0926), S: (288.1903, 40.89188)] / [P: (836.6998, 245.0926), S: (265.7971, 40.89187)]
+::error file=tests/godot-immersive08.cjs::Godot : ECHEC (1), durée 223 s, limite 600s
+ERROR: Condition "!is_inside_tree()" is true.
+ERROR: Condition "!is_inside_tree()" is true.
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+FAIL: [effectif-developpement] : aucun défaut de mise en page nouveau (2) ["sur un filet « 23 » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNumero⟧", "sur un filet « Callum BOND » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNom⟧"]
+FAIL: [effectif-prets] : aucun défaut de mise en page nouveau (5) ["sur un filet « 4 » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNumero⟧", "sur un filet « Kurt WAKEFIELD » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNom⟧", "sur un filet « 2e ligne » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterPrimaryPosition⟧", "sur un filet « 3E L·8 » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterSecondaryPositions⟧", "sur un filet « Titulaire » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterStatut⟧"]
+FAIL: [recrutement-xv] : aucun défaut de mise en page nouveau (3) ["sur un filet « ▲ PICKARD » ⟦sur un filet | CarnetMarket/Panel[8] | XVEspoir_#/Label[0]⟧", "sur un filet « 16 ans » ⟦sur un filet | CarnetMarket/Panel[8] | XVEspoir_#/Label[1]⟧", "sur un filet « B » ⟦sur un filet | CarnetMarket/Panel[8] | XVNoteEspoir_#/Label[0]⟧"]
+FAIL: [noms-longs-effectif-ensemble] : aucun défaut de mise en page nouveau (1) ["sur un filet « i » ⟦sur un filet | RosterGroupNumeros/Label[0] | RosterHeader/ColorRect[0]⟧"]
+FAIL: [noms-longs-effectif-condition] : aucun défaut de mise en page nouveau (4) ["sur un filet « 19 » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNumero⟧", "sur un filet « Alasdair MCCULLOCH » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNom⟧", "sur un filet « — » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterNoteAverage⟧", "sur un filet « Remplaçant » ⟦sur un filet | RosterHeader/ColorRect[0] | RosterStatut⟧"]

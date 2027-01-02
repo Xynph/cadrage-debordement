@@ -1,0 +1,2 @@
+== suites (1) (code 1)
+::error file=tests/visages-jeunes-saison.cjs::Godot : ECHEC (124), durée 900 s, limite 900s

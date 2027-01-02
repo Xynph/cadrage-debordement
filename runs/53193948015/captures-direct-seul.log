@@ -1,0 +1,21 @@
+TAP version 13
+# DIAG resultat {"away":"USA","competition":"Coupe des Nations émergentes 2026","compteRendu":true,"essais":[{"age":25.0,"joueur":"national-CHI-06","n":1.0,"nation":"CHI","nom":"Francisco Cáceres","pos":"Troisième ligne"},{"age":32.0,"joueur":"national-CHI-23","n":2.0,"nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},{"age":31.0,"joueur":"national-CHI-12","n":1.0,"nation":"CHI","nom":"Pedro Frías","pos":"Centre"},{"age":27.0,"appearanceId":"v1phj5fo:c1","joueur":"lnr:13418","n":1.0,"nation":"USA","nom":"Will WALLACE","pos":"Talonneur"}],"home":"CHI","homme":{"age":32.0,"joueur":"national-CHI-23","nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},"score":[28.0,7.0],"tirs":false,"vainqueur":"CHI"}
+# DIAG resultat {"away":"USA","competition":"Coupe des Nations émergentes 2026","compteRendu":true,"essais":[{"age":25.0,"joueur":"national-CHI-06","n":1.0,"nation":"CHI","nom":"Francisco Cáceres","pos":"Troisième ligne"},{"age":32.0,"joueur":"national-CHI-23","n":2.0,"nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},{"age":31.0,"joueur":"national-CHI-12","n":1.0,"nation":"CHI","nom":"Pedro Frías","pos":"Centre"},{"age":27.0,"appearanceId":"v1phj5fo:c1","joueur":"lnr:13418","n":1.0,"nation":"USA","nom":"Will WALLACE","pos":"Talonneur"}],"home":"CHI","homme":{"age":32.0,"joueur":"national-CHI-23","nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},"score":[28.0,7.0],"tirs":false,"vainqueur":"CHI"}
+# DIAG resultat {"away":"USA","competition":"Coupe des Nations émergentes 2026","compteRendu":true,"essais":[{"age":25.0,"joueur":"national-CHI-06","n":1.0,"nation":"CHI","nom":"Francisco Cáceres","pos":"Troisième ligne"},{"age":32.0,"joueur":"national-CHI-23","n":2.0,"nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},{"age":31.0,"joueur":"national-CHI-12","n":1.0,"nation":"CHI","nom":"Pedro Frías","pos":"Centre"},{"age":27.0,"appearanceId":"v1phj5fo:c1","joueur":"lnr:13418","n":1.0,"nation":"USA","nom":"Will WALLACE","pos":"Talonneur"},{"age":32.0,"joueur":"national-CHI-23","n":2.0,"nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},{"age":31.0,"joueur":"national-CHI-12","n":1.0,"nation":"CHI","nom":"Pedro Frías","pos":"Centre"},{"age":25.0,"joueur":"national-CHI-06","n":1.0,"nation":"USA","nom":"Francisco Cáceres","pos":"Troisième ligne"},{"age":32.0,"joueur":"national-CHI-23","n":2.0,"nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},{"age":31.0,"joueur":"national-CHI-12","n":1.0,"nation":"CHI","nom":"Pedro Frías","pos":"Centre"},{"age":25.0,"joueur":"national-CHI-06","n":1.0,"nation":"USA","nom":"Francisco Cáceres","pos":"Troisième ligne"},{"age":32.0,"joueur":"national-CHI-23","n":2.0,"nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},{"age":31.0,"joueur":"national-CHI-12","n":1.0,"nation":"CHI","nom":"Pedro Frías","pos":"Centre"}],"home":"CHI","homme":{"age":32.0,"joueur":"national-CHI-23","nation":"CHI","nom":"Manuel Roldán","pos":"Ailier"},"score":[28.0,7.0],"tirs":false,"vainqueur":"CHI"}
+# SELECTION EN DIRECT (seul) : 656 contrôles ; 0 échec(s)
+# ERROR: Parameter "synth" is null.
+# Subtest: Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+ok 1 - Sélectionneur sans club : son match en direct, de la feuille au compte rendu
+  ---
+  duration_ms: 331270.295508
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 331955.269313

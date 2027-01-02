@@ -1,0 +1,15 @@
+== suites (2) (code 1)
+not ok 1 - Arrivée dans un club : huit fiches du groupe, entières aux quatre tailles
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "y" variable because the value doesn't have a set type.
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd" with error "Parse error".
+  name: 'AssertionError'
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "x" variable because the value doesn't have a set type.
+    SCRIPT ERROR: Parse Error: Cannot infer the type of "y" variable because the value doesn't have a set type.
+    ERROR: Failed to load script "/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-arrivee-groupe.gd" with error "Parse error".
+::error file=tests/godot-arrivee-groupe.cjs::Godot : ECHEC (1), durée 1 s, limite 900s
+FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas."]
+not ok 1 - Courriers d’arrivée dans un club : fiches, repli et liens (carrière Monde)
+    FAIL: arrivee_effectif au mot long : textes ["hors carte : On a perdu beaucoup de monde cet été et le banc était vide depuis un mois. Je ne te promets pas la lune, mais je serai là chaque semaine, et tu peux frapper à ma porte quand ça ne va pas."]
+  name: 'AssertionError'
+::error file=tests/godot-courrier-arrivee.cjs::Godot : ECHEC (1), durée 65 s, limite 900s

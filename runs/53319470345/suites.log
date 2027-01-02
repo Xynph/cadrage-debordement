@@ -1,0 +1,316 @@
+::group::tests/staff-gabi-seul-adjoint.cjs
+staff-gabi-seul-adjoint PASS
+CD_CPU_PROFILE suite=tests/staff-gabi-seul-adjoint.cjs user_s=12.14 system_s=0.62 wall_s=9.84 cpu_pct=129% max_rss_kb=1145388
+PASS tests/staff-gabi-seul-adjoint.cjs (10 s)
+::endgroup::
+::group::tests/staff-intitules-anterieurs.cjs
+Intitulés d’avant : historique absent, intitulés fictifs
+TAP version 13
+# Subtest: Les registres publiés portent les fonctions génériques
+ok 1 - Les registres publiés portent les fonctions génériques
+  ---
+  duration_ms: 108.856846
+  type: 'test'
+  ...
+# Subtest: Une carrière créée avec les registres d’avant se charge et se rejoue à l’identique
+ok 2 - Une carrière créée avec les registres d’avant se charge et se rejoue à l’identique
+  ---
+  duration_ms: 122668.825936
+  type: 'test'
+  ...
+# Subtest: Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout ce que le moteur envoie à l’écran
+ok 3 - Une carrière d’avant n’affiche plus aucun ancien intitulé, dans tout ce que le moteur envoie à l’écran
+  ---
+  duration_ms: 704632.149083
+  type: 'test'
+  ...
+# Subtest: Une carrière neuve ne paie aucun balayage des réponses
+ok 4 - Une carrière neuve ne paie aucun balayage des réponses
+  ---
+  duration_ms: 14491.919415
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 841914.064499
+CD_CPU_PROFILE suite=tests/staff-intitules-anterieurs.cjs user_s=996.98 system_s=52.99 wall_s=842.33 cpu_pct=124% max_rss_kb=3494236
+PASS tests/staff-intitules-anterieurs.cjs (842 s)
+::endgroup::
+::group::tests/continuer-budget.cjs
+TAP version 13
+# Subtest: Continuer : budget de 1 ms, journée de 1 ms
+ok 1 - Continuer : budget de 1 ms, journée de 1 ms
+  ---
+  duration_ms: 11714.065787
+  type: 'test'
+  ...
+# Subtest: Continuer : budget de 1 ms, journée de 1.3 ms
+ok 2 - Continuer : budget de 1 ms, journée de 1.3 ms
+  ---
+  duration_ms: 11100.68727
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22820.103734
+CD_CPU_PROFILE suite=tests/continuer-budget.cjs user_s=29.31 system_s=1.72 wall_s=23.22 cpu_pct=133% max_rss_kb=2698068
+PASS tests/continuer-budget.cjs (23 s)
+::endgroup::
+::group::tests/continuer-courrier.cjs
+TAP version 13
+# Subtest: courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+ok 1 - courrier du club ou actualité du jour : arrêt, seulement avec le réglage
+  ---
+  duration_ms: 1.856313
+  type: 'test'
+  ...
+# Subtest: jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+ok 2 - jour sans courrier : l’avance continue ; « aucun message » ne désactive pas la règle
+  ---
+  duration_ms: 0.231611
+  type: 'test'
+  ...
+# Subtest: réglage invalide refusé
+ok 3 - réglage invalide refusé
+  ---
+  duration_ms: 0.277632
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8.032821
+CD_CPU_PROFILE suite=tests/continuer-courrier.cjs user_s=0.04 system_s=0.01 wall_s=0.05 cpu_pct=107% max_rss_kb=68328
+PASS tests/continuer-courrier.cjs (0 s)
+::endgroup::
+::group::tests/continuer-rythmes.cjs
+TAP version 13
+# Subtest: Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+ok 1 - Tableau : ce qui arrête « Continuer » dans chacun des trois rythmes
+  ---
+  duration_ms: 9.009581
+  type: 'test'
+  ...
+# Subtest: Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+ok 2 - Équilibré : sans clé rythme ou avec rythme:equilibre, exactement l’ancien comportement
+  ---
+  duration_ms: 2.382255
+  type: 'test'
+  ...
+# Subtest: Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+ok 3 - Un arrêt obligatoire n’est jamais sauté, et `ignorer` ne peut pas le viser
+  ---
+  duration_ms: 1.13088
+  type: 'test'
+  ...
+# Subtest: Réglage de rythme : forme validée
+ok 4 - Réglage de rythme : forme validée
+  ---
+  duration_ms: 0.194908
+  type: 'test'
+  ...
+# Subtest: C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+ok 5 - C.plan : en Express le prochain arrêt prévisible ne propose plus veille, mi-saison, reprise ni « À noter »
+  ---
+  duration_ms: 0.751519
+  type: 'test'
+  ...
+# Subtest: Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+ok 6 - Complet : chaque message du jour a son arrêt, Équilibré n’en montre qu’un, Express aucun
+  ---
+  duration_ms: 0.349477
+  type: 'test'
+  ...
+# Subtest: Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+ok 7 - Lettre de renvoi : vue aussi une fois sans club, le reste du courrier du club se tait
+  ---
+  duration_ms: 0.593569
+  type: 'test'
+  ...
+# Subtest: Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+ok 8 - Poste pris : un arrêt « Prise de poste », jamais « calendrier modifié » ni mouvements de l’ancien club
+  ---
+  duration_ms: 0.295077
+  type: 'test'
+  ...
+# Subtest: Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+ok 9 - Complet, tout est lu : les messages déjà lus ne reviennent pas sur place, les autres arrêts du jour restent
+  ---
+  duration_ms: 0.391874
+  type: 'test'
+  ...
+# Subtest: Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+ok 10 - Équilibré, tout est lu : plus d’arrêt qui ne ferait que changer d’écran ; ce qui mène ailleurs reste
+  ---
+  duration_ms: 0.427705
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22.007443
+CD_CPU_PROFILE suite=tests/continuer-rythmes.cjs user_s=0.06 system_s=0.00 wall_s=0.07 cpu_pct=108% max_rss_kb=71940
+PASS tests/continuer-rythmes.cjs (1 s)
+::endgroup::
+::group::tests/semaine-rapide-monde.cjs
+TAP version 13
+# Subtest: contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+ok 1 - contrôle de la carrière accéléré : mêmes refus ; liste « Entre clubs » : même texte avec et sans mémoire
+  ---
+  duration_ms: 18529.563769
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18535.158898
+CD_CPU_PROFILE suite=tests/semaine-rapide-monde.cjs user_s=22.54 system_s=0.67 wall_s=18.90 cpu_pct=122% max_rss_kb=1046388
+PASS tests/semaine-rapide-monde.cjs (18 s)
+::endgroup::
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 4.248429
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 8012.030805
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 7654.288376
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 26708.415391
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53284.328937
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=71.20 system_s=4.75 wall_s=53.72 cpu_pct=141% max_rss_kb=2287772
+PASS tests/sauvegarde-journal-monde.cjs (54 s)
+::endgroup::
+::group::tests/sauvegarde-journal-plantage-monde.cjs
+TAP version 13
+# Subtest: Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+ok 1 - Plantage simulé entre deux sauvegardes : le journal rejoué donne la même empreinte que la sauvegarde complète
+  ---
+  duration_ms: 83731.068738
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107534.830828
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-plantage-monde.cjs user_s=152.40 system_s=7.71 wall_s=107.99 cpu_pct=148% max_rss_kb=2387340
+PASS tests/sauvegarde-journal-plantage-monde.cjs (108 s)
+::endgroup::
+::group::tests/continuer-journal-marque-contrats.cjs
+TAP version 13
+# Subtest: Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+ok 1 - Monde : les jours de « Continuer » sont écrits marqués de la version des contrats
+  ---
+  duration_ms: 28208.873008
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28213.732358
+CD_CPU_PROFILE suite=tests/continuer-journal-marque-contrats.cjs user_s=35.53 system_s=1.91 wall_s=28.60 cpu_pct=130% max_rss_kb=2761440
+PASS tests/continuer-journal-marque-contrats.cjs (29 s)
+::endgroup::
+::group::tests/continuer-evenement-monde.cjs
+13/07 → premier match en une commande : 19 jours, 4175 ms · Rencontre contre Penmar Tides aujourd’hui.
+après le match : 14 jours · match · Rencontre contre Suresnes Belvédère XV aujourd’hui.
+arrêts : [["2026-07-14","arret"],["2026-07-20","decision"],["2026-07-27","decision"],["2026-08-01","match"],["2026-08-03","a_noter"]] · tranches partielles : 15
+TAP version 13
+# Subtest: Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+ok 1 - Règle d’arrêt : obligatoires jamais ignorés, réglages des messages et des blessures
+  ---
+  duration_ms: 3.539023
+  type: 'test'
+  ...
+# Subtest: Une seule commande : du 13/07 au jour du premier match
+ok 2 - Une seule commande : du 13/07 au jour du premier match
+  ---
+  duration_ms: 24147.399428
+  type: 'test'
+  ...
+# Subtest: Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+ok 3 - Arrêt sur un rendez-vous obligatoire, refus tant qu’il n’est pas réglé
+  ---
+  duration_ms: 92489.493522
+  type: 'test'
+  ...
+# Subtest: Même graine : état et profil identiques à N « Jour suivant » successifs
+ok 4 - Même graine : état et profil identiques à N « Jour suivant » successifs
+  ---
+  duration_ms: 39613.122544
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168579.504362
+CD_CPU_PROFILE suite=tests/continuer-evenement-monde.cjs user_s=197.41 system_s=18.69 wall_s=169.03 cpu_pct=127% max_rss_kb=3308012
+PASS tests/continuer-evenement-monde.cjs (169 s)
+::endgroup::

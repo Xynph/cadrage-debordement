@@ -1,0 +1,427 @@
+::group::tests/godot-defauts-1280.cjs
+DEFAUTS_1280 Postes et rôles : 8 qualités, 8 fourchettes, 0 coupées
+DEFAUTS_1280 Verdict : fin 442.4, contrat 451.2 ; bases 166.0 / 166.0 ; bas lettres 170.9 / coupe 170.9 px
+DEFAUTS_1280 Attributs 1296 noms, 0 coupés ; SON RÔLE 0/36 hors pastille ; 0/162 lignes de rôle trop courtes
+DEFAUTS_1280 Effectif : 36 fiches, 0 qualités coupées, 0/18 sans « Autres postes », 0/36 points décentrés
+DEFAUTS_1280 Encart première ligne : 31 textes, 0 chevauchements
+DEFAUTS_1280 Lecteur : « Autoroute de nuit » 108 / 110 px, police 13
+DEFAUTS_1280 Staff : 18 lignes, 9 coupés
+FAIL: Staff 1280 : rien de coupé ni de rogné dans « Tout le staff » (9) : StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList
+Défauts 1280 (Godot) : 36 contrôles, 1 échec(s)
+TAP version 13
+# Subtest: Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+not ok 1 - Fiche joueur et Composition lisibles à 1280 × 720 (carrière Monde en fourchette)
+  ---
+  duration_ms: 141211.407773
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-defauts-1280.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'Staff 1280 : rien de coupé ni de rogné dans « Tout le staff » (9) : StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Staff 1280 : rien de coupé ni de rogné dans « Tout le staff » (9) : StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList ; StaffRelease « ✕ Libérer » rogné par StaffList'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-defauts-1280.cjs:42:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141217.891854
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-defauts-1280.cjs user_s=155.80 system_s=14.69 wall_s=142.10 cpu_pct=119% max_rss_kb=2803776
+::error file=tests/godot-defauts-1280.cjs::Godot : ECHEC (1), durée 142 s, limite 900s
+::endgroup::
+::group::tests/godot-plancher-tous-ecrans-720.cjs
+PLANCHER-TOUS-MESURES 720 {"calendrier-mois":{"nombre points de suspension | Pastille_match/Label[1]":2,"points de suspension | Pastille_match/Label[1]":31},"club-history":{"se touchent | ClubHistoryStep_#-#_#/Label[3] | StepRank":1},"compo-finisseurs":{"nombre points de suspension | FinisseursLigne#_#/Label[1]":8,"nombre points de suspension | FinisseursTerrain#/Panel/Label[2]":2,"points de suspension | FinisseursLigne#_#/Label[1]":16,"points de suspension | FinisseursTerrain#/Panel/Label[2]":10},"fiche-club":{"nombre points de suspension | ClubSheetPalmaresDetail":1,"points de suspension | ClubSheetPalmaresDetail":401},"noms-longs-effectif-condition":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-developpement":{"se touchent | Code | RosterEnVente":5},"noms-longs-effectif-ensemble":{"se touchent | Code | RosterEnVente":5},"plus-comparateur":{"champ ou menu coupé | ComparateurJoueur#":135},"plus-comparateur-axe":{"champ ou menu coupé | ComparateurJoueur#":135},"recrutement-base-releve":{"nombre points de suspension | MarketObservationPastille/Label[1]":1,"points de suspension | MarketObservationPastille/Label[1]":38},"reglages":{"champ ou menu coupé | PreferencesAutosave_mois":2,"champ ou menu coupé | PreferencesAutosave_semaine":19}}
+PLANCHER-TOUS : 152 vues à 1280 × 720, 0 textes sous 12 px réels, 0 défauts de mise en page nouveaux
+PLANCHER-TOUS : 617 contrôles ; 0 échec(s)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+TAP version 13
+# Subtest: Plancher de 12 px réels et mise en page, tous les onglets, 720p
+ok 1 - Plancher de 12 px réels et mise en page, tous les onglets, 720p
+  ---
+  duration_ms: 112905.063513
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112909.590005
+CD_CPU_PROFILE suite=tests/godot-plancher-tous-ecrans-720.cjs user_s=99.75 system_s=2.24 wall_s=112.93 cpu_pct=90% max_rss_kb=1440840
+PASS tests/godot-plancher-tous-ecrans-720.cjs (113 s)
+::endgroup::
+::group::tests/godot-plancher-12px.cjs
+PLANCHER 12 PX : 20 écrans × 3 tailles, 0 textes sous 12 px réels
+PLANCHER 12 PX : 165 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Plancher de 12 px réels sur les écrans principaux
+ok 1 - Plancher de 12 px réels sur les écrans principaux
+  ---
+  duration_ms: 45729.580661
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45734.985761
+CD_CPU_PROFILE suite=tests/godot-plancher-12px.cjs user_s=46.54 system_s=1.81 wall_s=45.76 cpu_pct=105% max_rss_kb=1561420
+PASS tests/godot-plancher-12px.cjs (46 s)
+::endgroup::
+::group::tests/godot-alternance-partout.cjs
+ALTERNANCE_LISTE (1920, 1080) Réception|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@824/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Réception|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@824/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Réception listes=3
+ALTERNANCE_LISTE (1920, 1080) Bureau|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@944/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Bureau|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@944/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Bureau listes=2
+ALTERNANCE_LISTE (1920, 1080) Effectif|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1532/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Effectif|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@1532/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Effectif listes=3
+ALTERNANCE_LISTE (1920, 1080) Composition|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@2591/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Composition|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@2591/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Composition listes=5
+ALTERNANCE_LISTE (1920, 1080) Préparation|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@3499/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Préparation|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@3499/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Préparation listes=2
+ALTERNANCE_LISTE (1920, 1080) Plan de jeu|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@3629/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Plan de jeu|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@3629/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Plan de jeu listes=2
+ALTERNANCE_LISTE (1920, 1080) Vestiaire|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@4029/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Vestiaire|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@4029/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_LISTE (1920, 1080) Vestiaire|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@4029/@VBoxContainer@4043/ImmersiveContentStage/@MarginContainer@4060/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@4064/ImmersiveLockerRoom/VestiaireSemaine/LockerWeeklyEvent|4 lignes|0 rayées|[P: (1367, 373), S: (300, 200)]
+ALTERNANCE_ECRAN (1920, 1080) Vestiaire listes=4
+ALTERNANCE_LISTE (1920, 1080) Recrutement|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@4661/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Recrutement|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@4661/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Recrutement listes=5
+ALTERNANCE_LISTE (1920, 1080) Formation|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@5929/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Formation|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@5929/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Formation listes=3
+ALTERNANCE_LISTE (1920, 1080) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@6648/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@6648/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_LISTE (1920, 1080) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@6648/@VBoxContainer@6662/ImmersiveContentStage/@MarginContainer@6679/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@6683/@Control@6684/ImmersiveCentre/CentreWorkbench|4 lignes|0 rayées|[P: (272, 271), S: (1068, 201)]
+ALTERNANCE_LISTE (1920, 1080) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@6648/@VBoxContainer@6662/ImmersiveContentStage/@MarginContainer@6679/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@6683/@Control@6684/ImmersiveCentre/CentreStatus|4 lignes|0 rayées|[P: (1382, 243), S: (503, 131)]
+ALTERNANCE_LISTE (1920, 1080) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@6648/@VBoxContainer@6662/ImmersiveContentStage/@MarginContainer@6679/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@6683/@Control@6684/ImmersiveCentre/CentreDevelopment|4 lignes|1 rayées|[P: (1382, 589), S: (503, 172)]
+ALTERNANCE_ECRAN (1920, 1080) Centre listes=6
+ALTERNANCE_LISTE (1920, 1080) Suivi des jeunes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@7551/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Suivi des jeunes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@7551/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_LISTE (1920, 1080) Suivi des jeunes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@7551/@VBoxContainer@7565/ImmersiveContentStage/@MarginContainer@7582/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@7588/CarnetAcademyFollowUp/@PanelContainer@7589/@VBoxContainer@7590/@ScrollContainer@7599/@VBoxContainer@7600/FollowUpChiffres|8 lignes|0 rayées|[P: (262, 232), S: (350, 322)]
+ALTERNANCE_ECRAN (1920, 1080) Suivi des jeunes listes=4
+ALTERNANCE_LISTE (1920, 1080) Club|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@8578/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Club|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@8578/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Club listes=5
+ALTERNANCE_LISTE (1920, 1080) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@8813/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@8813/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Staff listes=5
+ALTERNANCE_LISTE (1920, 1080) Travail du club|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@9134/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Travail du club|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@9134/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Travail du club listes=2
+ALTERNANCE_LISTE (1920, 1080) Stratégie|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@9365/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Stratégie|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@9365/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Stratégie listes=3
+ALTERNANCE_LISTE (1920, 1080) Finances|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@10075/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Finances|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@10075/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Finances listes=2
+ALTERNANCE_LISTE (1920, 1080) Calendrier|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@10280/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Calendrier|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@10280/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Calendrier listes=3
+ALTERNANCE_LISTE (1920, 1080) Classements|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@10670/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Classements|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@10670/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Classements listes=4
+ALTERNANCE_LISTE (1920, 1080) Rivalités|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@11028/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Rivalités|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@11028/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Rivalités listes=3
+ALTERNANCE_LISTE (1920, 1080) Carrière|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@11223/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Carrière|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@11223/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Carrière listes=3
+ALTERNANCE_LISTE (1920, 1080) Sélections|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@11449/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Sélections|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@11449/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Sélections listes=4
+ALTERNANCE_LISTE (1920, 1080) Presse|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@13452/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Presse|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@13452/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Presse listes=2
+ALTERNANCE_LISTE (1920, 1080) Comparateur|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@14619/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Comparateur|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@14619/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Comparateur listes=2
+ALTERNANCE_LISTE (1920, 1080) Fiche staff fitness|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@14829/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Fiche staff fitness|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@14829/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Fiche staff fitness listes=3
+ALTERNANCE_LISTE (1920, 1080) Fiche staff coach|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@15003/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Fiche staff coach|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@15003/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Fiche staff coach listes=4
+ALTERNANCE_LISTE (1920, 1080) Entraînement Groupes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@15609/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Entraînement Groupes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@15609/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Entraînement Groupes listes=5
+ALTERNANCE_LISTE (1920, 1080) Notre jeu|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@16042/ImmersiveSidebar/ImmersiveSidebarSections/ImmersiveSidebarColumn|11 lignes|0 rayées|[P: (11, 128), S: (206, 498)]
+ALTERNANCE_LISTE (1920, 1080) Notre jeu|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@16042/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+ALTERNANCE_ECRAN (1920, 1080) Notre jeu listes=3
+ALTERNANCE_ECRAN (1280, 720) Réception listes=1
+ALTERNANCE_ECRAN (1280, 720) Bureau listes=0
+ALTERNANCE_ECRAN (1280, 720) Effectif listes=1
+ALTERNANCE_ECRAN (1280, 720) Composition listes=3
+ALTERNANCE_ECRAN (1280, 720) Préparation listes=0
+ALTERNANCE_ECRAN (1280, 720) Plan de jeu listes=0
+ALTERNANCE_LISTE (1280, 720) Vestiaire|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@19464/@VBoxContainer@19478/ImmersiveContentStage/@MarginContainer@19494/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@19498/ImmersiveLockerRoom/VestiaireSemaine/LockerWeeklyEvent|4 lignes|0 rayées|[P: (910, 248), S: (201, 133)]
+ALTERNANCE_ECRAN (1280, 720) Vestiaire listes=2
+ALTERNANCE_ECRAN (1280, 720) Recrutement listes=3
+ALTERNANCE_ECRAN (1280, 720) Formation listes=0
+ALTERNANCE_LISTE (1280, 720) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@21308/@VBoxContainer@21322/ImmersiveContentStage/@MarginContainer@21338/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@21342/@Control@21343/ImmersiveCentre/CentreWorkbench|4 lignes|0 rayées|[P: (179, 180), S: (714, 134)]
+ALTERNANCE_LISTE (1280, 720) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@21308/@VBoxContainer@21322/ImmersiveContentStage/@MarginContainer@21338/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@21342/@Control@21343/ImmersiveCentre/CentreStatus|4 lignes|0 rayées|[P: (921, 162), S: (336, 87)]
+ALTERNANCE_ECRAN (1280, 720) Centre listes=4
+ALTERNANCE_LISTE (1280, 720) Suivi des jeunes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@22210/@VBoxContainer@22224/ImmersiveContentStage/@MarginContainer@22240/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@22246/CarnetAcademyFollowUp/@PanelContainer@22247/@VBoxContainer@22248/@ScrollContainer@22257/@VBoxContainer@22258/FollowUpChiffres|8 lignes|0 rayées|[P: (174, 162), S: (228, 296)]
+ALTERNANCE_ECRAN (1280, 720) Suivi des jeunes listes=2
+ALTERNANCE_ECRAN (1280, 720) Club listes=3
+ALTERNANCE_LISTE (1280, 720) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587|9 lignes|0 rayées|[P: (453, 192), S: (393, 382)]
+ALTERNANCE_LISTE (1280, 720) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587|9 lignes|0 rayées|[P: (852, 192), S: (392, 382)]
+ALTERNANCE_LISTE (1280, 720) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587|9 lignes|0 rayées|[P: (453, 192), S: (791, 382)]
+ALTERNANCE_ECRAN (1280, 720) Staff listes=3
+ALTERNANCE_ECRAN (1280, 720) Travail du club listes=0
+ALTERNANCE_ECRAN (1280, 720) Stratégie listes=0
+ALTERNANCE_ECRAN (1280, 720) Finances listes=0
+ALTERNANCE_ECRAN (1280, 720) Calendrier listes=1
+ALTERNANCE_ECRAN (1280, 720) Classements listes=0
+ALTERNANCE_ECRAN (1280, 720) Rivalités listes=1
+ALTERNANCE_ECRAN (1280, 720) Carrière listes=1
+ALTERNANCE_LISTE (1280, 720) Sélections|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@25889/@VBoxContainer@25903/ImmersiveContentStage/@MarginContainer@25919/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@25925/InternationalSelections/InternationalTabs/InternationalVueEnsemble/InternationalBody/InternationalColonneGauche/@VBoxContainer@26793|4 lignes|0 rayées|[P: (179, 218), S: (384, 405)]
+ALTERNANCE_ECRAN (1280, 720) Sélections listes=2
+ALTERNANCE_ECRAN (1280, 720) Presse listes=0
+ALTERNANCE_ECRAN (1280, 720) Comparateur listes=0
+ALTERNANCE_ECRAN (1280, 720) Fiche staff fitness listes=1
+ALTERNANCE_ECRAN (1280, 720) Fiche staff coach listes=2
+ALTERNANCE_ECRAN (1280, 720) Entraînement Groupes listes=1
+ALTERNANCE_ECRAN (1280, 720) Notre jeu listes=0
+ALTERNANCE checks=113 failures=3
+FAIL: Liste sans alternance : (1280, 720) Staff /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587 (9 lignes, 0 rayées)
+FAIL: Liste sans alternance : (1280, 720) Staff /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587 (9 lignes, 0 rayées)
+FAIL: Liste sans alternance : (1280, 720) Staff /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587 (9 lignes, 0 rayées)
+TAP version 13
+# Subtest: Alternance des lignes : toute liste de 4 lignes ou plus des écrans principaux est rayée
+not ok 1 - Alternance des lignes : toute liste de 4 lignes ou plus des écrans principaux est rayée
+  ---
+  duration_ms: 38925.999374
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-alternance-partout.cjs:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    8), S: (206, 498)]
+    ALTERNANCE_LISTE (1920, 1080) Notre jeu|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@16042/ImmersiveSidebar/ImmersiveSidebarDock|4 lignes|0 rayées|[P: (11, 902), S: (206, 164)]
+    ALTERNANCE_ECRAN (1920, 1080) Notre jeu listes=3
+    ALTERNANCE_ECRAN (1280, 720) Réception listes=1
+    ALTERNANCE_ECRAN (1280, 720) Bureau listes=0
+    ALTERNANCE_ECRAN (1280, 720) Effectif listes=1
+    ALTERNANCE_ECRAN (1280, 720) Composition listes=3
+    ALTERNANCE_ECRAN (1280, 720) Préparation listes=0
+    ALTERNANCE_ECRAN (1280, 720) Plan de jeu listes=0
+    ALTERNANCE_LISTE (1280, 720) Vestiaire|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@19464/@VBoxContainer@19478/ImmersiveContentStage/@MarginContainer@19494/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@19498/ImmersiveLockerRoom/VestiaireSemaine/LockerWeeklyEvent|4 lignes|0 rayées|[P: (910, 248), S: (201, 133)]
+    ALTERNANCE_ECRAN (1280, 720) Vestiaire listes=2
+    ALTERNANCE_ECRAN (1280, 720) Recrutement listes=3
+    ALTERNANCE_ECRAN (1280, 720) Formation listes=0
+    ALTERNANCE_LISTE (1280, 720) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@21308/@VBoxContainer@21322/ImmersiveContentStage/@MarginContainer@21338/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@21342/@Control@21343/ImmersiveCentre/CentreWorkbench|4 lignes|0 rayées|[P: (179, 180), S: (714, 134)]
+    ALTERNANCE_LISTE (1280, 720) Centre|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@21308/@VBoxContainer@21322/ImmersiveContentStage/@MarginContainer@21338/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@21342/@Control@21343/ImmersiveCentre/CentreStatus|4 lignes|0 rayées|[P: (921, 162), S: (336, 87)]
+    ALTERNANCE_ECRAN (1280, 720) Centre listes=4
+    ALTERNANCE_LISTE (1280, 720) Suivi des jeunes|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@22210/@VBoxContainer@22224/ImmersiveContentStage/@MarginContainer@22240/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@22246/CarnetAcademyFollowUp/@PanelContainer@22247/@VBoxContainer@22248/@ScrollContainer@22257/@VBoxContainer@22258/FollowUpChiffres|8 lignes|0 rayées|[P: (174, 162), S: (228, 296)]
+    ALTERNANCE_ECRAN (1280, 720) Suivi des jeunes listes=2
+    ALTERNANCE_ECRAN (1280, 720) Club listes=3
+    ALTERNANCE_LISTE (1280, 720) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587|9 lignes|0 rayées|[P: (453, 192), S: (393, 382)]
+    ALTERNANCE_LISTE (1280, 720) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587|9 lignes|0 rayées|[P: (852, 192), S: (392, 382)]
+    ALTERNANCE_LISTE (1280, 720) Staff|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587|9 lignes|0 rayées|[P: (453, 192), S: (791, 382)]
+    ALTERNANCE_ECRAN (1280, 720) Staff listes=3
+    ALTERNANCE_ECRAN (1280, 720) Travail du club listes=0
+    ALTERNANCE_ECRAN (1280, 720) Stratégie listes=0
+    ALTERNANCE_ECRAN (1280, 720) Finances listes=0
+    ALTERNANCE_ECRAN (1280, 720) Calendrier listes=1
+    ALTERNANCE_ECRAN (1280, 720) Classements listes=0
+    ALTERNANCE_ECRAN (1280, 720) Rivalités listes=1
+    ALTERNANCE_ECRAN (1280, 720) Carrière listes=1
+    ALTERNANCE_LISTE (1280, 720) Sélections|/root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@25889/@VBoxContainer@25903/ImmersiveContentStage/@MarginContainer@25919/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@25925/InternationalSelections/InternationalTabs/InternationalVueEnsemble/InternationalBody/InternationalColonneGauche/@VBoxContainer@26793|4 lignes|0 rayées|[P: (179, 218), S: (384, 405)]
+    ALTERNANCE_ECRAN (1280, 720) Sélections listes=2
+    ALTERNANCE_ECRAN (1280, 720) Presse listes=0
+    ALTERNANCE_ECRAN (1280, 720) Comparateur listes=0
+    ALTERNANCE_ECRAN (1280, 720) Fiche staff fitness listes=1
+    ALTERNANCE_ECRAN (1280, 720) Fiche staff coach listes=2
+    ALTERNANCE_ECRAN (1280, 720) Entraînement Groupes listes=1
+    ALTERNANCE_ECRAN (1280, 720) Notre jeu listes=0
+    ALTERNANCE checks=113 failures=3
+    FAIL: Liste sans alternance : (1280, 720) Staff /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587 (9 lignes, 0 rayées)
+    FAIL: Liste sans alternance : (1280, 720) Staff /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587 (9 lignes, 0 rayées)
+    FAIL: Liste sans alternance : (1280, 720) Staff /root/CadrageDebordement/ImmersiveShell/ImmersiveLayout/@HBoxContainer@23466/@VBoxContainer@23480/ImmersiveContentStage/@MarginContainer@23497/CareerContent/CareerWorkspaceSlot/CareerWorkspaceClip/CareerWorkspace/@VBoxContainer@23501/ImmersiveClub/ClubBody/@Control@23682/CarnetStaff/StaffList/@GridContainer@23587 (9 lignes, 0 rayées)
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/godot-alternance-partout.cjs:18:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38930.757602
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/godot-alternance-partout.cjs user_s=38.05 system_s=1.76 wall_s=38.95 cpu_pct=102% max_rss_kb=1651088
+::error file=tests/godot-alternance-partout.cjs::Godot : ECHEC (1), durée 39 s, limite 900s
+::endgroup::
+::group::tests/godot-textes-coupes-lot2.cjs
+MESURE Contrats : tailles des noms (px de police : nombre) { 16: 28, 14: 6, 13: 2 }
+MESURE Contrats : 0 coupés, 0 petits ; coupés []
+MESURE Mini-fiche : 0 coupés, 0 petits ; coupés []
+MESURE Dans le monde : 0 coupés, 0 petits ; coupés []
+MESURE Classements : 0 coupés, 0 petits ; coupés []
+MESURE Archives : 0 coupés, 0 petits ; coupés []
+MESURE Progression : 0 coupés, 0 petits ; coupés []
+MESURE Tactique Entraînement : 0 coupés, 0 petits ; coupés []
+TEXTES COUPES LOT2 : 22 vérifications, 0 échecs
+TAP version 13
+# Subtest: Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+ok 1 - Textes coupés lot 2 : Contrats, mini-fiche, classements, progression, tactique
+  ---
+  duration_ms: 25036.73957
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25042.121082
+CD_CPU_PROFILE suite=tests/godot-textes-coupes-lot2.cjs user_s=27.58 system_s=1.48 wall_s=25.06 cpu_pct=115% max_rss_kb=1419808
+PASS tests/godot-textes-coupes-lot2.cjs (25 s)
+::endgroup::
+::group::tests/godot-chevrons.cjs
+CHEVRONS : 205 contrôles ; 0 échec(s)
+TAP version 13
+# Subtest: Pastilles de tendance : composant, fiche, Développement, Formation, Effectif
+ok 1 - Pastilles de tendance : composant, fiche, Développement, Formation, Effectif
+  ---
+  duration_ms: 31849.231624
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31854.561176
+CD_CPU_PROFILE suite=tests/godot-chevrons.cjs user_s=34.36 system_s=1.57 wall_s=31.87 cpu_pct=112% max_rss_kb=1417116
+PASS tests/godot-chevrons.cjs (32 s)
+::endgroup::
+::group::tests/godot-robustesse-club-contextuel.cjs
+TAP version 13
+# Subtest: Club en mode Monde : affectation de mentor, choix de jalon et tri du Centre
+ok 1 - Club en mode Monde : affectation de mentor, choix de jalon et tri du Centre
+  ---
+  duration_ms: 49703.831237
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49708.676786
+CD_CPU_PROFILE suite=tests/godot-robustesse-club-contextuel.cjs user_s=59.97 system_s=3.79 wall_s=50.07 cpu_pct=127% max_rss_kb=1503456
+PASS tests/godot-robustesse-club-contextuel.cjs (50 s)
+::endgroup::
+::group::tests/godot-formation-preparation-robustesse.cjs
+TAP version 13
+# Subtest: Formation et Préparation conservent les décisions en cours sur une carrière Monde
+ok 1 - Formation et Préparation conservent les décisions en cours sur une carrière Monde
+  ---
+  duration_ms: 55213.512453
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55218.588415
+CD_CPU_PROFILE suite=tests/godot-formation-preparation-robustesse.cjs user_s=65.06 system_s=4.51 wall_s=55.63 cpu_pct=125% max_rss_kb=2612064
+PASS tests/godot-formation-preparation-robustesse.cjs (56 s)
+::endgroup::
+::group::tests/godot-mentorat-ecran.cjs
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENTORAT_ECRAN checks=13524 failures=0
+
+CD_CPU_PROFILE suite=tests/godot-mentorat-ecran.cjs user_s=12.93 system_s=0.25 wall_s=16.18 cpu_pct=81% max_rss_kb=579504
+PASS tests/godot-mentorat-ecran.cjs (16 s)
+::endgroup::
+::group::tests/godot-attributs-staff.cjs
+ATTRIBUTS {"failures":[]}
+TAP version 13
+# Subtest: Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+ok 1 - Attributs du staff : grille fixe, rôle choisi, candidats, trois tailles
+  ---
+  duration_ms: 41386.841414
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41392.046392
+CD_CPU_PROFILE suite=tests/godot-attributs-staff.cjs user_s=78.10 system_s=2.48 wall_s=41.41 cpu_pct=194% max_rss_kb=1855916
+PASS tests/godot-attributs-staff.cjs (41 s)
+::endgroup::

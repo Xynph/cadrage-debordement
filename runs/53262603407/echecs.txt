@@ -1,0 +1,11 @@
+Suite godot-squad-secondary EXCLUE, non exécutée (ancien mode de carrière)
+== suites (9) (code 1)
+FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+not ok 1 - Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440
+    FAIL: Effectif 1440 : la pastille recouvre « 2E L·3E L » (vue)
+    FAIL: Effectif 720 : la pastille recouvre « 2E L·3E L » (vue)
+  name: 'AssertionError'
+::error file=tests/godot-pastille-cap.cjs::Godot : ECHEC (1), durée 35 s, limite 900s
+ERROR: Condition "!is_inside_tree()" is true.
+ERROR: Condition "!is_inside_tree()" is true.

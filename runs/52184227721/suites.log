@@ -1,0 +1,483 @@
+::group::tests/sauvegarde-journal-monde.cjs
+TAP version 13
+# Subtest: Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+ok 1 - Module du journal : ligne coupée, publication, journal étranger ou abîmé, fréquences
+  ---
+  duration_ms: 48.515945
+  type: 'test'
+  ...
+# Subtest: Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+ok 2 - Décision : profil intact, une ligne de journal, rien à écrire après la réponse ; fermeture = sauvegarde complète
+  ---
+  duration_ms: 9918.992651
+  type: 'test'
+  ...
+# journal de 3 décisions : 2297 octets (limite 2300)
+# Subtest: Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+ok 3 - Journal impossible à compléter : la décision est refusée avec sa raison et annulée
+  ---
+  duration_ms: 9410.965207
+  type: 'test'
+  ...
+# Subtest: Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+ok 4 - Fréquences : chaque jour, chaque semaine (défaut, Réglages), chaque mois
+  ---
+  duration_ms: 34672.133433
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67601.939198
+CD_CPU_PROFILE suite=tests/sauvegarde-journal-monde.cjs user_s=82.23 system_s=6.09 wall_s=68.18 cpu_pct=129% max_rss_kb=2434664
+PASS tests/sauvegarde-journal-monde.cjs (68 s)
+::endgroup::
+::group::tests/club-mail.cjs
+TAP version 13
+# Subtest: Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+ok 1 - Données : chaque type de courrier a une nature (action, info, routine), plus de drapeau « arret »
+  ---
+  duration_ms: 0.861185
+  type: 'test'
+  ...
+# Subtest: Données : catalogue complet, formulations variées, effets connus
+ok 2 - Données : catalogue complet, formulations variées, effets connus
+  ---
+  duration_ms: 1.295738
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+not ok 3 - Carrière Monde : courrier varié, réponses enregistrées, monde inchangé à la réception, rejeu identique
+  ---
+  duration_ms: 116194.505809
+  type: 'test'
+  location: '/home/runner/work/cadrage-debordement/cadrage-debordement/tests/club-mail.cjs:69:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    begin_match : Tes 2 dernières actions n’ont pas pu être enregistrées ; elles sont annulées et cette nouvelle action n’a pas été appliquée. En cause : Edward AMOS (Alder Fen XV), forme à 100,4. La journée du 25 septembre bloque encore après 3 autres essais. Change une décision qui touche à ce point, ou reviens à ta sauvegarde précédente, au 19 septembre 2026.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    Object.jouerLeMatch (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/helpers/carriere-monde.cjs:134:10)
+    TestContext.<anonymous> (/home/runner/work/cadrage-debordement/cadrage-debordement/tests/club-mail.cjs:116:65)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116204.562326
+Command exited with non-zero status 1
+CD_CPU_PROFILE suite=tests/club-mail.cjs user_s=128.52 system_s=10.45 wall_s=116.73 cpu_pct=119% max_rss_kb=3048340
+::error file=tests/club-mail.cjs::Godot : ECHEC (1), durée 117 s, limite 900s
+::endgroup::
+::group::tests/club-mail-delegation.cjs
+Choix de Gabi : kine_bilan=programme, retour_blesse=progressif, surcharge=ignorer, gene=medecin, moral_groupe=sortie, temps_de_jeu=montrer, relance_temps_de_jeu=promettre, role_avertissement=promettre, role_ultimatum=promettre, role_depart=promettre, promesse_tenue=feliciter, promesse_rompue=expliquer, cadre_rdv=recevoir, recrue=parrain, seance_adjoint=intense, analyste=conquete, tests_physiques=maintenir, entraineur_avants=conquete, entraineur_arrieres=pied, agent=rapport, prolongation=reporter, article=saluer, rumeur=laisser, critique=proteger, une_derby=chauffer, affluence=operation, sponsor=operation, investissements=null, a2r_homologation=acte, a2r_apport=acte, a2r_interdiction=acte, renvoi_ultimatum=engager, renvoi_poste=null, transferts_dernier_jour=laisser, reprise_president=null, president=bilan, supporters_derby=remercier, arbitre=discipline, discipline=accepter, pepite=progresser, jeune_convoite=laisser, anniversaire=feter, jalon=feliciter, jalon_carriere=feliciter, serie=feliciter, meteo=rien, plan_adverse=rien, bilan_match=conquete, tour_championnats=vestiaire, ds_prolongation=ok, ds_depart=ok, ds_staff=ok, pret_actionnaire=null, proprietaire_arrivee=ambition, proprietaire_depart=rassurer, quota_retrait=lu, quota_amende=lu, quota_prime=lu, doublon=null, cellule_repos=null, commotion=null, commotion_exception=null, blessure=progressif
+TAP version 13
+# Subtest: Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+ok 1 - Données : la délégation ne remplace aucune réponse propre (« deleguer » n'est l'identifiant d'aucune réponse)
+  ---
+  duration_ms: 0.755546
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+ok 2 - Carrière Monde : Gabi répond à ta place, selon le contexte, de façon déterministe
+  ---
+  duration_ms: 38370.121888
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38376.720326
+CD_CPU_PROFILE suite=tests/club-mail-delegation.cjs user_s=45.52 system_s=2.43 wall_s=38.94 cpu_pct=123% max_rss_kb=2604104
+PASS tests/club-mail-delegation.cjs (39 s)
+::endgroup::
+::group::tests/programme-presaison.cjs
+TAP version 13
+# Subtest: phases : elles se suivent, commencent par la remise en route et finissent par la fraîcheur
+ok 1 - phases : elles se suivent, commencent par la remise en route et finissent par la fraîcheur
+  ---
+  duration_ms: 2.572488
+  type: 'test'
+  ...
+# Subtest: séances : aucune avant la reprise, de vrais repos, un amical préparé et récupéré
+ok 2 - séances : aucune avant la reprise, de vrais repos, un amical préparé et récupéré
+  ---
+  duration_ms: 7.6882
+  type: 'test'
+  ...
+# Subtest: équilibre : le programme du staff ne gonfle pas la progression ; trop ou trop peu se paie
+ok 3 - équilibre : le programme du staff ne gonfle pas la progression ; trop ou trop peu se paie
+  ---
+  duration_ms: 3.648566
+  type: 'test'
+  ...
+# Subtest: carrière neuve : un vrai programme dès la reprise, réglable, avec de vraies conséquences
+ok 4 - carrière neuve : un vrai programme dès la reprise, réglable, avec de vraies conséquences
+  ---
+  duration_ms: 118722.366702
+  type: 'test'
+  ...
+# Subtest: une semaine d’un coup ou jour par jour : même groupe
+ok 5 - une semaine d’un coup ou jour par jour : même groupe
+  ---
+  duration_ms: 73471.340611
+  type: 'test'
+  ...
+# Subtest: partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date
+ok 6 - partie déjà commencée : le programme arrive à « Nouvelle saison », une blessure longue guérit à sa date
+  ---
+  duration_ms: 83592.149005
+  type: 'test'
+  ...
+# Subtest: carrière d’avant : aucune séance avant l’ouverture
+ok 7 - carrière d’avant : aucune séance avant l’ouverture
+  ---
+  duration_ms: 33233.954211
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 309051.499024
+CD_CPU_PROFILE suite=tests/programme-presaison.cjs user_s=349.18 system_s=27.95 wall_s=309.63 cpu_pct=121% max_rss_kb=3015872
+PASS tests/programme-presaison.cjs (310 s)
+::endgroup::
+::group::tests/world-semaine-quotidienne.cjs
+world-semaine-quotidienne : journalier OK (3 semaines)
+world-semaine-quotidienne : hebdomadaire OK (2 semaines)
+CD_CPU_PROFILE suite=tests/world-semaine-quotidienne.cjs user_s=190.17 system_s=17.23 wall_s=179.04 cpu_pct=115% max_rss_kb=3122688
+PASS tests/world-semaine-quotidienne.cjs (179 s)
+::endgroup::
+::group::tests/v68-medical-decisions.cjs
+TAP version 13
+# Subtest: V68 : choix médical persistant, sans toucher aux semaines ni au moteur
+ok 1 - V68 : choix médical persistant, sans toucher aux semaines ni au moteur
+  ---
+  duration_ms: 0.943057
+  type: 'test'
+  ...
+# Subtest: V68 : blessé requis et garde d’état
+ok 2 - V68 : blessé requis et garde d’état
+  ---
+  duration_ms: 0.228143
+  type: 'test'
+  ...
+# Subtest: V68 : refus de sauvegarde sans altérer la carrière
+ok 3 - V68 : refus de sauvegarde sans altérer la carrière
+  ---
+  duration_ms: 0.155383
+  type: 'test'
+  ...
+# Subtest: V68 : une seule séance, effets prudents et naissance du choix de reprise
+ok 4 - V68 : une seule séance, effets prudents et naissance du choix de reprise
+  ---
+  duration_ms: 0.329395
+  type: 'test'
+  ...
+# Subtest: V68 : protocole accéléré borné et risque déterministe
+ok 5 - V68 : protocole accéléré borné et risque déterministe
+  ---
+  duration_ms: 0.31287
+  type: 'test'
+  ...
+# Subtest: V68 : reprise progressive réellement appliquée et persistée
+ok 6 - V68 : reprise progressive réellement appliquée et persistée
+  ---
+  duration_ms: 0.291809
+  type: 'test'
+  ...
+# Subtest: V68 : retour immédiat avec pénalité et risque borné
+ok 7 - V68 : retour immédiat avec pénalité et risque borné
+  ---
+  duration_ms: 0.161703
+  type: 'test'
+  ...
+# Subtest: V68 : rollback intégral du retour sur sauvegarde refusée
+ok 8 - V68 : rollback intégral du retour sur sauvegarde refusée
+  ---
+  duration_ms: 0.135173
+  type: 'test'
+  ...
+# Subtest: V68 : HTML échappé, commandes indisponibles après séance
+ok 9 - V68 : HTML échappé, commandes indisponibles après séance
+  ---
+  duration_ms: 0.544198
+  type: 'test'
+  ...
+# Subtest: V68 : installation idempotente, réutilisation de la séance native et affichage santé
+ok 10 - V68 : installation idempotente, réutilisation de la séance native et affichage santé
+  ---
+  duration_ms: 0.572851
+  type: 'test'
+  ...
+# Subtest: V68 : ancienne sauvegarde sans champ médical inchangée à la consultation
+ok 11 - V68 : ancienne sauvegarde sans champ médical inchangée à la consultation
+  ---
+  duration_ms: 0.211188
+  type: 'test'
+  ...
+# Subtest: V68 : round-trip sauvegarde d’un protocole et absence de rechute implicite
+ok 12 - V68 : round-trip sauvegarde d’un protocole et absence de rechute implicite
+  ---
+  duration_ms: 0.151457
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14.544747
+CD_CPU_PROFILE suite=tests/v68-medical-decisions.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=56840
+PASS tests/v68-medical-decisions.cjs (0 s)
+::endgroup::
+::group::tests/v67-training-plans.cjs
+TAP version 13
+# Subtest: V67 : protection des titulaires, blessés exclus de l’intensité
+ok 1 - V67 : protection des titulaires, blessés exclus de l’intensité
+  ---
+  duration_ms: 1.329608
+  type: 'test'
+  ...
+# Subtest: V67 : relève intensifiée sous conditions, titulaires fatigués protégés
+ok 2 - V67 : relève intensifiée sous conditions, titulaires fatigués protégés
+  ---
+  duration_ms: 0.262565
+  type: 'test'
+  ...
+# Subtest: V67 : le plan équilibré priorise la charge et la condition
+ok 3 - V67 : le plan équilibré priorise la charge et la condition
+  ---
+  duration_ms: 0.192099
+  type: 'test'
+  ...
+# Subtest: V67 : projection sans mutation ni nouveau champ de sauvegarde
+ok 4 - V67 : projection sans mutation ni nouveau champ de sauvegarde
+  ---
+  duration_ms: 0.198378
+  type: 'test'
+  ...
+# Subtest: V67 : application atomique et sauvegarde unique
+ok 5 - V67 : application atomique et sauvegarde unique
+  ---
+  duration_ms: 0.421353
+  type: 'test'
+  ...
+# Subtest: V67 : rollback intégral sur échec de sauvegarde
+ok 6 - V67 : rollback intégral sur échec de sauvegarde
+  ---
+  duration_ms: 0.24617
+  type: 'test'
+  ...
+# Subtest: V67 : interdiction après séance, en match, hors ligue et clé inconnue
+ok 7 - V67 : interdiction après séance, en match, hors ligue et clé inconnue
+  ---
+  duration_ms: 0.276235
+  type: 'test'
+  ...
+# Subtest: V67 : rendu protégé et boutons désactivés après entraînement
+ok 8 - V67 : rendu protégé et boutons désactivés après entraînement
+  ---
+  duration_ms: 0.380692
+  type: 'test'
+  ...
+# Subtest: V67 : installation idempotente et intégration UI
+ok 9 - V67 : installation idempotente et intégration UI
+  ---
+  duration_ms: 0.642405
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13.351284
+CD_CPU_PROFILE suite=tests/v67-training-plans.cjs user_s=0.03 system_s=0.01 wall_s=0.04 cpu_pct=102% max_rss_kb=56896
+PASS tests/v67-training-plans.cjs (0 s)
+::endgroup::
+::group::tests/staff-services.cjs
+TAP version 13
+# Subtest: Règles chiffrées : 4 services, 3 postes en plus au plus, bonus et salaires par poste
+ok 1 - Règles chiffrées : 4 services, 3 postes en plus au plus, bonus et salaires par poste
+  ---
+  duration_ms: 1.21107
+  type: 'test'
+  ...
+# Subtest: Répartition : minimum couvert, membres en plus rangés par service, rien d'actif sans cible
+ok 2 - Répartition : minimum couvert, membres en plus rangés par service, rien d'actif sans cible
+  ---
+  duration_ms: 2.792236
+  type: 'test'
+  ...
+# Subtest: Postes visés : un clic applique, bonus et salaire suivent les postes tenus
+ok 3 - Postes visés : un clic applique, bonus et salaire suivent les postes tenus
+  ---
+  duration_ms: 3.367421
+  type: 'test'
+  ...
+# Subtest: Changement de club : les cibles de l'ancien club ne valent plus
+ok 4 - Changement de club : les cibles de l'ancien club ne valent plus
+  ---
+  duration_ms: 0.697969
+  type: 'test'
+  ...
+# Subtest: Avis des dirigeants : niveau attendu, postes vacants, renforts
+ok 5 - Avis des dirigeants : niveau attendu, postes vacants, renforts
+  ---
+  duration_ms: 1.692583
+  type: 'test'
+  ...
+# Subtest: Soins : +10 % par poste, crédit par blessé, jamais la dernière semaine
+ok 6 - Soins : +10 % par poste, crédit par blessé, jamais la dernière semaine
+  ---
+  duration_ms: 0.810057
+  type: 'test'
+  ...
+# Subtest: Prévention : risque de blessure × (1 − 5 % par poste), joueurs du club seulement
+ok 7 - Prévention : risque de blessure × (1 − 5 % par poste), joueurs du club seulement
+  ---
+  duration_ms: 0.354633
+  type: 'test'
+  ...
+# Subtest: Progression : part en plus sur la base de la séance du club
+ok 8 - Progression : part en plus sur la base de la séance du club
+  ---
+  duration_ms: 0.614393
+  type: 'test'
+  ...
+# Subtest: Paie : une fois par semaine, au registre du club
+ok 9 - Paie : une fois par semaine, au registre du club
+  ---
+  duration_ms: 0.747052
+  type: 'test'
+  ...
+# Subtest: Validation : états abîmés refusés
+ok 10 - Validation : états abîmés refusés
+  ---
+  duration_ms: 0.542916
+  type: 'test'
+  ...
+# Subtest: Carrière Monde : projection à l'écran, clic appliqué, soins, prévention, observation, paie et sauvegarde
+ok 11 - Carrière Monde : projection à l'écran, clic appliqué, soins, prévention, observation, paie et sauvegarde
+  ---
+  duration_ms: 34826.292367
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34850.63041
+CD_CPU_PROFILE suite=tests/staff-services.cjs user_s=39.86 system_s=2.36 wall_s=35.06 cpu_pct=120% max_rss_kb=2416092
+PASS tests/staff-services.cjs (35 s)
+::endgroup::
+::group::tests/feuille-fm-6.cjs
+TAP version 13
+# Subtest: Staff : impasse née de la séance d’avant-match, le staff appelle un jeune et le match part
+ok 1 - Staff : impasse née de la séance d’avant-match, le staff appelle un jeune et le match part
+  ---
+  duration_ms: 38882.631817
+  type: 'test'
+  ...
+# Subtest: Vides : le moteur utilise le comblement dès qu’il est disponible
+ok 2 - Vides : le moteur utilise le comblement dès qu’il est disponible
+  ---
+  duration_ms: 20139.607271
+  type: 'test'
+  ...
+# Subtest: Partie reprise par le joueur : sans réglage, elle passe en manuel, feuille intacte
+ok 3 - Partie reprise par le joueur : sans réglage, elle passe en manuel, feuille intacte
+  ---
+  duration_ms: 40497.798587
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99527.200629
+CD_CPU_PROFILE suite=tests/feuille-fm-6.cjs user_s=114.55 system_s=7.80 wall_s=100.02 cpu_pct=122% max_rss_kb=3070876
+PASS tests/feuille-fm-6.cjs (100 s)
+::endgroup::
+::group::tests/courrier-sans-limite-decisions.cjs
+Graine 4242, 3 matchs : 38 lettres avec la limite, 52 sans (à décision : 32 → 42) ; plan adverse 1 → 3
+Graine 99, 3 matchs : 38 lettres avec la limite, 47 sans (à décision : 32 → 38) ; plan adverse 1 → 3
+Graine 77, 3 matchs : 40 lettres avec la limite, 50 sans (à décision : 35 → 41) ; plan adverse 2 → 3
+TAP version 13
+# Subtest: Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 1 - Graine 4242 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 99337.829706
+  type: 'test'
+  ...
+# Subtest: Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 2 - Graine 99 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 97041.674468
+  type: 'test'
+  ...
+# Subtest: Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+ok 3 - Graine 77 : sans limite, toutes les lettres reçues avec la limite arrivent aussi, même la semaine déjà pleine
+  ---
+  duration_ms: 98609.203438
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 294996.760974
+CD_CPU_PROFILE suite=tests/courrier-sans-limite-decisions.cjs user_s=335.13 system_s=10.83 wall_s=295.54 cpu_pct=117% max_rss_kb=2908064
+PASS tests/courrier-sans-limite-decisions.cjs (296 s)
+::endgroup::

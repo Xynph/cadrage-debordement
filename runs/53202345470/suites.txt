@@ -1,0 +1,10 @@
+tests/godot-match-direct-da.cjs
+tests/godot-cris-banc.cjs
+tests/godot-blason.cjs
+tests/godot-planche-direct-2d.cjs
+tests/godot-planche-direct-tableau.cjs
+tests/godot-match-annonces-synchro.cjs
+tests/godot-fenetre-equipe.cjs
+tests/godot-plancher-tous-ecrans-720.cjs
+tests/godot-plancher-tous-ecrans-1080.cjs
+tests/visages-partout.cjs

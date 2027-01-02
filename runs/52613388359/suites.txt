@@ -1,0 +1,10 @@
+tests/reprise-journal-banc-sans-marque-v1.cjs
+tests/rejeu-ancien-journal-juillet.cjs
+tests/rejeu-carriere-en-cours-fins-juillet.cjs
+tests/rejeu-integral-barrage-japon.cjs
+tests/aide-relegation-rejeu-main.cjs
+tests/amicaux-staff-rejeu-main.cjs
+tests/native-academy-potential.cjs
+tests/native-player-knowledge.cjs
+tests/semaine-rapide-monde.cjs
+tests/vedettes-petits-clubs.cjs
