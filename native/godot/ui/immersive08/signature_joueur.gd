@@ -157,8 +157,9 @@ static func marquante(m: Control, signe: Dictionary) -> bool:
 	if not compte and seuil.has("role"): compte = str(signe.get("role", "")) == str(seuil.role)
 	if not compte and seuil.has("potentiel"):
 		compte = int(Notation.resume(m.model, signe.joueur, true).potentiel) >= int(seuil.potentiel)
-	if not compte: return false
 	var vues := _vues(m, g)
+	if not compte and bool(seuil.get("premier", false)): compte = vues.is_empty()
+	if not compte: return false
 	var jour := str(m.model.get("meta", {}).get("calendarToday", ""))
 	return vues.size() < int(seuil.get("par_saison", 99)) and vues.count(jour) < int(seuil.get("par_jour", 9))
 

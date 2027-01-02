@@ -146,7 +146,7 @@ func prolongation() -> void:
 		fermer()
 		# Le moins bien payé des joueurs à prolonger : rien.
 		for q: Dictionary in a_prolonger().slice(-3):
-			if Scene.rang_salaire(app.model, str(q.id), float(q.salary) * 1.6) <= 8 or not await signer_nego(q, "renew"): continue
+			if Scene.rang_salaire(app.model, str(q.id), float(q.salary) * 1.6) <= 10 or not await signer_nego(q, "renew"): continue
 			check(scene() == null, "prolongation de routine signée sans scène")
 			break
 		return
@@ -237,9 +237,9 @@ func plafonds() -> void:
 		for i in 5:
 			check(posmod(vus[i], 2) != posmod(vus[i + 1], 2) and posmod(vus[i], textes.size()) != posmod(vus[i + 1], textes.size()), g + " : jamais deux fois la même mise en scène d'affilée")
 		var signe: Dictionary = (vraies.values()[0] as Dictionary).merged({"genre": g, "salaire": 1.0e9}, true)
-		if g != "jeune": check(not Scene.marquante(app, signe), g + " : plus de scène au-delà du plafond de la saison")
+		check(not Scene.marquante(app, signe), g + " : plus de scène au-delà du plafond de la saison")
 		Scene._memoire(app)[g].saison = "ancienne"
-		if g != "jeune": check(Scene.marquante(app, signe), g + " : la saison suivante repart de zéro")
+		check(Scene.marquante(app, signe), g + " : la saison suivante repart de zéro")
 		check(int(seuils[g].par_saison) <= 4, g + " : rare dans une saison")
 		Scene._memoire(app).erase(g)
 

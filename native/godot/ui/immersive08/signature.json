@@ -1,11 +1,12 @@
 {
-  "_doc": "La signature d'un joueur (signature_joueur.gd). vitesse : 1 = scène en 4 s ; 0.8 = plus lent. seuils : ce qui mérite la scène, tout le reste garde l'écran habituel. salaire : rang parmi les salaires du groupe ; role : rôle promis ; indemnite : part du budget de transferts alloué ; potentiel : cran du potentiel estimé par le staff (B- = 9, B = 10, B+ = 11) ; par_jour : scènes au plus le même jour pour une prolongation ou un jeune ; par_saison : scènes au plus dans une saison pour chaque situation.",
+  "_doc": "La signature d'un joueur (signature_joueur.gd). vitesse : 1 = scène en 4 s ; 0.8 = plus lent. seuils : ce qui mérite la scène, tout le reste garde l'écran habituel. salaire : rang parmi les salaires du groupe ; role : rôle promis ; indemnite : part du budget de transferts alloué ; potentiel : cran du potentiel estimé par le staff (B- = 9, B = 10, B+ = 11) ; premier : le premier de la saison compte toujours ; par_jour : scènes au plus le même jour pour une prolongation ou un jeune ; par_saison : scènes au plus dans une saison pour chaque situation.",
+  "_mesure": "Une saison Monde, 116 clubs (02/01/2027), par club : 12,7 prolongations dont 2,7 parmi les 10 plus gros salaires ; 1,7 transfert dont 0,6 parmi les 8 ; 3,3 jeunes promus ; 0,6 joueur libre.",
   "vitesse": 1.0,
   "seuils": {
     "recrue": { "salaire": 8, "indemnite": 0.2, "par_jour": 2, "par_saison": 4 },
     "libre": { "salaire": 15, "role": "titulaire", "par_jour": 1, "par_saison": 3 },
-    "jeune": { "potentiel": 10, "par_jour": 1, "par_saison": 2 },
-    "cadre": { "salaire": 8, "par_jour": 1, "par_saison": 4 }
+    "jeune": { "premier": true, "potentiel": 10, "par_jour": 1, "par_saison": 2 },
+    "cadre": { "salaire": 10, "par_jour": 1, "par_saison": 4 }
   },
   "textes": {
     "recrue": ["Officiel", "Bienvenue", "C’est signé"],
