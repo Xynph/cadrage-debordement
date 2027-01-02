@@ -76,6 +76,8 @@ func run() -> void:
 	await prolongation()
 	await libre()
 	await jeune()
+	pre_contrat()
+	contrat_exact()
 	await gestes()
 	plafonds()
 	await calme()
@@ -132,6 +134,9 @@ func signer_nego(p: Dictionary, kind: String, affaire := "") -> bool:
 	return await commande("nego_signer", {"cle": cle})
 
 func prolongation() -> void:
+	var seuil: Dictionary = Scene.reglages().seuils.cadre
+	var vrais := seuil.duplicate()
+	seuil.merge({"part": 9.0, "places": 999}, true)
 	for p: Dictionary in a_prolonger():
 		if not await signer_nego(p, "renew"): continue
 		var s := scene()
@@ -142,8 +147,9 @@ func prolongation() -> void:
 		check(s.genre == 3 and str(s.s.id) == str(p.id) and s.s.fin != null, "cadre prolongé, fin du contrat connue : " + str(s.s.get("fin")))
 		check(app.root_content.find_child("NegoDonnantFin", true, false) != null, "« Contrat signé » est déjà derrière")
 		s._viser()
-		check(s._cible.size.x > 0.0, "la photo sait où aller")
+		check(s._cible.size.x > 0.0, "la photo sait où aller : son visage sur la page")
 		fermer()
+		seuil.merge(vrais, true)
 		# Le moins bien payé des joueurs à prolonger : rien.
 		for q: Dictionary in a_prolonger().slice(-3):
 			if Scene.rang_salaire(app.model, str(q.id), float(q.salary) * 1.6) <= 10 or not await signer_nego(q, "renew"): continue
@@ -157,14 +163,23 @@ func recrue() -> void:
 	var s := scene()
 	check(s != null and s.genre == 0, "grosse recrue : la scène s'ouvre")
 	if s == null: return
+	# Un achat entre clubs prend effet au changement de saison : la date se lit sur le contrat et sur la photo, jamais « Officiel ».
+	check(s.differe() and s.date_arrivee().begins_with("1er juillet 20"), "arrivée différée datée : " + s.date_arrivee())
+	for rang in 3:
+		var v := Scene.ouvrir(app, s.s if is_instance_valid(s) else vraies.recrue, rang)
+		vraies["recrue"] = v.s
+		var mots := textes(v)
+		check(mots.count(v.date_arrivee()) >= 1 and mots.to_lower().count(v.date_arrivee()) >= 2, "date sur le contrat et la photo, variante %d : %s" % [rang, mots])
+		check(not "officiel" in mots.to_lower() and bool((v._maillot.material as ShaderMaterial).get_shader_parameter("plie")), "ni « Officiel » ni maillot porté, variante %d" % rang)
+		s = v
 	check(not str(s.s.nom).is_empty() and s.s.indemnite != null and s.s.fin != null, "recrue connue : %s, %s, %s" % [s.s.nom, str(s.s.indemnite), str(s.s.fin)])
 	vraies["recrue"] = s.s
 	fermer()
 
 func libre() -> void:
 	var seuils: Dictionary = Scene.reglages().seuils.libre
-	var vrai: int = int(seuils.salaire)
-	seuils["salaire"] = 999
+	var vrais := seuils.duplicate()
+	seuils.merge({"part": 9.0, "places": 999}, true)
 	var tries: Array = app.model.market.filter(func(p: Dictionary) -> bool: return bool(p.get("available", false)) and p.get("agent") != null)
 	tries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.salary) < float(b.salary))
 	for p: Dictionary in tries.slice(0, 12):
@@ -174,7 +189,7 @@ func libre() -> void:
 		if s != null: vraies["libre"] = s.s
 		break
 	check(vraies.has("libre"), "un joueur libre a signé : " + str(app.last_error))
-	seuils["salaire"] = vrai
+	seuils.merge(vrais, true)
 	fermer()
 
 func jeune() -> void:
@@ -197,6 +212,51 @@ func jeune() -> void:
 	seuils["potentiel"] = vrai
 	fermer()
 
+func textes(s: CanvasLayer) -> String:
+	var out := ""
+	for l: Label in s.find_children("*", "Label", true, false): out += l.text + "\n"
+	return out
+
+## Pré-contrat : même traitement qu'une recrue attendue.
+func pre_contrat() -> void:
+	var avant: Dictionary = app.model.duplicate()
+	var p: Dictionary = app.model.market[0]
+	var mut: Dictionary = app.model.get("mutations", {})
+	var garde: Variant = mut.get("preContracts")
+	avant["mutations"] = mut.duplicate(true)
+	mut["preContracts"] = {"arrivals": [{"id": "pre-1", "playerId": str(p.id), "name": str(p.name), "pos": str(p.pos), "salary": 9000, "years": 2, "arrival": "2027-07-01", "arrivalLabel": "1er juillet 2027"}]}
+	app.model["mutations"] = mut
+	var signe := Scene.situation(app, "precontract_offer", avant)
+	check(str(signe.get("genre", "")) == "recrue" and bool(signe.get("pre", false)), "pré-contrat reconnu : " + str(signe.get("genre", "")))
+	if not signe.is_empty():
+		var s := Scene.ouvrir(app, signe, 0)
+		var mots := textes(s)
+		check("Pré-contrat" in mots and "1er juillet 2027" in mots and "de juillet 2027 à juin 2029" in mots, "pré-contrat daté : " + mots)
+		fermer()
+	check(Scene.situation(app, "precontract_offer", app.model).is_empty(), "aucun pré-contrat de plus : pas de scène")
+	mut["preContracts"] = garde
+
+## Moins de 18 ans : son représentant signe aussi. Noms composés, clauses exactes.
+func contrat_exact() -> void:
+	var mineur: Dictionary = (vraies.jeune as Dictionary).duplicate(true)
+	mineur.joueur["age"] = 17
+	var s := Scene.ouvrir(app, mineur, 0)
+	check(s.find_child("SignatureRepresentant", true, false) != null, "à 17 ans, le représentant légal signe aussi")
+	mineur.joueur["age"] = 18
+	s = Scene.ouvrir(app, mineur, 0)
+	check(s.find_child("SignatureRepresentant", true, false) == null, "à 18 ans, le joueur signe seul")
+	s = Scene.ouvrir(app, vraies.cadre, 0)
+	var lignes: Array = s.clauses()
+	check(lignes.size() >= 3 and str(lignes[0][1]).contains("jusqu’en") and str(lignes[1][1]) == str(vraies.cadre.poste), "clauses du contrat : " + str(lignes))
+	for paire: Array in [["Jean-Baptiste Senechal", "J.-B. Senechal"], ["Antoine Leroux", "A. Leroux"], ["Pierre de la Tour", "P. de la Tour"]]:
+		check(Scene._griffe(paire[0]) == paire[1], "signature de " + paire[0] + " : " + Scene._griffe(paire[0]))
+	# La plume est sur l'encre : au bout de chaque lettre, elle est dans la case de cette lettre.
+	for k in 12:
+		var fait: float = s._geste_total * k / 11.0
+		var ou: Vector2 = Scene._plume_sur(s._lettres, fait)
+		check(s._lettres.any(func(l: Dictionary) -> bool: return Rect2(l.n.position / s.u, l.n.size / s.u).grow(14.0).has_point(ou)), "plume sur les lettres à %d/11 : %s" % [k, str(ou)])
+	fermer()
+
 # --- Gestes -----------------------------------------------------------------------------------------------------------------
 
 func gestes() -> void:
@@ -215,6 +275,11 @@ func gestes() -> void:
 			"echap": await touche(KEY_ESCAPE)
 			"entree": await touche(KEY_ENTER)
 		check(is_instance_valid(s) and s.coupe >= 0.0, geste + " : coupe la scène")
+		# Le geste de trop, 0,2 s après : avalé, la page dessous n'a rien reçu.
+		await create_timer(.2).timeout
+		check(scene() != null, geste + " : les gestes sont encore retenus")
+		for i in 2: await touche(KEY_SPACE)
+		for i in 2: await clic(Vector2(640, 400))
 		var fin := Time.get_ticks_msec() + 4000
 		while scene() != null and Time.get_ticks_msec() < fin: await process_frame
 		check(scene() == null, geste + " : la page revient")
@@ -222,26 +287,45 @@ func gestes() -> void:
 	# Jusqu'au bout sans toucher à rien : 4 s, puis plus rien à l'écran.
 	var s2 := Scene.ouvrir(app, vraies.cadre, 1)
 	await settle(2)
-	s2.temps = Scene.FIN - .05
-	await settle(8)
+	s2.temps = Scene.FIN - .02
+	await create_timer(.15).timeout
+	check(scene() != null and s2._retenu >= 0.0 and is_equal_approx(s2._fond.modulate.a, 0.0), "à la fin, la page est revenue et les gestes sont retenus")
+	await touche(KEY_SPACE)
+	await clic(Vector2(640, 400))
+	await create_timer(.6).timeout
 	check(scene() == null, "la scène se ferme seule")
-	check(Scene.FIN <= 4.0 and is_equal_approx(float(Scene.reglages().vitesse), 1.0), "quatre secondes au plus")
+	check(str(app.model.meta.calendarToday) == jour and str(app.route) == route, "rien n'a bougé dessous")
+	check(is_equal_approx(Scene.FIN, 5.0) and is_equal_approx(float(Scene.reglages().vitesse), 1.0), "cinq secondes")
 
 func plafonds() -> void:
 	var seuils: Dictionary = Scene.reglages().seuils
+	var jour := str(app.model.meta.calendarToday)
+	var tries: Array = app.model.squad.duplicate()
+	tries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.salary) > float(b.salary))
 	for g: String in Scene.GENRES:
 		Scene._memoire(app).erase(g)
 		var vus: Array = []
-		for i in 6: vus.append(Scene._noter(app, g))
-		var textes: Array = Scene.reglages().textes[g]
+		for i in 6: vus.append(Scene._noter(app, {"genre": g, "id": "x%d" % i}))
+		check(Scene._noter(app, {"genre": g, "id": "x5"}) == vus[5] and Scene._vues(app, g).size() == 6, g + " : la même signature rechargée garde sa scène et ne compte qu'une fois")
+		var textes_: Array = Scene.reglages().textes[g]
 		for i in 5:
-			check(posmod(vus[i], 2) != posmod(vus[i + 1], 2) and posmod(vus[i], textes.size()) != posmod(vus[i + 1], textes.size()), g + " : jamais deux fois la même mise en scène d'affilée")
-		var signe: Dictionary = (vraies.values()[0] as Dictionary).merged({"genre": g, "salaire": 1.0e9}, true)
-		check(not Scene.marquante(app, signe), g + " : plus de scène au-delà du plafond de la saison")
-		Scene._memoire(app)[g].saison = "ancienne"
-		check(Scene.marquante(app, signe), g + " : la saison suivante repart de zéro")
+			check(posmod(vus[i], 2) != posmod(vus[i + 1], 2) and posmod(vus[i], textes_.size()) != posmod(vus[i + 1], textes_.size()), g + " : jamais deux fois la même mise en scène d'affilée")
+		# Plafond atteint : un salaire moyen n'a plus de scène, la vedette l'a toujours.
+		var moyen := Scene._fiche(tries.back(), {"genre": g, "salaire": float(tries[3].salary) + 1.0, "role": "titulaire"})
+		check(not Scene.marquante(app, moyen), g + " : plus de scène au-delà du plafond")
+		if g != "jeune": check(Scene.marquante(app, Scene._fiche(tries.back(), {"genre": g, "salaire": 1.0e9})), g + " : la vedette passe toujours")
+		# Sauvegarde de la veille rouverte : ces scènes n'ont pas encore eu lieu.
+		app.model.meta["calendarToday"] = "2000-01-01"
+		check(Scene._vues(app, g).is_empty() and Scene.marquante(app, moyen), g + " : après un rechargement, les scènes à venir ne comptent plus")
+		app.model.meta["calendarToday"] = jour
+		for v: Dictionary in Scene._memoire(app)[g].scenes: v["saison"] = "ancienne"
+		check(Scene.marquante(app, moyen), g + " : la saison suivante repart de zéro")
 		check(int(seuils[g].par_saison) <= 4, g + " : rare dans une saison")
 		Scene._memoire(app).erase(g)
+	# Groupe au plancher, tous au même salaire : personne n'est un cadre par son salaire.
+	var egal := {"squad": []}
+	for i in 30: egal.squad.append({"id": str(i), "salary": 1000})
+	check(Scene.rang_salaire(egal, "3", 1000.0) == 30, "à salaire égal, pas de premier rang")
 
 func calme() -> void:
 	app.user_preferences.data["reduced_motion"] = true
@@ -283,28 +367,74 @@ func lisible() -> void:
 
 # --- Images et film ---------------------------------------------------------------------------------------------------------
 
+func photo(nom: String) -> void:
+	await settle(3)
+	root.get_texture().get_image().save_jpg(captures.path_join(nom + ".jpg"), .9)
+
+func taille(t: Vector2i) -> void:
+	root.size = t
+	DisplayServer.window_set_size(t)
+	await settle(10)
+
+func scene_a(signe: Dictionary, rang: int) -> CanvasLayer:
+	var s := Scene.ouvrir(app, signe, rang)
+	s.set_process(false)
+	await settle(6)
+	return s
+
 func images() -> void:
-	root.size = Vector2i(1280, 720)
-	DisplayServer.window_set_size(root.size)
+	var immediat: Dictionary = Scene._fiche(app.model.squad[9], {"genre": "recrue", "saisons": 2, "fin": 2, "arrivee": "immediate", "salaire": 6200, "role": "titulaire"})
+	var mineur: Dictionary = (vraies.jeune as Dictionary).duplicate(true)
+	mineur.joueur["age"] = 17
+	var compose: Dictionary = (vraies.cadre as Dictionary).merged({"nom": "Jean-Baptiste Senechal"}, true)
+	await taille(Vector2i(1920, 1080))
+	for cas: Array in [["recrue-differe", vraies.recrue, 0], ["recrue-differe-b", vraies.recrue, 1], ["recrue-immediate", immediat, 0], ["jeune", vraies.jeune, 0], ["jeune-17-ans", mineur, 1], ["libre", vraies.libre, 0], ["libre-b", vraies.libre, 1], ["cadre", vraies.cadre, 0], ["cadre-compose", compose, 1]]:
+		var s: CanvasLayer = await scene_a(cas[1], cas[2])
+		s._peindre(4.55)
+		await photo("%s-1080" % cas[0])
+		if cas[2] == 0:
+			s._peindre(1.6)
+			await photo("%s-plume-1080" % cas[0])
+		fermer()
+	await taille(Vector2i(1280, 720))
+	# Autres clubs : rouge uni, cerceaux, blanc, club créé.
 	var club: Dictionary = app.model.club
 	var ident: Dictionary = club.presentation if club.get("presentation") is Dictionary else club
-	for cas: Array in [["echarpe", "polo", "#123f7a", "#f0d050"], ["rayures", "v", "#8f1d2c", "#f2efe6"], ["damier", "rond", "#1d6b45", "#f2efe6"]]:
-		ident["maillots"] = {"domicile": {"motif": cas[0], "col": cas[1], "c1": cas[2], "c2": cas[3], "c3": cas[3], "manches": "corps"}, "exterieur": {"motif": "uni", "c1": "#ffffff", "c2": "#222222", "c3": "#222222"}}
-		var s := Scene.ouvrir(app, vraies.cadre, 0)
-		s.set_process(false)
-		await settle(6)
-		s._peindre(3.3)
-		await settle(3)
-		root.get_texture().get_image().save_jpg(captures.path_join("cree-%s.jpg" % cas[0]), .9)
+	var garde := ident.duplicate(true)
+	var Tenue: Script = load("res://ui/tenue_club.gd")
+	for cas: Array in [["rouge", "#b3202c", "uni"], ["cerceaux", "#1f4f9a", "cerceaux"], ["blanc", "#f0efe9", "chevron"], ["vert", "#12603f", "bandes-verticales"]]:
+		ident["color"] = cas[1]
+		for i in 400:
+			ident["slug"] = "essai-%d" % i
+			if Tenue.motif(club) == cas[2]: break
+		for g: String in ["recrue", "cadre"]:
+			var s: CanvasLayer = await scene_a(immediat if g == "recrue" else vraies.cadre, 0)
+			s._peindre(4.55)
+			await photo("club-%s-%s" % [cas[0], g])
+			if g == "cadre" and cas[0] in ["rouge", "cerceaux"]: await film("club-" + cas[0], s)
+			fermer()
+	ident["maillots"] = {"domicile": {"motif": "echarpe", "col": "polo", "c1": "#123f7a", "c2": "#f0d050", "c3": "#f0d050", "manches": "corps"}}
+	var cree: CanvasLayer = await scene_a(vraies.cadre, 0)
+	cree._peindre(4.55)
+	await photo("club-cree-cadre")
+	fermer()
+	ident.clear()
+	ident.merge(garde)
+	# Films des quatre situations, devant la vraie page de la signature.
+	for g: String in Scene.GENRES:
+		if g != "jeune":
+			app._navigate("Effectif" if g == "cadre" else "Recrutement")
+			app.management_ui["nego_donnant"] = {"cle": ("renew:" if g == "cadre" else "recruit:") + str(vraies[g].id), "route": str(app.route)}
+		else: app._navigate("Centre")
+		app._render()
+		await settle(20)
+		var s: CanvasLayer = await scene_a(vraies[g], 0)
+		await film(g, s)
 		fermer()
-	ident.erase("maillots")
-	for g: String in ["recrue", "libre"]:
-		var signe: Dictionary = (vraies[g] as Dictionary).duplicate(true)
-		signe.joueur["portraitPath"] = captures.path_join("cree-echarpe.jpg")
-		var s := Scene.ouvrir(app, signe, 0)
-		s.set_process(false)
-		await settle(6)
-		s._peindre(3.3)
-		await settle(3)
-		root.get_texture().get_image().save_jpg(captures.path_join("pack-%s.jpg" % g), .9)
-		fermer()
+
+func film(nom: String, s: CanvasLayer) -> void:
+	DirAccess.make_dir_recursive_absolute(captures.path_join("film-" + nom))
+	for i in int(Scene.FIN * 30.0):
+		s._peindre(i / 30.0)
+		await settle(2)
+		root.get_texture().get_image().save_jpg(captures.path_join("film-%s/%03d.jpg" % [nom, i]), .88)

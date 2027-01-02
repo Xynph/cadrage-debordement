@@ -4,7 +4,7 @@
 // (`moments.toString()`), donc sans `require` ; tout ce qu'il lit vient de `outils` ou des globaux de la VM.
 
 function moments(outils) {
-  const { placeBoite, TYPES, date, hash, obj, sanitize, todayOf } = outils;
+  const { elaguer, TYPES, date, hash, obj, sanitize, todayOf } = outils;
   // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
   // et les totaux de carrière pour le club.
   function partants(s) {
@@ -41,8 +41,7 @@ function moments(outils) {
         player: id, status: 'info', choice: null });
       ecrit = true;
     }
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return ecrit;
   }
   // Courrier « Les débuts d'un jeune » (maquette B, 14/12/2026) : un jeune formé au club vit un premier moment (journal
@@ -75,8 +74,7 @@ function moments(outils) {
         player: e[0], status: 'info', choice: null });
       ecrit = true;
     }
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return ecrit;
   }
   // Courrier « à savoir » d'un cap (chantier progrès visibles, 19/12/2026) : un joueur de NOTRE club franchit un palier de
@@ -101,8 +99,7 @@ function moments(outils) {
     st.sent['cap:dernier'] = d;
     st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: formulationSuivante(st, 'cap_joueur', hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length),
       vars: sanitize({ joueur: p.name, lettre: c.vers, poste: p.fam ?? p.pos ?? '', age: p.age ?? '' }), player: c.id, status: 'info', choice: null });
-    const max = placeBoite(st);
-    while (st.mails.length > max) { const i = st.mails.findIndex(m => m.status !== 'nouveau'); st.mails.splice(i < 0 ? 0 : i, 1); }
+    elaguer(st);
     return true;
   }
   // Un cadre prolongé après l'annonce ne fait plus ses adieux : son courrier de la saison n'est plus montré.

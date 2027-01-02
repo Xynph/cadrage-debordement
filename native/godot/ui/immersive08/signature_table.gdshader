@@ -1,16 +1,16 @@
 shader_type canvas_item;
 // Scène de la signature (signature_joueur.gd), une pièce par calque, calculée en unités autour de son centre : la table,
 // le contrat, le stylo, le tirage et leurs ombres, sous une seule lampe. Cible : GL Compatibility.
-#include "res://ui/immersive08/lettre_commun.gdshaderinc"
+#include "res://ui/immersive08/signature_lampe.gdshaderinc"
 uniform int piece = 0; // 0 table, 1 contrat, 2 stylo, 3 ombre d'un rectangle, 4 tirage
 uniform int genre = 0; // table, contrat, stylo et tirage : 0 recrue, 1 jeune du centre, 2 joueur libre, 3 prolongation
 uniform vec2 origine; // coin du calque dans le repère de la pièce
 uniform float u = 1.0;
-uniform vec2 org; // centre de la pièce sur la table
-uniform vec2 axe = vec2(1.0, 0.0);
 uniform vec2 t = vec2(600.0, 800.0);
-uniform vec2 lampe_ou = vec2(230.0, -110.0);
 uniform float hauteur = 0.0;
+uniform int clauses = 5;
+uniform float pas_clause = 42.0;
+uniform bool tuteur = false; // une signature de plus, à gauche
 uniform vec3 club : source_color = vec3(0.2, 0.3, 0.35);
 uniform vec3 papier : source_color = vec3(0.949, 0.925, 0.863);
 uniform sampler2D blason : hint_default_transparent, filter_linear_mipmap;
@@ -86,24 +86,6 @@ vec3 surface() {
 	return c;
 }
 
-// Petites lignes d'un contrat : des mots à l'encre grise, trop fins pour être lus.
-float mots(vec2 q, float fin) {
-	float pas = 21.0;
-	float rang = floor(q.y / pas);
-	float y = fract(q.y / pas) * pas;
-	float x = q.x + hasard(vec2(rang, 4.0)) * 40.0;
-	// Mots de longueurs inégales.
-	float cours = x + 46.0 * bruit(vec2(x * 0.021, rang * 3.0));
-	float dans = smoothstep(0.02, 0.07, fract(cours / 47.0)) * (1.0 - smoothstep(0.82, 0.87, fract(cours / 47.0))) * step(q.x, fin * (mod(rang, 5.0) == 4.0 ? 0.45 : 1.0)) * step(0.0, q.x);
-	// Imprimé serré vu de haut : des lettres qu'on devine.
-	float lettre = 0.30 + 0.70 * smoothstep(0.28, 0.66, bruit(vec2(x * 0.58, rang * 7.0)));
-	float corps = smoothstep(5.5, 7.5, y) * (1.0 - smoothstep(12.0, 13.5, y));
-	float cran = floor(x / 4.6);
-	float tige = step(0.80, hasard(vec2(cran, rang + 2.0))) * smoothstep(0.10, 0.35, fract(x / 4.6)) * (1.0 - smoothstep(0.45, 0.70, fract(x / 4.6)));
-	float hampe = tige * smoothstep(2.0, 3.5, y) * (1.0 - smoothstep(12.0, 13.5, y));
-	return dans * max(lettre * corps, hampe * 0.8);
-}
-
 vec4 contrat() {
 	vec4 c = vec4(0.0);
 	float grain = fibres(p);
@@ -130,10 +112,11 @@ vec4 contrat() {
 	vec3 f = papier * (1.0 + 0.030 * grain);
 	vec2 q = p + t * 0.5;
 	vec3 gris = vec3(0.23, 0.22, 0.22);
-	// Filet du club en tête, articles, cadres des signatures.
+	// Filet du club en tête, lignes des signatures.
 	f = mix(f, club, (1.0 - smoothstep(4.0, 5.0, abs(q.y - 132.0))) * step(52.0, q.x) * step(q.x, t.x - 52.0) * 0.9);
-	if (q.y > 372.0 && q.y < 582.0) f = mix(f, gris, 0.58 * mots(q - vec2(52.0, 372.0), t.x - 104.0));
+	if (q.y > 340.0 && q.y < 340.0 + pas_clause * float(clauses) + 2.0) f = mix(f, gris, 0.16 * (1.0 - smoothstep(0.4, 1.2, abs(mod(q.y - 340.0 + pas_clause * 0.5, pas_clause) - pas_clause * 0.5))) * step(52.0, q.x) * step(q.x, t.x - 46.0));
 	float trait = (1.0 - smoothstep(0.5, 1.4, abs(q.y - 735.0))) * (step(52.0, q.x) * step(q.x, 262.0) + step(300.0, q.x) * step(q.x, t.x - 46.0));
+	if (tuteur) trait = max(trait, (1.0 - smoothstep(0.5, 1.4, abs(q.y - 640.0))) * step(52.0, q.x) * step(q.x, 262.0));
 	f = mix(f, gris, 0.55 * trait);
 	c = dessus(c, f, couvre(d));
 	if (genre == 2) {
@@ -226,6 +209,8 @@ vec4 tirage() {
 	} else {
 		c = vec3(0.945, 0.935, 0.905) * (1.0 + 0.012 * fibres(p));
 		c *= 1.0 - 0.05 * smoothstep(-6.0, 0.0, d);
+		// Annonce du club : un filet à ses couleurs sous la photo.
+		if (genre == 0) c = mix(c, club, (1.0 - smoothstep(4.0, 5.0, abs(q.y - 452.0))) * step(18.0, q.x) * step(q.x, t.x - 18.0));
 	}
 	return vec4(c, couvre(d));
 }
@@ -244,9 +229,6 @@ void fragment() {
 		float pres = boite(p - porte * 0.22, t, 8.0);
 		c = vec4(vec3(0.0), max(mix(0.50, 0.34, hauteur) * (1.0 - smoothstep(-large, large, loin)), mix(0.50, 0.0, hauteur) * (1.0 - smoothstep(-3.0, 7.0, pres))));
 	} else c = tirage();
-	vec2 ou = org + vec2(axe.x * p.x - axe.y * p.y, axe.y * p.x + axe.x * p.y);
-	float k = smoothstep(300.0, 1250.0, distance(ou, lampe_ou));
-	vec3 lumiere = mix(vec3(1.05, 1.0, 0.935), vec3(0.44, 0.45, 0.47), k);
-	if (piece == 0) lumiere *= mix(1.0, 0.72, k);
+	vec3 lumiere = lampe_table(p);
 	COLOR = vec4(c.rgb * lumiere, c.a * voile);
 }
