@@ -66,7 +66,7 @@ func run() -> void:
 			var boite: Dictionary = app.model.clubLife.clubMail if app.model.clubLife.get("clubMail") is Dictionary else {}
 			if not boite.get("mails") is Array: boite["mails"] = []
 			app.model.clubLife.clubMail = boite
-			var mail := {"id": "mail-" + str(brut.type), "categorieLabel": "Club", "corps": "", "arret": false, "nature": "info", "importance": 90, "status": "info", "choice": null, "reponses": [], "delegue": false, "reponse": null, "adjoint": null, "joueur": null}
+			var mail := {"id": "mail-" + str(brut.get("cas", brut.type)), "categorieLabel": "Club", "corps": "", "arret": false, "nature": "info", "importance": 90, "status": "info", "choice": null, "reponses": [], "delegue": false, "reponse": null, "adjoint": null, "joueur": null}
 			mail.merge(brut, true)
 			boite.mails.push_front(mail)
 			for v: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(2560, 1440)]:
