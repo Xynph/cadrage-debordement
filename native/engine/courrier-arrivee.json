@@ -382,6 +382,14 @@
         "Les anciens t’en parleront. Autant que tu saches de qui il s’agit."
       ]
     },
+    "sans_promesse": {
+      "ordinaire": [
+        "Entendu. Je préfère ça à une parole donnée trop vite.",
+        "Très bien, on jugera sur le terrain. Bon courage pour la suite.",
+        "Je comprends. Tu viens d’arriver, prends tes marques.",
+        "Pas de souci. Je dirai simplement que tu es au travail."
+      ]
+    },
     "arrivee_bilan": {
       "tenue": [
         "Tu l’avais dit, tu l’as fait. Ici, ça compte plus qu’un beau discours.",

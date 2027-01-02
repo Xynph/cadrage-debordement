@@ -4,17 +4,19 @@
 // aucune autre lettre n'est retirée, changée ni décalée (identifiants à part, hors des plafonds de club-mail.cjs).
 //
 //  - Calendrier (courrier-arrivee.json) : version longue avant le championnat, courte une fois commencé. Deux lettres d'arrivée
-//    au plus par jour, jamais la veille ni le jour d'un match du club (amicaux compris) : elles attendent le lendemain.
+//    au plus par jour. Celles du jour de l'arrivée (président, Gabi) partent toujours ce jour-là ; les suivantes, jamais la veille ni le
+//    jour d'un match du club (amicaux compris) : elles attendent le lendemain.
 //  - Chaque lettre porte `arrivee`, photographie figée à l'envoi (faits lus dans la carrière, inconnu = null ; jamais un niveau ni
 //    un potentiel) et le même message en texte. Tournures choisies par empreinte : aucun tirage dans le hasard de la carrière.
 //  - Promesse au président : une seule réponse à donner. Tenue +2, rompue −2, rien sans réponse ; jugée trente jours après le choix
-//    (ou le lendemain du premier match s'il n'y en a pas eu). Changer de club l'efface.
+//    (ou le lendemain du premier match s'il n'y en a pas eu). Changer de club l'efface. « Ne rien promettre » (`rien`) : aucun effet, aucun
+//    bilan ; c'est toujours la réponse de Gabi, qui ne promet jamais à la place du manager.
 //
 // Marque de journal `arriveeClub` (toutes les commandes sauf set_tactics) : sans elle (nativeAncienArriveeClub), rien n'est écrit.
 // Une carrière commencée avant ne reçoit donc rien avant son prochain changement de club.
 // État : S.arriveeClub = {version:1, club, saison, jour (AAAA-MM-JJ, null jusqu'au premier relevé), mode:'longue'|'courte'|null,
 //  retour:bool, vu (dernier jour traité)|null, seq (numéro des lettres, toutes arrivées), envoyes:{type:jour|''} ('' : rien à dire),
-//  promesse:null|{mail, jour, options:[id], choix|null, fin:null|'tenue'|'rompue'|'sans_reponse', et après le choix : le, saison,
+//  promesse:null|{mail, jour, options:[id], choix|null, fin:null|'tenue'|'rompue'|'sans_reponse'|'sans_promesse', et après le choix : le, saison,
 //   echeance, joueurs:[id], faits:[id], reperes:{id:clé}, centre:[id], dejaJoues:[rencontre], perdu, jeune, match, avant},
 //  clubs:{id:{saison, places, installations}} (clubs quittés, pour dire ce qui a changé au retour)}.
 const DATA = require('./courrier-arrivee.json');
@@ -344,6 +346,7 @@ function factory() {
   }
   const lettre = (s, id) => arr(s.clubMail?.mails).find(m => m.id === id) ?? null;
   function refus(s, m, choix) {
+    if (choix === 'rien') return '';
     const o = arr(m.arrivee?.options).find(y => y.id === choix);
     if (!o || s.arriveeClub?.promesse?.mail !== m.id || s.arriveeClub.promesse.choix || s.arriveeClub.promesse.fin) return 'Ce choix n’est plus proposé.';
     if (choix === 'domicile') return aDomicile(faits(s, jourVu(s))) ? '' : 'Plus de match à domicile à jouer cette saison.';
@@ -351,7 +354,13 @@ function factory() {
   }
   const repere = (s, id) => { const p = club(s).players.find(y => y.id === id), r = p?.satisfaction?.coachMeeting; return (r ? r.season + ':' + r.week : '-') + '|' + (s.conversations?.connus?.[id] ?? 0); };
   const jauges = (s, x) => ({ rang: x.rang, moral: Math.round(s.morale ?? 70), confiance: Math.round(s.trust ?? 50) });
+  // Rend la réaction du président quand le manager préfère ne rien promettre, sinon rien.
   function promettre(s, m, choix) {
+    if (choix === 'rien') {
+      const p = s.arriveeClub?.promesse;
+      if (p?.mail === m.id) { p.choix = 'rien'; p.fin = 'sans_promesse'; }
+      return choisir(D.textes.sans_promesse.ordinaire, {}, graine(s, 'rien:' + m.id));
+    }
     const raison = refus(s, m, choix); check(!raison, raison.replace(/\.$/, ''));
     const o = m.arrivee.options.find(y => y.id === choix), jour = jourVu(s), x = faits(s, jour);
     Object.assign(s.arriveeClub.promesse, { choix, le: jour, saison: s.season, echeance: plus(jour, PR.jours), joueurs: o.joueurs.slice(), faits: [], reperes: choix === 'ecoute' ? Object.fromEntries(o.joueurs.map(id => [id, repere(s, id)])) : {},
@@ -428,10 +437,12 @@ function factory() {
     }
     const cle = st.mode === 'courte' ? 'court' : 'long', dues = D.calendrier.filter(c => c[cle] !== null && st.envoyes[c.type] === undefined && ecart(st.jour, jour) >= c[cle]);
     const juger = !!p?.choix && !p.fin && jour >= p.echeance;
-    if (!dues.length && !juger || jourDeMatch(lire(), jour)) return true;
+    if (!dues.length && !juger) return true;
+    // Jour de l'arrivée : l'accueil n'attend pas, même la veille ou le jour d'un match.
+    const libre = !jourDeMatch(lire(), jour), partent = libre ? dues : dues.filter(c => c[cle] === 0);
     let n = 0;
-    if (juger && aJoue(s, p, x) && (p.choix !== 'domicile' || p.match)) { envoyer(s, 'arrivee_bilan', jour, bilan(x, p)); st.promesse = { mail: p.mail, jour: p.jour, options: p.options, choix: p.choix, fin: p.fin }; n++; }
-    for (const c of dues) {
+    if (libre && juger && aJoue(s, p, x) && (p.choix !== 'domicile' || p.match)) { envoyer(s, 'arrivee_bilan', jour, bilan(x, p)); st.promesse = { mail: p.mail, jour: p.jour, options: p.options, choix: p.choix, fin: p.fin }; n++; }
+    for (const c of partent) {
       if (n >= D.parJour) break;
       const l = LETTRES[c.type](x);
       if (!l || !l.arrivee.mot) { st.envoyes[c.type] = ''; continue; }
@@ -443,11 +454,11 @@ function factory() {
   }
   function validate(s) {
     const st = s?.arriveeClub; if (st === undefined) return true;
-    const TYPES = D.calendrier.map(c => c.type).concat('arrivee_bilan'), p = st?.promesse, CHOIX = ['ecoute', 'jeunes', 'garder', 'domicile'], ids = l => Array.isArray(l) && l.length <= 200 && l.every(k => texte(k));
+    const TYPES = D.calendrier.map(c => c.type).concat('arrivee_bilan'), p = st?.promesse, CHOIX = ['ecoute', 'jeunes', 'garder', 'domicile', 'rien'], ids = l => Array.isArray(l) && l.length <= 200 && l.every(k => texte(k));
     check(obj(st) && st.version === 1 && Object.keys(st).every(k => ['version', 'club', 'saison', 'jour', 'mode', 'retour', 'vu', 'seq', 'envoyes', 'promesse', 'clubs'].includes(k)) && int(st.club, 0, s.clubs.length - 1) && int(st.saison, 1, s.season) && (st.jour === null || date(st.jour))
       && [null, 'longue', 'courte'].includes(st.mode) && typeof st.retour === 'boolean' && (st.vu === null || date(st.vu)) && int(st.seq, 0, 999999) && obj(st.envoyes) && Object.entries(st.envoyes).every(([k, v]) => TYPES.includes(k) && (v === '' || date(v))), 'état invalide');
     check(obj(st.clubs) && Object.entries(st.clubs).every(([k, v]) => /^\d{1,4}$/.test(k) && obj(v) && int(v.saison, 1, s.season) && ['places', 'installations'].every(c => v[c] === null || Number.isFinite(v[c]))), 'clubs quittés invalides');
-    check(p === null || obj(p) && texte(p.mail, 40) && date(p.jour) && Array.isArray(p.options) && p.options.every(o => CHOIX.includes(o)) && (p.choix === null || CHOIX.includes(p.choix)) && [null, 'tenue', 'rompue', 'sans_reponse'].includes(p.fin), 'promesse invalide');
+    check(p === null || obj(p) && texte(p.mail, 40) && date(p.jour) && Array.isArray(p.options) && p.options.every(o => CHOIX.includes(o)) && (p.choix === null || CHOIX.includes(p.choix)) && [null, 'tenue', 'rompue', 'sans_reponse', 'sans_promesse'].includes(p.fin) && (p.choix === 'rien') === (p.fin === 'sans_promesse'), 'promesse invalide');
     if (p?.choix && !p.fin) check(date(p.le) && date(p.echeance) && int(p.saison, 1, s.season) && ids(p.joueurs) && ids(p.faits) && ids(p.centre) && ids(p.dejaJoues) && obj(p.reperes) && Object.values(p.reperes).every(k => texte(k, 60)) && (p.perdu === null || texte(p.perdu)) && (p.jeune === null || obj(p.jeune) && texte(p.jeune.joueur)) && (p.match === null || obj(p.match) && Number.isFinite(p.match.pour) && Number.isFinite(p.match.contre)) && obj(p.avant), 'promesse en cours invalide');
     return true;
   }

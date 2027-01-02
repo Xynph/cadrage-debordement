@@ -9,6 +9,7 @@ const M = require('./helpers/carriere-monde.cjs');
 const { preparerFin } = require('./helpers/fin-de-saison-monde.cjs');
 const D = require('../native/engine/courrier-arrivee.json');
 
+const PREMIER = ['arrivee_club', 'arrivee_effectif'];
 const OPTIONS = { testVm: true, renvoiManager: true, jugementSaison: true, presseArrivee: true, courrierSansLimite: true };
 const ecart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000), plus = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
 const vm = (jeu, code) => jeu.bridge.vm.run(code), lire = (jeu, code) => JSON.parse(vm(jeu, 'JSON.stringify(' + code + ')') ?? 'null');
@@ -28,7 +29,7 @@ function controler(jeu, arrivee, mode) {
   const L = lettres(jeu), fixtures = matchs(jeu), parJour = {};
   for (const x of L) {
     (parJour[x.date] ??= []).push(x.type);
-    assert.equal([x.date, plus(x.date, 1)].some(d => fixtures.includes(d)), false, x.type + ' près d’un match, le ' + x.date);
+    if (!PREMIER.includes(x.type)) assert.equal([x.date, plus(x.date, 1)].some(d => fixtures.includes(d)), false, x.type + ' près d’un match, le ' + x.date);
     const c = D.calendrier.find(y => y.type === x.type); if (c) assert.ok(c[mode] !== null && ecart(arrivee, x.date) >= c[mode], x.type + ' le ' + x.date);
   }
   for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2, d + ' : ' + l);
@@ -92,7 +93,7 @@ test('Nouveau club l’été, puis retour dans un ancien club : calendrier long,
     for (const c of D.calendrier) if (ecart(arrivee, dernier) >= c.long + 3) assert.ok(types.includes(c.type) || envoyes[c.type] === '', c.type);
     assert.equal(nouvelles.find(x => x.type === 'arrivee_saison')?.arrivee.passee?.clubs > 0, true, 'saison passée lue dans la carrière');
     const parJour = {}; for (const x of nouvelles) (parJour[x.date] ??= []).push(x.type);
-    for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2 && ![d, plus(d, 1)].some(j => matchs(jeu).includes(j)), d + ' : ' + l);
+    for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2 && (l.every(t => PREMIER.includes(t)) || ![d, plus(d, 1)].some(j => matchs(jeu).includes(j))), d + ' : ' + l);
     // Retour : un club déjà dirigé, ses installations ont changé depuis.
     const r = lire(jeu, `(()=>{const g=JSON.stringify(S),A=nativeSystems.domain('arriveeClub');try{S.managerMobility.history.unshift({fromClub:S.club,toClub:${ancien}});A.arriver(S);
       S.arriveeClub.clubs[S.club]={saison:1,places:1000,installations:1};S.arriveeClub.jour='2000-01-01';S.arriveeClub.mode='longue';S.clubMail.mails=[];
