@@ -407,9 +407,13 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 		m.call_deferred("_render_optimistic", edits)
 	if command == CareerProgression.CONTINUE_COMMAND:
 		payload = m._continue_payload(str(payload.get("fromDate", "")))
-		m.continue_progress.begin(m._continue_context(), not m.user_preferences.data.reduced_motion)
+		# Le moteur part avant la construction de la fenêtre (50 à 300 ms : affiche, une du monde) : les deux avancent ensemble. Même
+		# image affichée ; la réponse, différée, n'arrive jamais avant la fenêtre. Moteur fermé : refus déjà dit, pas de fenêtre.
+		m.bridge.send(command, payload)
+		if m.waiting: m.continue_progress.begin(m._continue_context(), not m.user_preferences.data.reduced_motion)
+		return m.waiting
 	# Match confié au staff : le premier panneau d'attente est déjà celui de la simulation, sans « coup d'envoi ».
-	else: m._present_command_wait("delegate" if command == "begin_match" and bool(payload.get("delegated", false)) else command)
+	m._present_command_wait("delegate" if command == "begin_match" and bool(payload.get("delegated", false)) else command)
 	m.bridge.send(command, payload)
 	return m.waiting
 
