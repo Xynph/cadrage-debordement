@@ -257,7 +257,7 @@ func _batir(ecran: Vector2) -> void:
 		_haie = Haie.new()
 		_plein(_haie)
 		_haie.modulate.a = 0.0
-		_haie.preparer(club, _coequipiers(str(joueur.get("id", ""))), [str(joueur.get("id", "")), _place(hommage.get("numero"))], [nom_de_famille(nom), hommage.get("numero") if hommage.get("numero") != null else ""], int(hommage.get("tour", 0)))
+		_haie.preparer(club, _coequipiers(str(joueur.get("id", ""))), [str(joueur.get("id", "")), _place(hommage.get("numero"))], [nom_de_famille(nom), str(int(hommage.numero)) if hommage.get("numero") != null else ""], int(hommage.get("tour", 0)))
 	_dessiner_generique(joueur, nom, ecran, origine)
 
 static func _place(numero: Variant) -> int: return clampi(int(numero) - 1, 0, 14) if numero != null else 11
@@ -315,7 +315,7 @@ func _dessiner_maillot(club: Dictionary, nom: String, numero: Variant) -> void:
 		var encre := couleurs[1] if absf(couleurs[1].get_luminance() - couleurs[0].get_luminance()) > .28 else clair if couleurs[0].get_luminance() < .45 else Color("17191d")
 		var police: Font = C.font(800)
 		_lettre(nom, police, 92, 520, 318, encre, couleurs[0])
-		if numero != null: _lettre(str(numero), police, 400, 470, 650, encre, couleurs[0])
+		if numero != null: _lettre(str(int(numero)), police, 400, 470, 650, encre, couleurs[0])
 		var carte := BanqueImages.texture(id)
 		if carte != null:
 			var plis := TextureRect.new()
@@ -605,6 +605,7 @@ func poser() -> void:
 	var t := temps if etat == ACCROCHE else (99.0 if etat == POSE else -1.0)
 	# --- la haie
 	_generique.visible = haie
+	if _haie != null: _haie.visible = haie
 	_noir.visible = haie or (etat == ATTENTE and temps < FONDU)
 	_noir.color.a = 1.0 if haie else 1.0 - _doux(_de(temps, 0, FONDU))
 	if haie:

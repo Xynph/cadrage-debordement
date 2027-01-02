@@ -4,6 +4,7 @@ extends SubViewportContainer
 ## Présentation seule. Toute l'image dépend du seul `temps` (`aller`) ; les joueurs sont posés deux par image (`avancer`), écran noir.
 const JoueurV5 = preload("res://match_joueur_v5.gd")
 const Kit = preload("res://match_kit.gd")
+const Presentation = preload("res://match_presentation.gd")
 const Tenue = preload("res://ui/tenue_club.gd")
 const Maillot = preload("res://ui/maillot.gd")
 const BanqueImages = preload("res://ui/banque_images.gd")
@@ -87,8 +88,8 @@ func _poser(d: Dictionary) -> void:
 	JoueurV5.appliquer_apparence(model, JoueurV5.apparence(d.id))
 	JoueurV5.habiller(model, _kit)
 	var heros: bool = d.get("heros", false)
-	var clip := _clip(model, "Man_Walk" if heros else "Man_Clapping")
-	var e := {"acteur": acteur, "foulee": foulee, "lecteur": null, "duree": 1.0, "phase": float(absi(str(d.id).hash()) % 97) / 97.0, "cadence": .88 + float(absi(str(d.id).hash()) % 23) / 92.0}
+	var clip := _clip(model, "Man_Walk" if heros else "Man_Idle")
+	var e := {"acteur": acteur, "foulee": foulee, "lecteur": null, "rig": Presentation.rig_for(model), "duree": 1.0, "phase": float(absi(str(d.id).hash()) % 97) / 97.0, "cadence": .88 + float(absi(str(d.id).hash()) % 23) / 92.0}
 	if not clip.is_empty():
 		var lecteur: AnimationPlayer = clip[0]
 		lecteur.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -151,7 +152,7 @@ func _decor() -> void:
 	env.background_color = Color("070a0f")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("6d7f9c")
-	env.ambient_light_energy = .34
+	env.ambient_light_energy = .26
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.1
 	env.fog_enabled = true
@@ -168,51 +169,91 @@ func _decor() -> void:
 	herbe.shader = PELOUSE
 	sol.material_override = herbe
 	_monde.add_child(sol)
-	# La tribune derrière la haie et, pour les autres plans, celles des côtés.
-	var photo := BanqueImages.texture("tribune-pleine-jour")
-	for cap: float in [0.0, PI / 2, -PI / 2, PI]:
-		if photo == null: break
+	# La tribune tout autour, hors du point, et ses projecteurs en face de la caméra.
+	var axe := deg_to_rad(-52.0) if plan == 1 else 0.0
+	var photo := _tribune()
+	if photo != null:
 		var mur := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(64, 17)
+		var q := CylinderMesh.new()
+		q.top_radius = 34.0
+		q.bottom_radius = 31.0
+		q.height = 15.0
+		q.radial_segments = 72
+		q.cap_top = false
+		q.cap_bottom = false
+		q.flip_faces = true
 		mur.mesh = q
 		var m := ShaderMaterial.new()
 		m.shader = TRIBUNE
 		m.set_shader_parameter("photo", photo)
 		mur.material_override = m
 		_monde.add_child(mur)
-		mur.rotation.y = cap
-		mur.position = Basis(Vector3.UP, cap) * Vector3(0, 8.2, -27) + Vector3(0, 0, -4)
-	# Projecteurs : contre-jour chaud au fond, appoint froid près de la caméra.
-	for x: float in [-9.5, -3.4, 3.4, 9.5]:
-		for sens: float in [-1.0, 1.0]:
-			var lueur := MeshInstance3D.new()
-			var q := QuadMesh.new()
-			q.size = Vector2(9, 9)
-			lueur.mesh = q
-			var m := ShaderMaterial.new()
-			m.shader = LUEUR
-			m.set_shader_parameter("force", .9 if absf(x) > 5 else 1.15)
-			lueur.material_override = m
-			_monde.add_child(lueur)
-			lueur.position = Vector3(x, 9.3, -4 + sens * 25.0)
-			lueur.rotation.y = 0.0 if sens < 0 else PI
+		mur.position = Vector3(0, 7.2, -4)
+	for x: float in [-11.0, -3.9, 3.9, 11.0]:
+		var lueur := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(10, 10)
+		lueur.mesh = q
+		var m := ShaderMaterial.new()
+		m.shader = LUEUR
+		m.set_shader_parameter("force", .8 if absf(x) > 5 else 1.05)
+		lueur.material_override = m
+		_monde.add_child(lueur)
+		lueur.position = Basis(Vector3.UP, axe) * Vector3(x, 10.2, -28) + Vector3(0, 0, -3)
+		lueur.rotation.y = axe
 	var contre := DirectionalLight3D.new()
 	contre.light_color = Color("ffd9a3")
-	contre.light_energy = 2.3
+	contre.light_energy = 2.9
 	contre.shadow_enabled = true
 	contre.directional_shadow_max_distance = 22.0
 	contre.shadow_blur = 1.6
 	_monde.add_child(contre)
-	contre.rotation = Vector3(deg_to_rad(-24), deg_to_rad(194), 0)
+	contre.rotation = Vector3(deg_to_rad(-25), axe + deg_to_rad(194), 0)
 	var appoint := DirectionalLight3D.new()
 	appoint.light_color = Color("a9c0e6")
-	appoint.light_energy = .42
+	appoint.light_energy = .30
 	_monde.add_child(appoint)
 	appoint.rotation = Vector3(deg_to_rad(-38), deg_to_rad(-28), 0)
 	_monde.add_child(_camera)
 	_camera.fov = 36
 	_camera.current = true
+
+## La photo de tribune réduite à quelques taches : le flou d'un fond lointain, sans grain.
+static var _fond: Texture2D
+static func _tribune() -> Texture2D:
+	if _fond != null: return _fond
+	var photo := BanqueImages.texture("tribune-pleine-jour")
+	if photo == null: return null
+	var image := photo.get_image()
+	if image == null: return photo
+	image = image.duplicate()
+	if image.is_compressed(): image.decompress()
+	image.resize(220, 110, Image.INTERPOLATE_LANCZOS)
+	_fond = ImageTexture.create_from_image(image)
+	return _fond
+
+## Applaudir, mains devant la poitrine : bras posés sur la pose de repos (mêmes os que le port du ballon en match).
+func _applaudir(e: Dictionary, t: float) -> void:
+	var rig: Skeleton3D = e.rig
+	if rig == null: return
+	var torse := rig.find_bone("Torso")
+	if torse < 0: return
+	var acteur: Node3D = e.acteur
+	var b := acteur.global_basis
+	var ph: float = e.phase
+	var coup := .5 + .5 * cos(TAU * (t * (2.7 + ph * .9) + ph * 7.0))
+	var centre := rig.to_global(rig.get_bone_global_pose(torse).origin) + b * Vector3((ph - .5) * .05, .05 + ph * .09, .31)
+	for cote: String in ["L", "R"]:
+		var sg := 1.0 if cote == "L" else -1.0
+		var main := centre + b * Vector3(sg * (.045 + .13 * pow(coup, .8)), .02 * sg, -.05)
+		Presentation._solve_arm(rig, cote, main, b * Vector3(sg * .75, -.75, -.25), 1.0)
+		var paume := rig.find_bone("Palm." + cote)
+		var doigts := rig.find_bone("MiddleHand." + cote)
+		if paume < 0 or doigts < 0: continue
+		var pose := rig.get_bone_global_pose(paume)
+		var sens := (rig.get_bone_global_pose(doigts).origin - pose.origin).normalized()
+		var vise := (rig.global_basis.inverse() * b * Vector3(-sg * .22, .62, .75)).normalized()
+		Presentation._orient(rig, paume, Basis(Quaternion(sens, vise)) * pose.basis, 1.0)
 
 static func _doux(t: float) -> float:
 	var x := clampf(t, 0, 1)
@@ -224,6 +265,7 @@ func aller(t: float) -> void:
 	for e: Dictionary in _haie:
 		if e.lecteur == null: continue
 		(e.lecteur as AnimationPlayer).seek(fmod((float(e.phase) * 3.0 + t) * float(e.cadence), e.duree), true)
+		_applaudir(e, t)
 	var chemin := ALLURE * t
 	if not _heros.is_empty():
 		var a: Node3D = _heros.acteur
@@ -234,7 +276,7 @@ func aller(t: float) -> void:
 	var p := _doux(t / DUREE)
 	match plan:
 		0: _viser(Vector3(lerpf(.55, .25, p), lerpf(1.45, 1.75, p), lerpf(6.3, 2.6, p)), Vector3(0, lerpf(1.2, 1.35, p), -5))
-		1: _viser(Vector3(lerpf(-3.9, -3.3, p), 1.5, lerpf(3.4, -2.2, p)), Vector3(.5, 1.15, lerpf(-.6, -5.2, p)))
+		1: _viser(Vector3(lerpf(-5.6, -5.0, p), 1.62, lerpf(4.4, .2, p)), Vector3(.2, 1.12, lerpf(.1, -4.3, p)))
 		_: _viser(Vector3(lerpf(-.5, .3, p), lerpf(1.15, 1.45, p), lerpf(3.3, 4.6, p)), Vector3(0, 1.2, -4))
 	_vue.render_target_update_mode = SubViewport.UPDATE_ONCE
 

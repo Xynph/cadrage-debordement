@@ -60,6 +60,9 @@ func donner(c: Dictionary) -> Dictionary:
 	app.model.legendesClub = c.legendes
 	return c.legendes.scenes[0]
 
+func _mains(rig: Skeleton3D) -> float:
+	return rig.to_global(rig.get_bone_global_pose(rig.find_bone("Palm.L")).origin).distance_to(rig.to_global(rig.get_bone_global_pose(rig.find_bone("Palm.R")).origin))
+
 func lisible(cle: String) -> void:
 	var fenetre := Rect2(Vector2.ZERO, Vector2(root.size)).grow(1)
 	for n: Node in scene().find_children("*", "Label", true, false):
@@ -107,7 +110,7 @@ func controler(cas: Array) -> void:
 	check(await attendre(func(): return scene()._haie.pret() and scene().temps > .2, 40), "la haie s'anime")
 	check(scene()._haie._haie.size() == Haie.PAIRES * 2, "seize coéquipiers : %d" % scene()._haie._haie.size())
 	check(scene()._haie._monde.find_child("Dos", true, false).get_child_count() == 2, "nom et numéro au dos")
-	check(scene()._haie._haie.all(func(e: Dictionary) -> bool: return e.lecteur != null and str(e.lecteur.current_animation).ends_with("Man_Clapping")), "ils applaudissent")
+	check(scene()._haie._haie.all(func(e: Dictionary) -> bool: return e.lecteur != null and str(e.lecteur.current_animation).ends_with("Man_Idle") and _mains(e.rig) < .5), "ils applaudissent, mains devant la poitrine")
 	await clic(Vector2(500, 300))
 	check(scene().etat == Hommage.ATTENTE, "un clic passe au vestiaire")
 	check(scene()._haie == null, "la haie est rendue à la mémoire")
