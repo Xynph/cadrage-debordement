@@ -125,6 +125,8 @@ const playersUntouched = (command, payload) => PLAYERS_STABLE.has(command) || un
 //   - national : pareil, et un niveau plus bas pour la carrière internationale (`national~.career~keys`,
 //     `national~.career.<clé>`) : sa date change chaque jour dès la 2e saison, ses convocations rarement. Lue en entier, la
 //     section faisait recalculer toutes les listes du marché à chaque journée.
+//   - worldMode : pareil (un niveau) : le jour de la semaine (`worldMode~.day`) change à chaque journée, les rencontres et
+//     les championnats presque seulement en fin de semaine.
 // Le relevé des lectures (trace) passe par des mandataires sur S, S.clubs, le club du manager, ses joueurs et S.manager.
 // Lire un champ absent rend aussi dépendant de la liste des clés (un champ qui apparaît périme la lecture) ; une
 // énumération (clés, JSON, copie) dépend de la liste des clés et de chaque valeur lue.
@@ -197,7 +199,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
   }
   return out;
  }
- const SPLIT=new Set(['manager','national']);
+ const SPLIT=new Set(['manager','national','worldMode']);
  const changed=(key,command)=>Error('Section de carrière modifiée par une commande déclarée sans effet sur elle : '+key+' ('+command+').');
  function refresh(trustedList,verify,ownList){
   const trusted=new Set(trustedList||[]),own=new Set(ownList||[]),same=S===state,out=new Map();verifying=!!verify;
@@ -229,7 +231,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
      dirty.delete(key);continue;
     }
    }
-   if(SPLIT.has(key)&&!HEAVY.has(key)){put(key,objectParts(key,S[key]));continue;}
+   if(SPLIT.has(key)){put(key,objectParts(key,S[key]),keep?()=>true:null);dirty.delete(key);continue;}
    const saved=savedSections(S),text=saved&&saved.texts.has(key)?saved.texts.get(key):JSON.stringify(S[key]);
    if(text===undefined){partsOf.delete(key);continue;}
    put(key,[[key,text]],keep?()=>true:null);dirty.delete(key);
