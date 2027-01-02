@@ -91,8 +91,8 @@ func encre(l: Label) -> Rect2:
 	var large := l.size.x
 	if l.autowrap_mode == TextServer.AUTOWRAP_OFF: large = minf(large, f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
 	else: h = l.get_line_count() * l.get_line_height()
-	var x := l.position.x + (l.size.x - large) * {HORIZONTAL_ALIGNMENT_CENTER: .5, HORIZONTAL_ALIGNMENT_RIGHT: 1.0}.get(l.horizontal_alignment, 0.0)
-	var y := l.position.y + (l.size.y - h) * {VERTICAL_ALIGNMENT_CENTER: .5}.get(l.vertical_alignment, 0.0)
+	var x: float = l.position.x + (l.size.x - large) * {HORIZONTAL_ALIGNMENT_CENTER: .5, HORIZONTAL_ALIGNMENT_RIGHT: 1.0}.get(l.horizontal_alignment, 0.0)
+	var y: float = l.position.y + (l.size.y - h) * {VERTICAL_ALIGNMENT_CENTER: .5}.get(l.vertical_alignment, 0.0)
 	# Jambages et accents : un cinquième de ligne en haut et en bas est vide.
 	return Rect2(x, y, large, h).grow_individual(0, -h_ligne(l) * .2, 0, -h_ligne(l) * .2)
 

@@ -232,8 +232,10 @@ static func _effectif(app: Control, bloc: Control, d: Dictionary, w: float) -> v
 	var h1 := 196.0
 	var mot := _carte(bloc, Rect2(0, 0, wg, h1), "ArriveeGabi")
 	A._visage(mot, {}, Rect2(22, 34, 128, 128), Charte.DORE)
-	_titre(mot, 174, 48, "L’effectif en un coup d’œil".to_upper(), 36, C.IVORY, wg - 190)
-	_mot(mot, Rect2(174, 52, wg - 192, h1 - 54), _dit(d, "mot"), 27)
+	# Mot très long : il prend la place du titre.
+	var long := _dit(d, "mot").length() > 140
+	if not long: _titre(mot, 174, 48, "L’EFFECTIF EN UN COUP D’ŒIL", 36, C.IVORY, wg - 190)
+	_mot(mot, Rect2(174, 8 if long else 52, wg - 192, h1 - (16 if long else 54)), _dit(d, "mot"), 27)
 	# Nos lignes contre celles du championnat.
 	var y := h1 + E
 	var h2 := 310.0
