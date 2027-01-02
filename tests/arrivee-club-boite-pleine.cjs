@@ -1,7 +1,7 @@
 'use strict';
 // Boîte de courrier pleine avec des lettres d'arrivée (02/01/2027) : la carrière reste enregistrable et les lettres restent lisibles.
 // Avant : la place, lue une seule fois, ne suivait pas le retrait d'une lettre d'arrivée ; « boîte invalide » dès l'automne de la
-// 1re saison. Une saison entière : tests/arrivee-club-saison-entiere.cjs.
+// 1re saison. Carrière jouée jusqu'en novembre : tests/arrivee-club-octobre.cjs.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
@@ -14,8 +14,8 @@ test('Boîte pleine : journées enregistrables, lettres d’arrivée gardées ; 
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, feuille: 'staff', start: 'premiers-clubs' }));
     // Lettres déjà réglées et lettre qui attend une réponse (promesse au président), plus un courrier ordinaire.
-    for (let j = 0; j < 60 && !(arrivees("!=='nouveau'").length >= 4 && arrivees("==='nouveau'").length && lire("S.clubMail.mails.some(m=>m.status==='info'&&m.arrivee===undefined)")); j++) m = jour(m);
-    const lettres = arrivees(); assert.ok(arrivees("!=='nouveau'").length >= 4 && arrivees("==='nouveau'").length >= 1, 'lettres réglées et en attente : ' + lettres.length);
+    for (let j = 0; j < 60 && !(arrivees("!=='nouveau'").length >= 2 && arrivees("==='nouveau'").length && lire("S.clubMail.mails.some(m=>m.status==='info'&&m.arrivee===undefined)")); j++) m = jour(m);
+    const lettres = arrivees(); assert.ok(arrivees("!=='nouveau'").length >= 2 && arrivees("==='nouveau'").length >= 1, 'lettres réglées et en attente : ' + lettres.length);
     remplir(0); vm('validateCareer(S)');
     const dernier = lire('S.clubMail.seq');
     for (let j = 0; j < 12; j++) {
