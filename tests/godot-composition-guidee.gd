@@ -186,6 +186,7 @@ func manques() -> void:
 	check(not choix.is_empty(), "Un remplaçant hors feuille")
 	if choix.is_empty(): return
 	await appuyer(choix)
+	check(str(app.last_command) == "set_lineup" and app.bridge.last_response_ok and str(Selection.slot(app.model, 9).playerId) != blesse, "Changement accepté (%s, « %s », « %s », %s)" % [app.last_command, app.last_error, str(Selection.state(app).get("message", "")), choix])
 	check(ecrit("TacticsValidityTexte") == "1 blessé à remplacer", "Après un changement : « %s »" % ecrit("TacticsValidityTexte"))
 
 func run() -> void:
