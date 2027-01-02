@@ -28,6 +28,8 @@ phase() { # phase <nom> <journal> <commande...>
   fi
 }
 
+if [[ -f mes/phases.sh ]]; then source mes/phases.sh; [[ -s "$out/echecs.txt" ]] || rm -f "$out/echecs.txt"; exit $failed; fi
+
 # 1. Suites demandées (noms de tests/*.cjs, ou godot-xxx sans chemin ni extension).
 if [[ -n "${CD_EL_SUITES// /}" ]]; then
   list="$out/suites.txt"; : > "$list"
