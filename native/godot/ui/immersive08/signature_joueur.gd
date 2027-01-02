@@ -127,7 +127,7 @@ static func situation(m: Control, commande: String, avant: Dictionary) -> Dictio
 	var dit: Dictionary = affaire.get("joueur", {}) if affaire.get("joueur") is Dictionary else {}
 	if joueur.is_empty(): joueur = {"id": id, "name": str(dit.get("nom", affaire.get("nom", ""))), "pos": str(dit.get("poste", "")), "age": dit.get("age")}
 	var accord_: Dictionary = affaire.accord
-	return _fiche(joueur, {"genre": "libre" if bool(affaire.get("libre", false)) else "recrue", "salaire": accord_.get("salaire"), "saisons": accord_.get("saisons"), "fin": accord_.get("fin", joueur.get("contractEnd")), "arrivee": str(accord_.get("arrivee", "immediate")), "indemnite": accord_.get("indemnite")})
+	return _fiche(joueur, {"genre": "libre" if bool(affaire.get("libre", false)) else "recrue", "salaire": accord_.get("salaire"), "saisons": accord_.get("saisons"), "fin": accord_.get("fin", joueur.get("contractEnd")), "role": str((affaire.contrat as Dictionary).get("role", "")) if affaire.get("contrat") is Dictionary else "", "arrivee": str(accord_.get("arrivee", "immediate")), "indemnite": accord_.get("indemnite")})
 
 static func _fiche(p: Dictionary, reste: Dictionary) -> Dictionary:
 	return {"id": str(p.get("id", "")), "joueur": p, "nom": load("res://ui/immersive08/tactics_kit.gd").casse(str(p.get("name", ""))), "poste": str(p.get("pos", ""))}.merged(reste, true)
@@ -154,10 +154,12 @@ static func marquante(m: Control, signe: Dictionary) -> bool:
 		var budget: Dictionary = Budget.data(m.model)
 		var alloue := float(Budget.season_total(budget)) if not budget.is_empty() else 0.0
 		compte = alloue > 0.0 and _nombre(signe.get("indemnite")) >= alloue * float(seuil.indemnite)
+	if not compte and seuil.has("role"): compte = str(signe.get("role", "")) == str(seuil.role)
 	if not compte and seuil.has("potentiel"):
 		compte = int(Notation.resume(m.model, signe.joueur, true).potentiel) >= int(seuil.potentiel)
-	if not compte: return false
 	var vues := _vues(m, g)
+	if not compte and bool(seuil.get("premier", false)): compte = vues.is_empty()
+	if not compte: return false
 	var jour := str(m.model.get("meta", {}).get("calendarToday", ""))
 	return vues.size() < int(seuil.get("par_saison", 99)) and vues.count(jour) < int(seuil.get("par_jour", 9))
 

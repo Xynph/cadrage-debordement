@@ -103,6 +103,8 @@ func tri() -> void:
 	check(Scene.marquante(app, Scene._fiche(tries[0], {"genre": "cadre", "salaire": tries[0].salary})), "prolongation du mieux payé : une scène")
 	check(not Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "cadre", "salaire": tries.back().salary})), "prolongation de routine : l'écran habituel")
 	check(not Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "recrue", "salaire": tries.back().salary, "indemnite": 0})), "petite recrue : l'écran habituel")
+	check(Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "libre", "salaire": 1, "role": "titulaire"})), "joueur libre promis titulaire : une scène")
+	check(not Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "libre", "salaire": 1, "role": "appoint"})), "joueur libre d'appoint : l'écran habituel")
 
 ## Lancé par un script sans demande : aucune scène (les autres suites ne la voient pas).
 func sans_demande() -> void:
@@ -144,7 +146,7 @@ func prolongation() -> void:
 		fermer()
 		# Le moins bien payé des joueurs à prolonger : rien.
 		for q: Dictionary in a_prolonger().slice(-3):
-			if Scene.rang_salaire(app.model, str(q.id), float(q.salary) * 1.6) <= 8 or not await signer_nego(q, "renew"): continue
+			if Scene.rang_salaire(app.model, str(q.id), float(q.salary) * 1.6) <= 10 or not await signer_nego(q, "renew"): continue
 			check(scene() == null, "prolongation de routine signée sans scène")
 			break
 		return
@@ -162,7 +164,7 @@ func recrue() -> void:
 func libre() -> void:
 	var seuils: Dictionary = Scene.reglages().seuils.libre
 	var vrai: int = int(seuils.salaire)
-	seuils["salaire"] = 99
+	seuils["salaire"] = 999
 	var tries: Array = app.model.market.filter(func(p: Dictionary) -> bool: return bool(p.get("available", false)) and p.get("agent") != null)
 	tries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.salary) < float(b.salary))
 	for p: Dictionary in tries.slice(0, 12):
@@ -235,9 +237,9 @@ func plafonds() -> void:
 		for i in 5:
 			check(posmod(vus[i], 2) != posmod(vus[i + 1], 2) and posmod(vus[i], textes.size()) != posmod(vus[i + 1], textes.size()), g + " : jamais deux fois la même mise en scène d'affilée")
 		var signe: Dictionary = (vraies.values()[0] as Dictionary).merged({"genre": g, "salaire": 1.0e9}, true)
-		if g != "jeune": check(not Scene.marquante(app, signe), g + " : plus de scène au-delà du plafond de la saison")
+		check(not Scene.marquante(app, signe), g + " : plus de scène au-delà du plafond de la saison")
 		Scene._memoire(app)[g].saison = "ancienne"
-		if g != "jeune": check(Scene.marquante(app, signe), g + " : la saison suivante repart de zéro")
+		check(Scene.marquante(app, signe), g + " : la saison suivante repart de zéro")
 		check(int(seuils[g].par_saison) <= 4, g + " : rare dans une saison")
 		Scene._memoire(app).erase(g)
 
