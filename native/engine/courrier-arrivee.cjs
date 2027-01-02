@@ -18,7 +18,7 @@
 //  retour:bool, vu (dernier jour traité)|null, seq (numéro des lettres, toutes arrivées), envoyes:{type:jour|''} ('' : rien à dire),
 //  promesse:null|{mail, jour, options:[id], choix|null, fin:null|'tenue'|'rompue'|'sans_reponse'|'sans_promesse', et après le choix : le, saison,
 //   echeance, joueurs:[id], faits:[id], reperes:{id:clé}, centre:[id], dejaJoues:[rencontre], perdu, jeune, match, avant},
-//  clubs:{id:{saison, places, installations}} (clubs quittés, pour dire ce qui a changé au retour)}.
+//  clubs:{id:{saison, places, installations}} (clubs quittés, pour dire ce qui a changé au retour), calendrier?:2 (arrivée avec voixPredecesseur)}.
 const DATA = require('./courrier-arrivee.json');
 const files = Object.freeze([]), commands = Object.freeze([]);
 // Histoire des clubs d'avant la carrière, sans la présentation : fondation, dernier résultat de 2025-26, titres.
@@ -70,6 +70,8 @@ function factory() {
     // Un sélectionneur sans club au départ n'a jamais dirigé le club de fond de sa carrière : ce n'est pas un retour.
     const jamais = s.national?.role?.history?.[0]?.club === false, retour = arr(s.managerMobility?.history).some((h, i) => h.fromClub === s.club && (i > 0 || !jamais));
     s.arriveeClub = { version: 1, club: s.club, saison: s.season, jour: null, mode: null, retour, vu: null, seq: avant?.seq ?? 0, envoyes: {}, promesse: null, clubs: avant?.clubs ?? {} };
+    // Arrivée vécue avec la marque `voixPredecesseur` : la lettre du prédécesseur vient le jour même (calendrierVoix).
+    if (globalThis.nativeAncienVoixPredecesseur !== true) s.arriveeClub.calendrier = 2;
     return true;
   }
   const installations = s => sur(() => domaine('clubStrategy').project().finance.facility.level);
@@ -107,6 +109,17 @@ function factory() {
     const T = (ancien() ? D.avant.textes[type] : null) ?? D.textes[type], liste = T?.[situation] ?? T?.ordinaire, g = graine(s, type + ':' + situation);
     const siens = !ancien() && DU_PRESIDENT.includes(type) ? choisir(arr(liste).filter((_, i) => Math.floor(i / 2) === ton(s)), vars, g) : '';
     return siens || choisir(liste, vars, g);
+  }
+
+  // Lettre du prédécesseur (02/01/2027, marque `voixPredecesseur`) : une voix par carrière et par club, puis une de ses lettres ENTIÈRES
+  // (celle du retour si l'on revient), signée par la voix ; choix par empreinte, aucun tirage. Sans joueur ou sans match : le repli du paragraphe.
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const dateEntiere = iso => { const d = new Date(iso + 'T00:00:00Z'); return JOURS[d.getUTCDay()] + ' ' + (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()]; };
+  function composer(cle, { retour = false, club = null, nom = null, adv = null, date = null }) {
+    const noms = Object.keys(D.lettre.voix), voix = noms[hash(cle('voix')) % noms.length], v = D.lettre.voix[voix];
+    const rang = retour ? null : hash(cle('lettre')) % v.lettres.length, vars = { club, nom, adv, date: date ? dateEntiere(date) : null }, existe = { joueur: !!vars.nom, match: !!(vars.adv && vars.date) };
+    const blocs = (retour ? v.retour : v.lettres[rang]).blocs.map(b => accorder(typeof b === 'string' ? b : existe[b.selon] ? b.texte : b.repli).replace(/\{([a-z]+)\}/g, (_, k) => String(vars[k])));
+    return { voix, rang, blocs, signature: v.signature };
   }
 
   // Situation d'où part chaque tournure qui juge : seuils en un seul endroit, lus sur les vrais chiffres.
@@ -209,6 +222,20 @@ function factory() {
   const place = x => x.rang === null ? null : ordinal(x.rang);
   const phrase = l => l.filter(Boolean).join(' ');
 
+  // Lettre d'avant les voix (trois conseils), gardée pour le rejeu des lignes sans `voixPredecesseur`.
+  function conseilsAvant(x, chef) {
+    const { s } = x, conseils = [];
+    if (chef) conseils.push({ genre: 'joueur', ...fiche(chef), texte: mot(s, 'conseil_joueur', 'leader', { nom: propre(chef.name) }) });
+    const avenir = x.F.own.filter(f => f.date > x.jour && !f.neutral).slice(0, 12), adv = f => f.homeId === s.club ? f.awayId : f.homeId;
+    const m = avenir.find(f => x.F.derby(adv(f))) ?? avenir[1] ?? avenir[0];
+    if (m) conseils.push({ genre: 'match', club: adv(m), nom: nomClub(s, adv(m)), date: m.date, domicile: m.homeId === s.club, derby: !!x.F.derby(adv(m)),
+      texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
+    // Une autre ligne que celle de Gabi.
+    const l = triLignes(x).at(-2);
+    if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
+    return conseils.length ? { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') } : null;
+  }
+
   // ------------------------------------------------------------------ les lettres : {de, arrivee, faits, joueur?, sujet?} ou null (rien à dire)
   const LETTRES = {
     arrivee_club(x) {
@@ -256,17 +283,18 @@ function factory() {
         faits: 'Je te laisse choisir. On en reparle dans trente jours. Sans réponse d’ici une semaine, on n’en parle plus.' };
     },
     arrivee_predecesseur(x) {
-      const { s } = x, dits = new Set([x.parNiveau[0]?.id, x.parNiveau.find(p => p.age <= 21 && p !== x.parNiveau[0])?.id, x.captain?.id]), conseils = [];
+      const { s } = x, dits = new Set([x.parNiveau[0]?.id, x.parNiveau.find(p => p.age <= 21 && p !== x.parNiveau[0])?.id, x.captain?.id]);
       const chef = cadres(x).liste.find(p => !dits.has(p.id)) ?? cadres(x).liste[0];
-      if (chef) conseils.push({ genre: 'joueur', ...fiche(chef), texte: mot(s, 'conseil_joueur', 'leader', { nom: propre(chef.name) }) });
-      const avenir = x.F.own.filter(f => f.date > x.jour && !f.neutral).slice(0, 12), adv = f => f.homeId === s.club ? f.awayId : f.homeId;
-      const m = avenir.find(f => x.F.derby(adv(f))) ?? avenir[1] ?? avenir[0];
-      if (m) conseils.push({ genre: 'match', club: adv(m), nom: nomClub(s, adv(m)), date: m.date, domicile: m.homeId === s.club, derby: !!x.F.derby(adv(m)),
-        texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
-      // Une autre ligne que celle de Gabi.
-      const l = triLignes(x).at(-2);
-      if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
-      return conseils.length ? { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') } : null;
+      // Une ligne de journal d'avant les voix (`voixPredecesseur` absente) se rejoue avec les trois conseils, au mot près.
+      if (globalThis.nativeAncienVoixPredecesseur === true) return conseilsAvant(x, chef);
+      // Club créé par le joueur et fondé cette saison : il n'y a jamais eu d'ancien coach, donc pas de lettre.
+      if (s.clubCree?.clubId === s.club && s.clubCree.annee >= annee(s.season) - 1) return null;
+      const adv = f => f.homeId === s.club ? f.awayId : f.homeId, m = aDomicile(x), nomAdv = m ? nomClub(s, adv(m)) : '';
+      const t = composer(k => k === 'voix' ? [s.careerVariation?.seed ?? 0, s.club, 'voix'].join('|') : graine(s, 'predecesseur:' + k),
+        { retour: s.arriveeClub.retour, club: nomClub(s, s.club), nom: chef ? propre(chef.name) : null, adv: nomAdv || null, date: m?.date ?? null });
+      return { de: 'L’ancien coach', sujet: 'arrivee_predecesseur_voix',
+        arrivee: { voix: t.voix, auteur: t.signature, ici: nomClub(s, s.club), mot: t.blocs[0], blocs: t.blocs, joueur: chef ? fiche(chef) : null, match: nomAdv ? { club: adv(m), nom: nomAdv, date: m.date } : null, stade: stade(x) },
+        faits: [...t.blocs.slice(1), '— ' + t.signature].join(' ') };
     },
     arrivee_visite(x) {
       const { s } = x, g = intendant(x), st = stade(x), blesses = club(s).players.filter(p => p.injury > 0).length, niv = x.strat.finance?.facility?.level ?? null, form = role(x, /responsable de la formation/i);
@@ -445,7 +473,7 @@ function factory() {
       if (!m || m.status !== 'nouveau' || jour > plus(p.jour, PR.reponse)) { if (m?.status === 'nouveau') m.status = 'classe'; p.fin = 'sans_reponse'; }
       else rafraichirOptions(s, m);
     }
-    const cle = st.mode === 'courte' ? 'court' : 'long', dues = D.calendrier.filter(c => c[cle] !== null && st.envoyes[c.type] === undefined && ecart(st.jour, jour) >= c[cle]);
+    const cle = st.mode === 'courte' ? 'court' : 'long', dues = (st.calendrier === 2 ? D.calendrierVoix : D.calendrier).filter(c => c[cle] !== null && st.envoyes[c.type] === undefined && ecart(st.jour, jour) >= c[cle]);
     const juger = !!p?.choix && !p.fin && jour >= p.echeance;
     if (!dues.length && !juger) return true;
     // Jour de l'arrivée : l'accueil n'attend pas, même la veille ou le jour d'un match.
@@ -465,13 +493,13 @@ function factory() {
   function validate(s) {
     const st = s?.arriveeClub; if (st === undefined) return true;
     const TYPES = D.calendrier.map(c => c.type).concat('arrivee_bilan'), p = st?.promesse, CHOIX = ['ecoute', 'jeunes', 'garder', 'domicile', 'rien'], ids = l => Array.isArray(l) && l.length <= 200 && l.every(k => texte(k));
-    check(obj(st) && st.version === 1 && Object.keys(st).every(k => ['version', 'club', 'saison', 'jour', 'mode', 'retour', 'vu', 'seq', 'envoyes', 'promesse', 'clubs'].includes(k)) && int(st.club, 0, s.clubs.length - 1) && int(st.saison, 1, s.season) && (st.jour === null || date(st.jour))
+    check(obj(st) && st.version === 1 && Object.keys(st).every(k => ['version', 'club', 'saison', 'jour', 'mode', 'retour', 'vu', 'seq', 'envoyes', 'promesse', 'clubs', 'calendrier'].includes(k)) && (st.calendrier === undefined || st.calendrier === 2) && int(st.club, 0, s.clubs.length - 1) && int(st.saison, 1, s.season) && (st.jour === null || date(st.jour))
       && [null, 'longue', 'courte'].includes(st.mode) && typeof st.retour === 'boolean' && (st.vu === null || date(st.vu)) && int(st.seq, 0, 999999) && obj(st.envoyes) && Object.entries(st.envoyes).every(([k, v]) => TYPES.includes(k) && (v === '' || date(v))), 'état invalide');
     check(obj(st.clubs) && Object.entries(st.clubs).every(([k, v]) => /^\d{1,4}$/.test(k) && obj(v) && int(v.saison, 1, s.season) && ['places', 'installations'].every(c => v[c] === null || Number.isFinite(v[c]))), 'clubs quittés invalides');
     check(p === null || obj(p) && texte(p.mail, 40) && date(p.jour) && Array.isArray(p.options) && p.options.every(o => CHOIX.includes(o)) && (p.choix === null || CHOIX.includes(p.choix)) && [null, 'tenue', 'rompue', 'sans_reponse', 'sans_promesse'].includes(p.fin) && (p.choix === 'rien') === (p.fin === 'sans_promesse'), 'promesse invalide');
     if (p?.choix && !p.fin) check(date(p.le) && date(p.echeance) && int(p.saison, 1, s.season) && ids(p.joueurs) && ids(p.faits) && ids(p.centre) && ids(p.dejaJoues) && obj(p.reperes) && Object.values(p.reperes).every(k => texte(k, 60)) && (p.perdu === null || texte(p.perdu)) && (p.jeune === null || obj(p.jeune) && texte(p.jeune.joueur)) && (p.match === null || obj(p.match) && Number.isFinite(p.match.pour) && Number.isFinite(p.match.contre)) && obj(p.avant), 'promesse en cours invalide');
     return true;
   }
-  return { project: () => null, validate, execute() { throw Error('Arrivée au club : commande inconnue.'); }, installHooks, observe, arriver, refus, promettre, situations: SITUATIONS };
+  return { project: () => null, validate, execute() { throw Error('Arrivée au club : commande inconnue.'); }, installHooks, observe, arriver, refus, promettre, situations: SITUATIONS, composer };
 }
 module.exports = { files, commands, factory, prelude, DATA };

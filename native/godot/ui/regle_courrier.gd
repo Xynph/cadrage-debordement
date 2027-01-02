@@ -14,7 +14,7 @@ const HARNAIS := "CD_HARNAIS_COURRIER_LU"
 const META_DEPUIS := "regle_courrier_depuis"
 ## Courrier d'information qui ne retient jamais « Continuer » (demande de Léo, 14/12/2026 : lettre de départ d'un joueur suivi).
 ## Lettres d'arrivée dans un club (02/01/2027) : seules celles du premier jour et la promesse au président le retiennent.
-const NON_BLOQUANTS := ["depart_suivi", "arrivee_vestiaire", "arrivee_accueil", "arrivee_predecesseur", "arrivee_visite",
+const NON_BLOQUANTS := ["depart_suivi", "arrivee_vestiaire", "arrivee_accueil", "arrivee_visite",
 	"arrivee_contrats", "arrivee_sante", "arrivee_centre", "arrivee_saison", "arrivee_legende", "arrivee_bilan"]
 ## Lettres du conseil au manager : retiennent « Continuer » dans tous les rythmes (native/engine/continuer-arrets.json, `toujoursVus`).
 const TOUJOURS_VUS := ["renvoi_avertissement", "renvoi_mi_saison", "renvoi_zone", "renvoi_ultimatum", "renvoi_remontee", "renvoi_conseil", "renvoi_saison", "renvoi_fin_saison"]
@@ -37,14 +37,25 @@ static func non_lus(app: Control) -> Array:
 	var depuis: String = load("res://ui/immersive08/reception_memoire.gd").debut_regle(app)
 	var marks: Dictionary = reception._state(app).marks
 	var express := rythme(app) == "express"
+	var Enveloppe: Script = load("res://ui/immersive08/reception_enveloppe.gd")
 	var result: Array = reception.display_order(app).filter(func(message: Dictionary):
 		var jour: String = reception._day(message)
-		if jour.length() < 10 or jour < depuis or not reception._any_unread(marks, message): return false
+		if jour.length() < 10 or jour < depuis: return false
+		# Lettre de l'ancien coach : reçue le premier jour, elle retient jusqu'à l'ouverture de l'enveloppe ; l'ancienne version, jamais.
+		if Enveloppe.est(message.get("club_mail")):
+			return message.club_mail.get("arrivee") is Dictionary and message.club_mail.arrivee.get("blocs") is Array and not express and (reception._any_unread(marks, message) or (Enveloppe.anime(app) and Enveloppe.attend(app, message.club_mail)))
+		if not reception._any_unread(marks, message): return false
 		if str(message.get("club_mail", {}).get("type", "")) in NON_BLOQUANTS: return false
 		# Express : un courrier sans décision à prendre arrive en Réception sans retenir « Continuer ».
 		if str(message.get("club_mail", {}).get("type", "")) in TOUJOURS_VUS: return true
 		return not express or exige_decision(app.model, message.get("club_mail", {})) or message.get("calendar_notice", {}).get("status") == "pending")
-	result.sort_custom(func(a: Dictionary, b: Dictionary): return reception._plus_recent(b, a))
+	# Premier jour dans un club : le mot du président, puis la lettre de l'ancien coach, avant le reste du jour.
+	var accueil := func(m: Dictionary) -> int: return [Enveloppe.TYPE, "arrivee_club"].find(str(m.get("club_mail", {}).get("type", "")))
+	result.sort_custom(func(a: Dictionary, b: Dictionary):
+		var rang_a: int = accueil.call(a)
+		var rang_b: int = accueil.call(b)
+		if rang_a != rang_b and reception._day(a) == reception._day(b): return rang_a > rang_b
+		return reception._plus_recent(b, a))
 	return result
 
 static func compte(app: Control) -> int:
@@ -54,6 +65,11 @@ static func compte(app: Control) -> int:
 static func ouvrir_plus_ancien(app: Control) -> bool:
 	var attente := non_lus(app)
 	if attente.is_empty(): return false
+	# L'enveloppe attendue est déjà à l'écran : la décacheter est la seule chose à faire.
+	var enveloppe: Control = load("res://ui/immersive08/reception_enveloppe.gd").a_l_ecran(app)
+	if enveloppe != null and enveloppe.etat == enveloppe.FERMEE and str(enveloppe.mail.get("id", "")) == str(attente[0].get("club_mail", {}).get("id", "-")):
+		enveloppe.ouvrir()
+		return true
 	load("res://ui/immersive08/reception_canvas.gd").ouvrir_non_lu(app, attente[0])
 	return true
 

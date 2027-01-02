@@ -124,6 +124,7 @@ const ANCIEN = [
   ["nativeAncienMemoireLongue", "replay.memoireLongue!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienArriveeClub", "replay.arriveeClub!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienVoixCourrier", "replay.voixCourrier!==true"],
+  ["nativeAncienVoixPredecesseur", "replay.voixPredecesseur!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienMasseTenue", "replay.masseTenue!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienSalairesSaison", "replay.salairesSaison!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienRecit", "replay.recitMatchs!==true"],

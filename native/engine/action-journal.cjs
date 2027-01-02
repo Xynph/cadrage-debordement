@@ -328,6 +328,8 @@
 // (courrier-arrivee.cjs, S.arriveeClub, 02/01/2027) ; sans ce champ, rien : ni lettre ni promesse.
 // "voixCourrier":true : lettres du président, des agents, du directeur sportif… tirées de club-mail-voix.json et lettres d'arrivée aux
 // nouvelles tournures, celles du président selon son tempérament (02/01/2027) ; sans ce champ, les textes d'avant, au mot près.
+// "voixPredecesseur":true : la lettre du prédécesseur est écrite d'une seule voix parmi six, par carrière et par club, et signée
+// (courrier-arrivee.cjs, 02/01/2027) ; sans ce champ, les textes d'avant.
 // "memoireLongue":true : beaux moments gardés dans la mémoire du club et lettres souvenir à 1, 2, 3 et 5 ans, quatre par saison au
 // plus (courrier-souvenirs.cjs, 30/12/2026) ; sans ce champ, la lettre « Il y a un an » d'avant et aucun moment gardé.
 // "masseTenue":true : un club géré reste sous sa limite de salaires (prolongations rabotées, départs des moins utiles, recrue

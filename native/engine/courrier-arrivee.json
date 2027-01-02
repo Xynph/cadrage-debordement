@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_doc": "Arrivée dans un club (courrier-arrivee.cjs, 02/01/2027). calendrier : jour d'envoi de chaque lettre après l'arrivée, version longue (arrivée avant le championnat) et courte (championnat commencé) ; null = pas envoyée. parJour : lettres d'arrivée au plus le même jour. mot : signes au plus du mot affiché sur la fiche. textes : par lettre puis par situation, au moins quatre tournures sans variable facultative ; une tournure qui cite une variable inconnue ou qui dépasse « mot » est écartée. [masculin|féminin] : accord avec le manager.",
+  "_doc": "Arrivée dans un club (courrier-arrivee.cjs, 02/01/2027). calendrier : jour d'envoi de chaque lettre après l'arrivée, version longue (arrivée avant le championnat) et courte (championnat commencé) ; null = pas envoyée. calendrierVoix : le même depuis la marque `voixPredecesseur` (la lettre du prédécesseur le jour de l’arrivée) ; `calendrier` reste celui des arrivées d’avant. parJour : lettres d'arrivée au plus le même jour. mot : signes au plus du mot affiché sur la fiche. textes : par lettre puis par situation, au moins quatre tournures sans variable facultative ; une tournure qui cite une variable inconnue ou qui dépasse « mot » est écartée. [masculin|féminin] : accord avec le manager.",
   "parJour": 2,
   "mot": 130,
   "promesse": { "jours": 30, "effet": 2, "reponse": 7 },
@@ -18,6 +18,20 @@
     { "type": "arrivee_saison", "long": 8, "court": null },
     { "type": "arrivee_legende", "long": 9, "court": 8 }
   ],
+  "calendrierVoix": [
+    { "type": "arrivee_club", "long": 0, "court": 0 },
+    { "type": "arrivee_predecesseur", "long": 0, "court": 0 },
+    { "type": "arrivee_effectif", "long": 1, "court": 1 },
+    { "type": "arrivee_vestiaire", "long": 1, "court": 1 },
+    { "type": "arrivee_accueil", "long": 2, "court": 3 },
+    { "type": "arrivee_promesse", "long": 2, "court": 2 },
+    { "type": "arrivee_visite", "long": 4, "court": 5 },
+    { "type": "arrivee_contrats", "long": 5, "court": null },
+    { "type": "arrivee_sante", "long": 6, "court": 2 },
+    { "type": "arrivee_centre", "long": 7, "court": null },
+    { "type": "arrivee_saison", "long": 8, "court": null },
+    { "type": "arrivee_legende", "long": 9, "court": 8 }
+  ],
   "sujets": {
     "arrivee_club": ["Bienvenue chez nous", "Ton arrivée au club", "Les clés du club", "Bienvenue, coach", "Ton bureau est prêt", "Premier jour au club"],
     "arrivee_club_retour": ["Bon retour chez nous", "Te revoilà", "Comme à la maison", "Bon retour, coach", "On se connaît, je crois", "Retour à la maison"],
@@ -26,6 +40,7 @@
     "arrivee_accueil": ["Ce qu’on dit de toi en ville", "Les tribunes et toi", "Ce que les supporters attendent", "L’accueil du public", "J’ai écouté les comptoirs", "La ville a des idées"],
     "arrivee_promesse": ["Ta première parole", "Une parole, une seule", "À quoi tu t’engages ?", "Ce que je peux leur dire", "Dis-moi une chose", "Une promesse, pas deux"],
     "arrivee_predecesseur": ["Une lettre dans le tiroir", "Trois conseils sans signature", "Trouvé dans ton bureau", "Un mot laissé là"],
+    "arrivee_predecesseur_voix": ["Une lettre de l’ancien coach", "Un mot de l’ancien coach dans ton tiroir", "L’ancien coach t’a laissé une lettre", "Dans ton tiroir, une enveloppe de l’ancien coach"],
     "arrivee_visite": ["Le tour de la maison", "Ta clé et le reste", "La visite du club", "Suis le guide", "Ta clé est chez moi", "Essuie tes pieds, je te fais visiter"],
     "arrivee_contrats": ["L’état des contrats", "Qui reste, qui part", "Les contrats à regarder", "Le point sur les salaires", "Les dossiers sur mon bureau", "Juin, vu de mon bureau"],
     "arrivee_sante": ["Dans quel état on est", "Le point sur les corps", "La forme du groupe", "Ceux qu’il faut ménager", "Ma tournée du groupe", "Ce que les joueurs ne te diront pas"],
@@ -498,6 +513,431 @@
         "Parole donnée, parole perdue. La prochaine fois, promets moins."
       ]
     }
+  },
+  "lettre": {
+   "voix": {
+    "tendre": {
+     "nom": "Le tendre",
+     "signature": "L’ancien coach, de tout cœur",
+     "lettres": [
+      {
+       "blocs": [
+        "À toi qui arrives,",
+        "Jusqu’ici, l’entraîneur, c’était moi. Je restais tard dans ce bureau, la fenêtre ouverte. On entend encore deux ou trois ballons, et on oublie d’aller dîner.",
+        "Juste avant le match, le vestiaire se tait. C’est un beau silence, tu verras.",
+        {
+         "selon": "match",
+         "texte": "Et puis il y aura {adv}, ici, le {date}. Je t’envie un peu, tu sais.",
+         "repli": "Et puis il y aura les jours de match. Je t’envie un peu, tu sais."
+        },
+        "Ça me fait du bien que ce soit toi."
+       ]
+      },
+      {
+       "blocs": [
+        "Bonjour à toi,",
+        "{club}, c’était chez moi. Après mon dernier entraînement, j’ai gardé la clé du bureau dans la main jusqu’au bout du parking.",
+        {
+         "selon": "match",
+         "texte": "Tu vas recevoir {adv}. Du banc, on entend la tribune se remplir. On ne s’y habitue pas, et tant mieux.",
+         "repli": "Les jours de match, du banc, on entend la tribune se remplir. On ne s’y habitue pas, et tant mieux."
+        },
+        {
+         "selon": "joueur",
+         "texte": "Et tu auras {nom}, et toute la bande. On se sent vite chez soi.",
+         "repli": "Et tu auras les joueurs, tout autour. On se sent vite chez soi."
+        },
+        "La clé est à toi. Ça me fait plaisir."
+       ]
+      },
+      {
+       "blocs": [
+        "À toi, maintenant,",
+        "À mon dernier entraînement, j’ai ramassé les plots tout doucement. Les joueurs sont venus m’aider. On a beaucoup ri, et un peu reniflé.",
+        {
+         "selon": "joueur",
+         "texte": "Tu vas aimer cette équipe. Avec {nom} et toute la bande, ça rit fort, le matin.",
+         "repli": "Tu vas aimer cette équipe. Ça rit fort, le matin."
+        },
+        {
+         "selon": "match",
+         "texte": "Contre {adv}, tu seras sur ce banc que j’ai tant aimé. Je te chercherai des yeux.",
+         "repli": "Au prochain match ici, tu seras sur ce banc que j’ai tant aimé. Je te chercherai des yeux."
+        },
+        "Belle route à vous tous."
+       ]
+      },
+      {
+       "blocs": [
+        "À toi qui t’installes,",
+        {
+         "selon": "match",
+         "texte": "Le {date}, tu reçois {adv}. Ce sera peut-être un jour de victoire.",
+         "repli": "Un jour, tu gagneras ici. Peut-être bientôt."
+        },
+        "Après ma dernière victoire avec cette équipe, j’ai attendu que tout le monde parte. Il restait de la boue dans le couloir et une lumière allumée. J’étais bien.",
+        "Assieds-toi là cinq minutes, toi aussi. Tu entendras les joueurs chanter faux sous la douche.",
+        "Bienvenue chez toi."
+       ]
+      }
+     ],
+     "retour": {
+      "blocs": [
+       "Bonjour à toi,",
+       "{club}, tu connais. Pendant ton absence, c’est moi qui entraînais l’équipe. Ton retour m’a fait sourire toute la journée.",
+       {
+        "selon": "joueur",
+        "texte": "{nom} et les autres sont là. Le vestiaire fait toujours autant de bruit.",
+        "repli": "Les joueurs sont là. Le vestiaire fait toujours autant de bruit."
+       },
+       {
+        "selon": "match",
+        "texte": "Le {date}, contre {adv}, tu reprendras ce couloir jusqu’au terrain. J’aurai la gorge serrée. Toi aussi, je parie.",
+        "repli": "Au prochain match ici, tu reprendras ce couloir jusqu’au terrain. J’aurai la gorge serrée. Toi aussi, je parie."
+       },
+       "Bon retour à la maison."
+      ]
+     }
+    },
+    "bourru": {
+     "nom": "Le bourru au grand cœur",
+     "signature": "Poignée de main, l’ancien coach",
+     "lettres": [
+      {
+       "blocs": [
+        "Bonjour.",
+        "{club}, c’était mon équipe. Les lettres, ce n’est pas mon fort. Celle-là, j’y tenais.",
+        "À ce poste, on a froid, on dort mal, on mange debout. J’ai adoré.",
+        {
+         "selon": "match",
+         "texte": "Le {date}, tu reçois {adv}. Tu sortiras du couloir, tu entendras la tribune, et tu comprendras.",
+         "repli": "Au prochain match ici, tu sortiras du couloir, tu entendras la tribune, et tu comprendras."
+        },
+        {
+         "selon": "joueur",
+         "texte": "{nom}, c’est quelqu’un. Les autres aussi. Je te les confie.",
+         "repli": "Les joueurs, ce sont de bons gars. Je te les confie."
+        },
+        "C’est bien que ce soit toi."
+       ]
+      },
+      {
+       "blocs": [
+        "Salut.",
+        "Ton bureau, c’était le mien. J’y ai fait toutes mes compositions, à côté d’un chauffage qui cogne.",
+        "Ici, des gens lavent les maillots à minuit et sourient à sept heures.",
+        {
+         "selon": "joueur",
+         "texte": "Et dans le vestiaire, tu as {nom}. Je n’en dis pas plus, je vais m’attendrir.",
+         "repli": "Et tu as un vestiaire à toi. Je n’en dis pas plus, je vais m’attendrir."
+        },
+        {
+         "selon": "match",
+         "texte": "Contre {adv}, je serai debout au fond. Sur le banc, je ne criais jamais. Là, je crierai.",
+         "repli": "Au prochain match ici, je serai debout au fond. Sur le banc, je ne criais jamais. Là, je crierai."
+        }
+       ]
+      },
+      {
+       "blocs": [
+        "Bon.",
+        "Ma dernière causerie aux joueurs a duré douze secondes. Je fais aussi court : tu vas être bien, ici.",
+        "Tôt le matin, le terrain est vide. Juste un ballon oublié.",
+        "Et puis les joueurs arrivent, et le bruit commence. Tu vas aimer ce bruit.",
+        {
+         "selon": "match",
+         "texte": "Le {date}, contre {adv}, j’ai une bonne place. La tienne est meilleure. Je le sais, je l’ai eue.",
+         "repli": "Au prochain match ici, j’ai une bonne place. La tienne est meilleure. Je le sais, je l’ai eue."
+        }
+       ]
+      },
+      {
+       "blocs": [
+        "À toi.",
+        "Mon sifflet d’entraîneur est dans le tiroir. Il a fait toutes mes séances ici, sous la pluie et dans la boue. Il est à toi. Il siffle un peu faux.",
+        {
+         "selon": "match",
+         "texte": "Le {date}, contre {adv}, laisse faire l’arbitre. Moi, j’ai déjà ma place en tribune.",
+         "repli": "Les jours de match, laisse faire l’arbitre. Moi, j’ai déjà ma place en tribune."
+        },
+        {
+         "selon": "joueur",
+         "texte": "Un soir de victoire, {nom} chantera, les autres aussi. Toi aussi. On y passe tous.",
+         "repli": "Un soir de victoire, les joueurs chanteront. Toi aussi. On y passe tous."
+        },
+        "Ça me plaît, que ce soit toi."
+       ]
+      }
+     ],
+     "retour": {
+      "blocs": [
+       "Ah. Te revoilà.",
+       "J’ai entraîné ton équipe pendant ton absence. Je te la rends de bon cœur. J’ai même balayé le bureau. Ne le répète pas.",
+       {
+        "selon": "joueur",
+        "texte": "{nom} et les autres t’attendent. Ils ne le diront pas. Moi, je te le dis.",
+        "repli": "Les joueurs t’attendent. Ils ne le diront pas. Moi, je te le dis."
+       },
+       {
+        "selon": "match",
+        "texte": "Le {date}, contre {adv}, tu retrouveras ce banc et ce bruit. Je viendrai voir ça.",
+        "repli": "Au prochain match ici, tu retrouveras ce banc et ce bruit. Je viendrai voir ça."
+       },
+       "Il y a des endroits où on revient. Je comprends."
+      ]
+     }
+    },
+    "passionne": {
+     "nom": "Le passionné",
+     "signature": "L’ancien coach, sans voix",
+     "lettres": [
+      {
+       "blocs": [
+        "Ah, te voilà !",
+        {
+         "selon": "match",
+         "texte": "Le {date}, tu reçois {adv} ! Moi, l’ancien coach, j’en tremble déjà ! Les crampons dans le couloir, la porte qui s’ouvre, et ce bruit d’un coup !",
+         "repli": "Bientôt, un match ici ! Moi, l’ancien coach, j’en tremble déjà ! Les crampons dans le couloir, la porte qui s’ouvre, et ce bruit d’un coup !"
+        },
+        "Je t’écris du bord du terrain ! Il y a de la boue sur la feuille, je la laisse, c’est le meilleur passage !",
+        "Et toute cette équipe avec toi ! Tu te rends compte ?",
+        "Régale-toi !"
+       ]
+      },
+      {
+       "blocs": [
+        "Toi, enfin !",
+        "Une nuit, j’ai rêvé d’une combinaison pour mes joueurs. J’ai couru l’essayer sur le terrain, en pyjama ! Le gardien a eu très peur.",
+        {
+         "selon": "joueur",
+         "texte": "Tu vas en rêver aussi ! Avec {nom} et les autres, les idées viennent toutes seules !",
+         "repli": "Tu vas en rêver aussi ! Avec cette équipe, les idées viennent toutes seules !"
+        },
+        {
+         "selon": "match",
+         "texte": "Et contre {adv}, si quelqu’un hurle « au large », c’est moi ! L’habitude du banc !",
+         "repli": "Au prochain match ici, si quelqu’un hurle « au large », c’est moi ! L’habitude du banc !"
+        },
+        "Cette équipe, je te la confie avec joie !"
+       ]
+      },
+      {
+       "blocs": [
+        "Écoute ça !",
+        "« {club} ! » Toute la tribune criait ça, notre mêlée avançait, et moi, sur ton banc, je poussais aussi ! Je ne connais rien de plus beau.",
+        {
+         "selon": "match",
+         "texte": "Et le {date}, contre {adv}, c’est toi qui auras cette place !",
+         "repli": "Et maintenant, c’est toi qui as cette place !"
+        },
+        {
+         "selon": "joueur",
+         "texte": "Un soir de victoire, {nom} et les autres viendront te taper dans la main. Tu verras, on vole !",
+         "repli": "Un soir de victoire, toute l’équipe viendra te taper dans la main. Tu verras, on vole !"
+        },
+        "J’ai hâte pour toi !"
+       ]
+      },
+      {
+       "blocs": [
+        "Bienvenue, bienvenue !",
+        "Quand j’entraînais l’équipe, je ne tenais pas sur cette chaise ! Je pensais à une touche, je me levais, et je la jouais dans le couloir avec la corbeille !",
+        "Un jour, les joueurs joueront la tienne en vrai, et toute la tribune criera !",
+        {
+         "selon": "match",
+         "texte": "Si c’est contre {adv}, je perds ma voix pour de bon.",
+         "repli": "Si c’est au prochain match, je perds ma voix pour de bon."
+        },
+        "Allez, ils t’attendent !"
+       ]
+      }
+     ],
+     "retour": {
+      "blocs": [
+       "Toi, ici, encore !",
+       "{club}, c’est de nouveau toi ! J’entraînais l’équipe en ton absence, et j’ai crié si fort que le voisin est venu voir. Il est resté dîner !",
+       {
+        "selon": "joueur",
+        "texte": "Tu as {nom} et les autres avec toi, et ce couloir que tu connais par cœur !",
+        "repli": "Tu as toute une équipe avec toi, et ce couloir que tu connais par cœur !"
+       },
+       {
+        "selon": "match",
+        "texte": "Et pour {adv}, le {date}, j’ai pris ma place ! Et celle du voisin aussi !",
+        "repli": "Et pour le prochain match ici, j’ai pris ma place ! Et celle du voisin aussi !"
+       },
+       "Que c’est bon de te savoir là !"
+      ]
+     }
+    },
+    "maladroit": {
+     "nom": "Le maladroit ému",
+     "signature": "L’ancien coach. Enfin, moi",
+     "lettres": [
+      {
+       "blocs": [
+        "Bonjour. Ou bonsoir.",
+        "C’est moi qui entraînais l’équipe avant toi. Je voulais te laisser une plante. Elle n’allait pas bien. Voilà une lettre.",
+        {
+         "selon": "joueur",
+         "texte": "Je voulais surtout te dire qu’on est bien, ici. Il y a {nom}, il y a les autres, et on rit.",
+         "repli": "Je voulais surtout te dire qu’on est bien, ici. Il y a les joueurs, et on rit souvent."
+        },
+        {
+         "selon": "match",
+         "texte": "Le {date}, contre {adv}, j’applaudirai. Sûrement trop tôt, mais de bon cœur.",
+         "repli": "Au prochain match ici, j’applaudirai. Sûrement trop tôt, mais de bon cœur."
+        },
+        "Voilà. Bienvenue. C’était ça, l’idée."
+       ]
+      },
+      {
+       "blocs": [
+        "Bonjour, je crois.",
+        "Mon discours d’adieu à l’équipe est passé à la machine. On lisait encore « {club} » et « chaussettes ». J’ai lu ça. Ils ont applaudi.",
+        {
+         "selon": "match",
+         "texte": "Le {date}, tu reçois {adv}. Ces jours-là, j’avais le ventre noué et le sourire jusqu’aux oreilles.",
+         "repli": "Les jours de match, j’avais le ventre noué et le sourire jusqu’aux oreilles."
+        },
+        {
+         "selon": "joueur",
+         "texte": "Tu as {nom}, tu as les autres. Même sans discours, on est bien avec eux.",
+         "repli": "Tu as toute une équipe. Même sans discours, on est bien avec eux."
+        }
+       ]
+      },
+      {
+       "blocs": [
+        "Bon. Bienvenue, déjà.",
+        "Pour mon premier entraînement ici, j’ai ouvert trois mauvaises portes avant de trouver le terrain. Toute l’équipe me suivait. Personne n’a rien dit.",
+        {
+         "selon": "joueur",
+         "texte": "{nom} te montrera le chemin. Ici, on est gentil avec les coachs qui se perdent.",
+         "repli": "Les joueurs te montreront le chemin. Ici, on est gentil avec les coachs qui se perdent."
+        },
+        {
+         "selon": "match",
+         "texte": "Et contre {adv}, suis le bruit de la tribune. C’est un très beau bruit.",
+         "repli": "Et les jours de match, suis le bruit de la tribune. C’est un très beau bruit."
+        },
+        "Je pense fort à toi."
+       ]
+      },
+      {
+       "blocs": [
+        "Bonjour, toi.",
+        {
+         "selon": "match",
+         "texte": "Pour {adv}, le {date}, j’ai acheté une écharpe. Quand j’entraînais l’équipe, je n’en mettais pas. Elle gratte.",
+         "repli": "Pour le prochain match ici, j’ai acheté une écharpe. Quand j’entraînais l’équipe, je n’en mettais pas. Elle gratte."
+        },
+        "En effaçant ma dernière composition du tableau, j’ai eu les yeux qui piquent. C’était la craie. Enfin, non, c’était un feutre.",
+        "On s’attache, à ces joueurs. Tu verras, ça va vite. Ne leur répète pas.",
+        "Je mettrai l’écharpe quand même."
+       ]
+      }
+     ],
+     "retour": {
+      "blocs": [
+       "Bonjour. Enfin, rebonjour.",
+       "C’est moi qui entraînais l’équipe en ton absence. Pour ton retour, j’ai fait un gâteau. Il n’a pas survécu au trajet.",
+       {
+        "selon": "joueur",
+        "texte": "J’ai voulu annoncer la nouvelle à {nom}. Il la connaissait déjà.",
+        "repli": "J’ai voulu annoncer la nouvelle aux joueurs. Ils la connaissaient déjà."
+       },
+       {
+        "selon": "match",
+        "texte": "Le {date}, contre {adv}, si quelqu’un te fait signe et renverse son café, c’est moi.",
+        "repli": "Au prochain match ici, si quelqu’un te fait signe et renverse son café, c’est moi."
+       },
+       "Bon retour. Voilà, je l’ai dit."
+      ]
+     }
+    },
+    "blagueur": {
+     "nom": "Le blagueur complice",
+     "signature": "L’ancien coach, côté buvette",
+     "lettres": [
+      {
+       "blocs": [
+        "Salut, toi !",
+        "Avant toi, le coach, c’était moi. Je te laisse un fauteuil qui grince et le plus beau métier du monde. Pour le fauteuil, j’ai tout essayé.",
+        {
+         "selon": "joueur",
+         "texte": "Tu as aussi {nom}, et là, franchement, tu fais une affaire.",
+         "repli": "Tu as aussi tout un vestiaire, et là, franchement, tu fais une affaire."
+        },
+        {
+         "selon": "match",
+         "texte": "Le {date}, contre {adv}, je passe du banc au premier rang de la buvette. Oui, il y a un premier rang.",
+         "repli": "Au prochain match ici, je passe du banc au premier rang de la buvette. Oui, il y a un premier rang."
+        },
+        "Je me réjouis pour nous deux."
+       ]
+      },
+      {
+       "blocs": [
+        "Bienvenue au club !",
+        "Un lendemain de victoire, au marché, on a offert un chou-fleur au coach. Le coach, c’était moi. Il est resté deux jours sur ce bureau. Le chou-fleur, pas moi.",
+        {
+         "selon": "match",
+         "texte": "Contre {adv}, il y a donc un chou-fleur en jeu.",
+         "repli": "Au prochain match, il y a donc un chou-fleur en jeu."
+        },
+        "Tu le partageras avec les joueurs. Une feuille chacun, ça soude une équipe.",
+        "J’apporte la sauce."
+       ]
+      },
+      {
+       "blocs": [
+        "Coucou, c’est le tiroir !",
+        "Enfin, c’est l’ancien coach. Tu cherchais le stylo « {club} » ? Je l’ai emporté. En échange, je te laisse l’équipe. Tu y gagnes.",
+        {
+         "selon": "joueur",
+         "texte": "{nom} chante peut-être juste. Avec les autres autour, on ne saura jamais.",
+         "repli": "L’un d’eux chante peut-être juste. Avec les autres autour, on ne saura jamais."
+        },
+        {
+         "selon": "match",
+         "texte": "Le {date}, contre {adv}, je referai tous tes remplacements depuis la tribune. Avec un sandwich, c’est bien plus facile.",
+         "repli": "Au prochain match ici, je referai tous tes remplacements depuis la tribune. Avec un sandwich, c’est bien plus facile."
+        }
+       ]
+      },
+      {
+       "blocs": [
+        "Ah, la relève !",
+        "En vidant mon bureau de coach, j’ai trouvé neuf chaussettes, un protège-dents et une part de gâteau. J’ai mangé le gâteau. C’est une équipe vivante, tu vas t’y plaire.",
+        "Avec ces joueurs-là, même les lundis passent vite.",
+        {
+         "selon": "match",
+         "texte": "Le {date}, contre {adv}, tu auras ma voix. Le vestiaire la connaît : elle est moche, mais elle porte.",
+         "repli": "Au prochain match ici, tu auras ma voix. Le vestiaire la connaît : elle est moche, mais elle porte."
+        }
+       ]
+      }
+     ],
+     "retour": {
+      "blocs": [
+       "Tiens, te revoilà !",
+       "{club}, c’est comme la buvette : on y revient toujours. J’ai gardé ta place de coach au chaud. Le fauteuil grince encore, il a dû te reconnaître.",
+       {
+        "selon": "joueur",
+        "texte": "{nom} et les autres ont rangé le vestiaire pour toi. Enfin, ils ont poussé les sacs.",
+        "repli": "Les joueurs ont rangé le vestiaire pour toi. Enfin, ils ont poussé les sacs."
+       },
+       {
+        "selon": "match",
+        "texte": "Le {date}, contre {adv}, la première tournée est pour moi.",
+        "repli": "Au prochain match ici, la première tournée est pour moi."
+       },
+       "Quel plaisir !"
+      ]
+     }
+    }
+   }
   },
   "_avant": "Textes servis avant la marque de journal voixCourrier (02/01/2027), gardés pour rejouer les lignes anciennes au mot près. Président (arrivee_club, arrivee_promesse, sans_promesse, arrivee_bilan de textes) : six tournures rangées deux par deux, jovial, ambitieux, bourru.",
   "avant": {"textes":{"arrivee_club":{"retour":["Te revoilà. Tu connais la maison, je n’ai pas de discours à te faire : au travail.","Content de te revoir. On s’est quittés une fois, on ne va pas en faire une habitude.","Tu es [parti|partie], tu reviens, et tu sais déjà où est le vestiaire. Ça nous fait gagner du temps.","Ici, on se souvient de toi. Fais dire aux gens qu’on a eu raison de te rappeler."],"relegue":["On vient de descendre et ça fait mal. Je veux une équipe qui relève la tête avant de parler de remontée.","La descente est là, on ne va pas la raconter tous les matins. Remets ce club debout, match après match.","On a perdu notre place, pas notre fierté. Montre vite au public qu’on a compris la leçon.","Descendre, ça laisse des traces. Je te demande d’abord du sérieux, les résultats viendront avec."],"promu":["On vient de monter et personne ne nous attend. Moi, je veux qu’on reste, sans baisser les yeux.","La montée, c’était la fête. Maintenant il faut tenir l’étage, et c’est pour ça que tu es là.","Nouvelle division, autre vitesse. On va prendre des coups : je te demande d’en rendre.","On a mérité notre montée. Prouve à ceux d’en face qu’on n’est pas venus visiter."],"dette":["Les comptes sont serrés, autant te le dire tout de suite. Ici, on gagne avec des idées et des jambes.","Je n’ai pas de gros moyens à te promettre. De la patience, si, et une porte ouverte.","Chaque euro compte chez nous. Fais grandir ceux qui sont là, c’est notre meilleure affaire.","Pas de folies cette saison : la caisse ne suivrait pas. Le travail, lui, ne coûte rien."],"riche":["Les moyens sont là, je ne vais pas te dire le contraire. À toi d’en faire une équipe.","Tu as de quoi travailler ici. En échange, j’attends que ça se voie au classement.","L’argent n’a jamais plaqué personne. Construis-moi un groupe, pas une collection.","On a de quoi viser haut, et je n’aime pas gâcher. Fais-en bon usage."],"bas":["On est {rang} et personne n’aime ça. Je ne cherche pas un coupable, je cherche une issue.","Le classement ne ment pas : on est mal partis. Il reste des matchs, et maintenant tu es là.","On a besoin de points avant d’avoir besoin de beau jeu. Ramène-m’en vite.","Le bas du tableau, je ne m’y habitue pas. Fais en sorte que le groupe non plus.","Tu arrives au moment où c’est dur. C’est aussi le moment où un coach compte le plus."],"ordinaire":["Je te demande une équipe qui nous ressemble, pas un miracle. Le reste viendra avec le travail.","Ici, on juge sur le terrain et on se parle en face. Ça devrait aller entre nous.","Le club est en ordre, le groupe attend une voix. À toi de donner le ton.","Je ne te promets pas la lune. Je te promets qu’on te laissera travailler.","Prends le temps de voir tout le monde, puis dis-moi ce qu’il te faut. Ma porte est ouverte."]},"arrivee_effectif":{"fort":["Bon groupe. {Fort}, c’est du solide ; {faible}, c’est là qu’il faut gratter.","Belle équipe. On s’appuie sur {fort}, on surveille {faible}. Le patron : {nom}.","Franchement, il y a de quoi faire. Notre point fort : {fort}. À revoir : {faible}.","Peu de clubs ont mieux que nous. Mon seul souci : {faible}. Mon homme sûr : {nom}."],"moyen":["Notre force : {fort}. Le chantier : {faible}. Un nom à retenir : {nom}.","Un groupe dans la moyenne, avec un vrai appui : {fort}. Ce qui m’inquiète : {faible}.","On peut bousculer du monde avec {fort}. Par contre, pour {faible}, il faut qu’on parle.","Je m’appuie sur {fort}, je renforce {faible}, et je bâtis autour de {nom}."],"faible":["On est justes, je préfère te le dire. Le mieux : {fort}. Le plus urgent : {faible}.","Sur le papier, on est derrière. Il faudra s’appuyer sur {fort} et protéger {faible}.","Il faudra compenser par le travail. Notre repère : {nom}. Notre chantier : {faible}.","Il y a du boulot. On commence par {faible}, et on s’appuie sur {fort}."]},"arrivee_vestiaire":{"retour":["Ton nom a vite fait le tour du vestiaire. Bon retour parmi nous.","Te revoir ici, ça fait parler. Prends le temps de redécouvrir le groupe.","Tu connais les murs, pas forcément tous les visages. Je te présente qui tu veux.","Bon retour. Les habitudes ont pu bouger, tu retrouveras vite les tiennes."],"tendu":["Je ne vais pas te mentir, c’est tendu. Reçois ceux qui râlent avant qu’ils s’enferment.","L’ambiance est lourde. Un tête-à-tête vaudra mieux qu’un grand discours.","Certains se sentent oubliés. Écoute-les, même si tu ne changes rien tout de suite.","Le vestiaire est à cran. Sois juste avec tout le monde et ça redescendra."],"defaites":["On sort de plusieurs défaites. Personne ne lâche, mais les gars veulent savoir où on va.","Perdre use tout le monde. Parle aux anciens d’abord, le reste suivra.","Ça cogite dans le vestiaire. Donne-nous un plan clair et on s’y accrochera.","Les derniers matchs ont fait mal. On n’a pas besoin de cris, on a besoin d’un cap."],"bien":["Le groupe vit bien en ce moment. Ne change pas tout d’un coup, c’est mon seul conseil.","Ça rit dans le vestiaire et ça bosse sur le terrain. À toi de faire durer.","On est bien entre nous. Si tu as des choses à bouger, explique-les, ça passera.","Le moral est là. Les gars sont prêts à te suivre, autant en profiter."],"avant":["Les gars parlent déjà de toi. Commence par les anciens : ici, c’est eux qui donnent le ton.","On a hâte de savoir comment tu veux jouer. Dis-le simplement, le groupe suivra.","Tout le monde attend de voir. Un mot à chacun, et ça part bien.","Chacun repart de zéro avec toi, et ça en réveille quelques-uns. Profites-en."],"normal":["Le groupe travaille et t’attend. Parle aux cadres, ils feront passer le message.","On a nos habitudes, tu auras les tiennes. On se trouvera vite sur le terrain.","Pas de drame chez nous. Les gars veulent juste savoir sur quoi tu vas les juger.","Si quelque chose coince, viens me voir. Je te dirai les choses comme elles sont."]},"arrivee_accueil":{"retour":["Ton retour fait causer. Ici, tout le monde a un avis sur toi, et personne ne le garde pour lui.","On n’a pas oublié ton nom ici. À toi de montrer pourquoi on t’a rappelé.","Les supporters te connaissent déjà : ils seront plus pressés que la première fois.","Pas besoin de te présenter au public. Voilà ce qu’il te demande cette fois."],"chaude":["Les supporters sont de bonne humeur. Ils te laissent du crédit, sers-t’en vite.","Bel accueil en ville : on a envie d’y croire. Voilà ce qu’on te demande en échange.","Le public est derrière l’équipe. Garde-le avec toi, il compte les jours de match.","Les tribunes sourient, et ça s’entend. Fais durer le plaisir."],"tiede":["Les tribunes attendent de voir. Ni sifflets ni tapis rouge : tout reste à faire.","On parle de toi en ville, sans s’emballer. Une belle soirée à domicile changerait tout.","Accueil poli, sans plus. Les supporters jugeront sur le terrain.","Les supporters ont leurs idées sur l’équipe. Voilà les trois qui reviennent le plus."],"froide":["Les tribunes grondent, autant le savoir. Les gestes compteront plus que les mots.","Le public est déçu et il le dit. Il te laissera quand même ta chance.","Ça râle au stade. Une victoire à la maison calmerait bien des choses.","L’ambiance est fraîche. Commence par ce qu’ils demandent en premier."]},"arrivee_promesse":{"retour":["Tu reviens, les gens comparent. Donne-leur une parole simple, et tiens-la.","Pour ton retour, je veux une chose que je puisse répéter partout. Laquelle ?","Pas besoin de présentations entre nous. Dis-moi juste à quoi tu t’engages.","On te connaît ici. Raison de plus pour commencer par une parole tenue."],"bas":["On est mal classés, les gens veulent entendre quelque chose de vrai. Que puis-je leur dire de ta part ?","Quand ça va mal, les grands discours agacent. Une parole, une seule, et tu la tiens.","Je dois donner une raison d’y croire. Choisis-la, je m’occupe de la faire savoir.","Le classement inquiète. Donne-moi un engagement clair, on en reparle dans trente jours."],"ordinaire":["On va me demander ce qui change avec toi. Donne-moi une chose, une seule, que je puisse répéter.","Je ne veux pas dix promesses, j’en veux une. Choisis celle que tu tiendras.","Donne-moi ta parole sur un point. Dans trente jours, on regarde ensemble.","Un coach se juge à ce qu’il fait de sa première parole. Quelle sera la tienne ?"]},"arrivee_visite":{"retour":["Tu connais le chemin, je te rends ta clé. Je te montre surtout ce qui a bougé.","Le tour sera vite fait, tu sais où sont les choses. Passe me voir pour ta tenue.","Te revoilà dans mes couloirs. J’ai gardé l’habitude d’allumer tôt.","Bon retour. Si tu cherches quelque chose, c’est sûrement resté à sa place."],"grand":["{places} places, ça impressionne quand c’est vide. Attends de l’entendre plein.","Prends de bonnes chaussures, la maison est grande. Je te montre tout ce matin.","Ta clé ouvre tout. Le plus long, c’est de retrouver quelle porte.","Un stade pareil, ça se visite à pied et en silence. Après, on parle matériel."],"petit":["Ce n’est pas grand, mais ici tu entendras chaque voix des tribunes.","On a vite fait le tour, et c’est bien comme ça : tout le monde se croise.","Petit stade, grands soirs. Je te montre la maison et je te donne ta clé.","Chez nous, le public est tout près de la touche. Tu verras, on s’y fait."],"ordinaire":["Ta clé ouvre tout, sauf la machine à café : celle-là a son caractère.","Passe me voir pour ta tenue, je l’ai préparée. Et je te fais le tour de la maison.","J’ouvre le premier et je ferme le dernier. S’il te manque quelque chose, demande.","Voilà la maison, du vestiaire à l’infirmerie. Le reste s’apprend en marchant."]},"arrivee_contrats":{"quelques":["Quelques contrats s’arrêtent en juin. Rien d’urgent, mais n’attendons pas le printemps.","Il y a des choix à faire avant juin. Voilà ceux par qui je commencerais.","Deux ou trois décisions pèseront sur la suite. Je t’ai mis les noms.","On a du temps, pas trop. Dis-moi lesquels tu veux garder."],"caisse":["La caisse est courte : je préfère garder les bons que courir après d’autres.","On ne pourra pas tout payer. Dis-moi vite qui est intouchable pour toi.","Peu de marge cette saison. Les joueurs libres seront notre meilleur marché.","Chaque prolongation se pèsera. Je t’ai mis les noms qui comptent."],"fins":["Beaucoup de contrats se terminent en juin. Commençons par ceux que tu veux garder.","Si on ne bouge pas, on en perdra pour rien. J’attends tes priorités.","Le dossier urgent, c’est juin. Voilà les noms à trancher en premier.","Juin arrive toujours trop vite. Dis-moi qui compte pour toi, je m’occupe du reste."],"calme":["Rien ne brûle côté contrats. On a le temps de choisir, et c’est un luxe.","Le groupe est tenu pour un moment. On peut réfléchir à qui nous manque.","Peu de dossiers urgents. Voilà les salaires, les échéances et quelques pistes.","La situation est saine. Dis-moi ce que tu cherches et j’ouvre mon carnet."]},"arrivee_sante":{"moyen":["Rien de grave, mais tout n’est pas au vert. Voilà ceux que je surveille.","Le groupe tient debout. Dose les séances et on gardera tout le monde.","Quelques bobos, quelques jambes lourdes : la routine. Je te dirai si ça change.","On est dans la moyenne. Ménage les plus fragiles et on passera sans casse."],"infirmerie":["L’infirmerie est bien remplie. Laisse-nous le temps de remettre tout le monde debout.","On a trop de monde sur le flanc. Évite de tirer sur ceux qui restent.","Les blessés d’abord : voilà qui manque et pour combien de temps.","On court après les retours. Fais tourner, ça nous aidera tous."],"fatigue":["Les jambes sont lourdes. Une séance plus légère ne serait pas du luxe.","Le groupe manque de jus. Je te dirai chaque semaine qui peut encaisser.","On tire sur la corde en ce moment. Ménage surtout les anciens.","La fatigue s’accumule. Mieux vaut lever le pied avant la casse."],"bien":["Le groupe est en forme. Voilà juste ceux que je garde à l’œil.","Rien d’alarmant chez nous. Quelques corps demandent plus d’attention que d’autres.","Tu peux travailler. Préviens-moi avant les grosses charges, pour les plus fragiles.","Les voyants sont bons. Les anciens, eux, récupèrent moins vite : penses-y."]},"arrivee_centre":{"prets":["Dans le lot, certains ont l’âge de jouer avec les grands. Viens les voir un matin.","Je ne te demande pas de les lancer demain. Juste de retenir leurs noms.","Ceux-là poussent. Un mot de toi leur ferait gagner six mois.","S’il te manque du monde un week-end, commence par regarder ici."],"jeunes":["Ils sont encore tendres, mais ça travaille bien. Garde leurs noms quelque part.","Rien ne presse avec eux. Laisse-les grandir, je te ferai signe.","C’est encore tôt, mais viens les voir : ils jouent mieux quand tu es là.","Trop jeunes pour samedi, pas pour t’impressionner."]},"arrivee_saison":{"debut":["On est {rang}, mais le classement ne veut encore rien dire.","Trop tôt pour juger. Les trois prochains diront mieux qui on est.","La saison commence à peine. Regarde le calendrier plutôt que le classement.","Le tableau bouge encore chaque semaine. Prenons les matchs un par un."],"avant":["Le classement est vierge, profitons-en. Voilà les trois premiers rendez-vous.","Tout le monde part à zéro. Un bon départ vaut mieux qu’un long discours.","J’ai regardé le début de saison : les trois premiers matchs donneront le ton.","Pas encore de points, pas encore d’excuses. On commence par ces trois-là."],"haut":["On est {rang}. Le plus dur sera d’y rester : voilà ce qui arrive.","On regarde vers le haut, et c’est mérité. Les trois prochains vont le confirmer.","Belle position. Les autres aussi savent lire un classement.","On est bien placés. Un faux pas et ça se resserre : reste sur tes gardes."],"milieu":["On est {rang} : le haut n’est pas loin, le bas non plus.","Milieu de tableau. Deux bons matchs et la saison change de visage.","Rien n’est joué. Les trois prochains diront de quel côté on penche.","On est au milieu du gué. Voilà qui on croise et qui nous entoure."],"bas":["On est {rang}. Chaque point pris maintenant comptera double à la fin.","Ça se joue avec nos voisins du bas. Regarde bien les trois prochains.","On n’a pas beaucoup de marge. J’ai cherché où prendre des points.","Le classement fait mal, mais les écarts se comblent. Commençons par le prochain."]},"arrivee_legende":{"ancien":["Celui-là, tu l’as connu ici. Son nom revient encore dans les couloirs.","Tu te souviens de lui ? Nous aussi. Il a joué pour toi, ici même.","Un de tes anciens joueurs. Le maillot a changé de dos, pas le souvenir.","Il est passé par tes mains. Aujourd’hui, on le cite en exemple aux jeunes."],"matchs":["{matchs} matchs sous ce maillot. Quand on dit son nom ici, les anciens se redressent.","{matchs} fois, il a enfilé nos couleurs. Ça donne une idée du travail.","Si tu dois retenir un nom avant d’entrer au stade, c’est celui-là.","Les anciens t’en parleront. Autant que tu saches de qui il s’agit."],"epoque":["On a tous un nom en tête quand on pense au club. Le mien, c’est lui.","On le voit encore sur les photos du couloir. Arrête-toi devant, un jour.","Si tu dois retenir un nom avant d’entrer au stade, c’est celui-là.","Les anciens t’en parleront. Autant que tu saches de qui il s’agit."]},"sans_promesse":{"ordinaire":["Entendu. Je préfère ça à une parole donnée trop vite.","Très bien, on jugera sur le terrain. Bon courage pour la suite.","Je comprends. Tu viens d’arriver, prends tes marques.","Pas de souci. Je dirai simplement que tu es au travail."]},"arrivee_bilan":{"tenue":["Tu l’avais dit, tu l’as fait. Ici, ça compte plus qu’un beau discours.","Parole tenue. Je l’ai fait savoir autour de moi, et ça s’entend déjà.","Trente jours, une promesse, aucun détour. On va pouvoir travailler.","J’ai vérifié : c’est fait. Continue comme ça et je te suivrai loin."],"rompue":["On s’était dit une chose, et elle n’est pas faite. Je m’en souviendrai.","Ta parole n’a pas tenu. Ce n’est pas un drame, mais ça laisse une trace.","J’avais répété ta promesse partout. Aujourd’hui, c’est à moi qu’on pose la question.","Trente jours ont passé et le compte n’y est pas. La prochaine fois, promets moins."]}},"sujets":{"arrivee_club":["Bienvenue chez nous","Ton arrivée au club","Les clés du club","Bienvenue, coach"],"arrivee_club_retour":["Bon retour chez nous","Te revoilà","Comme à la maison","Bon retour, coach"],"arrivee_effectif":["Ce que vaut le groupe","L’équipe, ligne par ligne","Le groupe que tu récupères","Mon tour de l’effectif"],"arrivee_vestiaire":["Le vestiaire, vu de l’intérieur","Un mot du vestiaire","Qui compte dans le groupe","Ce que le groupe attend"],"arrivee_accueil":["Ce qu’on dit de toi en ville","Les tribunes et toi","Ce que les supporters attendent","L’accueil du public"],"arrivee_promesse":["Ta première parole","Une parole, une seule","À quoi tu t’engages ?","Ce que je peux leur dire"],"arrivee_visite":["Le tour de la maison","Ta clé et le reste","La visite du club","Suis le guide"],"arrivee_contrats":["L’état des contrats","Qui reste, qui part","Les contrats à regarder","Le point sur les salaires"],"arrivee_sante":["Dans quel état on est","Le point sur les corps","La forme du groupe","Ceux qu’il faut ménager"],"arrivee_centre":["Trois jeunes à voir","La relève","Au centre, regarde ceux-là","Nos jeunes du moment"],"arrivee_saison":["Où on en est","La saison en un coup d’œil","Les trois prochains","Le calendrier qui t’attend"],"arrivee_legende":["Un nom à connaître","Celui dont on parle encore","Une légende de la maison","L’histoire sur les murs"],"arrivee_bilan_tenue":["Parole tenue","Trente jours plus tard","Tu l’avais dit","Promesse tenue"],"arrivee_bilan_rompue":["Une parole en l’air","Trente jours plus tard","On s’était dit autre chose","Ta parole n’a pas tenu"]},"accroches":["Bienvenue, coach","Bienvenue chez nous","Te voilà chez toi","La maison t’attendait"],"accroches_retour":["Bon retour, coach","Te revoilà chez nous","Bon retour à la maison","La maison te connaît"]}
