@@ -1429,7 +1429,7 @@ const MAX_CARTES_DEPART = 60;
       if (c.player) players.add(c.player);
       received++;
       const versionCourrier = t.declencheur === 'ds_contrats' && contractRulesVersion() > 0 ? { contrats: 1 } : {};
-      const routine = tournureRoutine(st, c, s.club + '|' + key, s);
+      const routine = tournureRoutine(st, c, s.club + '|' + key, s, d);
       st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...(routine ? { t: routine.t } : {}), ...versionCourrier, vars: sanitize({ ...(c.vars || {}), ...(routine?.vars || {}) }), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
       if (c.suite?.type === 'verdict_appel') st.suites.splice(st.suites.indexOf(c.suite), 1);
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
@@ -1455,8 +1455,9 @@ const MAX_CARTES_DEPART = 60;
   // Courrier de routine (club-mail-routine.json, marque varieteRoutine, 30/12/2026) : la tournure la moins récemment servie, donc
   // jamais deux fois la même tant que les autres n'ont pas servi ; premier tour dans un ordre propre à la carrière. Rend l'index,
   // gardé dans la lettre (`t`), et les mots choisis avec lui ; null : lettre à l'ancienne (club-mail.json).
-  function servir(st, nom, permis, graine) {
-    const tours = st.memo.tours ??= {}, servis = tours[nom] || [], neufs = permis.filter(i => !servis.includes(i));
+  function servir(st, nom, permis, graine, evite = null) {
+    const tours = st.memo.tours ??= {}, servis = tours[nom] || [], tous = permis.filter(i => !servis.includes(i));
+    const calmes = evite ? tous.filter(i => !evite(i)) : tous, neufs = calmes.length ? calmes : tous;
     const choix = neufs.length ? neufs[hash(graine + '|' + nom) % neufs.length] : servis.find(i => permis.includes(i));
     tours[nom] = [...servis.filter(i => i !== choix), choix];
     return choix;
@@ -1485,7 +1486,7 @@ const MAX_CARTES_DEPART = 60;
     }
     return out;
   }
-  function tournureRoutine(st, c, graine, s) {
+  function tournureRoutine(st, c, graine, s, jour) {
     const R = D.routine || {}, x = c.type === 'president' ? { ...c.routine, cas: tonPresident(s) } : c.routine || {}, table = tableTournures(c.type), pool = Array.isArray(table) ? table : table?.[x.cas];
     if (globalThis.nativeAncienVarieteRoutine === true || !Array.isArray(pool) || !pool.length) return null;
     // Lettres hebdomadaires (R.courrier) : ligne de journal sans la marque varieteCourrier, formulations d'avant.
@@ -1494,9 +1495,16 @@ const MAX_CARTES_DEPART = 60;
     // Lettres à peu de variantes (club-mail-voix.json) : ligne de journal sans la marque voixCourrier, formulations de club-mail.json.
     if (hebdo && !R.courrier?.[c.type] && globalThis.nativeAncienVoixCourrier === true) return null;
     const cas = Array.isArray(table) ? '' : x.cas, rangs = L => L.map((_, i) => i);
-    const permis = rangs(pool).filter(i => (!pool[i].public || x.public) && (!hebdo || !sansObjet(pool[i], c.vars)));
+    const neuve = globalThis.nativeAncienVoixCourrier !== true;
+    let permis = rangs(pool).filter(i => (neuve || !pool[i].voix) && (!pool[i].public || x.public) && (!hebdo || !sansObjet(pool[i], c.vars)));
+    // Sujet grave (confiance entamée, deux défaites de suite, moral bas) : aucune plaisanterie.
+    const grave = neuve && hebdo && (c.type === 'president' && (c.vars?.niveau === 'entamée' || (TYPES.president.variantes?.serie_noire || []).some(m => String(c.vars?.message || '').startsWith(m)))
+      || c.type === 'moral_groupe' && Number(c.vars?.moral) < 50);
+    if (grave && permis.some(i => !pool[i].blague)) permis = permis.filter(i => !pool[i].blague);
     if (!permis.length) return null;
-    const t = servir(st, c.type + (cas ? ':' + cas : ''), permis, graine);
+    // Deux plaisanteries de la même famille ne se suivent pas en moins d'une semaine (lu dans la boîte, sans tirage ni mémoire).
+    const familles = neuve && hebdo ? new Set(st.mails.filter(m => m.date > shift(jour, -7)).map(m => formeRoutine(m)?.blague).filter(Boolean)) : null;
+    const t = servir(st, c.type + (cas ? ':' + cas : ''), permis, graine, familles?.size ? i => familles.has(pool[i].blague) : null);
     const vars = { ...(x.vars || {}), ...(cas ? { cas } : {}) };
     if (hebdo) for (const [cle, m] of Object.entries(x.mots || {})) {
       const L = R.mots?.[m.liste]?.[m.cas || ''];
@@ -1561,6 +1569,8 @@ const MAX_CARTES_DEPART = 60;
     const t = TYPES[m.type] || {}, recherche = m.vars?.fm === true && t.formulationsRecherche?.length ? t.formulationsRecherche : null;
     let form = recherche ? recherche[m.f % recherche.length] : (t.formulations || [])[m.f] || (t.formulations || [])[0] || {};
     form = formeRoutine(m) || form;
+    // Rejeu d'avant voixCourrier : l'objet sert aussi de libellé dans les comptes, il doit rester celui du jour.
+    if (form.sujetAvant && globalThis.nativeAncienVoixCourrier === true) form = { ...form, sujet: form.sujetAvant };
     if (m.type === 'souvenir') { const L = (t.formulations || []).filter(x => x.genre === m.vars?.genre); if (L.length) form = L[m.f % L.length]; form = t.longues?.[m.vars?.sorte]?.[m.vars.tour] || form; }
     // Les courriers enregistrent les faits bruts. Accorder au rendu vaut aussi pour les sauvegardes existantes.
     let vars = m.vars, ligueId;
@@ -1636,7 +1646,7 @@ const MAX_CARTES_DEPART = 60;
         dont_xv_type: titulaires > 0 ? `, dont ${titulaires} de ton XV type` : '',
         dont_titulaires_habituels: titulaires > 0 ? `, dont ${titulaires} ${titulaires === 1 ? 'titulaire habituel' : 'titulaires habituels'}` : '' };
     }
-    if (Number.isInteger(m.t) && D.routine?.courrier?.[m.type]) {
+    if (Number.isInteger(m.t) && (D.routine?.courrier?.[m.type] || D.routine?.voix?.[m.type])) {
       if (m.type === 'blessure') vars = redireBlessure(vars);
       if (m.type === 'plan_adverse') vars = { ...vars, lecteur_fin: String(vars.lecteur ?? '').replace(/,$/, '') };
       for (const [, k] of (form.sujet + form.corps).matchAll(/\{([^}]+)_maj\}/g)) { const v = String(vars[k] ?? ''); vars = { ...vars, [k + '_maj']: v.charAt(0).toUpperCase() + v.slice(1) }; }

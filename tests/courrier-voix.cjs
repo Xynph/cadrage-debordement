@@ -10,6 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const V = require('../native/engine/club-mail-voix.json');
+const R = require('../native/engine/club-mail-routine.json');
 const A = require('../native/engine/courrier-arrivee.json');
 const TYPES = require('../native/engine/club-mail.json').types;
 const M = require('./helpers/carriere-monde.cjs');
@@ -42,6 +43,21 @@ test('Données : six tournures au moins par lettre, plus courtes qu’avant, tro
   for (const k of Object.keys(A.avant.sujets)) assert.ok(A.sujets[k].length >= 6, k);
 });
 
+test('Plaisanteries : aucune sur un sujet grave, un texte sobre sur trois au moins, familles déclarées', () => {
+  const lettres = (o, nom) => Array.isArray(o) ? [[nom, o]] : Object.entries(o).flatMap(([k, v]) => lettres(v, nom + ':' + k));
+  const tout = [...['meteo', 'affluence', 'pelouse', 'rapport_centre', 'echos_mercato'].flatMap(k => lettres(R[k], k)), ...lettres(R.courrier, 'courrier'), ...POOLS.map(([t, c, p]) => [t + ':' + c, p])];
+  for (const [nom, pool] of tout) {
+    const sobres = pool.filter(f => !f.blague).length;
+    assert.ok(sobres * 3 >= pool.length, nom + ' : ' + sobres + ' texte(s) sobre(s) sur ' + pool.length);
+    if (/blessure|commotion|joker/.test(nom)) assert.equal(sobres, pool.length, nom + ' : aucune plaisanterie');
+  }
+  // Reçues plus de quarante fois par saison : quatorze textes, trois plaisanteries au plus.
+  for (const k of ['seance_adjoint', 'kine_bilan']) { assert.ok(R.courrier[k].length >= 12, k); assert.ok(R.courrier[k].filter(f => f.blague).length <= 3, k); }
+  // Le président ne dit pas sa confiance avec la même phrase d'une lettre à l'autre.
+  const dites = Object.values(V.president).flat().map(f => f.corps.match(/[^.!?\n]*\{niveau(_maj)?\}/)[0].trim());
+  assert.ok(new Set(dites).size >= 15, 'façons de dire la confiance : ' + new Set(dites).size);
+});
+
 test('Chaque lettre se lit en entier ; le président garde la même façon de parler', { timeout: 300000 }, () => {
   const jeu = M.ouvrir({ testVm: true, rapide: true, mandatoryPress: false });
   try {
@@ -49,7 +65,8 @@ test('Chaque lettre se lit en entier ; le président garde la même façon de pa
     const vars = { joueur: 'Aubin Escande', poste: 'Pilier gauche', age: 24, prochain: 'Aurillac', adversaire: 'Aurillac', acheteur: 'Agen', classement: '3e sur 14 au classement', forme: 'V-D-V', niveau: 'solide', message: 'Le projet avance.', salaire: '1 200', parcours: '4 matchs disputés cette saison',
       montant: '90 000 €', valeur: '100 000 €', delai: 'jusqu’à la fin de la semaine prochaine', origine: 'Ils sont venus le chercher.', n: 4, liste: 'Aubin Escande (pilier gauche)', relais: ' Je trancherai en mars.', etat: 'satisfait', bilan: '2 victoire(s) sur les 3 derniers matchs', condition: 88, 'chargés': 3, match: '28/08',
       minutes: 40, motif: 'évaluation HIA non concluante pendant le match', jours: 12, retour: '30/09', antecedents: 'C’est sa première commotion.', limite: '31/03', integration: 'il a trouvé sa place, les gars l’apprécient.', fm: false };
-    const lettres = POOLS.flatMap(([type, cas, pool]) => pool.map((_, t) => ({ type, t, vars: { ...vars, ...(cas ? { cas } : {}) } })));
+    const LIMITES = { president: [{ niveau: 'entamée', message: 'Il va falloir réagir vite.' }, { niveau: 'réelle mais conditionnelle' }], tests_physiques: [{ 'chargés': 0 }, { 'chargés': 1 }], contrats: [{ n: 1 }], temps_de_jeu: [{ minutes: 0 }] };
+    const lettres = POOLS.flatMap(([type, cas, pool]) => pool.flatMap((_, t) => [{}, ...(LIMITES[type] || [])].map(x => ({ type, t, vars: { ...vars, ...x, ...(cas ? { cas } : {}) } }))));
     const lues = JSON.parse(jeu.bridge.vm.run(`(()=>{const L=${JSON.stringify(lettres)},D=nativeSystems.domain('clubMail'),J=CDWorldCareer.calendarToday(S);D.recevoir(S,J);const st=S.clubMail,garde=st.mails,out=[];
       for(let i=0;i<L.length;i+=80){st.mails=L.slice(i,i+80).map((x,k)=>({id:'mail-'+(k+1),type:x.type,date:J,f:0,t:x.t,vars:x.vars,player:null,status:'info',choice:null}));
         const p=D.project(S).mails;for(const m of st.mails){const y=p.find(z=>z.id===m.id);out.push({type:m.type,cas:m.vars.cas||'',sujet:y.sujet,corps:y.corps});}}
@@ -67,6 +84,14 @@ test('Chaque lettre se lit en entier ; le président garde la même façon de pa
         return m?{cas:m.vars.cas,t:m.t}:null}finally{S=JSON.parse(garde)}})()`);
       assert.ok(r, 'lettre du président reçue'); assert.equal(r.cas, ton); assert.ok(Number.isInteger(r.t));
     }
+    // Confiance entamée : jamais une plaisanterie, quelle que soit la suite des lettres ; sinon jamais deux de la même famille en une semaine.
+    const suite = confiance => lire(jeu, `(()=>{const garde=JSON.stringify(S);try{S.round=5;S.trust=${confiance};let j='2026-09-01';delete S.clubMail;const D=nativeSystems.domain('clubMail'),vus=new Map();
+      for(let i=0;i<150;i++){j=new Date(Date.parse(j+'T00:00:00Z')+86400000).toISOString().slice(0,10);D.recevoir(S,j);for(const m of S.clubMail.mails)vus.set(m.id,{type:m.type,date:m.date,t:m.t,cas:m.vars.cas,niveau:m.vars.niveau})}
+      return [...vus.values()]}finally{S=JSON.parse(garde)}})()`);
+    const texte = m => { const p = V[m.type] ?? R.courrier[m.type]; return (Array.isArray(p) ? p : p?.[m.cas])?.[m.t]; };
+    const basse = suite(20).filter(m => m.type === 'president');
+    assert.ok(basse.length >= 2, 'lettres du président : ' + basse.length);
+    for (const m of basse) { assert.equal(m.niveau, 'entamée'); assert.equal(texte(m).blague, undefined, texte(m).corps); }
   } finally { jeu.fermer(); }
 });
 

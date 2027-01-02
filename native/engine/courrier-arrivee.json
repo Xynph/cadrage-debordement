@@ -34,7 +34,7 @@
   ],
   "sujets": {
     "arrivee_club": ["Bienvenue chez nous", "Ton arrivée au club", "Les clés du club", "Bienvenue, coach", "Ton bureau est prêt", "Premier jour au club"],
-    "arrivee_club_retour": ["Bon retour chez nous", "Te revoilà", "Comme à la maison", "Bon retour, coach", "On se connaît, je crois", "Retour à la maison"],
+    "arrivee_club_retour": ["Bon retour chez nous", "Te revoilà", "Comme à la maison", "Bon retour, coach", "Tu retrouves ton bureau", "Retour à la maison"],
     "arrivee_effectif": ["Ce que vaut le groupe", "L’équipe, ligne par ligne", "Le groupe que tu récupères", "Mon tour de l’effectif", "Mon carnet, pages une à quatre", "Avec qui on va jouer"],
     "arrivee_vestiaire": ["Le vestiaire, vu de l’intérieur", "Un mot du vestiaire", "Qui compte dans le groupe", "Ce que le groupe attend", "Du vestiaire, avant la douche", "Ceux que tu vas croiser demain"],
     "arrivee_accueil": ["Ce qu’on dit de toi en ville", "Les tribunes et toi", "Ce que les supporters attendent", "L’accueil du public", "J’ai écouté les comptoirs", "La ville a des idées"],
@@ -55,16 +55,16 @@
   "textes": {
     "arrivee_club": {
       "retour": [
-        "Te revoilà ! J’avais parié un dîner que tu reviendrais. J’ai très bien mangé.",
-        "Bon retour. Ta place de parking n’a pas bougé, et moi non plus.",
+        "Te revoilà ! La buvette l’a su avant moi, comme d’habitude.",
+        "Bon retour. Ta place de parking n’a pas bougé, la buvette non plus.",
         "Tu connais la maison. On gagne du temps, et je compte bien m’en servir.",
         "On t’a rappelé pour aller plus haut que la première fois. Montre-moi.",
         "Tu reviens. Bien. Je garde le discours de bienvenue pour quelqu’un d’autre.",
         "On ne rappelle pas les gens pour leur faire plaisir. Enfin, un peu."
       ],
       "relegue": [
-        "On est descendus. J’ai mal dormi, mais le café est resté bon. On remonte ?",
-        "La descente, c’est fait. On pourra en rire, à condition de gagner bientôt.",
+        "On est descendus, et ça fait mal à tout le monde. On remonte ensemble ?",
+        "La descente est faite. Les gens viendront quand même : donne-leur vite une victoire.",
         "On vient de descendre. Je ne compte pas m’installer à cet étage.",
         "La descente fait mal. Qu’elle serve : je veux une équipe qui avance dès le prochain match.",
         "On est descendus. Je n’ai pas envie d’en parler. J’ai envie de gagner.",
@@ -95,8 +95,8 @@
         "On a de quoi payer. Ça ne veut pas dire que j’aime payer."
       ],
       "bas": [
-        "On est {rang}. Vu d’ici, le haut du tableau est très joli. Rapproche-nous un peu.",
-        "Ça va mal, et je souris quand même. C’est nerveux. Ramène-nous des points.",
+        "On est {rang}. Ce n’est pas notre place, et tout le club est prêt à t’aider.",
+        "Ça va mal, autant te le dire. Ramène-nous des points, et je retrouverai le sourire.",
         "On est {rang}, et je ne lis pas les classements par le bas. Change-moi ça.",
         "On a besoin de points avant d’avoir besoin de beau jeu. Vite, si possible.",
         "On est {rang}. Je n’ai pas besoin d’un poète, j’ai besoin de points.",
@@ -114,19 +114,19 @@
     "arrivee_effectif": {
       "fort": [
         "Il y a de quoi faire. Le solide : {fort}. Ce qui m’occupe le soir : {faible}.",
-        "Belle équipe. On s’appuie sur {fort}, on surveille {faible}. Et on garde {nom} au chaud.",
+        "Belle équipe. On s’appuie sur {fort}, on surveille {faible}. Le patron : {nom}.",
         "Franchement, je signe. Notre point fort : {fort}. Mon seul cauchemar : {faible}.",
-        "Peu de clubs ont mieux. Mon homme sûr : {nom}. Mon souci : {faible}. Il en faut un.",
+        "Peu de clubs ont mieux. Mon homme sûr : {nom}. Mon seul souci : {faible}.",
         "Tu vas te régaler avec {fort}. Pour {faible}, apporte de la patience.",
         "Tout est dans mon carnet. En gros : {fort}. En rouge : {faible}."
       ],
       "moyen": [
         "Ni champions ni touristes. Notre force : {fort}. Le chantier : {faible}.",
         "On peut embêter du monde avec {fort}. Pour {faible}, il faut qu’on parle. Assis.",
-        "Un groupe honnête. Je m’appuie sur {fort}, je renforce {faible}, et je couve {nom}.",
+        "Un groupe honnête. Je m’appuie sur {fort}, je renforce {faible}, et je bâtis autour de {nom}.",
         "Une bonne nouvelle : {fort}. Une moins bonne : {faible}. Je donne toujours les deux.",
-        "On tient la route. Le moteur : {fort}. Le pneu à changer : {faible}.",
-        "Retiens {nom}, c’est le patron. Retiens aussi {faible}, c’est le problème."
+        "On tient la route. Le moteur : {fort}. Le réglage à faire : {faible}.",
+        "Retiens {nom}, c’est le patron. Pour {faible}, il y a du travail."
       ],
       "faible": [
         "Je te dois la vérité : on est justes. Le mieux : {fort}. Le plus urgent : {faible}.",
@@ -224,11 +224,11 @@
     "arrivee_promesse": {
       "retour": [
         "Tu reviens, et tout le monde me demande pourquoi. Donne-moi une belle réponse.",
-        "On se connaît, alors je saute le discours. Une parole, et je te laisse tranquille.",
+        "Tu connais la maison, alors je saute le discours. Une parole, et je te laisse tranquille.",
         "Pour ton retour, je veux une phrase que je puisse répéter partout. Une seule.",
         "On compare déjà avec ta première fois. Donne-leur mieux, dès aujourd’hui.",
         "Tu reviens. Une parole, et tu la tiens. Tu connais le tarif.",
-        "Pas de présentations entre nous. À quoi tu t’engages ?"
+        "Tu connais le club, je fais court. À quoi tu t’engages ?"
       ],
       "bas": [
         "On est mal classés et je dois sourire en ville. Que puis-je leur dire de ta part ?",
@@ -375,12 +375,12 @@
         "Ça tient. Ménage les plus fragiles, et on passera sans casse."
       ],
       "infirmerie": [
-        "L’infirmerie est bien remplie. J’ai sorti des chaises. Laisse-nous le temps de les vider.",
+        "L’infirmerie est bien remplie. Laisse-nous le temps de remettre tout le monde debout.",
         "On a trop de monde sur le flanc. Ne tire pas sur ceux qui restent.",
         "Les blessés d’abord : voilà qui manque, et pour combien de temps.",
-        "Je vois trop de tes joueurs en ce moment. J’aimerais que ce soit toi.",
-        "Fais tourner, ça nous aidera tous. Ma table aussi a besoin de repos.",
-        "On attend des retours. Eux sont pressés, moi pas. Fais comme moi."
+        "Trop de joueurs passent par mon cabinet. Ceux qui restent ont besoin de souffler.",
+        "Fais tourner quand tu peux. C’est ce qui nous aidera le plus.",
+        "On attend des retours. Ne pressons personne, c’est comme ça qu’on rechute."
       ],
       "fatigue": [
         "Les jambes sont lourdes. Une séance plus légère ne serait pas du luxe.",
