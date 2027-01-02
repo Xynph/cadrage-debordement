@@ -260,11 +260,13 @@ function factory() {
       const a = { accroche: choisir(accroches(s.arriveeClub.retour), {}, graine(s, 'accroche')), stade: st, fonde: h?.fonde ?? null, president: pres, mot: mot(s, 'arrivee_club', sit, { rang: place(x) }), rang: x.rang, clubs: x.clubs,
         objectif: Number.isInteger(obj_) ? { rang: obj_ } : null, cap: cap?.court ? { court: cap.court, annee: cap.annee } : null, palmares: P,
         supporters: Number.isFinite(x.strat.fans?.subscribers) ? { abonnes: x.strat.fans.subscribers, detail: Number.isFinite(x.strat.fans.expectedAttendance) ? nombre(x.strat.fans.expectedAttendance) + ' attendus par match' : null } : null,
-        transferts: Number.isFinite(bt?.reste) ? bt.reste : null, proprietaire: x.sante?.proprietaire?.libelle ?? null, sante: x.sante?.etiquette ? { etiquette: x.sante.etiquette, libelle: x.sante.libelle, caisse } : null, situation: sit };
+        // Comme le Bureau : ce qui peut vraiment être dépensé ; le vote plus haut est dit quand la caisse le retient.
+        transferts: Number.isFinite(bt?.reste) ? coherent() ? bt.disponible : bt.reste : null,
+        ...(coherent() && bt?.reste > bt?.disponible ? { transfertsVotes: bt.reste } : {}), proprietaire: x.sante?.proprietaire?.libelle ?? null, sante: x.sante?.etiquette ? { etiquette: x.sante.etiquette, libelle: x.sante.libelle, caisse } : null, situation: sit };
       return { de: pres?.nom ?? 'Le président', arrivee: a, sujet: s.arriveeClub.retour ? 'arrivee_club_retour' : 'arrivee_club', faits: phrase([
         st.nom ? st.nom + (st.places ? ', ' + nombre(st.places) + ' places' : '') + '.' : '', P.detail && P.texte !== 'À écrire' ? P.texte + ', ' + P.detail[0].toLowerCase() + P.detail.slice(1) + '.' : '',
         a.objectif ? 'Objectif de la saison : ' + (coherent() ? objectifDit(obj_) : obj_ === 1 ? 'la première place' : 'les ' + obj_ + ' premières places') + '.' : '', a.cap ? 'Mon cap : ' + a.cap.court[0].toLowerCase() + a.cap.court.slice(1) + ', en ' + a.cap.annee + '.' : '',
-        a.transferts !== null ? 'Pour les transferts, il reste ' + nombre(a.transferts) + ' €.' : '']) };
+        a.transferts === null ? '' : a.transfertsVotes ? 'Pour les transferts, ' + nombre(a.transfertsVotes) + ' € sont votés, mais la caisse n’en permet que ' + nombre(a.transferts) + ' pour l’instant.' : 'Pour les transferts, il reste ' + nombre(a.transferts) + ' €.']) };
     },
     arrivee_effectif(x) {
       const { s } = x, tri = triLignes(x), fort = tri[0], faible = tri.at(-1), moyenne = tri.reduce((n, l) => n + l.rang, 0) / tri.length / x.clubs;

@@ -91,7 +91,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	if not _s(palmares.get("texte")).is_empty(): tuiles.append(["PALMARÈS", str(palmares.texte), _s(palmares.get("detail")), Charte.DORE])
 	var supporters := _dict(d.get("supporters"))
 	if _n(supporters.get("abonnes")): tuiles.append(["SUPPORTERS", A._milliers(supporters.abonnes) + " abonnés", _s(supporters.get("detail")), C.IVORY])
-	if _n(d.get("transferts")): tuiles.append(["BUDGET TRANSFERTS", G.euros(d.transferts), _s(d.get("proprietaire")), C.IVORY])
+	if _n(d.get("transferts")): tuiles.append(["BUDGET TRANSFERTS", G.euros(d.transferts), "%s votés, caisse trop juste" % G.euros(d.transfertsVotes) if _n(d.get("transfertsVotes")) else _s(d.get("proprietaire")), C.IVORY])
 	var sante := _dict(d.get("sante"))
 	if not _s(sante.get("libelle")).is_empty():
 		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["saine", "riche"] else C.IVORY if _s(sante.get("etiquette")) == "correcte" else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
