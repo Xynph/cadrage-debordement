@@ -152,7 +152,7 @@ func _decor() -> void:
 	env.background_color = Color("070a0f")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("6d7f9c")
-	env.ambient_light_energy = .26
+	env.ambient_light_energy = .36
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.1
 	env.fog_enabled = true
@@ -203,7 +203,7 @@ func _decor() -> void:
 		lueur.rotation.y = axe
 	var contre := DirectionalLight3D.new()
 	contre.light_color = Color("ffd9a3")
-	contre.light_energy = 2.9
+	contre.light_energy = 3.3
 	contre.shadow_enabled = true
 	contre.directional_shadow_max_distance = 22.0
 	contre.shadow_blur = 1.6
@@ -211,7 +211,7 @@ func _decor() -> void:
 	contre.rotation = Vector3(deg_to_rad(-25), axe + deg_to_rad(194), 0)
 	var appoint := DirectionalLight3D.new()
 	appoint.light_color = Color("a9c0e6")
-	appoint.light_energy = .30
+	appoint.light_energy = .44
 	_monde.add_child(appoint)
 	appoint.rotation = Vector3(deg_to_rad(-38), deg_to_rad(-28), 0)
 	_monde.add_child(_camera)
