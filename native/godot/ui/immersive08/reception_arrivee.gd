@@ -228,8 +228,32 @@ static func _visage(parent: Control, personne: Dictionary, zone: Rect2, anneau: 
 	var image: Control = G.portrait_lazy(int(p.get("portraitIndex", 0)), C.px(zone.size.x), p)
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image.tooltip_text = ""
+	# Le visage remplit tout le rond, sans bande vide au-dessus des cheveux.
+	if image is TextureRect: image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	rond.add_child(image)
 	D.place(image, Rect2(0, 0, zone.size.x, zone.size.y * 1.1))
+
+## Membre du staff d'un courrier : sa fiche du jour s'il est encore là, sinon ce que le courrier a gardé de lui.
+static func equipe(app: Control, qui: Dictionary) -> Dictionary:
+	for equipe_club: Dictionary in app.model.get("staff", {}).get("teams", []):
+		for m: Dictionary in equipe_club.get("members", []):
+			if str(m.get("id", "")) == str(qui.get("id", "-")): return m
+	return qui
+
+## Un nom, un visage : la personne de la fiche dont le nom signe le courrier, pour le petit visage de l'en-tête et de la liste.
+## Vide (pictogramme du service) pour le président, comme dans les lettres du conseil, et pour qui n'est pas nommé.
+static func signataire(app: Control, mail: Dictionary) -> Dictionary:
+	var d: Variant = mail.get("arrivee")
+	if not d is Dictionary: return {}
+	for cle: String in d:
+		if cle == "president" or not d[cle] is Dictionary: continue
+		var qui: Dictionary = d[cle]
+		var nom := str(qui.get("name", qui.get("nom", "")))
+		if nom.is_empty() or not qui.has("id") or not str(mail.get("expediteur", "")).contains(nom): continue
+		var p: Dictionary = equipe(app, qui).duplicate() if qui.has("name") else {"id": str(qui.id), "name": nom, "age": 61}
+		p.portraitRole = "staff"
+		return p
+	return {}
 
 ## Président ou directeur sportif {id, nom} : le même visage que dans l'organigramme et les lettres du conseil.
 static func dirigeant(parent: Control, personne: Dictionary, zone: Rect2, anneau: Color) -> void:

@@ -125,10 +125,7 @@ static func _ans(p: Dictionary) -> String: return "" if p.get("age") == null els
 
 ## Membre du staff du modèle (même visage que sa fiche), sinon ce que le courrier sait de lui.
 static func _equipe(app: Control, qui: Dictionary) -> Dictionary:
-	for t: Variant in _liste(_dico(app.model.get("staff")).get("teams")):
-		for m: Variant in _liste(_dico(t).get("members")):
-			if m is Dictionary and str(m.get("id", "")) == str(qui.get("id", "-")): return m
-	return qui
+	return A.equipe(app, qui)
 
 static func _calque(parent: Control, zone: Rect2, nom := "") -> Control:
 	var c := Control.new()
@@ -141,9 +138,6 @@ static func _calque(parent: Control, zone: Rect2, nom := "") -> Control:
 ## Visage rond cerclé, avec sa lettre de Niveau si `lettre` > 0 (« ? » pour un joueur jamais observé).
 static func _tete(app: Control, parent: Control, p: Dictionary, centre: Vector2, cote: float, anneau: Color, lettre := 0.0, staff := false) -> void:
 	A._visage(parent, p, Rect2(centre - Vector2(cote, cote) / 2.0, Vector2(cote, cote)), anneau, staff)
-	# Le visage remplit tout le rond, sans bande vide au-dessus des cheveux.
-	var rond := parent.get_child(parent.get_child_count() - 1)
-	for image: TextureRect in rond.find_children("*", "TextureRect", false, false): image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if lettre > 0.0: _lettre(app, parent, p, centre + Vector2(cote, cote) * .36, lettre)
 
 static func _lettre(app: Control, parent: Control, p: Dictionary, centre: Vector2, taille: float) -> void:
@@ -713,11 +707,10 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 	var v := _carte(bloc, Rect2(x, y, wd, h), "ArriveeVoisins")
 	_sur(v, 26, 40, "Autour de nous", C.MUTED, wd - 52)
 	var club: Dictionary = app.model.get("club", {})
-	var nous := _dico(d.get("nous"))
 	var lignes: Array = voisins.slice(0, 2)
-	var rang: Variant = nous.get("rang")
+	var rang: Variant = d.get("rang")
 	if rang == null and lignes.size() == 2 and int(lignes[1].rang) - int(lignes[0].rang) == 2: rang = int(lignes[0].rang) + 1
-	if rang != null: lignes.append({"club": int(club.get("id", 0)), "nom": str(club.get("name", "")), "rang": rang, "points": nous.get("points"), "nous": true})
+	if rang != null: lignes.append({"club": int(club.get("id", 0)), "nom": str(club.get("name", "")), "rang": rang, "points": d.get("points"), "nous": true})
 	lignes.sort_custom(func(a: Dictionary, b: Dictionary): return int(a.rang) < int(b.rang))
 	var pas := (h - 66.0) / lignes.size()
 	for i in lignes.size():

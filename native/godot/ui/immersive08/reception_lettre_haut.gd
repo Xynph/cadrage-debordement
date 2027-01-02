@@ -21,6 +21,9 @@ const BANDEAU := 164.0
 
 ## Membre du staff du club qui signe le courrier (« Le médecin du club » → le médecin) ; vide sinon.
 static func staff_expediteur(app: Control, message: Dictionary) -> Dictionary:
+	# Arrivée dans un club : la personne nommée, jamais un collègue du même métier.
+	var Arrivee: Script = load("res://ui/immersive08/reception_arrivee.gd")
+	if Arrivee.est(message.get("club_mail")): return Arrivee.signataire(app, message.club_mail)
 	var sender := Canvas._sender(app, message).to_lower()
 	var familles := [
 		[["médecin", "kiné", "infirm", "soigneur"], ["medical", "médical", "médec", "medec", "kiné", "kine", "physio", "doctor"]],
