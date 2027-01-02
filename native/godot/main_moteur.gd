@@ -252,6 +252,8 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 			m.notice("Renforts signés",str(m.model.meta.coverage.get("message","La feuille a été complétée.")))
 		if m.last_command=="recover_profile" and not str(m.model.meta.get("recoveryBackup","")).is_empty():
 			m.notice("Le profil d'origine est conservé","Copie de sécurité :\n"+str(m.model.meta.recoveryBackup)+"\n\nTu peux maintenant créer ou importer une carrière.")
+	# Une signature qui compte : le contrat, le stylo, la photo officielle, par-dessus la page déjà à jour (ui/immersive08/signature_joueur.gd).
+	if response_ok: load("res://ui/immersive08/signature_joueur.gd").apres_reponse(m, received_command, model_before)
 	# Réponse à un mail du club qui mène à un écran (négocier, prolonger, préserver un joueur).
 	if response_ok and received_command == "club_mail_reply": ClubMail.after_reply(m)
 	# Ligne « ✓ Sauvegardé <date> » du pied du rail (succès comme échec d'écriture).
