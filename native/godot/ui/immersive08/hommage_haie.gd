@@ -14,7 +14,7 @@ const LUEUR := preload("res://shaders/haie_lueur.gdshader")
 
 const DUREE := 6.4
 const PAIRES := 8
-const ECART := 1.02
+const PAS_DU_RANG := 1.02
 const COULOIR := 1.55
 const ALLURE := 1.15
 ## Trois façons de la filmer : derrière lui, depuis le rang, face à lui. Une par scène, à tour de rôle.
@@ -55,7 +55,7 @@ static func kit(club: Dictionary) -> Dictionary:
 		var m := Tenue.motif(club)
 		var jeu := Maillot.normaliser({"motif": MOTIFS.get(m, "uni"), "c1": "#" + c[0].to_html(false), "c2": c2, "c3": c2, "col": "polo",
 			"manches": "c2" if m == "manches-contrastees" else "corps", "short": "c2", "chaussettes": "revers"})
-		k = {"jeu": jeu, "cle": "hommage-" + m, "blason": null, "shirt": c[0], "detail": c[1], "shorts": c[1] if c[1].get_luminance() < .2 or c[1].get_luminance() > .6 else Color("20252b")}
+		k = {"jeu": jeu, "cle": "hommage-%s-%s-%s" % [m, c[0].to_html(false), c2], "blason": null, "shirt": c[0], "detail": c[1], "shorts": c[1] if c[1].get_luminance() < .2 or c[1].get_luminance() > .6 else Color("20252b")}
 	return k
 
 ## `rangs` : identifiants des coéquipiers, [id, n° de poste 0..14]. `dos` : [nom, numéro] du joueur.
@@ -73,9 +73,9 @@ func preparer(club: Dictionary, rangs: Array, heros: Array, dos: Array, plan_: i
 	_decor()
 	for i in mini(PAIRES * 2, rangs.size()):
 		var gauche := i % 2 == 0
-		_attente.append({"id": str(rangs[i][0]), "slot": int(rangs[i][1]), "x": -COULOIR if gauche else COULOIR, "z": -float(i / 2) * ECART + (.18 if gauche else -.12), "cap": PI / 2 if gauche else -PI / 2})
+		_attente.append({"id": str(rangs[i][0]), "slot": int(rangs[i][1]), "x": -COULOIR if gauche else COULOIR, "z": -float(i / 2) * PAS_DU_RANG + (.18 if gauche else -.12), "cap": PI / 2 if gauche else -PI / 2})
 	_attente.append({"id": str(heros[0]), "slot": int(heros[1]), "heros": true, "dos": dos})
-	_depart = 2.1 if plan != 2 else -float(PAIRES - 1) * ECART - .2
+	_depart = 2.1 if plan != 2 else -float(PAIRES - 1) * PAS_DU_RANG - .2
 
 func pret() -> bool: return _attente.is_empty()
 
