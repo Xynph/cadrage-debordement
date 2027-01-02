@@ -25,7 +25,7 @@ test('Mémoire des écrans : recalcul seulement quand le résultat peut changer'
   S.clubs[0].players[0].injury = 1; assert.equal(lire(calcul), '6/5', 'notre club n’est pas lu');
   // Calcul club par club : un blessé ailleurs ne refait que les lignes de son club ; la santé d'un autre club y est interdite.
   S.clubs.push({ id: 2, players: [{ id: 'c', injury: 0, rating: 7 }] }); r('globalThis.faits=[]');
-  const lignes = (extra = '0', verifier = false) => { r('nativeStateVersions.refresh([],' + verifier + ',[]);faits.length=0'); return r('nativeStateVersions.memoText("y",s=>s.clubs.flatMap((c,i)=>i===0?[]:nativeStateVersions.parClub("y",i,()=>{faits.push(i);return [c.players[0].rating-c.players[0].injury+s.season*0+(' + extra + ')];})))') + ' ' + r('faits.join()'); };
+  const lignes = (extra = '0', verifier = false) => { r('nativeStateVersions.refresh([],' + verifier + ',[]);faits.length=0'); return r('nativeStateVersions.memoText("' + (verifier ? 'z' : 'y') + '",s=>s.clubs.flatMap((c,i)=>i===0?[]:nativeStateVersions.parClub("' + (verifier ? 'z' : 'y') + '",i,()=>{faits.push(i);return [c.players[0].rating-c.players[0].injury+s.season*0+(' + extra + ')];})))') + ' ' + r('faits.join()'); };
   assert.equal(lignes(), '[6,7] 1,2'.replace('6', String(6 - S.clubs[1].players[0].injury)));
   S.clubs[2].players[0].injury = 4; assert.equal(lignes(), '[3,3] 2', 'seul le club du blessé');
   S.worldMode.day = 5; assert.equal(lignes(), '[3,3] ', 'rien de lu n’a changé');
