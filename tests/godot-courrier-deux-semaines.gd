@@ -172,6 +172,8 @@ func capture(nom: String) -> void:
 	await settle(15)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(dossier.path_join(nom + ".png"))
+	var d := root.get_texture().get_image()
+	d.get_region(Rect2i(int(d.get_width() * .13), int(d.get_height() * .42), int(d.get_width() * .3), int(d.get_height() * .5))).save_png(dossier.path_join(nom + "-detail.png"))
 
 func finish() -> void:
 	print("SEMAINES ", JSON.stringify({"checks": checks, "failures": failures}))
