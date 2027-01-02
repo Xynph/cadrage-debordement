@@ -88,6 +88,7 @@
         "tests/diplomes-manager.cjs",
         "tests/arrivee-club.cjs",
         "tests/arrivee-club-boite-pleine.cjs",
+        "tests/courrier-deux-semaines.cjs",
         "tests/arrivee-club-saison-entiere.cjs",
         "tests/arrivee-club-saison-entiere-2.cjs",
         "tests/arrivee-club-changement.cjs",

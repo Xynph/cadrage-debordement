@@ -37,7 +37,6 @@ test('Même carrière avec et sans la règle : mêmes lettres, même suite ; rie
     avec.model = jourSuivant(avec.jeu, avec.jeu.call('snapshot'));
     assert.ok(!boite(avec.run).mails.some(m => m.id === etoile));
     assert.match(avec.jeu.brut('club_mail_etoile', { id: etoile, etoile: true }).error, /n’existe plus/);
-    assert.match(avec.jeu.brut('club_mail_reply', { id: etoile, choice: 'x' }).error, /n’existe plus/);
   } finally { avec.jeu.fermer(); sans.jeu.fermer(); }
 });
 
@@ -81,6 +80,8 @@ test('Carrière en cours : journal d’avant rejoué à l’identique, vieille b
       // Nouvelles lignes après la sauvegarde, puis coupure : reprise identique, étoiles comprises.
       jeu.call('club_mail_etoile', { id: deuxieme, etoile: false });
       for (let i = 0; i < 2; i++) m = jourSuivant(jeu, m);
+      for (const [commande, charge] of [['club_mail_reply', { id: plein.mails[2].id, choice: 'x' }], ['club_mail_etoile', { id: plein.mails[2].id, etoile: true }]])
+        assert.match(jeu.brut(commande, charge).error, /n’existe plus/, commande + ' sur une lettre partie');
       const fin = etat(jeu); copier(b, c);
       const reprise = M.ouvrir({ ...options, dataDir: c });
       try { assert.equal(etat(reprise), fin, 'rechargée à l’identique'); assert.deepEqual(boite(s => reprise.bridge.vm.run(s)).mails.filter(x => x.etoile).map(x => x.id), [plein.mails[0].id]); } finally { reprise.fermer(); }
