@@ -1,0 +1,473 @@
+{
+ "_doc": "Lettres du club réécrites le 02/01/2027, une façon de parler par personnage (docs/voix-des-personnages.md). Servies avec la marque de journal voixCourrier par le tirage de club-mail-routine.json (club-mail.cjs tournureRoutine) ; sans elle, et pour les lettres déjà reçues, club-mail.json. president : une liste par tempérament (bourru vaut aussi pour prudent).",
+ "president": {
+  "jovial": [
+   {
+    "sujet": "Deux minutes pour le président",
+    "corps": "Ma confiance est {niveau}. {message}\n\nOn est {classement}. Engage-toi sur la suite, défends ton bilan, ou demande-moi des moyens : j’ai 20 000 € de côté, et un trésorier qui tousse."
+   },
+   {
+    "sujet": "Je passais devant ton bureau",
+    "corps": "Tu n’y étais pas, alors j’écris. Ma confiance est {niveau}. {message}\n\nTu promets, tu expliques, ou tu me fais les poches ? Il y a 20 000 €, pas un de plus."
+   },
+   {
+    "sujet": "On me pose des questions en tribune",
+    "corps": "Ma confiance est {niveau}. {message}\n\nTout le monde me demande ce que tu prépares, et je réponds « vous verrez ». Aide-moi : un engagement, ton bilan, ou 20 000 € à réclamer."
+   },
+   {
+    "sujet": "Des nouvelles du président",
+    "corps": "On est {classement}, forme récente {forme}. Ma confiance est {niveau}. {message}\n\nTu peux t’engager, défendre ton travail, ou réclamer 20 000 €. Dans ce cas, apporte les croissants."
+   },
+   {
+    "sujet": "On se parle ?",
+    "corps": "Ma confiance est {niveau}, et je ne sais pas le cacher. {message}\n\nDis-moi ce que tu promets, ce que tu défends, ou ce qu’il te manque. En grattant, je trouve 20 000 €."
+   },
+   {
+    "sujet": "Ta version, avant celle du conseil",
+    "corps": "Ma confiance est {niveau}. {message}\n\nUn engagement me ferait plaisir, un bilan me suffirait. S’il te faut 20 000 €, demande-les-moi quand je suis de bonne humeur."
+   }
+  ],
+  "ambitieux": [
+   {
+    "sujet": "Où en est-on ?",
+    "corps": "Ma confiance est {niveau}. {message}\n\nOn est {classement}, et je regarde la ligne du dessus. Engage-toi, défends ton bilan, ou dis ce qui manque : je peux débloquer 20 000 €."
+   },
+   {
+    "sujet": "Je veux la suite",
+    "corps": "Ma confiance est {niveau}. {message}\n\n{prochain} arrive. Tu t’engages, tu t’expliques, ou tu demandes des moyens ? J’ai 20 000 €, à condition que ça se voie."
+   },
+   {
+    "sujet": "Viser plus haut",
+    "corps": "On est {classement}, forme récente {forme}. Ma confiance est {niveau}. {message}\n\nUn engagement, je le répéterai au conseil. Un bilan, je l’écouterai. 20 000 €, je m’en souviendrai."
+   },
+   {
+    "sujet": "Le conseil attend une réponse",
+    "corps": "Ma confiance est {niveau}. {message}\n\nTrois réponses possibles : tu t’engages, tu défends ton travail, ou tu réclames des moyens. Il y a 20 000 € sur la table. Une petite table."
+   },
+   {
+    "sujet": "Cinq minutes, pas six",
+    "corps": "Ma confiance est {niveau}. {message}\n\nJe n’ai pas pris ce club pour regarder passer les autres. Que promets-tu, que défends-tu, que te faut-il ? Jusqu’à 20 000 €, je signe."
+   },
+   {
+    "sujet": "La prochaine marche",
+    "corps": "Ma confiance est {niveau}. {message}\n\nMaintenant, la suite : un engagement, tes arguments, ou 20 000 € de moyens. J’aime les gens qui choisissent vite."
+   }
+  ],
+  "bourru": [
+   {
+    "sujet": "Ma confiance",
+    "corps": "Elle est {niveau}. {message}\n\nOn est {classement}. Tu t’engages, tu défends ton bilan, ou tu demandes de l’argent. Il y a 20 000 €. Je les connais un par un."
+   },
+   {
+    "sujet": "Je fais court",
+    "corps": "Ma confiance est {niveau}. {message}\n\nUn engagement, des explications ou 20 000 € : choisis. Pour les 20 000 €, je vais ronchonner."
+   },
+   {
+    "sujet": "Je n’aime pas écrire",
+    "corps": "Ma confiance est {niveau}. {message}\n\nJe veux une parole, un bilan ou un chiffre. Le chiffre s’arrête à 20 000 €."
+   },
+   {
+    "sujet": "Le point",
+    "corps": "On est {classement}, forme récente {forme}. Ma confiance est {niveau}. {message}\n\nSi tu promets, tiens. Si tu expliques, fais court. Si tu demandes 20 000 €, mérite-les."
+   },
+   {
+    "sujet": "Ferme la porte et lis",
+    "corps": "Ma confiance est {niveau}. {message}\n\nJ’éteins la lumière du couloir pour économiser, alors 20 000 €, imagine. Ils sont là si tu les réclames. Sinon, engage-toi, ou défends ton bilan."
+   },
+   {
+    "sujet": "À lire jusqu’au bout",
+    "corps": "Ma confiance est {niveau}. {message}\n\nJ’ai fait un discours, une fois. Personne n’a applaudi. À toi : ce que tu promets, ce que tu défends, ou s’il te faut 20 000 €."
+   }
+  ]
+ },
+ "agent": [
+  {
+   "sujet": "Proposition : {joueur}",
+   "corps": "{joueur}, {poste_bas}, {age} ans, autour de {salaire} € par semaine. Votre club l’intéresse.\n\nOn ouvre les discussions, ou vous envoyez d’abord votre recruteur (1 500 €) ? Vous pouvez aussi décliner, j’ai l’habitude."
+  },
+  {
+   "sujet": "Un {poste_bas} à vous présenter",
+   "corps": "Mon client {joueur} ({age} ans) est prêt à vous rejoindre, pour environ {salaire} € par semaine.\n\nSi vous voulez un autre avis que le mien, votre recruteur peut aller le voir (1 500 €). Je ne me vexerai pas."
+  },
+  {
+   "sujet": "{joueur} pour votre club ?",
+   "corps": "{joueur}, {poste_bas}, {age} ans. Son parcours : {parcours}. Salaire visé : {salaire} € par semaine, on peut en parler.\n\nVous ouvrez les discussions, vous demandez un rapport (1 500 €), ou vous raccrochez ?"
+  },
+  {
+   "sujet": "Un mot au sujet de {joueur}",
+   "corps": "{joueur} est {poste_bas}, il a {age} ans et vise {salaire} € par semaine.\n\nDiscutons, ou envoyez votre recruteur vérifier que je n’exagère pas (1 500 €). J’exagère un peu, c’est le métier."
+  },
+  {
+   "sujet": "{joueur} veut jouer",
+   "corps": "C’est tout ce qu’il m’a dit de vous écrire. Le reste est de moi : {poste_bas}, {age} ans, {salaire} € par semaine.\n\nOn se parle, ou vous préférez un rapport de votre recruteur (1 500 €) ?"
+  },
+  {
+   "sujet": "Un nom à regarder : {joueur}",
+   "corps": "{age} ans, {poste_bas}, environ {salaire} € par semaine. Côté terrain : {parcours}.\n\nVotre club a sa préférence. Cette fois, c’est vrai. Discussions, rapport à 1 500 €, ou non merci ?"
+  }
+ ],
+ "prolongation": [
+  {
+   "sujet": "{joueur} veut prolonger",
+   "corps": "Son contrat se termine en fin de saison et il veut rester. Il a {age} ans, et pour lui : {parcours}.\n\nOuvrez les discussions, il y verra de la confiance. Faites-le attendre, et c’est moi qu’il appellera tous les soirs."
+  },
+  {
+   "sujet": "Avenir de {joueur}",
+   "corps": "Fin de contrat cet été, et l’envie de rester. Son bilan : {parcours}.\n\nOn se parle maintenant, ou je le fais patienter ? Si c’est non, dites-le-moi, je le lui annoncerai moi-même."
+  },
+  {
+   "sujet": "Prolongation de {joueur}",
+   "corps": "{joueur} ({poste_bas}, {age} ans) arrive au bout de son contrat. Il veut sentir que vous comptez sur lui. Le salaire viendra après. Juste après.\n\nOn ouvre les discussions, on reporte, ou vous refusez ?"
+  },
+  {
+   "sujet": "Le contrat de {joueur} s’arrête cet été",
+   "corps": "Il aimerait que l’histoire continue ici. Son bilan : {parcours}.\n\nDiscussions, report ou refus : il préférerait le premier. Moi aussi, j’ai déjà taillé mon crayon."
+  },
+  {
+   "sujet": "{joueur} : on en parle ?",
+   "corps": "Il est en fin de contrat cet été et m’a chargé de le faire rester. C’est ma mission la plus facile, ne me la compliquez pas.\n\n{poste}, {age} ans, {parcours}. On discute, on reporte, ou c’est non ?"
+  },
+  {
+   "sujet": "Une signature à prévoir",
+   "corps": "{joueur} est en fin de contrat cet été, et il se plaît au club.\n\nRecevez-moi maintenant, et on trouvera un accord raisonnable. Un report le ferait douter. Un refus, il faudrait que je le lui annonce."
+  }
+ ],
+ "offre_transfert": [
+  {
+   "sujet": "Offre de {acheteur} pour {joueur}",
+   "corps": "{acheteur} propose {montant} pour {joueur}. Il vaut à peu près {valeur}. {origine}\n\nL’offre tient {delai}. Accepter, refuser, ou demander plus, une seule fois : Recrutement, onglet Offres reçues."
+  },
+  {
+   "sujet": "{joueur} intéresse {acheteur}",
+   "corps": "{acheteur} m’a appelé : {montant} pour {joueur}, valeur estimée {valeur}. {origine}\n\nJ’ai dit que tu ne faisais pas de cadeaux. L’offre tient {delai} : accepter, refuser, ou demander plus une fois, dans Recrutement, onglet Offres reçues."
+  },
+  {
+   "sujet": "{montant} pour {joueur}",
+   "corps": "L’offre vient de {acheteur}. Sa valeur tourne autour de {valeur}. {origine}\n\nOui, non, ou un peu plus, mais une seule fois. C’est dans Recrutement, onglet Offres reçues, {delai}."
+  },
+  {
+   "sujet": "Mon téléphone a sonné pour {joueur}",
+   "corps": "Au bout du fil, {acheteur} : {montant}. Valeur estimée : {valeur}. {origine}\n\nJe n’ai rien promis. L’offre tient {delai}. Tu acceptes, tu refuses, ou tu demandes plus une fois : Recrutement, onglet Offres reçues."
+  },
+  {
+   "sujet": "{acheteur} veut {joueur}",
+   "corps": "Ils mettent {montant}. Il vaut autour de {valeur}. {origine}\n\nSi tu le vends, pense à qui prend sa place. Accepter, refuser ou demander plus une fois : Recrutement, onglet Offres reçues, {delai}."
+  },
+  {
+   "sujet": "Une offre à trancher : {joueur}",
+   "corps": "{acheteur} propose {montant}. Valeur estimée : {valeur}. {origine}\n\nAccepter, refuser, ou demander plus une fois : Recrutement, onglet Offres reçues, {delai}. Après, ils raccrochent."
+  }
+ ],
+ "contrats": [
+  {
+   "sujet": "{n} contrat{n_s} à échéance",
+   "corps": "En fin de contrat cet été : {liste}.\n\nLes agents appellent, et jamais pour prendre des nouvelles. Passe par l’onglet Contrats et dis-moi qui on prolonge.{relais}"
+  },
+  {
+   "sujet": "Les échéances de la saison",
+   "corps": "Au bout de leur contrat en fin de saison : {liste}.\n\nPlus on attend, plus c’est cher. Choisis dans l’onglet Contrats qui on garde.{relais}"
+  },
+  {
+   "sujet": "Qui reste, qui part ?",
+   "corps": "Fin de contrat cet été pour {liste}.\n\nOn est {classement}, et chaque semaine un autre club peut se placer. Donne-moi tes choix dans l’onglet Contrats, je prépare les stylos.{relais}"
+  },
+  {
+   "sujet": "Une liste à regarder ce soir",
+   "corps": "Libres en fin de saison si on ne fait rien : {liste}.\n\nNe rien faire, c’est aussi un choix. Je préfère que ce soit le tien. Tout est dans l’onglet Contrats.{relais}"
+  },
+  {
+   "sujet": "Avant que le téléphone sonne",
+   "corps": "{n} contrat{n_s} à régler avant l’été : {liste}.\n\nDis-moi qui on prolonge dans l’onglet Contrats. Ceux qu’on laisse partir, j’aime autant le savoir tôt.{relais}"
+  },
+  {
+   "sujet": "Contrats : le point",
+   "corps": "Échéance en fin de saison : {liste}.\n\nOn ne gardera pas forcément tout le monde. Mets tes priorités dans l’onglet Contrats, je m’occupe des agents.{relais}"
+  }
+ ],
+ "sponsor": [
+  {
+   "sujet": "Le sponsor principal est {etat}",
+   "corps": "Bilan qu’il a sous les yeux : {bilan}. Il aimerait un geste : un objectif affiché, ou une opération avec les joueurs."
+  },
+  {
+   "sujet": "Nouvelles du partenaire",
+   "corps": "Il est {etat} ({bilan}). On lui affiche un objectif, on lui prête des joueurs pour une opération, ou on ne fait rien ?"
+  },
+  {
+   "sujet": "Déjeuner avec le sponsor",
+   "corps": "Il est {etat}. Il a parlé des résultats jusqu’au dessert : {bilan}. Un objectif affiché, ou une opération avec les joueurs ?"
+  },
+  {
+   "sujet": "Celui qui paie le maillot",
+   "corps": "Il est {etat} : {bilan}. Il demande un objectif à répéter à ses clients, ou une opération avec les joueurs."
+  },
+  {
+   "sujet": "Le partenaire a appelé",
+   "corps": "Humeur : {etat}. Bilan : {bilan}. Un objectif affiché, une opération avec les joueurs, ou rien de spécial ?"
+  },
+  {
+   "sujet": "Un geste pour le sponsor ?",
+   "corps": "Il se dit {etat}, avec {bilan}. Donne-lui un objectif, ou des joueurs pour une opération. Les piliers remplissent bien les photos."
+  }
+ ],
+ "tests_physiques": [
+  {
+   "sujet": "Résultats des tests physiques",
+   "corps": "{condition} % de condition en moyenne, {chargés} joueur{charges_s} au-dessus de 20/100 de charge. Je conseille une semaine légère."
+  },
+  {
+   "sujet": "Tests du mois",
+   "corps": "Condition moyenne : {condition} %. Charge élevée : {chargés} joueur{charges_s}. On récupère cette semaine, ou on maintient ?"
+  },
+  {
+   "sujet": "Les chiffres du chrono",
+   "corps": "{condition} % de condition, {chargés} joueur{charges_s} en charge haute. On m’a maudit tout le matin. Récupération, ou on continue ?"
+  },
+  {
+   "sujet": "Tests bouclés",
+   "corps": "En charge haute : {chargés} joueur{charges_s}. Condition moyenne : {condition} %. Je lèverais le pied une semaine. À toi de dire."
+  },
+  {
+   "sujet": "Le groupe au banc d’essai",
+   "corps": "{condition} % de condition moyenne. En charge haute : {chargés} joueur{charges_s}. Semaine de récupération, ou même charge ?"
+  },
+  {
+   "sujet": "Ce que disent les jambes",
+   "corps": "Elles disent {condition} % en moyenne, et {chargés} joueur{charges_s} en charge haute. Les bouches disent que tout va bien. Récupération ?"
+  }
+ ],
+ "tests_reprise": [
+  {
+   "sujet": "Tests de reprise avant {adversaire}",
+   "corps": "Résultats pour le match du {match} :\n\n{liste}\n\nLes minutes, c’est mon estimation. Au-delà, le risque de blessure grimpe."
+  },
+  {
+   "sujet": "Retours de blessure : mes conseils pour {adversaire}",
+   "corps": "{liste}\n\nCe sont les tests avant le match du {match}. Plus tu dépasses ces minutes, plus tu prends de risques."
+  },
+  {
+   "sujet": "Qui peut jouer contre {adversaire} ?",
+   "corps": "Tests faits, voici mes minutes pour le {match} :\n\n{liste}\n\nOn te dira que c’est trop prudent. On me le dit toujours. Au-delà, le risque monte."
+  },
+  {
+   "sujet": "Avant {adversaire}, les retours de blessure",
+   "corps": "Pour le match du {match} :\n\n{liste}\n\nAu-delà de ces minutes, le risque de blessure augmente. Garde un remplaçant échauffé."
+  },
+  {
+   "sujet": "Minutes conseillées contre {adversaire}",
+   "corps": "{liste}\n\nVoilà ce que donnent les tests avant le {match}. C’est une estimation : plus tu dépasses, plus c’est risqué."
+  },
+  {
+   "sujet": "Mes minutes pour le {match}",
+   "corps": "Tests de reprise avant {adversaire} :\n\n{liste}\n\nJusque-là, je reste assis. Au-delà, le risque monte et je me lève."
+  }
+ ],
+ "temps_de_jeu": [
+  {
+   "sujet": "Mon temps de jeu",
+   "corps": "{minutes} minute{minutes_s} cette saison, coach. J’ai compté, j’ai eu le temps.\n\nÀ {age} ans, je ne veux pas d’une saison pour rien. Si tu me promets du jeu, je l’attends dans les trois prochains matchs. Si c’est non, dis-moi pourquoi."
+  },
+  {
+   "sujet": "Besoin de te parler",
+   "corps": "Je me sens loin du groupe des 23 : {minutes} minute{minutes_s} cette saison.\n\nJe ne demande pas d’être titulaire, juste une vraie chance. Une réponse dure, je la préfère au silence."
+  },
+  {
+   "sujet": "Frustré",
+   "corps": "{minutes} minute{minutes_s} cette saison, je ne comprends pas. J’aime mieux te l’écrire que bouder dans un coin.\n\nUne promesse me remettrait dedans, si elle est tenue. Si je dois le montrer à l’entraînement, je l’entendrai. Sans sauter de joie."
+  },
+  {
+   "sujet": "Mes crampons s’ennuient",
+   "corps": "Moi aussi. {minutes} minute{minutes_s} cette saison, ce n’est pas assez.\n\nJ’ai {age} ans et envie de jouer. Promets-moi du jeu sur les trois prochains matchs, ou dis-moi ce qui manque."
+  },
+  {
+   "sujet": "Je n’ai pas envie de me taire",
+   "corps": "Alors voilà : {minutes} minute{minutes_s} cette saison, ce n’est pas assez.\n\nLes autres sont bons, je ne dis pas le contraire. Je le suis aussi. Donne-moi ma chance, ou dis-moi franchement ce qui coince."
+  },
+  {
+   "sujet": "Vu du banc",
+   "corps": "On voit bien le match, d’ici. Trop bien : {minutes} minute{minutes_s} de jeu cette saison.\n\nÀ {age} ans, je veux le voir de plus près. Reçois-moi, ou réponds-moi clairement. Les deux me vont."
+  }
+ ],
+ "commotion": [
+  {
+   "sujet": "Commotion confirmée : {joueur}",
+   "corps": "{joueur} ({poste_bas}) ne rejouera pas avant le {retour}. Au match du {match} : {motif}. {antecedents}\n\nC’est {jours} jours de repos au minimum, avec une reprise par paliers. Rien à négocier. Prépare son remplacement pour {prochain}."
+  },
+  {
+   "sujet": "{joueur} au repos : protocole commotion",
+   "corps": "Repos jusqu’au {retour} au moins pour {joueur}. Au match du {match} : {motif}. {antecedents}\n\nIl va me dire qu’il peut jouer. C’est pour ça que la règle existe. Pense à son remplaçant."
+  },
+  {
+   "sujet": "Point médical : {joueur} (commotion)",
+   "corps": "{joueur} ({poste_bas}) ne joue pas avant le {retour}. La cause, au match du {match} : {motif}. {antecedents}\n\n{jours} jours au minimum, puis des paliers. Un genou, ça se répare. Une tête, on attend."
+  },
+  {
+   "sujet": "Sans {joueur} jusqu’au {retour}",
+   "corps": "Commotion au match du {match} : {motif}. {antecedents}\n\nLa règle impose {jours} jours au moins et une reprise par étapes. Je te préviens à chaque palier. Toi, trouve un autre {poste_bas}."
+  },
+  {
+   "sujet": "Protocole commotion pour {joueur}",
+   "corps": "Il s’arrête au moins {jours} jours, jusqu’au {retour}. Au match du {match} : {motif}. {antecedents}\n\nCe n’est pas moi qui décide, c’est le règlement, et je suis d’accord avec lui. Prévois la feuille sans {joueur}."
+  },
+  {
+   "sujet": "{joueur} : la tête d’abord",
+   "corps": "Pas de match avant le {retour}. Au match du {match} : {motif}. {antecedents}\n\nLe protocole prend {jours} jours au moins, étape par étape. Il trouvera ça long. Prépare son remplaçant."
+  }
+ ],
+ "jalon_carriere": [
+  {
+   "sujet": "{joueur} atteint {n} matchs en carrière",
+   "corps": "On prépare un message officiel, il attend ton feu vert. Un mot devant le groupe marche aussi."
+  },
+  {
+   "sujet": "Cap des {n} matchs pour {joueur}",
+   "corps": "On a voulu compter les bleus, on a arrêté. Félicitations devant le groupe, message du club, ou rien de particulier ?"
+  },
+  {
+   "sujet": "{n} fois sur la feuille : {joueur}",
+   "corps": "Il vient d’atteindre {n} matchs en carrière. Un message du club est prêt, ou tu le lui dis devant le groupe ?"
+  },
+  {
+   "sujet": "À marquer : {joueur}",
+   "corps": "{n} matchs en carrière. Lui ne dira rien. Un mot de toi devant le groupe, un message du club, ou on reste discrets ?"
+  },
+  {
+   "sujet": "Le compteur de {joueur}",
+   "corps": "Il affiche {n} matchs en carrière. On publie un message officiel, ou tu préfères le féliciter devant les autres ?"
+  },
+  {
+   "sujet": "{joueur}, {n} matchs",
+   "corps": "En carrière, c’est un cap. J’attends ta réponse avant de publier : message du club, mot devant le groupe, ou silence."
+  }
+ ],
+ "jalon": [
+  {
+   "sujet": "{joueur} : {n}e match de la saison",
+   "corps": "Un mot devant le groupe lui ferait plaisir."
+  },
+  {
+   "sujet": "Un cap pour {joueur}",
+   "corps": "Il vient de jouer son {n}e match de la saison. Tu le félicites devant les autres ?"
+  },
+  {
+   "sujet": "Toujours là : {joueur}",
+   "corps": "{n} matchs cette saison. On n’a plus une photo de lui avec un short propre. Un mot devant le groupe ?"
+  },
+  {
+   "sujet": "{n} matchs pour {joueur}",
+   "corps": "C’est son total de la saison, et il n’en parle pas. Tu peux le faire pour lui."
+  },
+  {
+   "sujet": "Le {n}e de {joueur}",
+   "corps": "{n}e match de la saison, et personne ne l’a remarqué. Tu répares ça devant le groupe ?"
+  },
+  {
+   "sujet": "{joueur} ne compte pas, nous si",
+   "corps": "{n} matchs cette saison. On le salue devant le groupe, ou on le laisse tranquille ?"
+  }
+ ],
+ "serie": [
+  {
+   "sujet": "{n} victoires de suite !",
+   "corps": "Je ne mets jamais de point d’exclamation. Tu félicites le groupe, ou tu leur rappelles l’exigence ?"
+  },
+  {
+   "sujet": "Série en cours : {n} succès",
+   "corps": "{n} victoires d’affilée, et ça chante sous la douche. Un bravo, ou un rappel à l’ordre ?"
+  },
+  {
+   "sujet": "On ne compte plus",
+   "corps": "Si, on compte : {n} victoires de suite. Que veux-tu dire au groupe ?"
+  },
+  {
+   "sujet": "{n} de suite, et après ?",
+   "corps": "On va te demander jusqu’où ira cette série de victoires. Parle d’abord au groupe."
+  },
+  {
+   "sujet": "Tout le monde sourit",
+   "corps": "{n} victoires d’affilée. Tu félicites le groupe, ou tu resserres les boulons ?"
+  },
+  {
+   "sujet": "{n} victoires, et des superstitions",
+   "corps": "Plus personne ne veut changer de place dans le bus. Un bravo, ou un rappel à l’exigence ?"
+  }
+ ],
+ "recrue": [
+  {
+   "sujet": "Comment va {joueur} ?",
+   "corps": "Pour l’instant, {integration} On lui trouve un parrain ?"
+  },
+  {
+   "sujet": "L’intégration de {joueur}",
+   "corps": "Vu du vestiaire, {integration} Un parrain, ou on le laisse faire sa place ?"
+  },
+  {
+   "sujet": "Des nouvelles de {joueur}",
+   "corps": "Je l’ai regardé à table : {integration} Tu veux lui donner un parrain ?"
+  },
+  {
+   "sujet": "{joueur} et le groupe",
+   "corps": "Quelques semaines ici, et {integration} Je lui trouve un parrain si tu veux."
+  },
+  {
+   "sujet": "Un mot sur notre recrue",
+   "corps": "C’est de {joueur} que je parle : {integration} Parrain, ou pas ?"
+  },
+  {
+   "sujet": "{joueur}, vu d’à côté",
+   "corps": "De mon casier, je vois ça : {integration} On lui désigne un parrain ?"
+  }
+ ],
+ "pepite": [
+  {
+   "sujet": "Une pépite chez les Espoirs : {joueur}",
+   "corps": "{joueur}, {poste_bas}, {age} ans. Il écoute, et il apprend plus vite que je n’explique.\n\nJe le crois prêt pour le groupe pro, avec un premier contrat. Tu peux aussi me le laisser une saison de plus : je ne me plaindrai pas."
+  },
+  {
+   "sujet": "{joueur} frappe à la porte",
+   "corps": "Il a {age} ans et il progresse vite. C’est un {poste_bas} qui a besoin de minutes, pas d’un banc avec vue.\n\nOn l’intègre au groupe pro, ou on le laisse mûrir au centre ?"
+  },
+  {
+   "sujet": "Viens voir {joueur}",
+   "corps": "{poste}, {age} ans. À l’entraînement, les éducateurs s’arrêtent de parler pour le regarder.\n\nPremier contrat pro maintenant, ou encore une saison chez nous ? Les deux se défendent."
+  },
+  {
+   "sujet": "{joueur} : je te le confie ou je le garde ?",
+   "corps": "{poste}, {age} ans, et une belle marge. Il signerait son premier contrat sans lire la deuxième page.\n\nSi tu le prends avec les pros, fais-le jouer. Si tu me le laisses une saison, tu le retrouveras plus solide."
+  },
+  {
+   "sujet": "Un jeune à te montrer : {joueur}",
+   "corps": "{age} ans, {poste_bas}. Il est prêt, et il est le seul à ne pas le savoir.\n\nGroupe pro avec un premier contrat, ou une saison de plus au centre ? Je ne lui dis rien avant ta réponse."
+  },
+  {
+   "sujet": "{joueur} grandit vite",
+   "corps": "Le centre commence à être petit pour ce {poste_bas} de {age} ans.\n\nTu le fais monter chez les pros, premier contrat à la clé, ou il pousse ici encore une saison ? Ne me demande pas, je l’aime trop pour être juste."
+  }
+ ],
+ "joker_medical": [
+  {
+   "sujet": "{joueur} : joker médical possible",
+   "corps": "{joueur} ({poste_bas}) ne rejouera pas avant le {retour}. On peut engager un joker médical jusqu’au {limite}. Je soigne, tu recrutes."
+  },
+  {
+   "sujet": "Joker médical pour {joueur}",
+   "corps": "Retour vers le {retour} pour {joueur}. Un joker médical est possible : dossier à boucler avant le {limite}."
+  },
+  {
+   "sujet": "Il te manque un {poste_bas}",
+   "corps": "{joueur} est absent jusqu’au {retour} environ. Tu peux prendre un joker médical, dossier à boucler avant le {limite}."
+  },
+  {
+   "sujet": "Remplacer {joueur} ?",
+   "corps": "Il ne rejouera pas avant le {retour}. Le club peut prendre un joker médical, jusqu’au {limite}."
+  },
+  {
+   "sujet": "{joueur} : absence longue",
+   "corps": "Pas de retour avant le {retour}. Pour un joker médical, le dossier se ferme le {limite}. Ma partie est remplie, presque lisible."
+  },
+  {
+   "sujet": "Un dossier à boucler avant le {limite}",
+   "corps": "C’est la limite pour un joker médical. {joueur} ({poste_bas}) ne revient que vers le {retour}, et je ne peux pas le faire cicatriser plus vite."
+  }
+ ]
+}

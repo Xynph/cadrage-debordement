@@ -18,7 +18,7 @@
 //    « info » est rangé dans l'arrêt d'info du jour (un seul par jour) ; « routine » n'arrête jamais à lui seul
 //    (continuer.cjs). Rien ne disparaît : tout reste en Réception.
 // Tournures du courrier de routine (météo, pelouse, affluence, rivaux, échos du mercato) : fichier à part.
-const DATA = { ...require('./club-mail.json'), routine: require('./club-mail-routine.json') };
+const DATA = { ...require('./club-mail.json'), routine: { ...require('./club-mail-routine.json'), voix: require('./club-mail-voix.json') } };
 const { classeClub } = require('./courrier-classe.cjs');
 // Point de crise et moments de joueurs : fonctions injectées dans la VM par le prelude, sous le même nom ici (factory() marche aussi sans VM).
 const { crise: nativeClubMailCrise } = require('./courrier-crise.cjs');
@@ -1420,7 +1420,7 @@ const MAX_CARTES_DEPART = 60;
       if (c.player) players.add(c.player);
       received++;
       const versionCourrier = t.declencheur === 'ds_contrats' && contractRulesVersion() > 0 ? { contrats: 1 } : {};
-      const routine = tournureRoutine(st, c, s.club + '|' + key);
+      const routine = tournureRoutine(st, c, s.club + '|' + key, s);
       st.mails.push({ id: 'mail-' + (++st.seq), type: c.type, date: d, f, ...(routine ? { t: routine.t } : {}), ...versionCourrier, vars: sanitize({ ...(c.vars || {}), ...(routine?.vars || {}) }), player: c.player ? String(c.player) : null, ...(c.club != null && c.club !== '' ? { club: c.club } : {}), ...(typeof c.affaire === 'string' && c.affaire ? { affaire: c.affaire } : {}), status: (t.reponses || []).length ? 'nouveau' : 'info', choice: null });
       if (c.suite?.type === 'verdict_appel') st.suites.splice(st.suites.indexOf(c.suite), 1);
       // Mercato : faits annoncés dans ce courrier, ni répétés au suivant ni redonnés seuls.
@@ -1453,7 +1453,9 @@ const MAX_CARTES_DEPART = 60;
     tours[nom] = [...servis.filter(i => i !== choix), choix];
     return choix;
   }
-  const tableTournures = type => D.routine?.[type] ?? D.routine?.courrier?.[type];
+  const tableTournures = type => D.routine?.[type] ?? D.routine?.courrier?.[type] ?? D.routine?.voix?.[type];
+  // Le président écrit selon son tempérament (club-directions.cjs boardPeople), le même que dans ses lettres d'arrivée.
+  const tonPresident = s => { let t = null; try { t = nativeClubDirections.boardPeople(s.club).find(p => p.key === 'pres')?.temper; } catch {} return { jovial: 'jovial', ambitieux: 'ambitieux' }[t] || 'bourru'; };
   // Avant la 1re journée ou sans prochain match : pas de phrase sur la forme, la place ou l'adversaire.
   const sansObjet = (x, vars) => { const texte = x.sujet + x.corps, v = vars || {};
     return texte.includes('{forme}') && ['aucun match joué', 'inconnue'].includes(v.forme) || texte.includes('{classement}') && v.classement === 'encore sans classement'
@@ -1475,12 +1477,14 @@ const MAX_CARTES_DEPART = 60;
     }
     return out;
   }
-  function tournureRoutine(st, c, graine) {
-    const R = D.routine || {}, x = c.routine || {}, table = tableTournures(c.type), pool = Array.isArray(table) ? table : table?.[x.cas];
+  function tournureRoutine(st, c, graine, s) {
+    const R = D.routine || {}, x = c.type === 'president' ? { ...c.routine, cas: tonPresident(s) } : c.routine || {}, table = tableTournures(c.type), pool = Array.isArray(table) ? table : table?.[x.cas];
     if (globalThis.nativeAncienVarieteRoutine === true || !Array.isArray(pool) || !pool.length) return null;
     // Lettres hebdomadaires (R.courrier) : ligne de journal sans la marque varieteCourrier, formulations d'avant.
     const hebdo = R[c.type] === undefined;
     if (hebdo && globalThis.nativeAncienVarieteCourrier === true) return null;
+    // Lettres à peu de variantes (club-mail-voix.json) : ligne de journal sans la marque voixCourrier, formulations de club-mail.json.
+    if (hebdo && !R.courrier?.[c.type] && globalThis.nativeAncienVoixCourrier === true) return null;
     const cas = Array.isArray(table) ? '' : x.cas, rangs = L => L.map((_, i) => i);
     const permis = rangs(pool).filter(i => (!pool[i].public || x.public) && (!hebdo || !sansObjet(pool[i], c.vars)));
     if (!permis.length) return null;
