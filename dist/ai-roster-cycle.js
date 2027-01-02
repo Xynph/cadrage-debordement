@@ -549,7 +549,9 @@ function aiRosterEngage(p){return typeof calIAIndisponible==='function'&&!!calIA
 // encore sans club. Pendant ce temps les clubs gérés le laissent, la taille du club ne le rebute pas et sa demande reste à
 // notre portée. S.occasions = {graine, saison, id, fin} (graine posée à la création, ligne new_career `occasionsMarche`) ; sans elle, rien.
 function aiRosterJour(){return S.preseason?.today??CDWorldCareer.calendarToday(S)}
-function aiRosterOccasion(p){const st=S?.occasions;return !!st&&!!p&&st.id===p.id&&st.saison===S.season&&st.fin>=aiRosterJour()}
+function aiRosterOccasion(p){const st=S?.occasions;return !!st&&!!p&&st.id===p.id&&st.saison===S.season&&aiRosterOccasionOuverte()}
+// Encore ouverte aujourd'hui ? La mémoire des écrans suit cette réponse, pas la date (native/engine/state-versions.cjs, derive).
+function aiRosterOccasionOuverte(){const lire=()=>S.occasions.fin>=aiRosterJour();return typeof nativeStateVersions!=='undefined'?nativeStateVersions.derive('occasion:ouverte',lire):lire()}
 // Salaire à notre portée : au plus celui de notre troisième joueur le mieux payé.
 function aiRosterOccasionSalaire(){return S.clubs[S.club].players.map(q=>q.salary).filter(Number.isFinite).sort((a,b)=>b-a)[2]??Infinity}
 // Tirage de la saison : null une saison sans occasion ; sinon la date, le genre et le hasard du choix.

@@ -1762,6 +1762,8 @@ globalThis.recrueDemandeOuverture=p=>{if(recruePlancherActif)return askingWage(p
 // recrueMemoValeur(cle, fn) : valeur calculée une fois par passe (index des affaires ouvertes, affaires-transferts.cjs).
 let recrueMemo=null,recrueMemoValeurs=null;
 globalThis.recrueMemoAvec=fn=>{if(recrueMemo)return fn();recrueMemo=[new Map(),new Map()];recrueMemoValeurs=new Map();try{return fn();}finally{recrueMemo=null;recrueMemoValeurs=null;}};
+// fn hors de la passe en cours : ni lecture ni écriture de sa mémoire (state-versions.cjs, derive).
+globalThis.recrueMemoSans=fn=>{const a=recrueMemo,b=recrueMemoValeurs;recrueMemo=null;recrueMemoValeurs=null;try{return fn();}finally{recrueMemo=a;recrueMemoValeurs=b;}};
 // Premier élément de liste() dont le joueur est id et que garde(x) accepte, null sinon. Dans une passe : la liste (accords et
 // pré-contrats, de plus en plus longue au fil des saisons) est rangée une fois par joueur, au lieu d'être parcourue pour
 // chacun des milliers de joueurs lus.

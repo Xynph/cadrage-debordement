@@ -1103,7 +1103,7 @@ function createBridge(options={}){
   // chaîne reprise de la mémoire : comparaison immédiate) : ni jointure ni comparaison de 6 Mo à chaque réponse.
   let globalVisibility=null,globalVisibilityId=0;
   const beginSections=m=>{
-   const visibility=run('nativeStateVersions.memoText("visibility",state=>nativeKnowledge.visibility(state))');
+   const visibility=run('nativeStateVersions.memoText("visibility",state=>nativeKnowledge.visibility(state),JSON.stringify,{sansSante:true})');
    if(visibility!==globalVisibility){globalVisibility=visibility;globalVisibilityId++;}
    sectionMemo.begin({globals:[String(m.meta?.mode??''),String(m.meta?.database?.id??''),'frontiere#'+globalVisibilityId,process.env.CD_PORTRAIT_CARRURE!=='0',process.env.CD_CARNET_CIBLES??'',creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ')].join('\u0001'),bypass:projectionState.bypass,verify:verifyProjection});
    projectionState.visibility=visibility;
