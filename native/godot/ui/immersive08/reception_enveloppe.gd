@@ -333,12 +333,12 @@ func _peindre(t: float) -> void:
 		var x := _part(t, 1.34 + .13 * i, 1.64 + .13 * i)
 		var e := _cub(x)
 		o.visible = x > 0.0
-		o.modulate.a = minf(1.0, x * 5.0)
-		o.position = Vector2(_objets[i][1]) + Vector2(-90, -46) * C.density * (1.0 - e)
+		o.modulate.a = minf(1.0, x * 10.0)
+		o.position = Vector2(_objets[i][1]) + Vector2(-100, -16) * C.density * (1.0 - e)
 		o.scale = Vector2.ONE * (1.0 + .14 * (1.0 - e))
 		o.rotation_degrees = float(_objets[i][2]) + 7.0 * (1.0 - e)
-		var ombre := o.get_node_or_null("OmbrePortee") as Control
-		if ombre != null: ombre.position = Vector2(-26, 30) * C.density * (1.0 - e)
+		var ombre := o.get_node_or_null("OmbrePortee") as ColorRect
+		if ombre != null: _regle(ombre, "hauteur", 1.0 - e)
 	# Dès que la lettre est posée, la vraie feuille remplace son image ; la signature s'écrit en dernier.
 	if t >= LISIBLE and _rangee(): _rendre_feuille()
 	if t >= LISIBLE: _lettre.visible = false
