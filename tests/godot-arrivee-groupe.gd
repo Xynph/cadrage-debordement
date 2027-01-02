@@ -62,6 +62,18 @@ func controler(bloc: Control, ou: String) -> void:
 	for p: Control in bloc.get_children():
 		check(p.position.x >= -1.0 and p.position.y >= -1.0 and p.position.x + p.size.x <= bloc.size.x + 2.0 and p.position.y + p.size.y <= bloc.size.y + 2.0, "%s : %s déborde" % [ou, p.name])
 
+## La lettre : aucun double point, aucune date abrégée, et le joueur nommé comme sous sa photo.
+func lettre(bloc: Control, ou: String) -> void:
+	var abrege := RegEx.create_from_string("\\b(lun|mar|mer|jeu|ven|sam|dim|janv|févr|avr|juil|sept|oct|nov|déc)\\.|\\b\\d{1,2}/\\d{2}\\b")
+	var texte := ""
+	for l: Label in bloc.find_child("FeuilleLettre", true, false).find_children("*", "Label", true, false): texte += l.text + "\n"
+	check(not texte.contains(".."), ou + " : double point dans la lettre\n" + texte)
+	check(abrege.search(texte) == null, ou + " : date abrégée dans la lettre\n" + texte)
+	var photo := bloc.find_child("FeuillePhoto", true, false)
+	if photo == null: return
+	var nom := " ".join(photo.find_children("*", "Label", true, false).filter(func(l: Label): return l.text.length() > 2).map(func(l: Label): return l.text))
+	check(texte.contains(nom), "%s : « %s » sous la photo, pas dans la lettre\n%s" % [ou, nom, texte])
+
 ## Autres situations : championnat pas commencé, infirmerie pleine, textes au plus long.
 func variantes(mails: Array) -> Array:
 	var par := {}
@@ -120,6 +132,7 @@ func run() -> void:
 			var bloc := fiche(mail.type, mail.arrivee)
 			await process_frame
 			controler(bloc, ou)
+			if mail.type == "arrivee_predecesseur": lettre(bloc, ou)
 			var liens := bloc.find_children("ArriveeOuvrir*", "Button", true, false)
 			check(liens.size() > 0 or mail.type == "arrivee_accueil", ou + " : rien à ouvrir")
 			if not liens.is_empty():
@@ -143,6 +156,7 @@ func run() -> void:
 			var autre := fiche(x[0], x[1])
 			await process_frame
 			controler(autre, "%s %d" % [x[2], v.y])
+			if x[0] == "arrivee_predecesseur": lettre(autre, "%s %d" % [x[2], v.y])
 			autre.free()
 	# Joueur sans club jamais observé : « ? », jamais une lettre devinée.
 	var contrats := fiche("arrivee_contrats", donnees.mails[2].arrivee)
