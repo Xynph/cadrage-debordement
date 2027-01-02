@@ -103,6 +103,8 @@ func tri() -> void:
 	check(Scene.marquante(app, Scene._fiche(tries[0], {"genre": "cadre", "salaire": tries[0].salary})), "prolongation du mieux payé : une scène")
 	check(not Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "cadre", "salaire": tries.back().salary})), "prolongation de routine : l'écran habituel")
 	check(not Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "recrue", "salaire": tries.back().salary, "indemnite": 0})), "petite recrue : l'écran habituel")
+	check(Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "libre", "salaire": 1, "role": "titulaire"})), "joueur libre promis titulaire : une scène")
+	check(not Scene.marquante(app, Scene._fiche(tries.back(), {"genre": "libre", "salaire": 1, "role": "appoint"})), "joueur libre d'appoint : l'écran habituel")
 
 ## Lancé par un script sans demande : aucune scène (les autres suites ne la voient pas).
 func sans_demande() -> void:
@@ -162,7 +164,7 @@ func recrue() -> void:
 func libre() -> void:
 	var seuils: Dictionary = Scene.reglages().seuils.libre
 	var vrai: int = int(seuils.salaire)
-	seuils["salaire"] = 99
+	seuils["salaire"] = 999
 	var tries: Array = app.model.market.filter(func(p: Dictionary) -> bool: return bool(p.get("available", false)) and p.get("agent") != null)
 	tries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.salary) < float(b.salary))
 	for p: Dictionary in tries.slice(0, 12):
