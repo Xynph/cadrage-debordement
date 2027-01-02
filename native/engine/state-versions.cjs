@@ -282,10 +282,10 @@ const SOURCE = `const nativeStateVersions=(()=>{
  // Relevé des lectures : pile de collecteurs actifs (un calcul mémorisé, éventuellement imbriqué dans un autre via part) ;
  // chaque jeton lu va dans tous les collecteurs de la pile. « fast » retient les jetons déjà notés depuis le dernier
  // changement de pile (les mandataires sont sur des chemins chauds : salaires, devis…).
- const stack=[];let fast=Object.create(null),fastField=Object.create(null),fineDepth=0;
+ const stack=[];let fast=Object.create(null),fastField=Object.create(null),fastSection=Object.create(null),fineDepth=0;
  const FK=Object.create(null);
  const note=k=>{if(fast[k]===1)return;fast[k]=1;for(const c of stack)c.read.add(k);};
- const resetFast=()=>{fast=Object.create(null);fastField=Object.create(null);};
+ const resetFast=()=>{fast=Object.create(null);fastField=Object.create(null);fastSection=Object.create(null);};
  const push=fine=>{const c={read:new Set(),all:false,fine};stack.push(c);if(fine)fineDepth++;resetFast();return c;};
  const pop=c=>{const i=stack.lastIndexOf(c);if(i>=0)stack.splice(i,1);if(c.fine)fineDepth--;resetFast();};
  const noteAll=()=>{for(const c of stack)c.all=true;};
@@ -381,11 +381,13 @@ const SOURCE = `const nativeStateVersions=(()=>{
   const section=k=>split(k,real[k],k+'~keys',k+'~.');
   const proxy=new Proxy(real,{
    get(t,k){
+    // Section simple déjà notée par tous les relevés en cours : lecture directe (des millions de lectures par liste).
+    if(fastSection[k]===1)return t[k];
     if(typeof k==='string'){
      if(k==='clubs'){if(club)return clubs();if(own)everything();else note(k);}
      // Section absente ou figée : tous ses jetons (« ~keys » seul si absente : la lecture périme quand elle apparaît).
      else if(fineOf.has(k)){if(fineOf.get(k))return section(k);splitKeys(k);}
-     else note(k);
+     else{note(k);fastSection[k]=1;}
     }
     return Reflect.get(t,k,t);
    },

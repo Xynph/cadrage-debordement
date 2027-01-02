@@ -101,6 +101,22 @@ static func debut_regle(app: Control) -> String:
 		app.set_meta("regle_courrier_depuis", seance)
 	return str(seance[cle_c])
 
+## Lettres sous enveloppe déjà décachetées (reception_enveloppe.gd) : affichage seulement. Mémoire coupée : pour la session.
+static func enveloppe_ouverte(app: Control, mail: Dictionary) -> bool:
+	return _enveloppes(app).has(cle({"club_mail": mail}))
+
+static func ouvrir_enveloppe(app: Control, mail: Dictionary) -> void:
+	_enveloppes(app)[cle({"club_mail": mail})] = str(mail.get("date", "")).left(10)
+	_ecrire(_memoire(app))
+
+static func _enveloppes(app: Control) -> Dictionary:
+	var carriere := _carriere(app)
+	if carriere.is_empty():
+		if not app.has_meta("enveloppes_ouvertes"): app.set_meta("enveloppes_ouvertes", {})
+		return app.get_meta("enveloppes_ouvertes")
+	if not carriere.get("enveloppes") is Dictionary: carriere.enveloppes = {}
+	return carriere.enveloppes
+
 ## Accroche de la page « courrier du matin » (reception_matin.gd) : rang de la phrase servie ce jour-là pour cette occasion. La même
 ## au même jour ; sinon une jamais servie, puis la plus ancienne. Mémoire coupée : rang tiré du jour.
 static func accroche(app: Control, jour: String, occasion: String, nombre: int) -> int:
@@ -175,7 +191,7 @@ static func _oublier_futur(carriere: Dictionary, aujourd_hui: String) -> bool:
 	var recul: bool = aujourd_hui < str(carriere.cree)
 	if recul: carriere.cree = aujourd_hui
 	var limite := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(aujourd_hui) - DUREE_JOURS * 86400)
-	for table: Dictionary in [carriere.marques, carriere.vus]:
+	for table: Dictionary in [carriere.marques, carriere.vus, carriere.get("enveloppes") if carriere.get("enveloppes") is Dictionary else {}]:
 		for cle_m: Variant in table.keys():
 			var jour: String = str(table[cle_m].get("j", "")) if table[cle_m] is Dictionary else str(table[cle_m])
 			# Sans jour : déjà là à la création de la mémoire ; oublié si l'on rouvre une date antérieure à celle-ci.

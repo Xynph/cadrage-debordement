@@ -1,6 +1,6 @@
 'use strict';
 // node mes/profil.cjs <dossier> <sortie.txt> : temps propre, temps cumulé (sans double compte) et arbre (≥ 1,5 %) de tous les profils réunis.
-const fs = require('node:fs'), path = require('node:path'); const [d, sortie, min = 0, max = 1e9] = process.argv.slice(2);
+const fs = require('node:fs'), path = require('node:path'); const [d, sortie, min = 0, max = 1e9, sous = '', seuil = .008] = process.argv.slice(2);
 const propre = new Map(), cumul = new Map(), racine = { n: '(racine)', t: 0, e: new Map() }; let total = 0, nb = 0;
 for (const f of fs.readdirSync(d).filter(x => x.endsWith('.cpuprofile')).sort()) {
   const p = JSON.parse(fs.readFileSync(path.join(d, f))), dur = (p.endTime - p.startTime) / 1000; if (dur < min || dur >= max) continue; nb++; const N = new Map(p.nodes.map(n => [n.id, n])), par = new Map(); for (const n of p.nodes) for (const c of n.children || []) par.set(c, n.id);
@@ -10,5 +10,5 @@ for (const f of fs.readdirSync(d).filter(x => x.endsWith('.cpuprofile')).sort())
     let a = racine; a.t += ms; for (const k of ch.reverse().slice(1)) { let e = a.e.get(k); if (!e) a.e.set(k, e = { n: k, t: 0, e: new Map() }); e.t += ms; a = e; } } }
 const out = ['profils ' + nb + ', total ' + Math.round(total) + ' ms, moyenne ' + Math.round(total / nb)], haut = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([n, t]) => String(Math.round(t / nb * 10) / 10).padStart(8) + ' ms ' + (t / total * 100).toFixed(1).padStart(5) + ' % ' + n);
 out.push('', '== temps propre (ms par clic)', ...haut(propre, 60), '', '== temps cumulé', ...haut(cumul, 220), '', '== arbre');
-const aller = (a, p) => { if (a.t < total * .008 || p > 70) return; out.push(' '.repeat(p) + Math.round(a.t / nb) + ' ' + a.n); for (const e of [...a.e.values()].sort((x, y) => y.t - x.t)) aller(e, p + 1); }; aller(racine, 0);
+var aller = (a, p) => { if (a.t < (sous ? total2 : total) * seuil || p > 70) return; out.push(' '.repeat(p) + Math.round(a.t / nb) + ' ' + a.n); for (const e of [...a.e.values()].sort((x, y) => y.t - x.t)) aller(e, p + 1); }; let total2 = 0; const trouver = a => { if (a.n.startsWith(sous)) { total2 = a.t; return a; } for (const e of a.e.values()) { const r = trouver(e); if (r) return r; } return null; }; const depart = sous ? trouver(racine) : racine; if (depart) { const pr = new Map(), cu = new Map(); const som = (a, ch) => { let f = 0; for (const e of a.e.values()) { f += e.t; som(e, ch.has(e.n) ? ch : new Set(ch).add(e.n)); } pr.set(a.n, (pr.get(a.n) || 0) + a.t - f); if (!ch.has(a.n + '#')) { } }; som(depart, new Set()); const inc = (a, vus) => { const neuf = !vus.has(a.n); if (neuf) cu.set(a.n, (cu.get(a.n) || 0) + a.t); const v = neuf ? new Set(vus).add(a.n) : vus; for (const e of a.e.values()) inc(e, v); }; inc(depart, new Set()); out.push('== sous ' + sous + ' : propre', ...haut(pr, 70), '== sous : cumul', ...haut(cu, 150), '== sous : arbre'); aller(depart, 0); }
 fs.writeFileSync(sortie, out.join('\n'));
