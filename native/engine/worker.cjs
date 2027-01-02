@@ -1105,7 +1105,7 @@ function createBridge(options={}){
   // chaîne reprise de la mémoire : comparaison immédiate) : ni jointure ni comparaison de 6 Mo à chaque réponse.
   let globalVisibility=null,globalVisibilityId=0;
   const beginSections=m=>{
-   const visibility=run('nativeStateVersions.memoText("visibility",state=>nativeKnowledge.visibility(state))');
+   const visibility=run('nativeStateVersions.memoText("visibility",state=>nativeKnowledge.visibility(state),JSON.stringify,{sansSante:true})');
    if(visibility!==globalVisibility){globalVisibility=visibility;globalVisibilityId++;}
    sectionMemo.begin({globals:[String(m.meta?.mode??''),String(m.meta?.database?.id??''),'frontiere#'+globalVisibilityId,process.env.CD_PORTRAIT_CARRURE!=='0',process.env.CD_CARNET_CIBLES??'',creation(),creation('world'),creation('world-pacific'),creation('world-japan'),creation('world-nationale'),creation('world-champ')].join('\u0001'),bypass:projectionState.bypass,verify:verifyProjection});
    projectionState.visibility=visibility;
@@ -1762,7 +1762,7 @@ function createBridge(options={}){
    const handler=request?.command==='advance_until_event'?advanceUntilEvent:handleCommand;
    if(!timing)return handler(request);
    phases={};phaseAt=performance.now();const started=phaseAt;
-   const response=handler(request);mark('reste');try{phases.memo=JSON.parse(run('JSON.stringify(nativeSystems.memoStats())'));}catch{}phases.total=Math.round((performance.now()-started)*10)/10;
+   const response=handler(request);mark('reste');phases.total=Math.round((performance.now()-started)*10)/10;
    if(response&&typeof response==='object')response.timing=phases;phases=null;return response;
   }
   function brancherFinances(){
@@ -2845,17 +2845,19 @@ function createBridge(options={}){
     const model=snapshotRaw({command:'advance_day',payload:{fromDate:session.lastFrom}});mark('projection');
     // Mode journal : chaque jour est déjà noté ; la sauvegarde complète n'a lieu qu'à la fin de l'avance, si la
     // fréquence choisie l'exige (jamais pendant les tranches).
-    let planned=null;
+    let planned=null,serieeApres=false;
     if(journalMode&&session.deferred){
-     // Jours différés (dayDeferral) : la carrière est sérialisée une fois, ici (texte de la projection quand il est à
-     // jour) ; la validation stricte (si une clôture ou un jour d'avant-saison est passé) et la sauvegarde complète due
-     // suivent la réponse. Un échec ramène la carrière au jour de départ de l'avance (journal raccourci).
-     run('nativeSaveCurrent()');savedNow=false;undoPending=false;const due=fullSaveDue();if(due)planned=dateKey();
+     // Jours différés (dayDeferral) : la validation stricte (si une clôture ou un jour d'avant-saison est passé) et la
+     // sauvegarde complète due suivent la réponse. Un échec ramène la carrière au jour de départ de l'avance (journal
+     // raccourci). La carrière (~25 Mo) est sérialisée après la réponse aussi : par la validation ou la sauvegarde, sinon
+     // en copie d'annulation (flushTravail), comme pour une décision ; un clic arrivé avant la sérialise à son compte.
+     savedNow=false;const due=fullSaveDue();if(due)planned=dateKey();
      if(session.check)unvalidated=true;
      if(session.check||due){const start=session.start;pendingCommit={command:'advance_until_event',day:true,stage:1,validate:!!session.check,save:due,journalAt:session.journalAt,prior:{seed:start.seed,clock:start.clock,store:start.store,text:start.text,fromSave:start.fromSave,state:()=>({state:JSON.parse(start.text),playback:null,saveError:false})}};}
+     undoPending=!pendingCommit?.day;serieeApres=true;
     }
     else if(journalMode){savedNow=false;if(fullSaveDue())fullSave();}else persist();mark('ecriture_disque');
-    cleanSave=typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
+    cleanSave=serieeApres?null:typeof store['bdt-v1']==='string'?store['bdt-v1']:null;
     const absorbed=session.absorbed||coalescing;if(absorbed&&pendingCommit===absorbed)pendingCommit=null;
     const arretMontre=stop??{kind:'arret',label:continuer.STOPS.arret.label,detail:null};
     heuresArrets(model,model.meta.calendarToday??null,[arretMontre,...(infoQueue&&infoQueue.date===model.meta.calendarToday?infoQueue.stops:[])]);
