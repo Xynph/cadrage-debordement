@@ -104,10 +104,12 @@ func controler(cas: Array) -> void:
 	var premier := donner(cas[0])
 	Hommage.forcer = true
 	Hommage._vus.clear()
+	var depart := Time.get_ticks_msec()
 	check(Mail.prepare(app, "adieux", str(premier.joueur.id), false) == "" and scene() != null, "le courrier d'adieux ouvre la scène")
 	check(Haie.possible(), "corps 3D du match présents")
 	check(scene().etat == Hommage.HAIE, "d'abord la haie d'honneur")
 	check(await attendre(func(): return scene()._haie.pret() and scene().temps > .2, 40), "la haie s'anime")
+	print("haie prête en %d ms" % (Time.get_ticks_msec() - depart))
 	check(scene()._haie._haie.size() == Haie.PAIRES * 2, "seize coéquipiers : %d" % scene()._haie._haie.size())
 	check(scene()._haie._monde.find_child("Dos", true, false).get_child_count() == 2, "nom et numéro au dos")
 	check(scene()._haie._haie.all(func(e: Dictionary) -> bool: return e.lecteur != null and str(e.lecteur.current_animation).ends_with("Man_Idle") and _mains(e.rig) < .5), "ils applaudissent, mains devant la poitrine")

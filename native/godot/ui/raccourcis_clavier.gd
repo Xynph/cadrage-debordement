@@ -56,6 +56,12 @@ func _input(event: InputEvent) -> void:
 			return
 	var touche := _touche(event)
 	if touche == null: return
+	# Enveloppe de l'ancien coach à l'écran : Entrée et Espace l'ouvrent (ou terminent l'ouverture), jamais « Continuer » par erreur.
+	if touche.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		for lettre: Node in get_tree().get_nodes_in_group(&"enveloppe_lettre"):
+			if not lettre.is_queued_for_deletion() and actif() and lettre.touche(touche, _focus_clavier):
+				get_viewport().set_input_as_handled()
+				return
 	# Fiche joueur : Maj+← / Maj+→ passent au joueur précédent / suivant de la liste d'origine (avant le focus des flèches).
 	if touche.shift_pressed and not touche.ctrl_pressed and not touche.alt_pressed and not touche.meta_pressed and touche.keycode in [KEY_LEFT, KEY_RIGHT]:
 		if _joueur_voisin(touche.keycode == KEY_RIGHT):

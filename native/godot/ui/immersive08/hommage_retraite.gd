@@ -316,7 +316,7 @@ func _dessiner_maillot(club: Dictionary, nom: String, numero: Variant) -> void:
 		# Lisible sur les deux couleurs du maillot : le nom passe souvent de l'une à l'autre.
 		var fonds: Array[Color] = [couleurs[0]]
 		if not Tenue.motif(club) in ["uni", "manches-contrastees", "col-poignets-contrastes"]: fonds.append(couleurs[1])
-		var encre := _encre(fonds, couleurs[1])
+		var encre := Haie.encre(fonds, couleurs[1])
 		var liseret := Color("14161a") if encre.get_luminance() > .5 else Color("f0ebdd")
 		var police: Font = C.font(800)
 		_lettre(nom, police, 92, 520, 318, encre, liseret)
@@ -346,19 +346,6 @@ func _dessiner_maillot(club: Dictionary, nom: String, numero: Variant) -> void:
 	_zone.focus_mode = Control.FOCUS_NONE
 	_zone.pressed.connect(geste)
 	_accrocher = _bouton(_toile, Rect2(X - 235, 1318, 470, 82), "HommageHang", "Accrocher son maillot", true, geste)
-
-## Encre la plus lisible sur tous ces fonds ; la deuxième couleur du club quand elle l'est assez.
-static func _encre(fonds: Array[Color], voulue: Color) -> Color:
-	var meilleure := voulue
-	var score := -1.0
-	for c: Color in [voulue, Color("f5f1e6"), Color("17191d")]:
-		var pire := 1.0
-		for f: Color in fonds: pire = minf(pire, absf(c.get_luminance() - f.get_luminance()))
-		if c == voulue and pire > .3: return c
-		if pire > score:
-			score = pire
-			meilleure = c
-	return meilleure
 
 func _lettre(texte: String, police: Font, corps: int, largeur: float, ligne: float, encre: Color, liseret: Color) -> void:
 	if texte.is_empty(): return
@@ -419,7 +406,9 @@ func _dessiner_plaque(joueur: Dictionary) -> void:
 	var texte: Array[String] = []
 	var saison := str(app.model.get("legendesClub", {}).get("saison", ""))
 	if joueur.get("de") != null and saison.length() >= 4: texte.append("%d – %d" % [int(joueur.de), int(saison.left(4)) + 1])
-	if joueur.get("matchs") != null: texte.append("%s MATCHS" % V.milliers(joueur.matchs))
+	# Ses matchs avec le manager sont déjà au mur : la plaque ne compte que s'il a joué ici avant lui.
+	var toi: Variant = joueur.avecToi.get("matchs") if joueur.get("avecToi") is Dictionary else null
+	if joueur.get("matchs") != null and toi != null and int(joueur.matchs) > int(toi): texte.append("%s MATCHS" % V.milliers(joueur.matchs))
 	if texte.is_empty(): return
 	var t := "   ".join(texte)
 	var w := V.largeur_texte(t, 33, 800) + 92
@@ -444,10 +433,14 @@ func _dessiner_souvenirs(club: Dictionary, souvenirs: Array) -> void:
 	if n == 0: return
 	var w := 432.0 if n == 3 else 520.0
 	var ecart := (1330.0 - w * n) / maxf(1.0, n - 1) if n == 3 else 90.0
+	# Même hauteur pour tous, juste ce que demande la plus longue légende.
+	var lignes := 0
+	for s: Dictionary in souvenirs: lignes = maxi(lignes, _lignes(s, w - 64).size())
+	var haut := 392.0 + 42.0 * lignes + 48.0
 	for i in n:
 		var g := _groupe("HommageSouvenir_%d" % i)
 		_cadres.append(g)
-		_cadre(g, club, souvenirs[i], Rect2(1120 + i * (w + ecart), 128 + [0.0, 16.0, -6.0][i], w, 604))
+		_cadre(g, club, souvenirs[i], Rect2(1120 + i * (w + ecart), 128 + (604 - haut) * .5 + [0.0, 16.0, -6.0][i], w, haut))
 
 ## Une photo encadrée : cadre de bois noir, passe-partout, et la légende écrite dessus.
 func _cadre(parent: Control, club: Dictionary, s: Dictionary, zone: Rect2) -> void:
@@ -478,15 +471,19 @@ func _cadre(parent: Control, club: Dictionary, s: Dictionary, zone: Rect2) -> vo
 	var place := zone.size.x - 64
 	var ligne := 392.0
 	V.ecrire(cadre, 32, ligne, str(s.get("titre", "")), V.taille_pour(str(s.get("titre", "")), 37, place, 800, 24), ENCRE, 800, place, HORIZONTAL_ALIGNMENT_CENTER).name = "HommageTitre"
+	var lignes := _lignes(s, place)
+	for i in lignes.size():
+		ligne += 42
+		V.ecrire(cadre, 32, ligne, lignes[i], V.taille_pour(lignes[i], 29, place, 700, 24), ENCRE if i < lignes.size() - 1 else ENCRE_2, 700, place, HORIZONTAL_ALIGNMENT_CENTER).name = "HommageLegende_%d" % i
+
+static func _lignes(s: Dictionary, place: float) -> Array[String]:
 	var lignes: Array[String] = []
 	for l: String in legende(s):
 		# Nom de club long : le score, puis l'adversaire dessous, jamais un texte rapetissé ni coupé.
 		var coupe := l.find(" contre ")
 		if coupe > 0 and V.largeur_texte(l, 29, 700) > place: lignes.append_array([l.left(coupe), l.substr(coupe + 1)])
 		else: lignes.append(l)
-	for i in lignes.size():
-		ligne += 42
-		V.ecrire(cadre, 32, ligne, lignes[i], V.taille_pour(lignes[i], 29, place, 700, 24), ENCRE if i < lignes.size() - 1 else ENCRE_2, 700, place, HORIZONTAL_ALIGNMENT_CENTER).name = "HommageLegende_%d" % i
+	return lignes
 
 ## Lignes sous le titre : le match ou le fait, puis la saison.
 static func legende(s: Dictionary) -> Array[String]:
@@ -534,7 +531,7 @@ func _objet(fente: Control, genre: String, couleurs: Array[Color], taille: Vecto
 		D.place(plaque, Rect2((taille.x - 300) / 2.0, 3, 300, 300))
 		return
 	var bande := couleurs[0]
-	var encre := _encre([bande], couleurs[1])
+	var encre := Haie.encre([bande], couleurs[1])
 	var b := bande.to_html(false)
 	var e := encre.to_html(false)
 	var bras := V.image_svg(('<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".42" stop-color="#fff" stop-opacity=".2"/><stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".68"/></linearGradient></defs>'

@@ -14,7 +14,7 @@ const LUEUR := preload("res://shaders/haie_lueur.gdshader")
 
 const DUREE := 6.4
 const PAIRES := 8
-const ECART := 1.02
+const PAS_DU_RANG := 1.02
 const COULOIR := 1.55
 const ALLURE := 1.15
 ## Trois façons de la filmer : derrière lui, depuis le rang, face à lui. Une par scène, à tour de rôle.
@@ -34,6 +34,19 @@ var _depart := 0.0
 const MOTIFS := {"cerceaux": "cerceaux", "bandes-verticales": "rayures", "quartiers": "quartiers", "chevron": "chevron", "ceinture": "poitrine"}
 
 static func possible() -> bool: return JoueurV5.disponible()
+
+## Encre la plus lisible sur tous ces fonds ; la deuxième couleur du club quand elle l'est assez.
+static func encre(fonds: Array[Color], voulue: Color) -> Color:
+	var meilleure := voulue
+	var score := -1.0
+	for c: Color in [voulue, Color("f5f1e6"), Color("17191d")]:
+		var pire := 1.0
+		for f: Color in fonds: pire = minf(pire, absf(c.get_luminance() - f.get_luminance()))
+		if c == voulue and pire > .3: return c
+		if pire > score:
+			score = pire
+			meilleure = c
+	return meilleure
 
 static func _clip(model: Node, fin: String) -> Array:
 	for n: Node in model.find_children("*", "AnimationPlayer", true, false):
@@ -55,7 +68,7 @@ static func kit(club: Dictionary) -> Dictionary:
 		var m := Tenue.motif(club)
 		var jeu := Maillot.normaliser({"motif": MOTIFS.get(m, "uni"), "c1": "#" + c[0].to_html(false), "c2": c2, "c3": c2, "col": "polo",
 			"manches": "c2" if m == "manches-contrastees" else "corps", "short": "c2", "chaussettes": "revers"})
-		k = {"jeu": jeu, "cle": "hommage-" + m, "blason": null, "shirt": c[0], "detail": c[1], "shorts": c[1] if c[1].get_luminance() < .2 or c[1].get_luminance() > .6 else Color("20252b")}
+		k = {"jeu": jeu, "cle": "hommage-%s-%s-%s" % [m, c[0].to_html(false), c2], "blason": null, "shirt": c[0], "detail": c[1], "shorts": c[1] if c[1].get_luminance() < .2 or c[1].get_luminance() > .6 else Color("20252b")}
 	return k
 
 ## `rangs` : identifiants des coéquipiers, [id, n° de poste 0..14]. `dos` : [nom, numéro] du joueur.
@@ -73,9 +86,9 @@ func preparer(club: Dictionary, rangs: Array, heros: Array, dos: Array, plan_: i
 	_decor()
 	for i in mini(PAIRES * 2, rangs.size()):
 		var gauche := i % 2 == 0
-		_attente.append({"id": str(rangs[i][0]), "slot": int(rangs[i][1]), "x": -COULOIR if gauche else COULOIR, "z": -float(i / 2) * ECART + (.18 if gauche else -.12), "cap": PI / 2 if gauche else -PI / 2})
+		_attente.append({"id": str(rangs[i][0]), "slot": int(rangs[i][1]), "x": -COULOIR if gauche else COULOIR, "z": -float(i / 2) * PAS_DU_RANG + (.18 if gauche else -.12), "cap": PI / 2 if gauche else -PI / 2})
 	_attente.append({"id": str(heros[0]), "slot": int(heros[1]), "heros": true, "dos": dos})
-	_depart = 2.1 if plan != 2 else -float(PAIRES - 1) * ECART - .2
+	_depart = 2.1 if plan != 2 else -float(PAIRES - 1) * PAS_DU_RANG - .2
 
 func pret() -> bool: return _attente.is_empty()
 
@@ -138,7 +151,9 @@ func _lettrer() -> void:
 	var attache := _monde.find_child("Dos", true, false) as BoneAttachment3D
 	if attache == null: return
 	var dos: Array = attache.get_meta("dos")
-	var encre := (_kit.detail as Color) if absf((_kit.detail as Color).get_luminance() - (_kit.shirt as Color).get_luminance()) > .25 else (Color("f4f1e8") if (_kit.shirt as Color).get_luminance() < .45 else Color("15181c"))
+	var fonds: Array[Color] = [_kit.shirt]
+	if _kit.get("jeu") is Dictionary and str(_kit.jeu.get("motif", "uni")) != "uni": fonds.append(_kit.detail)
+	var encre_ := encre(fonds, _kit.detail)
 	var base: Transform3D = (_heros.acteur as Node3D).global_transform
 	var haut := attache.global_position.y - base.origin.y
 	for item: Array in [[str(dos[1]), 220, Vector3(0, haut + .02, -.155), .00115], [str(dos[0]).to_upper(), 64, Vector3(0, haut + .185, -.150), .00115]]:
@@ -147,7 +162,7 @@ func _lettrer() -> void:
 		l.font = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
 		l.font_size = item[1]
 		l.pixel_size = item[3]
-		l.modulate = encre
+		l.modulate = encre_
 		l.outline_size = 0
 		l.shaded = true
 		l.double_sided = false
