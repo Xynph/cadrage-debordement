@@ -334,8 +334,9 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float) -> 
 			if e.get("detail") != null: _ligne(carte, cx, dy + 208, str(e.detail), PETIT, Charte.INTENSIF if e.get("alerte", false) else C.MUTED, pas - 8, CENTRE)
 			_vers_joueur(app, carte, Rect2(cx - pas / 2.0 + 3, dy + 42, pas - 6, 184), p)
 	var x := wg + E
-	# Petite fenêtre : trois lignes pour la cause du moral.
-	var plus := 84.0 if C.density < .6 else 44.0
+	# Petite fenêtre : le moral et sa jauge se serrent, pour trois lignes de cause.
+	var serre := C.density < .6
+	var plus := 52.0 if serre else 44.0
 	var ht := (h - 2 * E - plus) / 3.0
 	var yy := y
 	for quoi: String in tuiles:
@@ -344,10 +345,11 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float) -> 
 		yy += haute + E
 		match quoi:
 			"moral":
-				_sur(t, 22, 36, "Moral du groupe", C.MUTED, wd - 44)
-				_titre(t, 22, 90, str(int(d.moral)), 48, Charte.MORAL, 90)
-				D.bar(t, Rect2(106, 66, wd - 130, 14), float(d.moral), Charte.MORAL)
-				if d.get("moralCause") != null: _mot(t, Rect2(22, 98, wd - 40, haute - 100), str(d.moralCause), 25, C.MUTED)
+				_sur(t, 22, 36, "Moral du groupe", C.MUTED, wd - 120)
+				if serre: _titre(t, wd - 22, 42, str(int(d.moral)), 40, Charte.MORAL, 90, DROITE)
+				else: _titre(t, 22, 90, str(int(d.moral)), 48, Charte.MORAL, 90)
+				D.bar(t, Rect2(22, 54, wd - 44, 12) if serre else Rect2(106, 66, wd - 130, 14), float(d.moral), Charte.MORAL)
+				if d.get("moralCause") != null: _mot(t, Rect2(22, 70, wd - 40, haute - 74) if serre else Rect2(22, 102, wd - 40, haute - 110), str(d.moralCause), 25, C.MUTED)
 			"mecontents":
 				var n := int(d.mecontents)
 				_sur(t, 22, 34, "Veulent partir", C.MUTED, wd - 44)
