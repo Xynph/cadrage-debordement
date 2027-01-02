@@ -133,9 +133,9 @@ static func _visite(app: Control, bloc: Control, mail: Dictionary, d: Dictionary
 	if _n(d.get("installations")): vues.append("terrain")
 	var bas: Array = []
 	if _n(d.get("blesses")): bas.append("soin")
-	var responsable := _dict(d.get("responsableCentre"))
+	var responsable := A.equipe(app, _dict(d.get("responsableCentre")))
 	if not responsable.is_empty() or _n(d.get("jeunes")): bas.append("centre")
-	var guide := _dict(d.get("guide"))
+	var guide := A.equipe(app, _dict(d.get("guide")))
 	var wg := floorf(w * .6)
 	var x := wg + E
 	var wd := w - x
@@ -185,7 +185,7 @@ static func _legende(app: Control, bloc: Control, d: Dictionary, w: float) -> fl
 	if _s(legende.get("nom")).is_empty(): return 0.0
 	var autres := _liste(d.get("autres")).filter(func(a: Variant) -> bool: return a is Dictionary and not _s(a.get("nom")).is_empty()).slice(0, 3)
 	var mot := _s(d.get("mot"))
-	var guide := _dict(d.get("raconte"))
+	var guide := A.equipe(app, _dict(d.get("raconte")))
 	var hm := 0.0 if mot.is_empty() else _hauteur_mot(mot, w, 176.0, 128.0)
 	var h1 := clampf(HAUTEUR - (0.0 if mot.is_empty() else hm + E) - (0.0 if autres.is_empty() else 236.0), 340.0, 560.0)
 	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))

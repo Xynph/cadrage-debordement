@@ -112,6 +112,14 @@ func controler(exemple: Dictionary, nom: String) -> Control:
 	check(d.is_empty(), nom + " : textes " + str(d))
 	return bloc
 
+## Un nom, un visage : le petit visage de l'en-tête est la personne de la fiche, jamais un collègue du même métier.
+func signe(x: Dictionary, nom: String) -> void:
+	var tete := found("InboxSenderFace")
+	for cle: String in x.arrivee:
+		var qui: Variant = x.arrivee[cle]
+		if cle == "president" or not qui is Dictionary or not qui.has("id") or not str(x.expediteur).contains(str(qui.get("name", qui.get("nom", "@")))): continue
+		check(tete != null and str(tete.get_meta("person_id", "")) == str(qui.id), nom + " : le visage de l'en-tête est celui de " + str(x.expediteur))
+
 func prendre(nom: String) -> void:
 	if captures.is_empty(): return
 	if is_instance_valid(app.coach): app.coach.visible = false
@@ -157,6 +165,7 @@ func run() -> void:
 			var bouton := found("InboxClubMailOpen") as Button
 			if Arrivee.bouton(x).is_empty(): check(bouton == null, nom + " : les réponses sont l'action")
 			else: check(bouton != null and bouton.text == Arrivee.bouton(x) and bouton.get_meta("principal_dore", false), nom + " : bouton principal doré")
+			signe(x, nom)
 			await prendre(type.trim_prefix("arrivee_"))
 	await variantes(exemples)
 	await liens(exemples)
