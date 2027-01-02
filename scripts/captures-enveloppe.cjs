@@ -1,0 +1,16 @@
+'use strict';
+// Film et images de l'enveloppe de l'ancien coach (branche de captures seulement).
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const sortie = path.resolve(process.env.CD_ENVELOPPE_CAPTURES); fs.mkdirSync(sortie, { recursive: true });
+const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-film-'));
+const r = spawnSync(process.env.CD_GODOT_EXECUTABLE, ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--fixed-fps', '30', '--disable-vsync', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'captures-enveloppe.gd')], {
+  env: { ...process.env, CD_GODOT_SEED: '12345', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_HARNAIS_COURRIER_LU: '0', CD_HARNAIS_PRESSE_ARRIVEE: '0' }, encoding: 'utf8', timeout: 2400000, maxBuffer: 1 << 27 });
+const j = (r.stdout || '') + (r.stderr || '');
+console.log(j.split('\n').filter(l => /^CAPTURE|^CLIC|^FILM|^LETTRE|^ATTENTE|FAIL|ERROR|^\s+at: /.test(l)).slice(0, 150).join('\n'));
+if (!spawnSync('ffmpeg', ['-version']).stdout) spawnSync('sudo', ['apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], { stdio: 'ignore' });
+const f = spawnSync('ffmpeg', ['-y', '-framerate', '30', '-i', path.join(sortie, 'film/%04d.jpg'), '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-pix_fmt', 'yuv420p', path.join(sortie, 'film.mp4')], { encoding: 'utf8' });
+console.log('FFMPEG', f.status, String(f.stderr || f.error).slice(-300));
+if (f.status === 0) fs.rmSync(path.join(sortie, 'film'), { recursive: true });
+fs.rmSync(profil, { recursive: true, force: true });
+if (r.error || !/FILM FIN/.test(j) || /SCRIPT ERROR|SHADER ERROR|FAIL/.test(j)) { console.log(j.slice(-3000)); process.exitCode = 1; }
