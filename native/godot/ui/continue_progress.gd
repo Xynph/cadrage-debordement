@@ -221,7 +221,7 @@ func _tete() -> Control:
 	comptes.add_theme_constant_override("separation", 12)
 	tete.add_child(comptes)
 	for compte: Array in [["ContinueProgressCountSessions", Charte.CONDITION, "Séance", "Séances"],
-		["ContinueProgressCountInjured", Charte.PERTE, "Blessé", "Blessés"],
+		["ContinueProgressCountInjured", Charte.PERTE, "Nouveau blessé", "Nouveaux blessés"],
 		["ContinueProgressCountMails", Charte.CONFIANCE, "Courrier", "Courriers"]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 4)
