@@ -65,6 +65,13 @@ test('Textes : quatre tournures par situation, courtes, sans mot interdit ; type
   }
 });
 
+test('Treize courriers : aucun double point ; aucune date abrégée dans la lettre du prédécesseur', () => {
+  const textes = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textes) : [];
+  for (const t of textes(D.textes)) assert.doesNotMatch(t.replace(/\{[a-z]+\}/g, 'X'), /\.\./, t);
+  for (const cle of ['arrivee_predecesseur', 'conseil_joueur', 'conseil_match', 'conseil_ligne'])
+    for (const t of textes(D.textes[cle])) assert.doesNotMatch(t, /(?<![a-zé])(lun|mar|mer|jeu|ven|sam|dim|janv|févr|avr|juil|sept|oct|nov|déc)\.|\d{1,2}\/\d{2}/i, t);
+});
+
 test('Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes', () => {
   const { situations: X } = require('../native/engine/courrier-arrivee.cjs').factory(), T = D.textes;
   for (let clubs = 10; clubs <= 16; clubs++) for (let rang = 1; rang <= clubs; rang++) {

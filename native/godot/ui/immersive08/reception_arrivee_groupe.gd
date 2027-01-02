@@ -28,6 +28,8 @@ const GAUCHE := HORIZONTAL_ALIGNMENT_LEFT
 const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const DROITE := HORIZONTAL_ALIGNMENT_RIGHT
 const JOURS := ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
+const JOURS_ENTIERS := ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
+const MOIS_ENTIERS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 const COURTS := {"Deuxième ligne": "2e ligne", "Troisième ligne": "3e ligne", "Troisième ligne aile": "3e ligne aile", "Troisième ligne centre": "Numéro 8", "Demi d’ouverture": "Ouverture", "Demi d'ouverture": "Ouverture", "Demi de mêlée": "Mêlée"}
 ## Place des quinze sur le terrain (part de la largeur et de la hauteur), nos avants en haut.
@@ -197,6 +199,23 @@ static func _feuille(parent: Control, zone: Rect2, angle: float, couleur := Char
 	p.pivot_offset = p.size / 2.0
 	p.rotation_degrees = angle
 	return p
+
+## « 2026-09-04 » → « vendredi 4 septembre » : dans une lettre, la date s'écrit en entier.
+static func _jour_entier(iso: Variant) -> String:
+	var m := str(iso).split("-")
+	if m.size() < 3: return ""
+	var t := Time.get_datetime_dict_from_unix_time(Time.get_unix_time_from_datetime_string(str(iso).left(10)))
+	return "%s %s %s" % [JOURS_ENTIERS[int(t.weekday)], "1er" if int(t.day) == 1 else str(int(t.day)), MOIS_ENTIERS[int(t.month) - 1]]
+
+## Prénom et nom, un patronyme en capitales remis en minuscules (comme le moteur l'écrit dans ses phrases).
+static func _entier(p: Dictionary) -> String:
+	var mots := str(p.get("name", "")).split(" ", false)
+	for i in mots.size():
+		if mots[i].length() < 2 or mots[i] != mots[i].to_upper(): continue
+		var parts := mots[i].split("-")
+		for k in parts.size(): parts[k] = parts[k].left(1) + parts[k].substr(1).to_lower()
+		mots[i] = "-".join(parts)
+	return " ".join(mots)
 
 ## « 2026-09-04 » → « ven. 4 sept. ».
 static func _jour(iso: Variant) -> String:
@@ -853,8 +872,15 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				cadre.add_child(image)
 				D.place(image, Rect2(0, 0, 222, 222))
-				_ligne(photo, 125, 253, _nom(p), 36, encre, 222, CENTRE, main)
-				_lettre(app, photo, p, Vector2(222, 196), 48)
+				# Le même nom que dans la phrase ; trop long pour une ligne, la photo se raccourcit et il en prend deux.
+				var nom := _entier(p)
+				if main.get_string_size(nom, GAUCHE, -1, C.font_px(30)).x <= C.px(230) or not " " in nom:
+					_ligne(photo, 125, 253, nom, 36, encre, 230, CENTRE, main)
+				else:
+					cadre.size.y = C.px(176)
+					_ligne(photo, 125, 222, nom.get_slice(" ", 0), 32, encre, 230, CENTRE, main)
+					_ligne(photo, 125, 256, nom.substr(nom.find(" ") + 1), 32, encre, 230, CENTRE, main)
+				_lettre(app, photo, p, Vector2(222, 196 if cadre.size.y > C.px(190) else 172), 48)
 				_vers_joueur(app, photo, Rect2(0, 0, 250, 270), p)
 				y += 272.0
 			"match":
@@ -944,7 +970,7 @@ static func _conseil(app: Control, c: Dictionary) -> String:
 	match _dit(c, "genre"):
 		"joueur":
 			var p := _fiche(app, c)
-			return "Parle vite à %s. Quand lui va bien, les autres suivent." % str(p.name).split(" ")[0] if not p.is_empty() else "Parle-leur un par un. C’est là que tout se joue."
-		"match": return "Entoure le %s. %s, voilà le match à ne pas rater." % [_jour(c.get("date")), _dit(c, "nom")]
+			return "Parle vite à %s. Quand lui va bien, les autres suivent." % _entier(p) if not p.is_empty() else "Parle-leur un par un. C’est là que tout se joue."
+		"match": return "Entoure le %s. %s, voilà le match à ne pas rater." % [_jour_entier(c.get("date")), _dit(c, "nom")]
 		"ligne": return "Regarde bien cette ligne : %s. C’est là que ça coince." % _dit(c, "nom").to_lower()
 	return ""
