@@ -158,7 +158,6 @@ func _batir() -> void:
 	_panneau = null
 	_air = null
 	_taille = get_viewport_rect().size
-	size = _taille
 	var avant := C.density
 	C.configure(_taille.y, _taille.x)
 	_k = minf(_taille.x / 2560.0, _taille.y / 1440.0)
@@ -258,7 +257,7 @@ func _texte(parent: Control, zone: Rect2, valeur: String, police: Font, corps: f
 	var px := maxi(12, roundi(corps * _k))
 	while px > 12:
 		var t := police.get_multiline_string_size(valeur, cote, place.x if lignes > 1 else -1, px)
-		if t.x <= place.x + 1.0 and t.y <= maxf(place.y, police.get_height(px)) + 1.0 and (lignes > 1 or t.x <= place.x): break
+		if lignes == 1 and t.x <= place.x or lignes > 1 and t.x <= place.x and t.y * 1.1 <= place.y: break
 		px -= 1
 	# Sans clip_text, un texte à la ligne garde la hauteur calculée avant d'avoir sa largeur.
 	if lignes > 1:
@@ -427,16 +426,16 @@ func _scene_titre() -> void:
 	_plans.coupe = _photo(self, "resultat-titre-trophee-leve", Rect2(), {"horizon": .48, "tribune": Vector4(.62, .36, 1.0, .58)})
 	var a := _gabarit("MomentCoupe")
 	_plans.coupe_texte = a
-	_entre(_ecusson(a, _club, Rect2(150, 120, 132, 132)), .9)
-	_entre(_sur_photo(_texte(a, Rect2(310, 128, 900, 62), _nom_club(), Charte.TITRE_GRAS, 50, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentClub")), .95)
-	_entre(_sur_photo(_texte(a, Rect2(310, 188, 900, 50), _nom_competition(fiche.get("competition")), Charte.TITRE, 38, Charte.DORE, HORIZONTAL_ALIGNMENT_LEFT, "MomentCompetition")), 1.0)
-	_plans.mot = _sur_photo(_texte(a, Rect2(140, 300, 1080, 330), _phrase("mot"), Charte.TITRE_FICHE, 300, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
+	_entre(_ecusson(a, _club, Rect2(150, 84, 124, 124)), .9)
+	_entre(_sur_photo(_texte(a, Rect2(306, 88, 900, 62), _nom_club(), Charte.TITRE_GRAS, 50, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentClub")), .95)
+	_entre(_sur_photo(_texte(a, Rect2(306, 148, 900, 50), _nom_competition(fiche.get("competition")), Charte.TITRE, 38, Charte.DORE, HORIZONTAL_ALIGNMENT_LEFT, "MomentCompetition")), 1.0)
+	_plans.mot = _sur_photo(_texte(a, Rect2(140, 226, 1080, 330), _phrase("mot"), Charte.TITRE_FICHE, 300, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
 	var eux := _eux()
 	if not _score().is_empty():
-		_entre(_sur_photo(_texte(a, Rect2(150, 640, 430, 130), _score(), Charte.TITRE_FICHE, 108, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentScore")), 1.55)
+		_entre(_sur_photo(_texte(a, Rect2(150, 534, 430, 130), _score(), Charte.TITRE_FICHE, 100, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentScore")), 1.55)
 		if not eux.is_empty():
-			_entre(_ecusson(a, eux, Rect2(560, 662, 86, 86)), 1.65)
-			_entre(_sur_photo(_texte(a, Rect2(664, 668, 620, 74), G.club_name(eux), Charte.TITRE, 42, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentAdversaire")), 1.7)
+			_entre(_ecusson(a, eux, Rect2(520, 558, 82, 82)), 1.65)
+			_entre(_sur_photo(_texte(a, Rect2(624, 562, 600, 74), G.club_name(eux), Charte.TITRE, 42, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentAdversaire")), 1.7)
 	# Tour d'honneur : l'équipe face à sa tribune.
 	_plans.tour = _photo(self, ["resultat-finale-gagnee", "resultat-victoire"][tour % 2], Rect2(), {"horizon": .4, "tribune": Vector4(.38, .28, 1.0, .52)})
 	var b := _gabarit("MomentTour")
@@ -500,11 +499,11 @@ func _journal(parent: Control) -> void:
 	if not _score().is_empty():
 		_trait(o, Rect2(50, y, l - 100, 2), encre)
 		_ecusson(o, _club, Rect2(64, y + 16, 92, 92), true)
-		_texte(o, Rect2(172, y + 26, 250, 74), _nom_club(), Charte.journal_titre(700), 32, encre, HORIZONTAL_ALIGNMENT_LEFT, "", 2)
+		_texte(o, Rect2(172, y + 14, 250, 96), _nom_club(), Charte.journal_titre(700), 32, encre, HORIZONTAL_ALIGNMENT_LEFT, "", 2)
 		_texte(o, Rect2(l / 2.0 - 170, y + 10, 340, 104), _score(), Charte.journal_titre(900), 84, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalScore")
 		if not eux.is_empty():
 			_ecusson(o, eux, Rect2(l - 156, y + 16, 92, 92), true)
-			_texte(o, Rect2(l - 422, y + 26, 250, 74), G.club_name(eux), Charte.journal_titre(700), 32, encre, HORIZONTAL_ALIGNMENT_RIGHT, "", 2)
+			_texte(o, Rect2(l - 422, y + 14, 250, 96), G.club_name(eux), Charte.journal_titre(700), 32, encre, HORIZONTAL_ALIGNMENT_RIGHT, "", 2)
 		y += 124.0
 	_trait(o, Rect2(50, y, l - 100, 2), encre)
 	# Le chemin : les tours d'avant la finale ; sans phases finales, le bilan de la saison.
@@ -517,12 +516,12 @@ func _journal(parent: Control) -> void:
 		_texte(o, Rect2(x + 12, y + 42, w - 24, 56), "%d – %d" % [int(tours[i].pour), int(tours[i].contre)], Charte.journal_titre(800), 44, encre, HORIZONTAL_ALIGNMENT_CENTER)
 		_texte(o, Rect2(x + 12, y + 98, w - 24, 36), str(tours[i].adversaire.nom), Charte.journal_texte(500), 25, encre, HORIZONTAL_ALIGNMENT_CENTER)
 	if not tours.is_empty():
-		y += 144.0
+		y += 140.0
 		_trait(o, Rect2(50, y, l - 100, 2), encre)
 	var suite: Array[String] = []
 	if fiche.get("arrivee") is Dictionary: suite.append("La saison prochaine : " + _nom_competition(fiche.arrivee))
 	if not _bilan().is_empty(): suite.append(_bilan())
-	if not suite.is_empty(): _texte(o, Rect2(50, y + 12, l - 100, 1344 - y - 40), "\n".join(suite), Charte.journal_texte(600), 34, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalSaison", 2)
+	if not suite.is_empty(): _texte(o, Rect2(50, y + 8, l - 100, 1344 - y - 22), "\n".join(suite), Charte.journal_texte(600), 34, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalSaison", 2)
 
 ## Filet d'imprimerie : lissé, il reste net quand la feuille est de travers.
 func _trait(parent: Control, zone: Rect2, couleur: Color) -> void:
@@ -586,7 +585,7 @@ func _scene_montee() -> void:
 		_entre(_sur_photo(_texte(t, Rect2(1708, 622, 740, 50), "Barrage gagné %s" % _score(), Charte.TITRE_GRAS, 42, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentScore")), 5.15)
 		_entre(_sur_photo(_texte(t, Rect2(1708, 668, 740, 46), G.club_name(b), Charte.TITRE, 36, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentAdversaire")), 5.2)
 	_rangee(t, 924, 5.3)
-	_confettis(70, 4.4, [_c1.lightened(.15), _c2, Charte.CREME, _c1.lightened(.3)])
+	_confettis(120, 3.5, [_c1.lightened(.15), _c2, Charte.CREME, _c1.lightened(.3)])
 
 ## Rangée de héros, de gauche à droite, au pied de la scène : portrait, nom, rôle, chiffre.
 func _rangee(parent: Control, y: float, t0: float, fond := Color(Charte.PANNEAU, .82)) -> void:
@@ -644,7 +643,7 @@ func _scene_finale() -> void:
 		s.name = "MomentTalon%d" % i
 		_texte(s, Rect2(18, 14, 262, 40), str(PHASES.get(str(x.phase), "")), Charte.TITRE, 32, Charte.ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER)
 		_texte(s, Rect2(18, 52, 262, 84), "%d – %d" % [int(x.pour), int(x.contre)], Charte.TITRE_FICHE, 66, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER)
-		_texte(s, Rect2(18, 142, 262, 44), str(x.adversaire.nom), Charte.TITRE, 32, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "Nom")
+		_texte(s, Rect2(18, 130, 262, 70), str(x.adversaire.nom), Charte.TITRE, 32, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "Nom", 2)
 		_entre(s, 4.7 + .18 * i, .45, Vector2(-60, 130))
 
 ## Souche du billet : la couleur du club, à défaut sa deuxième couleur ; assez sombre pour l'encre blanche.
@@ -714,7 +713,8 @@ func _peindre(t: float) -> void:
 		var n: Control = p[0]
 		var x := _part(t, p[1], p[1] + p[2])
 		n.position = Vector2(p[3]) + Vector2(p[4]) * (1.0 - _cub(x))
-		_voir(n, minf(1.0, x * 1.6))
+		# Un papier ou une photo est opaque dès qu'il arrive ; un texte se fond.
+		_voir(n, minf(1.0, x * (9.0 if n.has_meta("pose") else 1.6)))
 	call("_peindre_" + genre, t)
 
 func _camera(r: TextureRect, t: float, zoom: float, centre: Vector2, pan := Vector2.ZERO) -> void:
@@ -760,7 +760,7 @@ func _peindre_titre(t: float) -> void:
 	j.position = Vector2(pose[0]) + Vector2(-210, 60) * _k * (1.0 - e)
 	j.scale = Vector2.ONE * lerpf(1.75, 1.0, e)
 	j.rotation_degrees = lerpf(-15.0, float(pose[1]), e)
-	_voir(j, minf(1.0, x * 5.0))
+	_voir(j, minf(1.0, x * 12.0))
 	var ombre := j.get_node("Ombre") as Control
 	ombre.position = Vector2(-34, -14) * _k + Vector2(-90, 150) * _k * (1.0 - e)
 	ombre.modulate.a = lerpf(.35, 1.0, e)
@@ -772,7 +772,7 @@ func _peindre_montee(t: float) -> void:
 	_voir(v, 1.0 if vestiaire > 0.0 else 0.0)
 	_voir(_plans.vestiaire_texte, vestiaire)
 	if v.visible:
-		_camera(v, t, lerpf(1.06, 1.12, _part(t, 0.0, 2.2)), Vector2(lerpf(.40, .46, _part(t, 0.0, 2.2)), .5))
+		_camera(v, t, lerpf(1.0, 1.06, _part(t, 0.0, 2.2)), Vector2(lerpf(.49, .53, _part(t, 0.0, 2.2)), .5))
 		_regle(v, "clarte", 1.25 * _sin(_part(t, 0.0, .5)))
 		_regle(v, "lampe", Vector4(.92, .10, .30, .8))
 	# Dehors, le jour se lève pendant que les volets tournent.
@@ -818,7 +818,7 @@ func _peindre_finale(t: float) -> void:
 	b.position = Vector2(pose[0]) + Vector2(-340, 900) * _k * (1.0 - x)
 	b.rotation_degrees = lerpf(-19.0, float(pose[1]), x)
 	b.scale = Vector2.ONE * lerpf(1.18, 1.0, x)
-	_voir(b, minf(1.0, _part(t, 3.35, 3.5)))
+	_voir(b, 1.0 if t > 3.35 else 0.0)
 
 func _peindre_finale_perdue(t: float) -> void:
 	var nuit := _sin(_part(t, 0.0, 1.1))

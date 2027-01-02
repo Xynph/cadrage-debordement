@@ -77,7 +77,7 @@ func fiche(genre: String, long := false) -> Dictionary:
 	var jour := str(app.model.meta.calendarToday).left(10)
 	var adv := {"id": 9999, "nom": "Saint-Germain-en-Laye Rugby Club"} if long else clubs(5)
 	var f := {"cle": genre + ":1:elite", "genre": genre, "saison": 1, "date": jour, "competition": competition("accession"), "adversaire": adv, "pour": 27, "contre": 24, "tour": 0,
-		"bilan": {"v": 21, "n": 1, "d": 6}, "capitaine": j.call(0, {}), "buteur": j.call(1, {"n": 214}), "marqueur": j.call(2, {"n": 13}), "jeune": j.call(3, {"age": 20, "n": 17, "revelation": true}),
+		"bilan": {"v": 21, "n": 1, "d": 6}, "capitaine": j.call(0, {"n": 24}), "buteur": j.call(1, {"n": 214}), "marqueur": j.call(2, {"n": 13}), "jeune": j.call(3, {"age": 20, "n": 17, "revelation": true}),
 		"chemin": [{"phase": "barrage", "adversaire": clubs(2), "pour": 31, "contre": 13, "gagne": true}, {"phase": "semi", "adversaire": clubs(7) if not long else adv, "pour": 22, "contre": 19, "gagne": true}]}
 	match genre:
 		"titre":
