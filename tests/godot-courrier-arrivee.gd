@@ -121,6 +121,18 @@ func signe(x: Dictionary, nom: String) -> void:
 		if cle == "president" or not qui is Dictionary or not qui.has("id") or not str(x.expediteur).contains(str(qui.get("name", qui.get("nom", "@")))): continue
 		check(tete != null and str(tete.get_meta("person_id", "")) == str(qui.id), nom + " : le visage de l'en-tête est celui de " + str(x.expediteur))
 
+## Les réponses et « Déléguer à Gabi » tiennent entières dans la bande, qui ne couvre pas la fiche.
+func reponses(x: Dictionary, nom: String, bloc: Control) -> void:
+	var bande := found("InboxReplyBand")
+	check(bande != null, nom + " : bande de réponses")
+	if bande == null: return
+	for r: Dictionary in x.reponses:
+		var b := bande.find_child("InboxClubMailReply_" + str(r.id), true, false) as Button
+		check(b != null and not b.disabled, nom + " : réponse " + str(r.id))
+	check(defauts(bande).is_empty(), nom + " : réponses entières " + str(defauts(bande)))
+	var defile := found("InboxReadingScroll")
+	check(defile.get_global_rect().end.y <= bande.get_global_rect().position.y + 1.0 and bloc.size.y <= defile.size.y + 1.0, nom + " : la fiche tient au-dessus des réponses")
+
 func prendre(nom: String) -> void:
 	if captures.is_empty(): return
 	if is_instance_valid(app.coach): app.coach.visible = false
@@ -164,7 +176,9 @@ func run() -> void:
 			var bloc: Control = await controler(x, nom)
 			if bloc == null: continue
 			var bouton := found("InboxClubMailOpen") as Button
-			if Arrivee.bouton(x).is_empty(): check(bouton == null, nom + " : les réponses sont l'action")
+			if Arrivee.bouton(x).is_empty():
+				check(bouton == null, nom + " : les réponses sont l'action")
+				await reponses(x, nom, bloc)
 			else: check(bouton != null and bouton.text == Arrivee.bouton(x) and bouton.get_meta("principal_dore", false), nom + " : bouton principal doré")
 			signe(x, nom)
 			await prendre(type.trim_prefix("arrivee_"))
