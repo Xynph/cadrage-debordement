@@ -442,8 +442,8 @@ static func _nom_joueur(app: Control, pid: String, nom: String, id: String, larg
 	if info: CarteSurvol.lier_info(app, b, pid, "squad")
 	return b
 
-static func _visage(app: Control, pid: String, largeur: int) -> Control:
-	var connu: Dictionary = {}
+static func _visage(app: Control, pid: String, largeur: int, ligne: Dictionary = {}) -> Control:
+	var connu: Dictionary = ligne.merged({"id": pid})
 	for p: Variant in app.model.get("squad", []):
 		if p is Dictionary and str(p.get("id", "")) == pid: connu = p
 	var visage := G.portrait(posmod(pid.hash(), 32), largeur, connu)
@@ -464,7 +464,7 @@ static func _ligne(app: Control, j: Dictionary, tous: Array, isos: Array, l: Dic
 	# Joueur, poste, rôle au club.
 	var cj := _cellule(l.joueur)
 	rang.add_child(cj[0])
-	cj[1].add_child(_visage(app, str(j.id), C.px(56)))
+	cj[1].add_child(_visage(app, str(j.id), C.px(56), j))
 	var v := _deux_lignes()
 	C.fill(v)
 	cj[1].add_child(v)
@@ -512,12 +512,12 @@ static func _ligne(app: Control, j: Dictionary, tous: Array, isos: Array, l: Dic
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.set_meta("entity_kind", "player")
 		b.set_meta("entity_id", str(d.id))
-		var visage := _visage(app, str(d.id), C.px(44))
+		var visage := _visage(app, str(d.id), C.px(44), d)
 		b.add_child(visage)
 		visage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		cd[1].add_child(b)
 	else:
-		cd[1].add_child(_visage(app, str(d.id), C.px(44)))
+		cd[1].add_child(_visage(app, str(d.id), C.px(44), d))
 		var vd := _deux_lignes()
 		C.fill(vd)
 		cd[1].add_child(vd)

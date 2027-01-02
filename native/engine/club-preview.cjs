@@ -6,7 +6,7 @@
 // construction de newSeason), date habituelle de reprise et amicaux (reprise.cjs preview), effectif d'aperçu
 // du catalogue (previewRoster), derbys (DERBYS de rugby.js), président (nom de base pres-<club>,
 // board-identities.cjs, celui que club-directions.cjs lui donne à la création).
-const path=require('node:path'),boardIdentities=require('./board-identities.cjs');
+const path=require('node:path'),boardIdentities=require('./board-identities.cjs'),{dirigeant}=require('./visages-personnes.cjs');
 
 // Calcul dans la machine du moteur : `nativePayload` = {club, daily}.
 const VM_SOURCE=`(()=>{const id=nativePayload.club,E=CDWorldEditions.forMode('world-champ'),R=E.registry,c=R.clubs[id];
@@ -16,7 +16,7 @@ const VM_SOURCE=`(()=>{const id=nativePayload.club,E=CDWorldEditions.forMode('wo
   .sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id))
   .map(f=>({id:f.id,date:f.date,homeId:f.homeId,awayId:f.awayId,competitionId:f.competitionId,phase:f.phase,round:f.round,kickoffLocal:f.kickoffLocal??null,kickoffUtc:f.kickoffUtc??null,timezone:f.timezone??null}));
  const roster=CDWorldCareer.previewRoster(R.id,id,true).map(p=>({id:p.id,name:renommes?.get(p.id)??p.name,pos:p.pos,age:p.age,rating:p.rating,potential:Number.isFinite(p.dev?.potential)?roleNote({...p,rating:p.dev.potential}):p.potential??null,
-  injury:p.injury||0,leadership:p.attributesV2?.leadership??0,appearanceId:p.appearanceId,appearanceBankVersion:p.appearanceBankVersion,portraitIndex:p.portraitIndex}));
+  injury:p.injury||0,leadership:p.attributesV2?.leadership??0,appearanceId:p.appearanceId,appearanceBankVersion:p.appearanceBankVersion,portraitIndex:p.portraitIndex,playerFacts:p.playerFacts}));
  const rivals=DERBYS.rivalites.filter(([a,b])=>a!==b&&(a===id||b===id)).map(([a,b,t])=>({id:a===id?b:a,tension:t}));
  const first=fixtures[0]?.date??null;
  return JSON.stringify({leagueId:c.leagueId,fixtures,roster,rivals,president:repere?nativeNomsNationalite.nomBureau(id,'pres-'+id):null,reprise:first?CDReprise.preview(id,c.leagueId,first):null});
@@ -37,8 +37,10 @@ function kickoff(f){
 
 // raw : résultat de VM_SOURCE ; names(id) : nom du club tel que dans le catalogue de création (pack compris) ;
 // pack : pack d'identités de création compatible (ou null) ; playerIdentity(pack,id) : nom et photo de pack d'un joueur ;
+// visages(effectif) : pose les visages que la création donnera (visages-personnes.cjs), ou null ;
 // patchLook(face) : portrait projeté (portrait-looks.cjs) ; registry : base world-champ.
-function build({clubId,raw,names,pack,playerIdentity,patchLook,registry}){
+function build({clubId,raw,names,pack,playerIdentity,patchLook,registry,visages=null}){
+ visages?.(raw.roster);
  const nameOf=id=>names(id)??registry.clubs[id]?.name??null;
  const face=p=>{
   if(!p)return null;
@@ -68,7 +70,8 @@ function build({clubId,raw,names,pack,playerIdentity,patchLook,registry}){
   .sort((a,b)=>b.tension-a.tension||a.id-b.id);
  // Carrière avec repère : nom du pays du club (club-directions.cjs boardName), sinon le nom de base d'origine.
  const presidentId='pres-'+clubId,ancien=boardIdentities.baseName(presidentId,registry),baseName=ancien&&(raw.president||ancien);
- const president=baseName?{name:pack?.boards?.[presidentId]?.name||baseName}:null;
+ // Visage du président : le même que dans la carrière (sa direction n'a pas encore de successeur, il garde le sien).
+ const president=baseName?{...dirigeant(presidentId,'pres'),name:pack?.boards?.[presidentId]?.name||baseName}:null;
  return {
   club:clubId,
   reprise:raw.reprise?{firstClubs:raw.reprise.firstClubs,club:raw.reprise.club,eve:raw.reprise.eve}:{firstClubs:'2026-07-13',club:null,eve:null},

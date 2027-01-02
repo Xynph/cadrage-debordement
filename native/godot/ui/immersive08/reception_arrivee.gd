@@ -213,7 +213,8 @@ static func _joueur(app: Control, entree: Variant) -> Dictionary:
 		for p: Dictionary in liste:
 			if str(p.get("id", "")) == id: return p
 	if not entree is Dictionary or str(entree.get("nom", "")).is_empty(): return {}
-	return {"id": id, "name": str(entree.nom), "pos": str(entree.get("poste", "")), "age": entree.get("age"), "parti": true}
+	# L'apparence posée par le moteur sur l'entrée suit (un joueur parti garde son visage).
+	return (entree as Dictionary).merged({"id": id, "name": str(entree.nom), "pos": str(entree.get("poste", "")), "age": entree.get("age"), "parti": true}, true)
 
 ## Visage rond cerclé. Dictionnaire vide : Gabi. `staff` : visage d'adulte de l'organigramme.
 static func _visage(parent: Control, personne: Dictionary, zone: Rect2, anneau: Color, staff := false) -> void:

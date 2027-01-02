@@ -17,7 +17,8 @@ const sansPhoto = (looks, p) => p && typeof p === 'object' && typeof p.id === 's
 const visage = (looks, p) => looks.resolve(p, true).cell;
 
 // Attribue les visages manquants de tous les clubs ; renvoie le nombre de joueurs touchés.
-function assurer(s, looks) {
+// `epargner` (visages-personnes.cjs, effectif de départ) : les portraits jeunes sont d'abord laissés au centre de formation.
+function assurer(s, looks, epargner = false) {
   if (!actif(s) || !Array.isArray(s.clubs)) return 0;
   // Visages jeunes (visages-jeunes.cjs) : les portraits portés au centre du club comptent comme pris, un pro n'a pas le visage d'un jeune.
   const jeunes = visagesJeunes.actif(s) ? visagesJeunes.groupes(s) : null;
@@ -32,12 +33,12 @@ function assurer(s, looks) {
     for (const p of libres) {
       let choix = null, cellule = -1, rare = Infinity;
       // Deux passes : visages de la teinte attendue (identifiants « :vN »), puis, si tous sont pris, toutes teintes (« :uN »).
-      for (const lettre of ['v', 'u']) {
+      for (const [lettre, reserve] of epargner ? [['v', true], ['v', false], ['u', true], ['u', false]] : [['v', false], ['u', false]]) {
         for (let k = 0; k < ESSAIS && rare > 0; k++) {
           const essai = jeton(p.id, lettre, k);
           // Identifiant définitif (le moteur de portrait peut le décliner en ':cN' selon carrure et teinte), puis visage qu'il donne.
           const id = looks.resolve({ ...p, appearanceId: essai }, true).appearanceId;
-          const c = visage(looks, { ...p, appearanceId: id }), n = pris.get(c) || 0;
+          const c = visage(looks, { ...p, appearanceId: id }), n = reserve && looks.AGES[c] !== 'A' ? Infinity : pris.get(c) || 0;
           if (n < rare) { rare = n; choix = id; cellule = c; }
         }
         if (rare === 0) break;

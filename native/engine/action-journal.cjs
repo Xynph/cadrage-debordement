@@ -95,6 +95,8 @@
 // demande comme avant.
 // "visagesJeunes":true (seulement sur la ligne new_career) : les moins de 20 ans reçoivent un portrait jeune (S.visagesJeunes,
 // visages-jeunes.cjs, 02/01/2027) ; sans ce champ, portraits tirés sans regarder l’âge, comme avant.
+// Ligne new_career seulement, lue une fois à la création comme "visagesClub" : "visagesUnis", mêmes visages au choix du club et dans la
+// carrière, dirigeants et staff sans sosie dans un club (S.visagesUnis, visages-personnes.cjs, 02/01/2027) ; sans elle, comme avant.
 // "choixFormation":true (seulement sur la ligne new_career) : entraînement et centre de formation à vrais choix (S.choixFormation,
 // choix-formation.cjs, 22/12/2026) ; sans ce champ, règles d'avant.
 // "preSaison":true (seulement sur les lignes new_career et next_season) : programme de pré-saison dès la reprise du club, pour tous

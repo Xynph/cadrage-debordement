@@ -367,7 +367,7 @@ static func _chiffres(app: Control, d: Dictionary) -> Control:
 	for e: Dictionary in d.convoques:
 		var pid := str(e.p.get("id", ""))
 		if visages >= mini(n, 3) or _source(app, pid) != "squad": continue
-		ligne_n.add_child(SelVue._portrait(app.model.get("squad", []), pid, str(e.p.get("name", "")), 46))
+		ligne_n.add_child(SelVue._portrait(app.model.get("squad", []), pid, str(e.p.get("name", "")), 46, e.p))
 		visages += 1
 	tuiles.add_child(_tuile("DU CLUB CONVOQUÉS", Charte.REPOS if n > 0 else Charte.IVOIRE_2, ligne_n, "NationChiffreConvoques", voir_convoques, str(n)))
 	return tuiles

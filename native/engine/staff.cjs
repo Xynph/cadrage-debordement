@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const registry=require('./staff-registry.json');
 const worldRegistry=require('./world-staff-registry.json');
 const completion=require('./staff-completion.cjs');
-const portraits=require('./portraits.cjs');
+const portraits=require('./portraits.cjs'),personnes=require('./visages-personnes.cjs');
 // Présentation des fonctions : d'anciennes sauvegardes ont recopié des intitulés d'un registre antérieur, propres à une
 // organisation. Leurs données restent intactes (validation et rejeu identiques) ; seul l'affichage est remplacé, partout où
 // le moteur les recopie (fiches, avis, courriers, phrases). Les intitulés d'origine sont reconnus par leur empreinte, jamais
@@ -224,12 +224,15 @@ function dedoublerVisages(members){
   vus.add(cle);
  }
 }
-function applyCareerPresentation(model){
+// `s`, `conseil` : la carrière et ses sièges du conseil, pour les visages gardés (visages-personnes.cjs).
+function applyCareerPresentation(model,s=null,conseil){
+ if(s?.clubDirections&&model.clubLife)model.clubLife.visagesDirection=personnes.dirigeants(s,conseil);
  const career=model.clubLife?.staffCareer;if(!career?.active)return model;
  const person=p=>{const identity=p?.identity;if(!identity)return;p.personState='career';for(const key of ['name','portraitPath','portraitStatus','identityStatus'])if(identity[key]!==undefined)p[key]=identity[key];if(identity.role!==undefined)p.roleLabel=identity.role;if(p.portraitStatus===undefined)p.portraitStatus='anonymous';};
  for(const team of model.staff?.teams||[])for(const p of team.members)person(p);
  for(const team of career.teams||[])for(const p of team.members)person(p);
  for(const list of [career.candidates,career.market])for(const p of list||[])person(p);
+ if(personnes.actif(s)){personnes.projeter(s,[...(model.staff?.teams||[]).map(t=>t.members),...(career.teams||[]).map(t=>t.members),career.candidates,career.market,career.history]);return model;}
  for(const team of model.staff?.teams||[])dedoublerVisages(team.members);
  for(const team of career.teams||[])dedoublerVisages(team.members);
  return model;

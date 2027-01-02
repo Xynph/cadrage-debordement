@@ -416,7 +416,10 @@ func signature(cle: String) -> Dictionary:
 	var m: Array = MATIERES.get(cle, [0, "", "", "", []])
 	var quotes: Dictionary = recap.get("quotes", {}) if recap.get("quotes") is Dictionary else {}
 	var sortie := {"nom":"", "role":str(m[3]), "photo":str(m[2]), "citation":str(quotes.get(cle, ""))}
-	if cle in ["res", "con"]: sortie.nom = "La présidence"
+	if cle in ["res", "con"]:
+		sortie.nom = "La présidence"
+		var president: Dictionary = load("res://ui/visages.gd").dirigeant("pres")
+		if not president.is_empty(): sortie["joueur"] = president
 	elif cle == "sup": sortie.nom = "Club des supporters"
 	elif cle == "fin": sortie.nom = "Les partenaires"
 	var membre := _staff(m[4])

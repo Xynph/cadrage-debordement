@@ -661,7 +661,7 @@ static func _liste(app: Control, fond: Control, e: Dictionary) -> void:
 		var ligne := D.rect(contenu, Rect2(0, i * h, 1364, h - 2), Color.TRANSPARENT)
 		ligne.name = "RecherchePiste_%d" % i
 		D.line(ligne, Vector2(0, h - 2), Vector2(1364, h - 2), Color(Charte.IVOIRE, .08), 1)
-		Visuel.portrait(ligne, Rect2(0, 7, 44, 44), {"id": x.get("id", ""), "name": x.get("nom", ""), "age": x.get("age", 0)}, Color.TRANSPARENT, true)
+		Visuel.portrait(ligne, Rect2(0, 7, 44, 44), x.merged({"name": x.get("nom", "")}), Color.TRANSPARENT, true)
 		var id := str(x.get("id", ""))
 		var ouvrir := _ouvrir_joueur.bind(app, e, id)
 		Pieces.rendre_cliquable(ligne, Vector2(1230, h - 2), ouvrir, "RecherchePisteOuvrir_%d" % i, str(x.get("nom", "")), "", Charte.RAYON_PETIT)

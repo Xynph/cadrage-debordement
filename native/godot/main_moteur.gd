@@ -101,6 +101,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	if response_ok and received_command == "finish_round" and model_before.get("live") is Dictionary and model_before.live.get("direct") is Dictionary and model_before.live.direct.get("notes") is Dictionary:
 		m.set_meta("ce_soir_notes", model_before.live.direct.notes.duplicate(true))
 	m.model = value
+	load("res://ui/visages.gd").suivre(m)
 	# Autre carrière : la mémoire de « Continuer » ne la suit pas (réouverture à l'identique : conservée).
 	# Moteur reparti sans carrière (« Nouvelle carrière ») : rien n'est encore remplacé, la création peut être annulée.
 	var sans_carriere_ouverte: bool = received_command == "career_slots" and not value.get("club") is Dictionary

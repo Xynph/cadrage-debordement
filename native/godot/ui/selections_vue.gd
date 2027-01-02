@@ -107,9 +107,10 @@ static func _fiche(squad: Array, id: String) -> Dictionary:
 		if person is Dictionary and str(person.get("id", "")) == id: return person
 	return {}
 
-static func _portrait(squad: Array, id: String, nom: String, taille: int) -> Control:
+## `ligne` : la ligne du joueur, pour l'apparence d'un sélectionné qui n'est pas du club.
+static func _portrait(squad: Array, id: String, nom: String, taille: int, ligne: Dictionary = {}) -> Control:
 	var fiche := _fiche(squad, id)
-	var visage := G.portrait(posmod(id.hash(), 32), C.px(taille), fiche if not fiche.is_empty() else {"name": nom})
+	var visage := G.portrait(posmod(id.hash(), 32), C.px(taille), fiche if not fiche.is_empty() else {"id": id, "name": nom}.merged(ligne))
 	visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return visage
@@ -469,7 +470,7 @@ static func _groupe(app: Control, international: Dictionary, donnees: Dictionary
 		mots.add_child(_optionnel(visages, 6.0))
 		for i in mini(8, joueurs.size()):
 			var p: Dictionary = joueurs[i]
-			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40))
+			visages.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 40, p))
 	# Le pavé entier est un bouton : il ouvre les disponibilités (le test des phrases l'exige).
 	var bouton: Button
 	if annoncee:
@@ -769,7 +770,7 @@ static func _pressentis(app: Control, donnees: Dictionary) -> Control:
 		if numero >= 1: _optionnel(rang, 9.0 + numero * .01)
 		numero += 1
 		col.add_child(rang)
-		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 28 if dense else 40))
+		rang.add_child(_portrait(squad, str(p.get("playerId", "")), str(p.get("name", "")), 28 if dense else 40, p))
 		var identite := C.v(0)
 		C.fill(identite)
 		identite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1095,7 +1096,7 @@ static func _ligne(app: Control, l: Dictionary, index: int, donnees: Dictionary)
 				else:
 					for i in mini(1, l.joueurs.size()):
 						var p: Dictionary = l.joueurs[i]
-						cellule.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 30))
+						cellule.add_child(_portrait(squad, str(p.get("id", "")), str(p.get("name", "")), 30, p))
 					cellule.add_child(_pastille("%d" % l.joueurs.size(), Charte.REPOS, "people", 15))
 	return bouton
 
