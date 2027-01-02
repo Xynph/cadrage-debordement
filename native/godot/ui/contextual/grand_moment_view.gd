@@ -291,6 +291,11 @@ func _texte(parent: Control, zone: Rect2, valeur: String, police: Font, corps: f
 ## Deux lignes de longueur voisine plutôt qu'un mot seul sur la seconde.
 func _equilibrer(valeur: String, police: Font, corps: float, largeur: float) -> String:
 	if police.get_string_size(valeur, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(corps)).x <= largeur: return valeur
+	# D'abord la fin d'une phrase, si chaque moitié tient.
+	var point := valeur.find(". ")
+	if point > 0:
+		var moitie := [valeur.left(point + 1), valeur.substr(point + 2)]
+		if moitie.all(func(x: String) -> bool: return police.get_string_size(x, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(corps)).x <= largeur): return "\n".join(moitie)
 	var mots := valeur.split(" ")
 	var meilleur := valeur
 	var ecart := INF
@@ -726,12 +731,12 @@ func _scene_finale_perdue() -> void:
 	_entre(_sur_photo(_texte(t, Rect2(296, 190, 900, 48), _nom_competition(fiche.get("competition")), Charte.TITRE, 36, Charte.GRIS_VERT, HORIZONTAL_ALIGNMENT_LEFT, "MomentCompetition")), .9, .9, Vector2.ZERO)
 	_plans.mot = _sur_photo(_texte(t, Rect2(142, 286, 1060, 220), _phrase("mot"), Charte.TITRE_FICHE, 190, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
 	var phrase := _phrase("phrase_barrage" if fiche.get("barrage") is Dictionary else "phrase")
-	_entre(_sur_photo(_texte(t, Rect2(150, 520, 900, 128), _equilibrer(phrase, Charte.TITRE, 50, 900), Charte.TITRE, 50, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentPhrase", 2)), 2.6, .9, Vector2.ZERO)
+	_entre(_sur_photo(_texte(t, Rect2(150, 524, 900, 136), _equilibrer(phrase, Charte.TITRE, 50, 900), Charte.TITRE, 50, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentPhrase", 2)), 2.6, .9, Vector2.ZERO)
 	# Le chemin, du premier tour à la finale : une ligne par match.
 	var tours := _chemin()
 	for i in tours.size():
 		var x: Dictionary = tours[i]
-		var y := 660.0 + i * 68.0
+		var y := 682.0 + i * 66.0
 		var ligne := Control.new()
 		ligne.name = "MomentEtape%d" % i
 		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE

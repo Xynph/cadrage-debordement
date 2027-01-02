@@ -8,9 +8,9 @@ const Maillot = preload("res://ui/maillot.gd")
 const DOSSIER := "res://art/moments/"
 const PIECES_MAX := 48
 ## Place du corps, des manches, du short et d'une chaussette dans l'image du maillot : banque (carré de 1024) et dessin (308 × 324).
-const PLACES_BANQUE := {"corps": Vector4(.262, .075, .730, .920), "manche": [Vector2(.285, .135), Vector2(-.022, .195), Vector2(-.155, .225)],
+const PLACES_BANQUE := {"corps": Vector4(.262, .075, .730, .920), "manche": [Vector4(.325, .130, .255, .350), Vector4(.085, .310, .160, .425)],
 	"short": Vector4(.09, .17, .91, .80), "bas": Vector4(.315, .075, .455, .84)}
-const PLACES_DESSIN := {"corps": Vector4(.222, .082, .778, .96), "manche": [Vector2(.19, .15), Vector2(.025, .235), Vector2(-.12, .28)],
+const PLACES_DESSIN := {"corps": Vector4(.222, .082, .778, .96), "manche": [Vector4(.195, .150, .217, .375), Vector4(.040, .430, .172, .478)],
 	"short": Vector4(.1, .1, .9, .9), "bas": Vector4(.055, .03, .26, .78)}
 static var _reperes: Dictionary = {}
 
@@ -43,9 +43,8 @@ static func habiller(m: ShaderMaterial, id: String, club: Dictionary) -> bool:
 	m.set_shader_parameter("place_corps", places.corps)
 	m.set_shader_parameter("place_short", places.short)
 	m.set_shader_parameter("place_bas", places.bas)
-	m.set_shader_parameter("manche_o", places.manche[0])
-	m.set_shader_parameter("manche_x", places.manche[1])
-	m.set_shader_parameter("manche_y", places.manche[2])
+	m.set_shader_parameter("manche_haut", places.manche[0])
+	m.set_shader_parameter("manche_bas", places.manche[1])
 	m.set_shader_parameter("face_miroir", jeux.is_empty())
 	m.set_shader_parameter("dessine", not jeux.is_empty())
 	if jeux.is_empty():
