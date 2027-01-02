@@ -14,11 +14,12 @@ const captures = process.env.CD_GUIDEE_CAPTURE || '';
 
 test('Composition guidée : bon match, feuille vide, manques et refus lisibles', { skip: !godot && 'SDK Godot requis' }, () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-composition-guidee-'));
-  const jeu = Monde.ouvrir({ testVm: true });
+  const jeu = Monde.ouvrir({ testVm: true, mandatoryPress: false });
   try {
-    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, feuille: 'manuel' }));
-    for (let j = 0; j < 40 && !(m.amicaux || []).some(a => !a.played); j++) m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday }));
-    assert.ok(m.amicaux.some(a => !a.played), 'un amical à venir');
+    let m = jeu.call('new_career', { mode: 'world-champ', club: 9, start: 'premiers-clubs', detailedLeagues: [], feuille: 'manuel' });
+    jeu.regler(m);
+    m = jeu.regler(jeu.call('reprise_decide', { decision: 'amicaux', option: 'equilibre' }));
+    assert.ok((m.amicaux || []).some(a => !a.played), 'un amical à venir');
     assert.ok(m.selection.slots.every(s => s.playerId === null), 'feuille vide en « Je fais moi-même »');
     const ecrire = nom => fs.writeFileSync(path.join(root, nom + '.json'), jeu.call('export').meta.exportText);
     const lire = e => JSON.parse(jeu.bridge.vm.run('JSON.stringify(' + e + ')'));
