@@ -85,9 +85,19 @@ const ADJOINTS=[
  [/Entraîneur adjoint(?= des )/gi,'Entraîneur'],
  [/Entraîneur adjoint/gi,'Entraîneur coordinateur'],
 ];
+const titrer=texte=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,(x,debut)=>{const r=titre.replace('$1',()=>debut);return x.charAt(0)===x.charAt(0).toLowerCase()?r.charAt(0).toLowerCase()+r.slice(1):r;}),texte);
+// Aucun motif ne franchit un guillemet : seuls les textes qui contiennent « djoint » sont réécrits, pas toute la ligne (jusqu'à 15 Mo).
+function titrerMorceau(morceau){
+ const cherche=/djoint/gi;let sortie='',pos=0,trouve;
+ while((trouve=cherche.exec(morceau))){
+  const debut=Math.max(pos,morceau.lastIndexOf('"',trouve.index)),guillemet=morceau.indexOf('"',trouve.index),fin=guillemet<0?morceau.length:guillemet+1;
+  sortie+=morceau.slice(pos,debut)+titrer(morceau.slice(debut,fin));pos=cherche.lastIndex=fin;
+ }
+ return pos?sortie+morceau.slice(pos):morceau;
+}
 function titresAdjoint(ligne){
  if(!/djoint/i.test(ligne))return ligne;
- return horsExport(ligne,morceau=>ADJOINTS.reduce((t,[motif,titre])=>t.replace(motif,(x,debut)=>{const r=titre.replace('$1',()=>debut);return x.charAt(0)===x.charAt(0).toLowerCase()?r.charAt(0).toLowerCase()+r.slice(1):r;}),morceau));
+ return horsExport(ligne,titrerMorceau);
 }
 // Textes de la carrière qui ont pu recopier une fonction : fiches enregistrées, lots du directeur sportif, courriers qui les
 // résument. Évalué dans la VM ; null sans carrière.
