@@ -51,7 +51,7 @@ function souvenirs({ joueur, lignes, releve, memoire, libelle, nomClub }) {
 
   // Brassard : capitaine de la saison (mémoire du club).
   const brassard = array(memoire?.saisons).filter(s => s?.capitaine?.id === id).map(s => s.saison);
-  if (brassard.length) poser('capitaine', brassard[0], 'Capitaine', brassard.length > 1 ? brassard.length + ' saisons' : 'Une saison', { nombre: brassard.length });
+  if (brassard.length) poser('capitaine', brassard[0], 'Capitaine', brassard.length > 1 ? brassard.length + ' saisons' : '', { nombre: brassard.length });
 
   // Longue blessure, suivie d'un retour sur le terrain.
   const faits = array(releve.faits).filter(f => f[0] === id);

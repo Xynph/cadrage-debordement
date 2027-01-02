@@ -35,6 +35,19 @@ const MOTIFS := {"cerceaux": "cerceaux", "bandes-verticales": "rayures", "quarti
 
 static func possible() -> bool: return JoueurV5.disponible()
 
+## Encre la plus lisible sur tous ces fonds ; la deuxième couleur du club quand elle l'est assez.
+static func encre(fonds: Array[Color], voulue: Color) -> Color:
+	var meilleure := voulue
+	var score := -1.0
+	for c: Color in [voulue, Color("f5f1e6"), Color("17191d")]:
+		var pire := 1.0
+		for f: Color in fonds: pire = minf(pire, absf(c.get_luminance() - f.get_luminance()))
+		if c == voulue and pire > .3: return c
+		if pire > score:
+			score = pire
+			meilleure = c
+	return meilleure
+
 static func _clip(model: Node, fin: String) -> Array:
 	for n: Node in model.find_children("*", "AnimationPlayer", true, false):
 		for c: StringName in (n as AnimationPlayer).get_animation_list():
@@ -138,7 +151,9 @@ func _lettrer() -> void:
 	var attache := _monde.find_child("Dos", true, false) as BoneAttachment3D
 	if attache == null: return
 	var dos: Array = attache.get_meta("dos")
-	var encre := (_kit.detail as Color) if absf((_kit.detail as Color).get_luminance() - (_kit.shirt as Color).get_luminance()) > .25 else (Color("f4f1e8") if (_kit.shirt as Color).get_luminance() < .45 else Color("15181c"))
+	var fonds: Array[Color] = [_kit.shirt]
+	if _kit.get("jeu") is Dictionary and str(_kit.jeu.get("motif", "uni")) != "uni": fonds.append(_kit.detail)
+	var encre_ := encre(fonds, _kit.detail)
 	var base: Transform3D = (_heros.acteur as Node3D).global_transform
 	var haut := attache.global_position.y - base.origin.y
 	for item: Array in [[str(dos[1]), 220, Vector3(0, haut + .02, -.155), .00115], [str(dos[0]).to_upper(), 64, Vector3(0, haut + .185, -.150), .00115]]:
@@ -147,7 +162,7 @@ func _lettrer() -> void:
 		l.font = preload("res://fonts/BarlowCondensed-SemiBold.ttf")
 		l.font_size = item[1]
 		l.pixel_size = item[3]
-		l.modulate = encre
+		l.modulate = encre_
 		l.outline_size = 0
 		l.shaded = true
 		l.double_sided = false
