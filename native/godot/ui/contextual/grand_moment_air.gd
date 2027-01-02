@@ -8,6 +8,8 @@ var temps := 0.0
 ## Instant où les confettis partent, et présence (0 à 1).
 var depart := 0.0
 var force := 1.0
+## Zones des petites lignes : un confetti s'y efface, même derrière le texte il se lirait comme un signe.
+var epargne: Array[Rect2] = []
 var _grains: Array = []
 var _flou: GradientTexture2D
 
@@ -55,18 +57,26 @@ func _confettis() -> void:
 		var x: float = g[1] + .018 * sin(t * g[5] * .45 + g[4]) + .012 * t
 		var ou := Vector2(fposmod(x, 1.04) - .02, y) * size
 		var c: Color = couleurs[g[6]]
+		var vu := force * _presence(ou)
+		if vu <= .003: continue
 		if plan == 2:
 			var d: float = h * .040 * g[3]
 			draw_set_transform(ou, g[4], Vector2.ONE)
-			draw_texture_rect(_flou, Rect2(-d, -d * .7, d * 2.0, d * 1.4), false, Color(c, .34 * force))
+			draw_texture_rect(_flou, Rect2(-d, -d * .7, d * 2.0, d * 1.4), false, Color(c, .34 * vu))
 			continue
 		var tourne: float = t * g[5] + g[4]
 		var l: float = h * [.0050, .0088][plan] * g[3]
 		var face := cos(tourne)
 		var eclat := .55 + .45 * absf(face)
 		draw_set_transform(ou, g[4] + .6 * sin(t * g[5] * .5), Vector2(1.0, maxf(.12, absf(face))))
-		draw_rect(Rect2(-l * .5, -l * .8, l, l * 1.6), Color(c.r * eclat, c.g * eclat, c.b * eclat, [.75, .95][plan] * force))
+		draw_rect(Rect2(-l * .5, -l * .8, l, l * 1.6), Color(c.r * eclat, c.g * eclat, c.b * eclat, [.75, .95][plan] * vu))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _presence(ou: Vector2) -> float:
+	var p := 1.0
+	for z in epargne:
+		p = minf(p, clampf(ou.distance_to(ou.clamp(z.position, z.end)) / (size.y * .03), 0.0, 1.0))
+	return p
 
 func _pluie() -> void:
 	for g: Array in _grains:
