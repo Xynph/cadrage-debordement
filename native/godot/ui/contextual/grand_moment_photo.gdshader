@@ -21,6 +21,7 @@ uniform float flashs = 0.0;
 uniform float temps = 0.0;
 uniform float voile = 0.0;                       // ombre à gauche, pour le texte
 uniform float bas = 0.0;                         // ombre en bas
+uniform float flou = 0.0;                        // fond hors de la mise au point, en pixels de la photo
 
 float alea(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -35,11 +36,24 @@ void fragment() {
 	uv += pan * (0.25 + 0.75 * devant);
 	uv = clamp(uv, vec2(0.001), vec2(0.999));
 	vec3 p = texture(TEXTURE, uv).rgb;
+	if (flou > 0.0) {
+		// Spirale de 24 points : un flou rond, sans barres.
+		for (int i = 1; i <= 24; i++) {
+			float a = float(i) * 2.39996;
+			p += texture(TEXTURE, clamp(uv + vec2(cos(a), sin(a)) * sqrt(float(i) / 24.0) * flou / t, vec2(0.001), vec2(0.999))).rgb;
+		}
+		p /= 25.0;
+	}
 	float lum = dot(p, vec3(0.299, 0.587, 0.114));
 	if (maillots) {
 		float sat = max(p.r, max(p.g, p.b)) - min(p.r, min(p.g, p.b));
-		float n = texture(masque, uv).r * (1.0 - smoothstep(0.06, 0.16, sat));
-		float o = lum / gris;
+		// Le masque est adouci : vu de près, son bord ferait des marches.
+		vec2 px = 1.1 / t;
+		float n = texture(masque, uv).r * 0.28 + (texture(masque, uv + px).r + texture(masque, uv - px).r + texture(masque, uv + vec2(px.x, -px.y)).r + texture(masque, uv + vec2(-px.x, px.y)).r) * 0.18;
+		n *= 1.0 - smoothstep(0.06, 0.16, sat);
+		// Un maillot clair garde ses plis : il n'atteint le blanc que sous les projecteurs.
+		float clair = smoothstep(0.35, 0.85, dot(club.rgb, vec3(0.299, 0.587, 0.114)));
+		float o = lum / (gris * (1.0 + 0.42 * clair));
 		p = mix(p, club.rgb * min(o, 1.0) + clamp(o - 1.0, 0.0, 0.6) * vec3(0.25), n);
 	}
 	lum = dot(p, vec3(0.299, 0.587, 0.114));
@@ -56,6 +70,8 @@ void fragment() {
 		float dedans = step(tribune.x, uv.x) * step(uv.x, tribune.z) * step(tribune.y, uv.y) * step(uv.y, tribune.w);
 		p += vec3(1.0, 0.97, 0.9) * allume * dedans * flashs * smoothstep(0.5, 0.0, length(f)) * 1.6;
 	}
+	// Épaule douce : les hautes lumières ne brûlent pas.
+	p = mix(p, vec3(0.72) + 0.28 * (1.0 - exp(-(p - 0.72) / 0.28)), step(vec3(0.72), p));
 	p *= 1.0 - voile * smoothstep(0.62, 0.0, UV.x);
 	p *= 1.0 - bas * smoothstep(0.45, 1.0, UV.y);
 	vec2 bord = min(UV, 1.0 - UV) / max(fwidth(UV), vec2(0.00001));

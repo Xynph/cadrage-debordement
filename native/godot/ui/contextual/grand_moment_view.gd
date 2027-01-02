@@ -275,13 +275,26 @@ func _sur_photo(l: Label) -> Label:
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .55))
 	l.add_theme_constant_override("shadow_offset_x", 0)
 	l.add_theme_constant_override("shadow_offset_y", maxi(1, roundi(3 * _k)))
-	l.add_theme_constant_override("shadow_outline_size", maxi(2, roundi(10 * _k)))
+	l.add_theme_constant_override("shadow_outline_size", clampi(l.get_theme_font_size("font_size") / 7, 1, 10))
 	return l
 
-func _ecusson(parent: Control, club: Dictionary, zone: Rect2) -> Control:
-	var e := G.crest(club, roundi(zone.size.x * _k))
+## Écusson. `pose` : sur un papier de travers, son image lissée remplace le contrôle (bords nets). L'écusson de la banque a
+## de grandes marges transparentes : il déborde de sa place pour la remplir.
+func _ecusson(parent: Control, club: Dictionary, zone: Rect2, pose := false) -> Control:
+	if G.crest_texture(club) == null and not G.identity(club).get("blason") is Dictionary: zone = zone.grow(zone.size.x * .24)
+	var e: Control
+	var image: Texture2D = G.crest_surface_texture(club) if pose else null
+	if image != null:
+		var t := TextureRect.new()
+		t.texture = image
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		e = t
+	else: e = G.crest(club, roundi(zone.size.x * _k))
 	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	e.custom_minimum_size = Vector2.ZERO
+	e.tooltip_text = ""
 	parent.add_child(e)
 	D.place(e, zone)
 	return e
@@ -371,7 +384,8 @@ func heros() -> Array:
 				return
 		var connu: Dictionary = Commune.trouver(app, str(j.id)).get("joueur", {})
 		liste.append({"id": str(j.id), "nom": str(connu.get("name", j.nom)), "role": role, "fait": fait, "joueur": connu})
-	ajouter.call(fiche.get("capitaine"), "Capitaine", "")
+	var c: Variant = fiche.get("capitaine")
+	if c is Dictionary: ajouter.call(c, "Capitaine", "%d matchs" % int(c.n) if int(c.get("n", 0)) > 1 else "")
 	var b: Variant = fiche.get("buteur")
 	if b is Dictionary: ajouter.call(b, "Buteur", "%d point%s" % [int(b.n), "s" if int(b.n) > 1 else ""])
 	var m: Variant = fiche.get("marqueur")
@@ -416,7 +430,7 @@ func _scene_titre() -> void:
 	_entre(_ecusson(a, _club, Rect2(150, 120, 132, 132)), .9)
 	_entre(_sur_photo(_texte(a, Rect2(310, 128, 900, 62), _nom_club(), Charte.TITRE_GRAS, 50, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentClub")), .95)
 	_entre(_sur_photo(_texte(a, Rect2(310, 188, 900, 50), _nom_competition(fiche.get("competition")), Charte.TITRE, 38, Charte.DORE, HORIZONTAL_ALIGNMENT_LEFT, "MomentCompetition")), 1.0)
-	_plans.mot = _sur_photo(_texte(a, Rect2(140, 300, 1150, 330), _phrase("mot"), Charte.TITRE_FICHE, 300, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
+	_plans.mot = _sur_photo(_texte(a, Rect2(140, 300, 1080, 330), _phrase("mot"), Charte.TITRE_FICHE, 300, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
 	var eux := _eux()
 	if not _score().is_empty():
 		_entre(_sur_photo(_texte(a, Rect2(150, 640, 430, 130), _score(), Charte.TITRE_FICHE, 108, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentScore")), 1.55)
@@ -428,32 +442,40 @@ func _scene_titre() -> void:
 	var b := _gabarit("MomentTour")
 	_plans.tour_texte = b
 	var liste := heros()
-	var y := 420.0
+	var y := 620.0
 	if not liste.is_empty() and str(liste[0].role).begins_with("Capitaine"):
-		var cadre := _objet(b, Rect2(170, 300, 350, 430), -3.0, Charte.PAPIER)
-		_visage(cadre, Rect2(18, 18, 314, 340), liste[0])
-		_texte(cadre, Rect2(18, 364, 314, 56), "Capitaine", Charte.TITRE_GRAS, 38, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER)
+		var cadre := _objet(b, Rect2(170, 250, 380, 470), -3.0, Charte.PAPIER)
+		cadre.name = "MomentCapitainePhoto"
+		_visage(cadre, Rect2(18, 18, 344, 378), liste[0])
+		_border(cadre, Rect2(18, 18, 344, 378), Charte.PAPIER)
+		_texte(cadre, Rect2(18, 402, 344, 58), "Capitaine", Charte.TITRE_GRAS, 42, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER)
 		_entre(cadre, 3.2, .6, Vector2(-120, 30))
-		_entre(_sur_photo(_texte(b, Rect2(580, 440, 660, 90), str(liste[0].nom), Charte.TITRE_EXTRA, 74, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentCapitaine")), 3.35)
-		y = 540.0
-	if not _bilan().is_empty(): _entre(_sur_photo(_texte(b, Rect2(580 if y > 500.0 else 170, y, 700, 60), _bilan(), Charte.TITRE, 42, Charte.GRIS_VERT, HORIZONTAL_ALIGNMENT_LEFT, "MomentBilan")), 3.5)
+		_entre(_sur_photo(_texte(b, Rect2(150, 760, 640, 90), str(liste[0].nom), Charte.TITRE_EXTRA, 72, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentCapitaine")), 3.4)
+		y = 850.0
+	if not _bilan().is_empty(): _entre(_sur_photo(_texte(b, Rect2(152, y, 640, 60), _bilan(), Charte.TITRE, 42, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentBilan")), 3.55)
 	# La une du lendemain, sur la table du club, devant la vitrine.
-	_plans.table = _photo(self, "fond-palmares", Rect2(), {"clarte": .78, "lampe": Vector4(.84, .2, .34, .5), "zoom": 1.02, "bas": .35})
+	_plans.table = _photo(self, "fond-palmares", Rect2(), {"clarte": .74, "lampe": Vector4(.84, .2, .34, .5), "zoom": 1.06, "bas": .35, "flou": 15.0})
 	_plans.une = _gabarit("MomentUne")
 	_journal(_plans.une)
 	var places := [Rect2(1432, 82, 440, 530), Rect2(1972, 112, 440, 530), Rect2(1452, 682, 440, 530), Rect2(1990, 704, 440, 530)]
 	var angles := [-3.2, 2.4, 2.0, -2.2]
 	for i in mini(liste.size(), 4):
-		var rang := i if liste.size() > 2 else i + 0
-		_entre(_tirage(_plans.une, places[rang], angles[rang], liste[i]), 6.35 + .16 * i, .42, Vector2(160, -90))
+		_entre(_tirage(_plans.une, places[i], angles[i], liste[i]), 6.35 + .16 * i, .42, Vector2(160, -90))
+	# Le flash d'un photographe fait passer de la coupe au tour d'honneur.
+	_plans.flash = ColorRect.new()
+	_plans.flash.color = Color("fff6e2")
+	_plans.flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_plans.flash)
+	_plans.flash.size = _taille
 	var or_ := Color("f2c75c")
-	_confettis(170, .55, [_c1.lightened(.12), _c2, Charte.CREME, or_, _c1.lightened(.25), or_.darkened(.15)])
+	_confettis(230, .55, [_c1.lightened(.12), _c2, Charte.CREME, or_, _c1.lightened(.25), or_.darkened(.15)])
 
 ## Tirage photo d'un joueur, posé sur la table.
 func _tirage(parent: Control, zone: Rect2, angle: float, h: Dictionary) -> Control:
 	var o := _objet(parent, zone, angle, Charte.PAPIER_CLAIR)
 	o.name = "MomentHeros_" + str(h.id).validate_node_name()
 	_visage(o, Rect2(20, 20, zone.size.x - 40, zone.size.y - 168), h)
+	_border(o, Rect2(20, 20, zone.size.x - 40, zone.size.y - 168), Charte.PAPIER_CLAIR)
 	_texte(o, Rect2(20, zone.size.y - 146, zone.size.x - 40, 52), str(h.nom), Charte.TITRE_EXTRA, 42, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "Nom")
 	_texte(o, Rect2(20, zone.size.y - 96, zone.size.x - 40, 40), str(h.role), Charte.TITRE, 32, Charte.ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER, "Role")
 	if not str(h.fait).is_empty(): _texte(o, Rect2(20, zone.size.y - 56, zone.size.x - 40, 44), str(h.fait), Charte.TITRE_GRAS, 36, Charte.OR_ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "Fait")
@@ -461,7 +483,7 @@ func _tirage(parent: Control, zone: Rect2, angle: float, h: Dictionary) -> Contr
 
 func _journal(parent: Control) -> void:
 	var l := 1180.0
-	var o := _objet(parent, Rect2(110, 48, l, 1344), -1.4, Charte.PAPIER, {"pli": .505, "grain": .055})
+	var o := _objet(parent, Rect2(110, 48, l, 1344), -1.4, Charte.PAPIER, {"pli": .622, "grain": .055})
 	o.name = "MomentJournal"
 	_plans.journal = o
 	var encre := Charte.ENCRE
@@ -470,18 +492,18 @@ func _journal(parent: Control) -> void:
 	_texte(o, Rect2(50, 118, 560, 38), _majuscule(date_longue(str(fiche.get("date", "")), 1)), Charte.journal_texte(500), 25, encre)
 	_texte(o, Rect2(l - 650, 118, 600, 38), _nom_competition(fiche.get("competition")), Charte.journal_texte(500), 25, encre, HORIZONTAL_ALIGNMENT_RIGHT, "JournalCompetition")
 	_trait(o, Rect2(50, 160, l - 100, 2), encre)
-	_texte(o, Rect2(44, 168, l - 88, 174), _phrase("une"), Charte.journal_titre(900), 158, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalUne")
-	_photo(o, "resultat-titre-trophee-leve", Rect2(50, 356, l - 100, 470), {"centre": Vector2(.70, .50), "zoom": 1.5, "clarte": 1.12, "couleur": .82})
+	_texte(o, Rect2(50, 160, l - 100, 180), _phrase("une"), Charte.journal_titre(900), 142, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalUne")
+	_photo(o, "resultat-titre-trophee-leve", Rect2(50, 356, l - 100, 470), {"centre": Vector2(.68, .44), "zoom": 1.16, "clarte": 1.12, "couleur": .82})
 	_texte(o, Rect2(50, 838, l - 100, 104), _chapeau(), Charte.journal_titre(700), 44, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalChapeau", 2)
 	var y := 956.0
 	var eux := _eux()
 	if not _score().is_empty():
 		_trait(o, Rect2(50, y, l - 100, 2), encre)
-		_ecusson(o, _club, Rect2(64, y + 16, 92, 92))
+		_ecusson(o, _club, Rect2(64, y + 16, 92, 92), true)
 		_texte(o, Rect2(172, y + 26, 250, 74), _nom_club(), Charte.journal_titre(700), 32, encre, HORIZONTAL_ALIGNMENT_LEFT, "", 2)
 		_texte(o, Rect2(l / 2.0 - 170, y + 10, 340, 104), _score(), Charte.journal_titre(900), 84, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalScore")
 		if not eux.is_empty():
-			_ecusson(o, eux, Rect2(l - 156, y + 16, 92, 92))
+			_ecusson(o, eux, Rect2(l - 156, y + 16, 92, 92), true)
 			_texte(o, Rect2(l - 422, y + 26, 250, 74), G.club_name(eux), Charte.journal_titre(700), 32, encre, HORIZONTAL_ALIGNMENT_RIGHT, "", 2)
 		y += 124.0
 	_trait(o, Rect2(50, y, l - 100, 2), encre)
@@ -502,13 +524,16 @@ func _journal(parent: Control) -> void:
 	if not _bilan().is_empty(): suite.append(_bilan())
 	if not suite.is_empty(): _texte(o, Rect2(50, y + 12, l - 100, 1344 - y - 40), "\n".join(suite), Charte.journal_texte(600), 34, encre, HORIZONTAL_ALIGNMENT_CENTER, "JournalSaison", 2)
 
+## Filet d'imprimerie : lissé, il reste net quand la feuille est de travers.
 func _trait(parent: Control, zone: Rect2, couleur: Color) -> void:
-	var r := ColorRect.new()
-	r.color = couleur
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(r)
-	D.place(r, zone)
-	r.size = r.size.max(Vector2.ONE)
+	_papier(parent, zone.grow(.35), couleur, {"grain": 0.0}).color.a = couleur.a
+
+## Bords d'une photo collée sur un papier de travers : quatre filets de la couleur du papier couvrent ses marches.
+func _border(parent: Control, zone: Rect2, papier: Color) -> void:
+	var e := 4.0
+	for b: Rect2 in [Rect2(zone.position - Vector2(e, e), Vector2(zone.size.x + e * 2, e + 1.5)), Rect2(zone.position.x - e, zone.end.y - 1.5, zone.size.x + e * 2, e + 1.5),
+			Rect2(zone.position - Vector2(e, e), Vector2(e + 1.5, zone.size.y + e * 2)), Rect2(zone.end.x - 1.5, zone.position.y - e, e + 1.5, zone.size.y + e * 2)]:
+		_papier(parent, b, papier.darkened(.07), {"grain": 0.0})
 
 static func _majuscule(x: String) -> String: return x.left(1).to_upper() + x.substr(1)
 
@@ -518,8 +543,8 @@ func _scene_montee() -> void:
 	_plans.vestiaire = _photo(self, "vestiaire-victoire", Rect2(), {"horizon": .6})
 	var a := _gabarit("MomentVestiaire")
 	_plans.vestiaire_texte = a
-	_entre(_ecusson(a, _club, Rect2(170, 470, 170, 170)), .35)
-	_entre(_sur_photo(_texte(a, Rect2(170, 660, 660, 100), _nom_club(), Charte.TITRE_EXTRA, 76, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentClub")), .45)
+	_entre(_ecusson(a, _club, Rect2(170, 480, 150, 150)), .35)
+	_entre(_sur_photo(_texte(a, Rect2(170, 660, 690, 100), _nom_club(), Charte.TITRE_EXTRA, 76, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentClub")), .45)
 	if not _bilan().is_empty(): _entre(_sur_photo(_texte(a, Rect2(170, 760, 660, 56), _bilan(), Charte.TITRE, 40, Charte.GRIS_VERT, HORIZONTAL_ALIGNMENT_LEFT, "MomentBilan")), .6)
 	var strategie: Variant = app.model.get("clubLife", {}).get("clubStrategy")
 	var tribunes: Variant = strategie.get("fans") if strategie is Dictionary else null
@@ -530,13 +555,15 @@ func _scene_montee() -> void:
 	_plans.panneau = t
 	# Le panneau du stade : deux poteaux, un caisson vert, trois rangées de volets.
 	for x: float in [330.0, 1290.0]:
-		var p := D.rect(t, Rect2(x, 700, 44, 560), Color("1a2220"))
+		var pied := _papier(t, Rect2(x - 46, 1086, 150, 54), Color.BLACK, {"ombre": 26.0})
+		pied.color.a = .7
+		var p := D.rect(t, Rect2(x, 700, 44, 412), Color("1a2220"))
 		p.name = "Poteau%d" % int(x)
-		D.rect(t, Rect2(x, 700, 12, 560), Color("3a4642"))
+		D.rect(t, Rect2(x, 700, 12, 412), Color("3a4642"))
 	var boite := D.rect(t, Rect2(140, 110, 1384, 720), Color("20352c"), 20, Color("0b1210"))
 	boite.name = "MomentCaisson"
-	(boite.get_theme_stylebox("panel") as StyleBoxFlat).shadow_color = Color(0, 0, 0, .5)
-	(boite.get_theme_stylebox("panel") as StyleBoxFlat).shadow_size = roundi(34 * _k)
+	(boite.get_theme_stylebox("panel") as StyleBoxFlat).shadow_color = Color(0, 0, 0, .30)
+	(boite.get_theme_stylebox("panel") as StyleBoxFlat).shadow_size = roundi(16 * _k)
 	(boite.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(maxi(2, roundi(8 * _k)))
 	D.rect(boite, Rect2(10, 10, 1364, 4), Color(1, 1, 1, .16))
 	_ecusson(boite, _club, Rect2(44, 34, 104, 104))
@@ -546,7 +573,11 @@ func _scene_montee() -> void:
 	_panneau.name = "MomentVolets"
 	boite.add_child(_panneau)
 	D.place(_panneau, Rect2(44, 170, 1296, 506))
-	_panneau.regler(_nom_competition(fiche.get("depart")), _nom_competition(fiche.get("arrivee", fiche.get("competition"))))
+	_panneau.regler(_nom_competition(fiche.get("depart")), _nom_competition(fiche.get("arrivee", fiche.get("competition"))),
+		G.season_label(fiche.get("saison", 1)), G.season_label(int(fiche.get("saison", 1)) + 1))
+	var ombre := _papier(t, Rect2(1480, 120, 1120, 760), Color.BLACK, {"ombre": 330.0})
+	_entre(ombre, 4.4, .6, Vector2.ZERO)
+	ombre.color.a = .66
 	_plans.mot = _sur_photo(_texte(t, Rect2(1600, 250, 860, 190), _phrase("mot"), Charte.TITRE_FICHE, 170, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
 	_entre(_sur_photo(_texte(t, Rect2(1604, 452, 850, 150), _phrase("phrase"), Charte.TITRE, 52, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentPhrase", 3)), 5.0)
 	var b := _eux()
@@ -575,25 +606,27 @@ func _rangee(parent: Control, y: float, t0: float, fond := Color(Charte.PANNEAU,
 # --- En finale --------------------------------------------------------------------------------------------------------------
 
 func _scene_finale() -> void:
-	_plans.stade = _photo(self, "comp-finale", Rect2(), {"horizon": .55, "tribune": Vector4(.22, .40, .9, .62)})
+	_plans.stade = _photo(self, "comp-finale", Rect2(), {"horizon": .55, "tribune": Vector4(.22, .47, .62, .60)})
 	var t := _gabarit("MomentFinale")
 	_plans.finale = t
 	_plans.mot = _sur_photo(_texte(t, Rect2(140, 96, 1240, 290), _phrase("mot"), Charte.TITRE_FICHE, 262, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
-	_entre(_sur_photo(_texte(t, Rect2(150, 380, 1200, 66), _phrase("phrase"), Charte.TITRE, 52, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentPhrase")), 1.9)
+	_entre(_sur_photo(_texte(t, Rect2(150, 418, 1240, 66), _phrase("phrase"), Charte.TITRE, 52, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentPhrase")), 1.9)
 	var eux := _eux()
 	# Les deux blasons se font face avant de rejoindre le billet.
-	_plans.duel = [_ecusson(t, _club, Rect2(300, 560, 330, 330)), _ecusson(t, eux, Rect2(860, 560, 330, 330)) if not eux.is_empty() else null]
+	_plans.duel = [_ecusson(t, _club, Rect2(300, 590, 360, 360)), _ecusson(t, eux, Rect2(860, 590, 360, 360)) if not eux.is_empty() else null]
+	for e: Control in _plans.duel:
+		if e != null: e.set_meta("pose", e.position)
 	var w := 1380.0
-	var o := _objet(t, Rect2(130, 492, w, 520), -1.6, Charte.PAPIER, {"perfore": 300.0, "souche": _c1 if _c1.get_luminance() < .6 else _c1.darkened(.25), "grain": .04})
+	var o := _objet(t, Rect2(130, 532, w, 520), -1.6, Charte.PAPIER, {"perfore": 300.0, "souche": _souche(), "grain": .04})
 	o.name = "MomentBillet"
 	_plans.billet = o
-	_ecusson(o, _club, Rect2(65, 110, 170, 170))
+	_ecusson(o, _club, Rect2(65, 110, 170, 170), true)
 	_texte(o, Rect2(20, 320, 260, 60), "FINALE", Charte.TITRE_FICHE, 54, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_texte(o, Rect2(20, 384, 260, 44), G.season_label(fiche.get("saison", 1)), Charte.TITRE, 32, Color(1, 1, 1, .86), HORIZONTAL_ALIGNMENT_CENTER)
 	_texte(o, Rect2(350, 34, w - 400, 56), _nom_competition(fiche.get("competition")), Charte.TITRE_GRAS, 44, Charte.OR_ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "BilletCompetition")
 	var milieu := 350.0 + (w - 400.0) / 2.0
-	_ecusson(o, _club, Rect2(milieu - 330, 112, 156, 156))
-	if not eux.is_empty(): _ecusson(o, eux, Rect2(milieu + 174, 112, 156, 156))
+	_ecusson(o, _club, Rect2(milieu - 330, 112, 156, 156), true)
+	if not eux.is_empty(): _ecusson(o, eux, Rect2(milieu + 174, 112, 156, 156), true)
 	_texte(o, Rect2(milieu - 130, 140, 260, 100), "contre", Charte.TITRE, 52, Charte.ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER)
 	_texte(o, Rect2(350, 276, (w - 400) / 2.0 - 10, 60), _nom_club(), Charte.TITRE_EXTRA, 48, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "BilletNous")
 	_texte(o, Rect2(milieu + 10, 276, (w - 400) / 2.0 - 10, 60), G.club_name(eux) if not eux.is_empty() else "", Charte.TITRE_EXTRA, 48, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "BilletEux")
@@ -607,12 +640,18 @@ func _scene_finale() -> void:
 	var tours := _chemin()
 	for i in tours.size():
 		var x: Dictionary = tours[i]
-		var s := _objet(t, Rect2(150 + i * 340, 1094 + (10 if i % 2 else 0), 310, 206), [-2.6, 1.8, -1.2, 2.4, -1.8][i], Charte.PAPIER.darkened(.06), {"dechire": 1.0 + i, "grain": .05})
+		var s := _objet(t, Rect2(150 + i * 340, 1112 + (10 if i % 2 else 0), 310, 206), [-2.6, 1.8, -1.2, 2.4, -1.8][i], Charte.PAPIER.darkened(.06), {"dechire": 1.0 + i, "grain": .05})
 		s.name = "MomentTalon%d" % i
 		_texte(s, Rect2(18, 14, 262, 40), str(PHASES.get(str(x.phase), "")), Charte.TITRE, 32, Charte.ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER)
 		_texte(s, Rect2(18, 52, 262, 84), "%d – %d" % [int(x.pour), int(x.contre)], Charte.TITRE_FICHE, 66, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER)
 		_texte(s, Rect2(18, 142, 262, 44), str(x.adversaire.nom), Charte.TITRE, 32, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "Nom")
 		_entre(s, 4.7 + .18 * i, .45, Vector2(-60, 130))
+
+## Souche du billet : la couleur du club, à défaut sa deuxième couleur ; assez sombre pour l'encre blanche.
+func _souche() -> Color:
+	for c: Color in [_c1, _c2]:
+		if c.get_luminance() < .5: return c
+	return _c1.darkened(.55)
 
 func _rencontre() -> Dictionary:
 	var r: Variant = fiche.get("rencontre")
@@ -637,7 +676,7 @@ func _scene_finale_perdue() -> void:
 	var tours := _chemin()
 	for i in tours.size():
 		var x: Dictionary = tours[i]
-		var y := 672.0 + i * 74.0
+		var y := 660.0 + i * 68.0
 		var ligne := Control.new()
 		ligne.name = "MomentEtape%d" % i
 		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -647,10 +686,10 @@ func _scene_finale_perdue() -> void:
 		var encre := Charte.IVOIRE if finale else Charte.GRIS_VERT
 		_sur_photo(_texte(ligne, Rect2(0, 0, 230, 66), str(PHASES.get(str(x.phase), "")), Charte.TITRE, 40, encre))
 		_sur_photo(_texte(ligne, Rect2(240, 0, 190, 66), "%d – %d" % [int(x.pour), int(x.contre)], Charte.TITRE_GRAS, 50, encre, HORIZONTAL_ALIGNMENT_LEFT, "Score"))
-		_ecusson(ligne, _eux(x.adversaire), Rect2(446, 5, 56, 56))
+		_ecusson(ligne, _eux(x.adversaire), Rect2(446, 7, 52, 52))
 		_sur_photo(_texte(ligne, Rect2(520, 0, 480, 66), str(x.adversaire.nom), Charte.TITRE, 40, encre, HORIZONTAL_ALIGNMENT_LEFT, "Nom"))
 		_entre(ligne, 3.3 + .28 * i, .7, Vector2.ZERO)
-	_rangee(t, 1068, 4.8, Color(Charte.PANNEAU, .72))
+	_rangee(t, 1036, 4.8, Color(Charte.PANNEAU, .72))
 
 # --- Dessin, au seul temps --------------------------------------------------------------------------------------------------
 
@@ -685,8 +724,9 @@ func _camera(r: TextureRect, t: float, zoom: float, centre: Vector2, pan := Vect
 	_regle(r, "pan", pan)
 
 func _peindre_titre(t: float) -> void:
-	var coupe := 1.0 - _sin(_part(t, 2.95, 3.35))
-	var tour_ := _sin(_part(t, 2.85, 3.25)) * (1.0 - _sin(_part(t, 5.35, 5.75)))
+	var coupe := 1.0 if t < 3.0 else 0.0
+	var tour_ := (1.0 if t >= 3.0 else 0.0) * (1.0 - _sin(_part(t, 5.35, 5.75)))
+	_voir(_plans.flash, .92 * _part(t, 2.93, 3.0) if t < 3.0 else .92 * pow(1.0 - _part(t, 3.0, 3.55), 2.0))
 	# La coupe monte dans la lumière : les projecteurs s'allument sur elle.
 	var allume := _sin(_part(t, .05, .85))
 	var c: TextureRect = _plans.coupe
@@ -732,7 +772,7 @@ func _peindre_montee(t: float) -> void:
 	_voir(v, 1.0 if vestiaire > 0.0 else 0.0)
 	_voir(_plans.vestiaire_texte, vestiaire)
 	if v.visible:
-		_camera(v, t, lerpf(1.06, 1.20, _part(t, 0.0, 2.2)), Vector2(.60, .5), Vector2(lerpf(.01, -.01, t / 2.2), 0))
+		_camera(v, t, lerpf(1.06, 1.12, _part(t, 0.0, 2.2)), Vector2(lerpf(.40, .46, _part(t, 0.0, 2.2)), .5))
 		_regle(v, "clarte", 1.25 * _sin(_part(t, 0.0, .5)))
 		_regle(v, "lampe", Vector4(.92, .10, .30, .8))
 	# Dehors, le jour se lève pendant que les volets tournent.
@@ -743,10 +783,10 @@ func _peindre_montee(t: float) -> void:
 	_voir(_plans.panneau, dehors)
 	if s.visible:
 		_camera(s, t, lerpf(1.14, 1.05, _sin(_part(t, 1.7, 6.6))), Vector2(.56, lerpf(.58, .5, jour)))
-		_regle(s, "clarte", lerpf(.50, 1.72, jour))
+		_regle(s, "clarte", lerpf(.50, 1.42, jour))
 		_regle(s, "couleur", lerpf(.75, 1.08, jour))
 		_regle(s, "teinte", Vector3(.80, .92, 1.12).lerp(Vector3(1.10, 1.0, .86), jour))
-		_regle(s, "lampe", Vector4(.70, .28, .42, 1.1 * jour))
+		_regle(s, "lampe", Vector4(.60, .30, .34, .55 * jour))
 	_plans.panneau.modulate = Color(Color(.62, .68, .76).lerp(Color.WHITE, jour), dehors)
 	_panneau.montrer(t - 2.6)
 	_frapper(t, 4.55)
@@ -757,10 +797,10 @@ func _peindre_finale(t: float) -> void:
 	var nuit := _sin(_part(t, 0.0, .5))
 	var feu := _part(t, .55, .68)
 	var s: TextureRect = _plans.stade
-	_camera(s, t, lerpf(1.32, 1.08, _sin(_part(t, 0.0, 4.4))), Vector2(lerpf(.64, .5, _sin(_part(t, .6, 3.4))), .52), Vector2(lerpf(.014, 0.0, _part(t, 0.0, 4.4)), 0))
+	_camera(s, t, lerpf(1.32, 1.08, _sin(_part(t, 0.0, 4.4))), Vector2(lerpf(.66, .58, _sin(_part(t, .6, 3.4))), .52), Vector2(lerpf(.014, 0.0, _part(t, 0.0, 4.4)), 0))
 	_regle(s, "clarte", lerpf(0.0, .34, nuit) + .62 * feu)
 	_regle(s, "lampe", Vector4(.79, .60, .17, 1.5 * feu + .9 * feu * (1.0 - _part(t, .68, 1.2))))
-	_regle(s, "flashs", .8 * feu)
+	_regle(s, "flashs", .8 * feu * (1.0 - _part(t, 5.6, 6.1)))
 	_regle(s, "voile", .55)
 	_regle(s, "bas", .30)
 	_frapper(t, 1.35)
@@ -770,7 +810,7 @@ func _peindre_finale(t: float) -> void:
 	for i in 2:
 		var e: Control = _plans.duel[i]
 		if e == null: continue
-		e.position = Vector2(lerpf(-420.0 if i == 0 else 1900.0, 300.0 if i == 0 else 860.0, vient), 560) * _k
+		e.position = Vector2(e.get_meta("pose")) + Vector2((-834.0 if i == 0 else 1126.0) * _k * (1.0 - vient), 0)
 		_voir(e, minf(1.0, vient * 1.5) * (1.0 - part))
 	var b: Control = _plans.billet
 	var pose: Array = b.get_meta("pose")
