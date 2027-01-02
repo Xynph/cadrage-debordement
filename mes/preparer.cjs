@@ -29,6 +29,6 @@ for (let saison = 1; saison <= 3; saison++) {
   if (saison === 3) garder('s' + saison + '-fin');
   console.log('saison', saison, 'matchs', matchs, 'tours', tours);
   if (saison < 3) model = presse(model);
-  for (let n = 0; saison < 3 && n < 120; n++) { const r = jeu.brut('next_season', { confirmed: true }); if (r.ok) { model = jeu.regler(r.model); break; } if (run('S.phase') !== 'ended') throw Error(r.error); const j = jeu.brut('advance_day', { fromDate: model.meta.calendarToday }); if (!j.ok) throw Error(r.error + ' / ' + j.error); model = presse(jeu.regler(j.model)); }
+  for (let n = 0; saison < 3 && n < 120; n++) { const r = jeu.brut('next_season', { confirmed: true }); if (r.ok) { model = jeu.regler(r.model); break; } if (run('S.phase') !== 'ended') throw Error(r.error); const j = jeu.brut('advance_day', { fromDate: run("S.national?.career?.date||CDWorldCareer.calendarToday(S)") }); if (!j.ok) throw Error(r.error + ' / ' + j.error); model = presse(jeu.regler(j.model)); }
 }
 jeu.fermer();
