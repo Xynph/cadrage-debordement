@@ -368,7 +368,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
     if(typeof k!=='string')return t[k];
     if(!Object.hasOwn(t,k))note(keys);
     const path=NK[k]??=(at+k);
-    if(!INNER.has(path)){if(path==='worldMode~.day'){const o=globalThis.__jours??={},q=(globalThis.__qui||'?');const st=String(new Error().stack).split('\\n').slice(2,9).map(l=>l.trim().replace(/^at /,'').split(' (')[0].slice(0,50)).join(' < ');const e=o[q]??={};e[st]=(e[st]||0)+1;}note(path);return t[k];}
+    if(!INNER.has(path)){note(path);return t[k];}
     // Sous-objet suivi à son tour ; figé, il est lu en entier.
     const v=t[k],all=()=>{for(const p of partsOf.get(id))if(p===path+'~keys'||p.startsWith(path+'.'))note(p);};
     note(path+'~keys');if(!plain(v))return v;
@@ -425,11 +425,7 @@ const SOURCE = `const nativeStateVersions=(()=>{
     if(verifying){const fresh=stringify(compute(S));if(fresh!==hit.text)throw Error('Mémoire de projection périmée : '+name+'.');}
     return hit.text;
    }
-<<<<<<< HEAD
-   globalThis.__qui=name;const real=S,t=trace(real);computed[name]=(computed[name]||0)+1;
-=======
    const real=S,t=trace(real,opts);computed[name]=(computed[name]||0)+1;
->>>>>>> claude/j02-continuer
    let text;S=t.proxy;
    try{text=stringify(compute(t.proxy));}finally{S=real;t.done();}
    memos.set(name,{text,all:t.all(),deps:[...t.read].map(k=>[k,current.get(k)])});

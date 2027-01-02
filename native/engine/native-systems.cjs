@@ -115,11 +115,7 @@ function bootstrap(){
        // manager, joueur par joueur et champ par champ ; manager clé par clé). Sinon, sections de premier niveau.
        const real=S,fine=typeof nativeStateVersions!=='undefined'&&sections===nativeStateVersions.current();
        let read=new Set(),all=false,traced,done=null;
-<<<<<<< HEAD
-       if(fine){globalThis.__qui=key;const t=nativeStateVersions.trace(real);traced=t.proxy;read=t.read;all=()=>t.all();done=t.done;}
-=======
        if(fine){const t=nativeStateVersions.trace(real,SANS_SANTE.has(key)?{sansSante:true}:null);traced=t.proxy;read=t.read;all=()=>t.all();done=t.done;}
->>>>>>> claude/j02-continuer
        else traced=new Proxy(real,{get(t,k,r){if(typeof k==='string')read.add(k);return Reflect.get(t,k,t);},has(t,k){if(typeof k==='string')read.add(k);return Reflect.has(t,k);},ownKeys(t){all=true;return Reflect.ownKeys(t);},getOwnPropertyDescriptor(t,k){if(typeof k==='string')read.add(k);return Reflect.getOwnPropertyDescriptor(t,k);}});
        S=traced;
        try{text=JSON.stringify(d.project());}finally{S=real;done?.();}
