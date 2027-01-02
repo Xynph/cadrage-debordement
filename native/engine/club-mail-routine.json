@@ -1051,7 +1051,7 @@
     },
     {
      "sujet": "Vu de l’intérieur",
-     "corps": "De l’intérieur, ça donne ça : {humeur}. Je mets {moral}/100.\n\nUn geste de ta part compterait plus qu’un discours de moi. Ils les connaissent tous, mes discours."
+     "corps": "Réponse honnête : {humeur}. Je mets {moral}/100.\n\nUn geste de ta part compterait plus qu’un discours de moi. Ils les connaissent tous, mes discours."
     },
     {
      "sujet": "Ce qui se dit sous la douche",
