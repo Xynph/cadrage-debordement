@@ -92,13 +92,16 @@ float mots(vec2 q, float fin) {
 	float rang = floor(q.y / pas);
 	float y = fract(q.y / pas) * pas;
 	float x = q.x + hasard(vec2(rang, 4.0)) * 40.0;
-	float mot = floor(x / 31.0);
-	float long_ = 0.55 + 0.45 * hasard(vec2(mot, rang));
-	float dans = step(fract(x / 31.0), long_) * step(q.x, fin * (mod(rang, 5.0) == 4.0 ? 0.45 : 1.0)) * step(0.0, q.x) * step(mod(rang, 5.0), 4.5);
-	// Imprimé serré vu de haut : chaque mot est une trace grise, à peine modelée.
-	float lettre = 0.50 + 0.50 * bruit(vec2(x * 0.42, rang * 7.0));
-	float corps = smoothstep(4.5, 7.5, y) * (1.0 - smoothstep(11.0, 14.0, y));
-	return dans * lettre * corps;
+	// Mots de longueurs inégales.
+	float cours = x + 46.0 * bruit(vec2(x * 0.021, rang * 3.0));
+	float dans = smoothstep(0.02, 0.07, fract(cours / 47.0)) * (1.0 - smoothstep(0.82, 0.87, fract(cours / 47.0))) * step(q.x, fin * (mod(rang, 5.0) == 4.0 ? 0.45 : 1.0)) * step(0.0, q.x);
+	// Imprimé serré vu de haut : des lettres qu'on devine.
+	float lettre = 0.30 + 0.70 * smoothstep(0.28, 0.66, bruit(vec2(x * 0.58, rang * 7.0)));
+	float corps = smoothstep(5.5, 7.5, y) * (1.0 - smoothstep(12.0, 13.5, y));
+	float cran = floor(x / 4.6);
+	float tige = step(0.80, hasard(vec2(cran, rang + 2.0))) * smoothstep(0.10, 0.35, fract(x / 4.6)) * (1.0 - smoothstep(0.45, 0.70, fract(x / 4.6)));
+	float hampe = tige * smoothstep(2.0, 3.5, y) * (1.0 - smoothstep(12.0, 13.5, y));
+	return dans * max(lettre * corps, hampe * 0.8);
 }
 
 vec4 contrat() {
@@ -129,7 +132,7 @@ vec4 contrat() {
 	vec3 gris = vec3(0.23, 0.22, 0.22);
 	// Filet du club en tête, articles, cadres des signatures.
 	f = mix(f, club, (1.0 - smoothstep(4.0, 5.0, abs(q.y - 132.0))) * step(52.0, q.x) * step(q.x, t.x - 52.0) * 0.9);
-	if (q.y > 372.0 && q.y < 582.0) f = mix(f, gris, 0.46 * mots(q - vec2(52.0, 372.0), t.x - 104.0));
+	if (q.y > 372.0 && q.y < 582.0) f = mix(f, gris, 0.58 * mots(q - vec2(52.0, 372.0), t.x - 104.0));
 	float trait = (1.0 - smoothstep(0.5, 1.4, abs(q.y - 735.0))) * (step(52.0, q.x) * step(q.x, 262.0) + step(300.0, q.x) * step(q.x, t.x - 46.0));
 	f = mix(f, gris, 0.55 * trait);
 	c = dessus(c, f, couvre(d));

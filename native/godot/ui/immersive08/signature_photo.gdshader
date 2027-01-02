@@ -88,8 +88,8 @@ void fragment() {
 		vec4 brut = texture(TEXTURE, vec2(0.5 + (q.x - 0.5) / k, q.y / k));
 		COLOR = vec4(mix(col, brut.rgb, brut.a), COLOR.a);
 	} else {
-		float taille = cadrage * cou / 0.262;
-		vec2 j = (q - vec2(0.5 - taille * 0.5, haut + cadrage * 0.772 - taille * 0.095)) / taille;
+		float taille = cadrage * cou / 0.250;
+		vec2 j = (q - vec2(0.5 - taille * 0.5, haut + cadrage * 0.757 - taille * 0.095)) / taille;
 		float cote = abs(j.x - 0.5);
 		vec4 t = tissu(j);
 		// Ombre du joueur sur le mur.
@@ -101,20 +101,21 @@ void fragment() {
 			vec3 v = texture(TEXTURE, f).rgb;
 			float a;
 			float dedans = 1.0 - smoothstep(0.80, 1.0, length((f - vec2(0.5, 0.47)) / vec2(0.20, 0.31)));
-			// Sous le menton, le cou rentre dans le col.
-			float ouvert = mix(0.30, cou * 0.44, smoothstep(0.715, 0.765, f.y));
-			float gorge = 1.0 - smoothstep(ouvert - 0.012, ouvert + 0.006, abs(f.x - 0.5));
+			// Sous le menton, le cou rentre dans le col ; les cheveux longs et la barbe restent devant.
+			float ouvert = mix(0.34, cou * 0.44, smoothstep(0.66, 0.765, f.y));
+			float gorge = 1.0 - smoothstep(ouvert - 0.014, ouvert + 0.006, abs(f.x - 0.5));
+			float peau = smoothstep(0.24, 0.34, dot(v, vec3(0.299, 0.587, 0.114)));
 			if (fond_gris == 1) {
 				vec3 studio = mix(texture(TEXTURE, vec2(0.045, 0.05)).rgb, texture(TEXTURE, vec2(0.955, 0.05)).rgb, f.x);
 				float l = (v.r + v.g + v.b) / 3.0;
 				float toile = smoothstep(0.0, 0.035, v.b - v.r + 0.004) * smoothstep(0.60, 0.68, f.y) * (1.0 - smoothstep(0.34, 0.50, l));
 				a = max(max(clamp((distance(v, studio) - 0.085) / 0.27, 0.0, 1.0), smoothstep(0.05, 0.11, v.r - v.b)), dedans) * (1.0 - toile);
-				a *= mix(1.0, gorge, smoothstep(0.745, 0.765, f.y));
+				a *= mix(1.0, gorge, max(peau * step(0.66, f.y), smoothstep(0.80, 0.84, f.y)));
 				// Mèches : on retire la part de studio vue au travers.
 				v = clamp((v - studio * (1.0 - a)) / max(a, 0.18), 0.0, 1.0);
 			} else {
 				a = max(1.0 - smoothstep(0.0, 0.025, v.g - v.r), dedans);
-				a *= mix(1.0, gorge, smoothstep(0.715, 0.735, f.y));
+				a *= mix(1.0, gorge, step(0.66, f.y));
 			}
 			// Le menton et le col ombrent le cou.
 			v *= 1.0 - 0.42 * smoothstep(0.72, 0.88, f.y);
