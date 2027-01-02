@@ -118,23 +118,3 @@ test('Carrière en cours : journal d’avant rejoué à l’identique, vieille b
     } finally { jeu.fermer(); }
   } finally { for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true }); }
 });
-
-test('Sélectionneur sans club : deux semaines de courrier de sélection, l’étoile garde le sien', { timeout: 600000 }, () => {
-  const jeu = M.ouvrir({ testVm: true, partieJoueur: true }), run = s => jeu.bridge.vm.run(s);
-  try {
-    let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, nationalRole: 'nation', nation: 'ENG' })), etoile = null, vus = 0;
-    m = jeu.call('national_set_feuille_mode', { mode: 'vides' });
-    for (let n = 0; n < 26; n++) {
-      const courrier = JSON.parse(run('JSON.stringify(S.national.mail)')); vus = Math.max(vus, courrier.length);
-      if (!etoile && courrier.length) { etoile = courrier[0]; jeu.call('club_mail_etoile', { id: etoile.id, etoile: true }); }
-      const fromDate = m.meta.calendarToday, match = m.international.currentManagedFixture;
-      m = match && match.date === fromDate ? jeu.call('national_play_match', { fromDate, fixtureId: match.id }) : jeu.regler(jeu.call('advance_day', { fromDate }));
-      assert.doesNotThrow(() => run('validateCareer(S)'));
-    }
-    const jour = m.meta.calendarToday, attente = new Set(JSON.parse(run('JSON.stringify(S.national.offersAnnounced??[])')).filter(o => !o.accepted).map(o => 'national-offer/' + (o.key ?? o)));
-    assert.ok(etoile && vus, 'des courriers de sélection');
-    assert.ok(jour > moins(etoile.date, -15), 'plus de deux semaines jouées : ' + etoile.date + ' -> ' + jour);
-    for (const x of JSON.parse(run('JSON.stringify(S.national.mail)'))) assert.ok(x.date >= moins(jour, 14) || attente.has(x.id), x.id + ' du ' + x.date);
-    assert.equal(boite(run).selections[0].id, etoile.id);
-  } finally { jeu.fermer(); }
-});

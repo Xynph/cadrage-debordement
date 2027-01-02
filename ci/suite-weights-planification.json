@@ -911,6 +911,7 @@
     "tests/presse-roles-monde.cjs": 114,
     "tests/arrivee-club.cjs": 172,
     "tests/courrier-deux-semaines.cjs": 150,
+    "tests/courrier-deux-semaines-selection.cjs": 90,
     "tests/arrivee-club-boite-pleine.cjs": 120,
     "tests/arrivee-club-octobre.cjs": 420,
     "tests/arrivee-club-octobre-2.cjs": 420,
