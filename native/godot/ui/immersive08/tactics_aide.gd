@@ -9,6 +9,7 @@ const Charte = preload("res://ui/charte.gd")
 const Kit = preload("res://ui/immersive08/tactics_kit.gd")
 const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const Notation = preload("res://ui/notation_staff.gd")
+const Visages = preload("res://ui/immersive08/tactics_visages.gd")
 const Rebours = preload("res://ui/rebours_match.gd")
 const Ferme = preload("res://ui/ferme.gd")
 const PortraitGabi = preload("res://guide/coach_portrait.gd")
@@ -114,21 +115,21 @@ static func choix(app: Control, page: Control, terrain: Rect2, commencer: Callab
 	D.place(bloc, terrain)
 	D.rect(bloc, Rect2(Vector2.ZERO, terrain.size), Color(Charte.ENCRE, .5))
 	var w := minf(660.0, terrain.size.x - 60.0)
-	var h := 384.0
-	var carte := D.rect(bloc, Rect2((terrain.size.x - w) / 2.0, (terrain.size.y - h) / 2.0, w, h), Charte.PANNEAU, Charte.RAYON_PANNEAU)
+	var h := 398.0
+	var carte := D.rect(bloc, Rect2((terrain.size.x - w) / 2.0, (terrain.size.y - h) / 2.0 + 6.0, w, h), Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	carte.name = "TacticsChoixCarte"
 	carte.mouse_filter = Control.MOUSE_FILTER_STOP
 	var titre := D.text(carte, w / 2.0, 58, "QUI COMPOSE L’ÉQUIPE ?", 34, Charte.IVOIRE, 800, w - 40, HORIZONTAL_ALIGNMENT_CENTER)
 	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
 	titre.name = "TacticsChoixTitre"
-	_bouton(carte, Rect2(28, 86, w - 56, 148), "Gabi propose, je corrige", "Vingt-trois noms, que tu changes à ta guise", true, "TacticsChoixGabi", app.waiting, func():
+	_bouton(app.model, carte, Rect2(28, 86, w - 56, 148), "Gabi propose, je corrige", "Vingt-trois noms, que tu changes à ta guise", true, "TacticsChoixGabi", app.waiting, func():
 		Selection.state(app).vue = "feuille"
 		app._command("auto_lineup"))
-	_bouton(carte, Rect2(28, 250, w - 56, 106), "Je compose moi-même", "Poste par poste, du pilier gauche au banc", false, "TacticsChoixSeul", app.waiting, func():
+	_bouton(app.model, carte, Rect2(28, 252, w - 56, 116), "Je compose moi-même", "Poste par poste, du pilier gauche au banc", false, "TacticsChoixSeul", app.waiting, func():
 		je_compose(app)
 		commencer.call(0))
 
-static func _bouton(carte: Control, zone: Rect2, texte: String, suite: String, dore: bool, id: String, occupe: bool, action: Callable) -> void:
+static func _bouton(model: Dictionary, carte: Control, zone: Rect2, texte: String, suite: String, dore: bool, id: String, occupe: bool, action: Callable) -> void:
 	var b := Button.new()
 	b.name = id
 	b.focus_mode = Control.FOCUS_ALL
@@ -157,10 +158,8 @@ static func _bouton(carte: Control, zone: Rect2, texte: String, suite: String, d
 		b.add_child(gabi)
 		D.place(gabi, Rect2(12, 12, cote, cote))
 	else:
-		var icone := C.icon("shirt", 48, encre)
-		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(icone)
-		D.place(icone, Rect2(56, (zone.size.y - 48) / 2.0, 48, 48))
+		# Le maillot du club, n° 1 : la première place à pourvoir.
+		Visages.maillot(model, b, Rect2(35, (zone.size.y - 90) / 2.0, 90, 90), 1)
 	var x := 160.0
 	var place := zone.size.x - x - 14.0
 	var taille := 31

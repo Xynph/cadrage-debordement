@@ -1019,7 +1019,8 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 		if x + l > fin: continue
 		var couleur: Color = tag[1]
 		var haut := h - (12.0 if C.dense() else 10.0)
-		var p := D.rect(contenu, Rect2(x, (h - haut) / 2.0, l, haut), Color(couleur, .2), Charte.RAYON_PILULE)
+		# « À remplacer » reste franc sur la ligne grisée du blessé.
+		var p := D.rect(bouton if str(tag[2]).begins_with("TacticsRowReplace") else contenu, Rect2(x, (h - haut) / 2.0, l, haut), Color(couleur, .2), Charte.RAYON_PILULE)
 		p.name = str(tag[2])
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := D.text(p, l / 2.0, haut / 2.0 + (7.0 if C.dense() else 5.0), texte, taille, couleur, 700, l, HORIZONTAL_ALIGNMENT_CENTER, true)

@@ -214,7 +214,7 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 		return {"texte":"! " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":"Libérer" if source == slot else ""}
 	# Blessé encore en place : sa raison, sous le séparateur, et « Libérer » ; les candidats qui peuvent jouer passent devant.
 	if source == slot and dispo.etat == "blesse":
-		return {"texte":"✚ " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":"Libérer"}
+		return {"texte":"✚ Blessé", "couleur":Charte.D, "eligible":false, "action":"Libérer"}
 	if source == slot:
 		return {"texte":("Titulaire n° %d" if slot < 15 else "Rempl. n° %d") % (slot + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Libérer"}
 	if dispo.etat in ["blesse", "suspendu"]:

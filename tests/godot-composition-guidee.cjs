@@ -31,6 +31,8 @@ test('Composition guidée : bon match, feuille vide, manques et refus lisibles',
     ecrire('manque');
     jeu.call('set_lineup', { slot: 1, playerId: talonneur });
     lire('(() => { for (const i of [2, 9]) player(S.lineup[i]).injury = 6; return 1; })()');
+    jeu.regler(jeu.call('snapshot')); // point médical tenu : le manager peut changer sa feuille
+    assert.deepEqual(lire('[2, 9].map(i => player(S.lineup[i]).injury > 0)'), [true, true]);
     ecrire('blesses');
   } finally { jeu.fermer(); }
   if (captures) fs.mkdirSync(captures, { recursive: true });
