@@ -21,6 +21,8 @@ const E := 16.0
 const PETIT := 24
 ## Interligne de la lettre du prédécesseur.
 const REGLE := 47.0
+## Corps de son écriture : la manuscrite a de petites minuscules, il lui en faut plus qu'à un texte imprimé.
+const MAIN := 42
 const GAUCHE := HORIZONTAL_ALIGNMENT_LEFT
 const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const DROITE := HORIZONTAL_ALIGNMENT_RIGHT
@@ -203,12 +205,6 @@ static func _jour(iso: Variant) -> String:
 	return "%s %s %s" % [JOURS[int(t.weekday)], "1er" if int(t.day) == 1 else str(int(t.day)), MOIS[int(t.month) - 1]]
 
 static func _rang(n: Variant) -> String: return "" if n == null else A._ordinal(int(n))
-
-static func _penche(police: Font, pente := .2) -> Font:
-	var v := FontVariation.new()
-	v.base_font = police
-	v.variation_transform = Transform2D(Vector2(1, 0), Vector2(pente, 1), Vector2.ZERO)
-	return v
 
 ## Trait lissé : net aussi sur une feuille tournée.
 static func _trait(parent: Control, de: Vector2, a: Vector2, couleur: Color, epais := 2.0) -> void:
@@ -825,17 +821,18 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	var lf := 800.0
 	var hf := H - 52.0
 	var f := _feuille(bureau, Rect2(52, 26, lf, hf), -1.4, Charte.PAPIER, "FeuilleLettre")
-	for n in 13: _trait(f, Vector2(2, 104 + n * REGLE), Vector2(lf - 2, 104 + n * REGLE), Color(Charte.MORAL, .24))
-	_trait(f, Vector2(74, 2), Vector2(74, hf - 2), Color(Charte.PERTE, .4))
 	var encre := Color("1f2f5c")
-	var main := _penche(Charte.JOURNAL_TEXTE, .24)
+	var main := _manuscrite(500)
 	var conseils := _liste(d.get("conseils")).filter(func(c: Variant): return c is Dictionary).slice(0, 3)
-	# Lettre trop longue pour la feuille : elle commence une ligne plus haut et se resserre.
-	var total := conseils.size() + _lignes(main, str(d.get("mot")), lf)
-	for c: Dictionary in conseils: total += _lignes(main, _conseil(app, c), lf)
-	var suivante := _ecrit(f, -1 if total > 12 else 0, str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,", encre, main, lf) + (0 if total > 12 else 1)
-	for c: Dictionary in conseils: suivante = _ecrit(f, suivante, _conseil(app, c), encre, main, lf) + 1
-	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 46, encre, 400, DROITE, _penche(Charte.JOURNAL_TITRE, .3))
+	var textes: Array = [str(d.mot) if d.get("mot") != null else "À toi qui prends ma place,"]
+	for c: Dictionary in conseils: textes.append(_conseil(app, c))
+	var pose := _mise_en_page(main, textes, lf)
+	var regle: float = pose.regle
+	for n in int((hf - 160.0) / regle) + 1: _trait(f, Vector2(2, 104 + n * regle), Vector2(lf - 2, 104 + n * regle), Color(Charte.MORAL, .24))
+	_trait(f, Vector2(74, 2), Vector2(74, hf - 2), Color(Charte.PERTE, .4))
+	var rang: int = pose.depart
+	for i in textes.size(): rang = _ecrit(f, rang, textes[i], encre, main, lf, pose.corps, regle) + (0 if i == 0 and pose.depart < 0 else 1)
+	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 58, encre, 400, DROITE, _manuscrite(700))
 	# Ce qu'il a laissé avec : une photo, un billet, un croquis.
 	var x := lf + 92.0
 	var l := w - x - 44.0
@@ -855,7 +852,7 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				cadre.add_child(image)
 				D.place(image, Rect2(0, 0, 222, 222))
-				_ligne(photo, 125, 253, _nom(p), 29, encre, 222, CENTRE, main)
+				_ligne(photo, 125, 253, _nom(p), 36, encre, 222, CENTRE, main)
 				_lettre(app, photo, p, Vector2(222, 196), 48)
 				_vers_joueur(app, photo, Rect2(0, 0, 250, 270), p)
 				y += 272.0
@@ -883,25 +880,51 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 						if ici: n.draw_circle(pt, C.px(11), Charte.PERTE)
 						else: n.draw_arc(pt, C.px(8), 0, TAU, 20, Color(encre, .6), ep, true)
 						if ici: n.draw_arc(pt, C.px(20), .3 + k, TAU + .1 + k, 28, Charte.PERTE, ep, true))
-				_ligne(croquis, lt / 2.0, 216, _dit(c, "nom"), 34, encre, lt - 40, CENTRE, main)
+				_ligne(croquis, lt / 2.0, 218, _dit(c, "nom"), MAIN, encre, lt - 40, CENTRE, main)
 
-static func _lignes(main: Font, texte: String, lf: float) -> int:
-	var px := C.font_px(34)
+## Manuscrite du jeu à la graisse voulue ; un signe qu'elle n'a pas (nom étranger) est pris dans le texte de la presse.
+static func _manuscrite(graisse: int) -> FontVariation:
+	var v := FontVariation.new()
+	v.base_font = Charte.MANUSCRITE
+	v.variation_opentype = {Charte.TAG_GRAISSE: graisse}
+	var repli: Array[Font] = [Charte.journal_texte()]
+	v.fallbacks = repli
+	return v
+
+## Corps, interligne et première ligne : aérée tant qu'elle tient au-dessus de la signature, puis resserrée.
+static func _mise_en_page(main: Font, textes: Array, lf: float) -> Dictionary:
+	var pose := {}
+	for essai: Array in [[MAIN, REGLE, 0], [MAIN, REGLE, -1], [MAIN - 3, REGLE - 4.0, -1], [MAIN - 6, REGLE - 7.0, -1]]:
+		pose = {"corps": essai[0], "regle": essai[1], "depart": essai[2]}
+		var dernier: int = pose.depart - 1
+		for t: String in textes: dernier += _lignes(main, t, lf, pose.corps) + 1
+		# Serrée : pas de ligne blanche après le mot d'accueil. La signature prend le bas de la feuille.
+		dernier -= 1 if pose.depart == 0 else 2
+		if 96.0 + dernier * pose.regle <= 630.0: break
+	return pose
+
+static func _lignes(main: Font, texte: String, lf: float, corps: int) -> int:
+	var px := C.font_px(corps)
 	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 130.0) - 1.0, px).y / main.get_height(px)), 1, 4)
 
 ## Texte posé sur les lignes de la feuille à partir de la ligne `depuis` ; rend la ligne suivante.
-static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: Font, lf: float) -> int:
-	var l := C.wrap(texte, 34, encre)
+static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: FontVariation, lf: float, corps: int, regle: float) -> int:
+	var l := C.wrap(texte, corps, encre)
 	l.name = "ArriveeMot"
-	l.add_theme_font_override("font", main)
 	var px := l.get_theme_font_size("font_size")
+	var lignes := _lignes(main, texte, lf, corps)
+	# La hauteur propre de la police dépasse l'interligne : on la ramène à la réglure, sinon la boîte enfle.
+	var serree := main.duplicate() as FontVariation
+	var trop := maxi(0, ceili(main.get_height(px)) - C.px(regle))
+	serree.spacing_top = -(trop / 2)
+	serree.spacing_bottom = -(trop - trop / 2)
+	l.add_theme_font_override("font", serree)
+	l.add_theme_constant_override("line_spacing", roundi(C.px(regle) - serree.get_height(px)))
 	var large := float(C.px(lf - 130.0))
-	l.add_theme_constant_override("line_spacing", roundi(C.px(REGLE) - main.get_height(px)))
-	var lignes := _lignes(main, texte, lf)
 	l.size.x = large
 	f.add_child(l)
-	l.position = Vector2(C.px(100), C.px(104 + depuis * REGLE - 8.0) - main.get_ascent(px))
-	l.size = Vector2(large, C.px(lignes * REGLE))
+	l.position = Vector2(C.px(100), C.px(104 + depuis * regle - 8.0) - serree.get_ascent(px))
+	l.size = Vector2(large, C.px(lignes * regle))
 	return depuis + lignes
 
 static func _numeros(ligne: String) -> Array:
