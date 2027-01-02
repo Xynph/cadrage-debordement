@@ -5,6 +5,7 @@ extends RefCounted
 const C = preload("res://ui/immersive08/components.gd")
 const D = preload("res://ui/immersive08/primitives.gd")
 const Charte = preload("res://ui/charte.gd")
+const G = preload("res://ui/game_skin.gd")
 const Recit = preload("res://ui/immersive08/recit_defaite.gd")
 const Records = preload("res://ui/immersive08/histoire_records.gd")
 const Kit = preload("res://ui/immersive08/transfert_kit.gd")
@@ -34,6 +35,7 @@ static func date_courte(iso: String) -> String:
 ## Saison en cours : le jour ; saison passée : le mois et l'année.
 static func _date_ligne(app: Control, s: Dictionary) -> String:
 	var iso := str(s.get("date", ""))
+	if bool(s.get("sans_jour", false)): return G.season_label(s.get("saison", 1))
 	var m: Variant = app.model.get("clubLife", {}).get("memoireClub")
 	if iso.length() < 10 or not m is Dictionary or int(s.get("saison", 0)) >= int(m.get("saison", 0)): return date_courte(iso)
 	return "%s %s" % [MOIS[clampi(int(iso.substr(5, 2)) - 1, 0, 11)], iso.substr(0, 4)]
@@ -51,10 +53,21 @@ static func construire(app: Control, canvas: Control) -> void:
 		if s is Dictionary: compte[str(s.get("genre", ""))] = int(compte.get(str(s.get("genre", "")), 0)) + 1
 	# Beaux moments mêlés aux défaites, du plus récent au plus ancien.
 	var beaux := Recit.moments(app.model)
-	if not beaux.is_empty():
-		liste = liste + beaux
+	# Finales perdues : la scène s'ajoute à la ligne de la défaite si elle y est déjà, sinon une ligne à elle.
+	var finales: Array = []
+	for f: Dictionary in GrandMoment.finales_perdues(app):
+		var deja := -1
+		for i in liste.size():
+			var x: Variant = liste[i]
+			if x is Dictionary and int(x.get("saison", 0)) == int(f.saison) and x.get("pour") == f.pour and x.get("contre") == f.contre and x.get("adversaire") is Dictionary and f.adversaire is Dictionary and str(int(x.adversaire.get("id", -1))) == str(int(f.adversaire.get("id", -2))): deja = i
+		if deja < 0: finales.append(f)
+		else:
+			liste = liste.duplicate()
+			liste[deja] = (liste[deja] as Dictionary).merged({"fiche": f.fiche})
+	if not beaux.is_empty() or not finales.is_empty():
+		liste = liste + beaux + finales
 		liste.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.get("date", "")) > str(b.get("date", "")))
-	var total := Recit.souvenirs(app.model).size() + beaux.size()
+	var total := Recit.souvenirs(app.model).size() + beaux.size() + finales.size()
 	var dernier: Dictionary = liste[0] if not liste.is_empty() and liste[0] is Dictionary else {}
 	var tuiles := [
 		["Souvenirs", str(total), Charte.CREME],
@@ -129,10 +142,10 @@ static func _ligne(app: Control, panneau: Control, y: float, s: Dictionary, i: i
 	D.place(b, Rect2(0, 0, LARGEUR - 28.0, LIGNE_H - 4.0))
 	if j is Dictionary and not str(j.get("id", "")).is_empty(): b.pressed.connect(Recit.ouvrir_fiche.bind(app, str(j.get("id", ""))))
 	elif adv.get("id") != null: b.pressed.connect(Kit.ouvrir_club.bind(app, adv.get("id")))
-	# Titre ou montée : la scène se revoit d'ici.
+	# Titre, montée ou finale perdue : la scène se revoit d'ici (à la place du joueur, qui garde la ligne).
 	var fiche := GrandMoment.souvenir(app, s)
 	if not fiche.is_empty():
-		var revoir := D.button(rang, Rect2(1560, (LIGNE_H - 60.0) / 2.0 - 2.0, 250, 56), "Revoir", app.contextual_director.revoir_moment.bind(fiche), false, "play", true, Color.WHITE, "SouvenirRevoir%d" % i)
+		var revoir := D.button(rang, Rect2(1560 if not j is Dictionary else 1290, (LIGNE_H - 60.0) / 2.0 - 2.0, 250, 56), "Revoir", app.contextual_director.revoir_moment.bind(fiche), false, "play", true, Color.WHITE, "SouvenirRevoir%d" % i)
 		C.style_bouton_contour(revoir, 22)
 	_filet(panneau, y + LIGNE_H - 2.0)
 

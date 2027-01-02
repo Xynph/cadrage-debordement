@@ -77,7 +77,7 @@ func fiche(genre: String, long := false) -> Dictionary:
 	var jour := str(app.model.meta.calendarToday).left(10)
 	var adv := {"id": 9999, "nom": "Saint-Germain-en-Laye Rugby Club"} if long else clubs(5)
 	var f := {"cle": genre + ":1:elite", "genre": genre, "saison": 1, "date": jour, "competition": competition("accession"), "adversaire": adv, "pour": 27, "contre": 24, "tour": 0,
-		"bilan": {"v": 21, "n": 1, "d": 6}, "capitaine": j.call(0, {"n": 24}), "buteur": j.call(1, {"n": 214}), "marqueur": j.call(2, {"n": 13}), "jeune": j.call(3, {"age": 20, "n": 17, "revelation": true}),
+		"bilan": {"v": 21, "n": 1, "d": 6}, "capitaine": j.call(0, {"n": 24}), "realisateur": j.call(1, {"n": 214}), "marqueur": j.call(2, {"n": 13}), "jeune": j.call(3, {"age": 20, "n": 17}),
 		"chemin": [{"phase": "barrage", "adversaire": clubs(2), "pour": 31, "contre": 13, "gagne": true}, {"phase": "semi", "adversaire": clubs(7) if not long else adv, "pour": 22, "contre": 19, "gagne": true}]}
 	match genre:
 		"titre":
@@ -90,7 +90,7 @@ func fiche(genre: String, long := false) -> Dictionary:
 			var m: Dictionary = app.model.calendar[-1]
 			f.merge({"pour": null, "contre": null, "rencontre": {"id": str(m.id), "date": str(m.date)}}, true)
 		"finale_perdue":
-			f.merge({"pour": 18, "contre": 21}, true)
+			f.merge({"pour": 18, "contre": 21, "barrage": {"date": jour, "adversaire": adv}}, true)
 			f.chemin.append({"phase": "final", "adversaire": adv, "pour": 18, "contre": 21, "gagne": false})
 	return f
 
@@ -142,7 +142,7 @@ func run() -> void:
 				if v == null: continue
 				v.set_process(false)
 				for i in 9:
-					v._peindre(float(Vue.FIN[genre]) * i / 8.0)
+					v._peindre(v.fin() * i / 8.0)
 					if i in [3, 5, 8]:
 						await process_frame
 						var d := defauts(v)
@@ -150,29 +150,49 @@ func run() -> void:
 				v._poser()
 				await settle(2)
 				check(v.etat == Vue.SOUVENIR and v.find_child("MomentContinuer", true, false).is_visible_in_tree() and v.find_child("MomentRevoir", true, false).is_visible_in_tree(), ou + " : écran souvenir et ses deux boutons")
-				if genre != "finale": check(v.find_children("MomentHeros_*", "", true, false).size() == 4, ou + " : les quatre visages")
+				check(v.find_children("MomentHeros_*", "", true, false).size() == {"titre": 4, "montee": 4, "finale": 0, "finale_perdue": 2}[genre], ou + " : les visages de la saison")
+				check(not v._passer.get_global_rect().intersects((v.find_child("MomentContinuer", true, false) as Control).get_global_rect()), ou + " : « Clic pour passer » n'est pas sous « Continuer »")
+				var air := v.find_child("MomentAir", true, false) as Control
+				for l: Node in v.find_children("*", "Label", true, false):
+					if air != null and v.get_child(0).get_parent() == v:
+						var porteur: Node = l
+						while porteur.get_parent() != v: porteur = porteur.get_parent()
+						check(porteur.get_index() > air.get_index(), ou + " : confettis derrière « %s »" % (l as Label).text)
 				check(defauts(v).is_empty(), ou + " souvenir : " + str(defauts(v)))
 				await fermer()
 				check(vue() == null and app.root_content.visible, ou + " : retour au jeu")
 	root.size = Vector2i(1280, 720)
 	await settle(3)
-	# Une seule fois ; coupé d'un clic ; la carrière n'avance pas.
+	# Une seule fois ; chaque partie se coupe d'un clic ; la carrière n'avance pas.
 	poser([fiche("titre"), fiche("finale_perdue")])
 	app.contextual_director.sync()
 	await settle(2)
 	var v := vue()
-	check(v != null and v.genre == "titre", "le titre d'abord")
+	check(v != null and v.genre == "titre" and v._t.has("panneau"), "le titre d'abord, avec le panneau de la montée")
+	check(v.fin() <= 10.0, "titre et montée : dix secondes au plus")
 	check(app.contextual_director.active_meeting(), "les raccourcis du jeu attendent la fin de la scène")
 	await clic(Vector2(400, 300))
-	check(v.etat == Vue.SCENE, "un clic de trop à l'ouverture ne coupe rien")
+	check(v.etat == Vue.SCENE and v.temps < 1.0, "un clic de trop à l'ouverture ne coupe rien")
+	check(not Memoire._vus(app).has(fiche("titre").cle), "jeu fermé pendant la scène : elle n'est pas encore vue")
 	v._ouvert = 1.0
 	await clic(Vector2(400, 300))
-	check(v.etat == Vue.SOUVENIR, "un clic coupe et montre l'écran souvenir")
+	check(v.etat == Vue.SCENE and v.temps >= float(v._t.panneau), "un clic passe du titre à la montée")
+	v._ouvert = 1.0
+	var continuer := v.find_child("MomentContinuer", true, false) as Button
+	var la := centre(continuer)
+	await clic(la)
+	check(v.etat == Vue.SOUVENIR, "le suivant mène à l'écran souvenir")
+	check(Memoire._vus(app).has(fiche("titre").cle), "écran souvenir atteint : vue")
+	await clic(la)
+	await touche(KEY_SPACE)
+	await settle(2)
+	check(vue() == v and v.etat == Vue.SOUVENIR, "double-clic ou touche répétée : l'écran souvenir reste")
 	v._ouvert = 1.0
 	await clic(centre(v.find_child("MomentRevoir", true, false)))
 	check(v.etat == Vue.SCENE and v.temps < .2, "« Revoir la scène » la rejoue")
-	v._ouvert = 1.0
-	await touche(KEY_SPACE)
+	for i in 2:
+		v._ouvert = 1.0
+		await touche(KEY_SPACE)
 	check(v.etat == Vue.SOUVENIR, "Espace coupe")
 	v._ouvert = 1.0
 	await touche(KEY_ESCAPE)
@@ -188,20 +208,31 @@ func run() -> void:
 	check(not app.waiting and str(app.model.meta.calendarToday) == jour, "aucune commande n'est partie")
 	app.contextual_director.sync()
 	check(vue() == null, "jamais deux fois")
-	var vus: Dictionary = Memoire._vus(app)
-	vus[fiche("titre").cle] = "2099-01-01"
-	check(not Memoire.attend(app).is_empty(), "sauvegarde plus ancienne rechargée : le moment se rejoue")
+	# Sauvegarde rechargée avant la finale, puis finale regagnée : la scène revient, le même jour comme après un retour en arrière.
+	app.model.grandsMoments = null
+	check(Memoire.attend(app).is_empty(), "rechargée le matin du match : rien à jouer")
+	poser([fiche("titre")])
+	check(not Memoire.attend(app).is_empty(), "finale regagnée le même jour : la scène revient")
 	Memoire.noter(app, fiche("titre"))
-	var vieux := fiche("titre")
-	vieux.merge({"cle": "titre:vieux", "date": "2020-06-20"}, true)
-	poser([vieux])
-	check(Memoire.attend(app).is_empty(), "un titre d'il y a longtemps ne se joue pas tout seul")
+	var demain := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_datetime_string(jour.left(10))) + 2 * 86400)
+	app.model.grandsMoments = null
+	Memoire._vus(app)[fiche("titre").cle] = demain
+	check(Memoire.attend(app).is_empty(), "retour deux jours avant : rien à jouer")
+	app.model.meta.calendarToday = demain
+	poser([fiche("titre")])
+	check(not Memoire.attend(app).is_empty(), "finale regagnée deux jours plus tard : la scène revient")
+	app.model.meta.calendarToday = jour
+	var ancien := fiche("titre")
+	ancien.merge({"cle": "titre:ancien", "date": "2026-01-20"}, true)
+	poser([ancien])
+	check(not Memoire.attend(app).is_empty(), "longue avance sans arrêt : le titre de la saison n'est pas perdu")
 	# Une fiche presque vide (ancienne carrière) se dessine quand même.
 	for genre: String in Vue.FIN:
-		poser([{"cle": "nu:" + genre, "genre": genre, "saison": 1, "date": jour, "competition": competition("elite"), "adversaire": null, "pour": null, "contre": null, "tour": 1, "bilan": null, "capitaine": null, "buteur": null, "marqueur": null, "jeune": null, "chemin": []}])
+		poser([{"cle": "nu:" + genre, "genre": genre, "saison": 1, "date": jour, "competition": competition("elite"), "adversaire": null, "pour": null, "contre": null, "tour": 1, "bilan": null, "capitaine": null, "realisateur": null, "marqueur": null, "jeune": null, "chemin": []}])
 		app.contextual_director.sync()
 		await settle(2)
 		check(vue() != null, genre + " sans détail : scène")
+		for i in 6: vue()._peindre(vue().fin() * i / 6.0)
 		vue()._poser()
 		await settle(1)
 		check(defauts(vue()).is_empty(), genre + " sans détail : " + str(defauts(vue())))
@@ -218,13 +249,16 @@ func run() -> void:
 	var garde := fiche("titre")
 	garde.souvenir = {"genre": "titre", "date": "2026-06-20", "info": "accession"}
 	app.model.clubLife.memoireClub.moments = [{"saison": 1, "date": "2026-06-20", "genre": "titre", "libelle": "Champions", "adversaire": clubs(5), "pour": 27, "contre": 24, "joueur": null}]
-	poser([], [garde])
+	var perdue := fiche("finale_perdue")
+	perdue.merge({"saison": 1, "date": ""}, true)
+	poser([], [garde, perdue])
 	load("res://ui/immersive08/histoire_souvenirs.gd").viser(app)
 	app._navigate("Club", false)
 	app._render()
 	await settle(8)
 	var b := app.root_content.find_child("SouvenirRevoir0", true, false) as Button
-	check(b != null and b.is_visible_in_tree(), "bouton « Revoir » sur la ligne du titre")
+	check(b != null and b.is_visible_in_tree(), "bouton « Revoir » sur la première ligne")
+	check(app.root_content.find_child("SouvenirRevoir1", true, false) != null, "la finale perdue se revoit aussi")
 	if b != null:
 		b.pressed.emit()
 		await settle(3)
@@ -233,6 +267,14 @@ func run() -> void:
 		await touche(KEY_ESCAPE)
 		await settle(3)
 		check(vue() == null and app.root_content.find_child("SouvenirRevoir0", true, false) != null, "retour à la page Souvenirs")
+	# Le vrai maillot : motif, short et chaussettes de la banque, ou domicile dessiné d'un club créé.
+	for club: Dictionary in [app.model.club, {"id": 7, "name": "Essai", "color": "#13264d", "maillots": {"domicile": {"motif": "cerceaux", "c1": "#13264d", "c2": "#c8202f", "c3": "#f4f1e8", "short": "c3", "chaussettes": "cerclees"}}}]:
+		for id: String in ["resultat-titre-trophee-leve", "resultat-finale-gagnee", "resultat-victoire", "resultat-finale-perdue", "vestiaire-victoire"]:
+			var m := ShaderMaterial.new()
+			m.shader = Vue.PHOTO
+			check(Vue.Habit.habiller(m, id, club), id + " : repère de tenue")
+			for nom: String in ["masque", "tissu_corps", "tissu_bas"]: check(m.get_shader_parameter(nom) is Texture2D, id + " : " + nom)
+			check(bool(m.get_shader_parameter("dessine")) == club.has("maillots"), id + " : bon tissu")
 	# Le panneau à volets part de l'ancienne division et finit sur la nouvelle.
 	var p: Control = Tableau.new()
 	p.regler("Division d’accession française", "Élite française")
