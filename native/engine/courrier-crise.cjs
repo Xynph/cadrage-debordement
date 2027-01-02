@@ -187,7 +187,7 @@ function crise(outils) {
   // (receive) ; seuls restent les délais de repos des types. Version 1 (carrières créées entre les deux) : ces deux règles restent, le
   // plafond par semaine pour les seuls courriers sans décision (aDecision). Carrière sans ce marqueur (commencée avant) : cadence.maxParJour, comme avant.
   const plafondJour = s => obj(s?.courrierSansLimite) ? Infinity : (C.maxParJour ?? 3);
-  const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d && m.arrivee === undefined).length;
+  const mailsDuJour = (st, d) => st.mails.filter(m => m.date === d && !m.arrivee).length;
   function genreDefaite(F, r, blesse) {
     const ecart = r.them - r.us;
     if (F.derby(r.opp)) return 'rival';
