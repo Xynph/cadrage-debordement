@@ -425,6 +425,10 @@ func _layout_bulle() -> void:
 	if au_dessus and Rect2(x, y, width, height).intersects(rect_continuer):
 		if rect_continuer.end.y + 12.0 + height <= app.size.y - 8.0: y = rect_continuer.end.y + 12.0
 		else: x = maxf(8.0, rect_continuer.position.x - width - 12.0)
+	# Lettre d'arrivée : la bulle se pose en bas du courrier, sans couvrir le nom du club ni le mot du président.
+	var en_bas := _bas_de_la_lettre(Vector2(width, height), y_min)
+	if en_bas.is_finite(): x = en_bas.x; y = en_bas.y
+	_bulle.sans_pointe = en_bas.is_finite()
 	_bulle.cible = _tete_bureau() - Vector2(x, y) if dans_zone else (face.get_center() - Vector2(x, y) if au_dessus else Vector2.INF)
 	# Le bouton a bougé ou changé de taille pendant la descente : la bulle se replace tout de suite, sans finir l'animation vers l'ancienne place.
 	if (continuer_change or hauteur_change) and _bulle_tween != null and _bulle_tween.is_running():
@@ -434,6 +438,18 @@ func _layout_bulle() -> void:
 	else: _bulle.global_position.x = x
 	_bulle.pointe_x = clampf(face.get_center().x - x, 24.0, width - 24.0)
 	_bulle.queue_redraw()
+
+## Place de la bulle en bas de la lettre d'arrivée (INF : la lettre n'est pas à l'écran).
+func _bas_de_la_lettre(taille: Vector2, y_min: float) -> Vector2:
+	if str(app.get("route")) != "Réception": return Vector2.INF
+	var moment: Array[Rect2] = []
+	for nom: String in ["ArriveeBandeau", "ArriveePresident", "ArriveeAttentes"]:
+		var carte := app.find_child(nom, true, false) as Control
+		if carte != null and carte.is_visible_in_tree(): moment.append(carte.get_global_rect())
+	if moment.is_empty(): return Vector2.INF
+	var droite := 0.0
+	for r: Rect2 in moment: droite = maxf(droite, r.end.x)
+	return _position_libre(Vector2(droite - taille.x, app.size.y - taille.y - 8.0), taille, y_min, moment)
 
 ## Bulle à plat (Bureau C2) : titre masqué, les deux rangs de pilules et la croix sur UN seul rang sous le texte.
 var _bulle_rangee: HBoxContainer
@@ -823,6 +839,8 @@ class Bulle extends PanelContainer:
 	## Au Bureau (visage du bandeau masqué), la bulle sort à côté de Gabi en pied : sa pointe vise sa tête (`cible`,
 	## en coordonnées locales ; INF : pointe vers le visage du bandeau, en haut).
 	var cible := Vector2.INF
+	## Posée loin du visage (bas de la lettre d'arrivée) : pas de pointe, elle ne désignerait rien.
+	var sans_pointe := false
 	## Pointe [base, bout, base] en coordonnées locales (la même que celle peinte).
 	func pointe() -> PackedVector2Array:
 		var style := get_theme_stylebox("panel") as StyleBoxFlat
@@ -835,7 +853,7 @@ class Bulle extends PanelContainer:
 		return PackedVector2Array([Vector2(x - w, 2), Vector2(x, -20), Vector2(x + w, 2)])
 	func _draw() -> void:
 		var style := get_theme_stylebox("panel") as StyleBoxFlat
-		if style == null: return
+		if style == null or sans_pointe: return
 		draw_colored_polygon(pointe(), style.bg_color)
 
 ## Bulle fixe du conseil au Bureau : même pointe que la bulle ouverte, vers la tête de Gabi (`cible`, locale).

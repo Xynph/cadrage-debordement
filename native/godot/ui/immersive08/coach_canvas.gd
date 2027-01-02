@@ -68,6 +68,9 @@ func _accueil(route: String, model: Dictionary) -> bool:
 	if not premiers_pas_visibles() and not (route in ["Composition", "Match"] and PremiersPas.jour_du_premier_match(model, profile.data)): return false
 	# Compte rendu de Continuer à l'écran : l'explication attend qu'il se ferme, elle serait dessous.
 	if vestiaire_a_l_ecran() or (route == "Réception" and depart_vers_le_bureau()) or is_instance_valid(app.get("continue_progress")) and app.continue_progress.visible: return false
+	# Affiche du match : le mot de Gabi y a déjà sa carte, une bulle par-dessus la cacherait.
+	var carte_gabi := app.find_child("TuileGabi", true, false) as Control
+	if route == "Match" and carte_gabi != null and carte_gabi.is_visible_in_tree(): return false
 	var dit := Accueil.a_dire(route, model, profile.data)
 	if dit.is_empty() or _has_dialog(app): return false
 	var live: Dictionary = app._live()

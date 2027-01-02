@@ -69,6 +69,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	# Le bandeau cède sa hauteur au mot du président : la fiche tient dans la page en petite fenêtre.
 	var h1 := clampf(HAUTEUR - 2 * E - h2 - TUILES, 220.0, 300.0)
 	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))
+	photo.name = "ArriveeBandeau"
 	A._voile(photo, Rect2(0, 0, w, h1), Color(Charte.PANNEAU, .15), Color(Charte.PANNEAU, .96))
 	A._voile(photo, Rect2(0, 0, w * .6, h1), Color(Charte.PANNEAU, .75), Color(Charte.PANNEAU, 0), false)
 	var club: Dictionary = app.model.club
