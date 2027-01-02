@@ -77,7 +77,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut pastille; then
     mkdir -p "$cap/pastille"
     phase "captures pastille de cap 720" captures-pastille.log \
-      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_PC_CAPTURES="$cap/pastille" node --test-reporter=spec tests/godot-pastille-cap.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_HARNAIS_ARRIVEE_CLUB=0 CD_HARNAIS_ACCUEIL_GABI=0 CD_GRAINES=7,9 CD_PC_TAILLES=1440,720 CD_PC_CAPTURES="$cap/pastille" node --test-reporter=spec tests/godot-pastille-cap.cjs
   fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
