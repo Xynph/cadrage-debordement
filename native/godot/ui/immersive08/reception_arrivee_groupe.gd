@@ -229,14 +229,14 @@ static func _effectif(app: Control, bloc: Control, d: Dictionary, w: float) -> v
 	var xv := _liste(d.get("xv"))
 	var wt := 500.0 if not xv.is_empty() else -E
 	var wg := w - wt - E
-	var h1 := 172.0
+	var h1 := 196.0
 	var mot := _carte(bloc, Rect2(0, 0, wg, h1), "ArriveeGabi")
-	A._visage(mot, {}, Rect2(22, 26, 120, 120), Charte.DORE)
-	_titre(mot, 170, 50, "L’effectif en un coup d’œil".to_upper(), 36, C.IVORY, wg - 190)
-	_mot(mot, Rect2(170, 58, wg - 190, h1 - 62), _dit(d, "mot"), 27)
+	A._visage(mot, {}, Rect2(22, 34, 128, 128), Charte.DORE)
+	_titre(mot, 174, 48, "L’effectif en un coup d’œil".to_upper(), 36, C.IVORY, wg - 190)
+	_mot(mot, Rect2(174, 52, wg - 192, h1 - 54), _dit(d, "mot"), 27)
 	# Nos lignes contre celles du championnat.
 	var y := h1 + E
-	var h2 := 334.0
+	var h2 := 310.0
 	var lignes := _liste(d.get("lignes"))
 	var carte: Control = _carte(bloc, Rect2(0, y, wg, h2), "ArriveeLignes") if not lignes.is_empty() else null
 	if carte == null: h2 = -E
@@ -798,7 +798,7 @@ static func _accueil(app: Control, bloc: Control, d: Dictionary, w: float) -> vo
 	var col := m
 	if d.get("reputation") != null:
 		_ligne(une, m, 594, "TA RÉPUTATION", PETIT, Charte.D_PAPIER, 186)
-		_ligne(une, m, 652, str(d.reputation), 46, encre, 186, GAUCHE, Charte.journal_titre(800))
+		_mot(une, Rect2(m, 600, 190, 120), str(d.reputation), 42, encre, Charte.journal_titre(800), false)
 		_trait(une, Vector2(m + 200, 564), Vector2(m + 200, H - 46), Charte.FILET_PAPIER, 2)
 		col = m + 218
 	_mot(une, Rect2(col, 556, lu - m - col, H - 16 - 556 - 14), str(d.mot) if d.get("mot") != null else "Les supporters ont déjà leur liste. Le premier match dira s’il l’a lue.", 27, encre, Charte.JOURNAL_TEXTE)
