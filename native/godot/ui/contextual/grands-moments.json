@@ -1,0 +1,24 @@
+{
+  "_doc": "Textes des grands moments (grand_moment_view.gd). Chaque liste tourne avec `tour` (nombre de moments du même genre déjà vécus) : jamais deux fois la même phrase d'affilée. {ecart} : « Un point », « Deux points »…",
+  "titre": {
+    "mot": ["CHAMPIONS", "SACRÉS", "AU SOMMET"],
+    "une": ["Champions !", "La coupe est là", "Quelle saison !", "Le grand soir", "On l’a fait !"],
+    "serre": ["{ecart} d’écart, et la coupe du bon côté.", "De quoi perdre quelques cheveux, mais pas la finale.", "La coupe s’est jouée à presque rien. Ce presque rien est à nous."],
+    "large": ["La coupe avait choisi son camp.", "Un grand écart au score, un grand jour pour le club.", "La finale, sans trembler."],
+    "normal": ["Il va falloir faire de la place dans la vitrine.", "La dernière marche était la plus haute. Elle est montée.", "Une finale gagnée, et toute une ville à réveiller."],
+    "egal": ["Le score n’a pas choisi. La coupe, si.", "Dos à dos au score, et pourtant la coupe est ici."],
+    "classement": ["Premiers à l’arrivée. Le classement ne ment pas.", "Personne n’a fait mieux de toute la saison."]
+  },
+  "montee": {
+    "mot": ["ON MONTE !", "UN ÉTAGE PLUS HAUT", "LA MONTÉE EST LÀ"],
+    "phrase": ["Le maillot ne change pas. Les affiches, si.", "Même club, même vestiaire, et du monde plus costaud en face.", "Il va falloir refaire le panneau à l’entrée du stade."]
+  },
+  "finale": {
+    "mot": ["EN FINALE !", "ON Y EST !", "LA FINALE !"],
+    "phrase": ["Il ne reste que deux équipes. La nôtre en est.", "Un dernier match, et une coupe au bout.", "La coupe attend. Nous aussi."]
+  },
+  "finale_perdue": {
+    "mot": ["FINALISTES", "SI PRÈS", "TÊTE HAUTE"],
+    "phrase": ["La coupe part ailleurs. Le chemin, lui, reste à nous.", "Ce soir, ça fait mal. C’est le prix des belles saisons.", "Il a manqué une marche. Toutes les autres, on les a montées."]
+  }
+}

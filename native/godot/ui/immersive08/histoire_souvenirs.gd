@@ -8,6 +8,7 @@ const Charte = preload("res://ui/charte.gd")
 const Recit = preload("res://ui/immersive08/recit_defaite.gd")
 const Records = preload("res://ui/immersive08/histoire_records.gd")
 const Kit = preload("res://ui/immersive08/transfert_kit.gd")
+const GrandMoment = preload("res://ui/contextual/grand_moment_memoire.gd")
 
 const LARGEUR := 2248.0
 const HAUTEUR := 1112.0
@@ -128,6 +129,11 @@ static func _ligne(app: Control, panneau: Control, y: float, s: Dictionary, i: i
 	D.place(b, Rect2(0, 0, LARGEUR - 28.0, LIGNE_H - 4.0))
 	if j is Dictionary and not str(j.get("id", "")).is_empty(): b.pressed.connect(Recit.ouvrir_fiche.bind(app, str(j.get("id", ""))))
 	elif adv.get("id") != null: b.pressed.connect(Kit.ouvrir_club.bind(app, adv.get("id")))
+	# Titre ou montée : la scène se revoit d'ici.
+	var fiche := GrandMoment.souvenir(app, s)
+	if not fiche.is_empty():
+		var revoir := D.button(rang, Rect2(1560, (LIGNE_H - 60.0) / 2.0 - 2.0, 250, 56), "Revoir", app.contextual_director.revoir_moment.bind(fiche), false, "play", true, Color.WHITE, "SouvenirRevoir%d" % i)
+		C.style_bouton_contour(revoir, 22)
 	_filet(panneau, y + LIGNE_H - 2.0)
 
 ## Sans souvenir : les cinq fils possibles, à zéro, en gris lisible (la même ligne qu'un souvenir, sans adversaire).
