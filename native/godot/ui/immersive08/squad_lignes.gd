@@ -79,7 +79,8 @@ func _ovale(row: Control, zone: Rect2, plein: bool) -> void:
 	D.place(forme, zone)
 
 ## La pilule de cap s'écarte de la lettre (10 unités) ; là où la colonne précédente n'a pas la place, elle revient
-## vers la lettre (6 unités au plus près). Appelé une fois toutes les colonnes posées, quel que soit leur ordre.
+## vers la lettre (6 unités au plus près), puis se resserre autour de son texte (joueur à deux autres postes).
+## Appelé une fois toutes les colonnes posées, quel que soit leur ordre.
 func _caler_cap(row: Control) -> void:
 	var cap := row.get_node_or_null("RosterCap") as Control
 	if cap == null: return
@@ -91,7 +92,15 @@ func _caler_cap(row: Control) -> void:
 		var droite := t.position.x + minf(large, t.size.x)
 		if t.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: droite = t.position.x + t.size.x
 		fin = maxf(fin, droite)
-	cap.position.x = clampf(fin + 1.0, cap.position.x, maxf(cap.position.x, float(cap.get_meta("au_plus_pres"))))
+	var au_plus_pres := maxf(cap.position.x, float(cap.get_meta("au_plus_pres")))
+	cap.position.x = clampf(fin + 1.0, cap.position.x, au_plus_pres)
+	if fin + 1.0 <= au_plus_pres: return
+	# Pas assez de place : la marge de la pilule fond côté colonne voisine, son bord côté lettre ne bouge pas.
+	var texte := cap.get_child(0) as Label
+	var mini_w := ceilf(texte.get_theme_font("font").get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.get_theme_font_size("font_size")).x) + C.px(8)
+	var droite := au_plus_pres + cap.size.x
+	cap.position.x = clampf(fin + 1.0, au_plus_pres, maxf(au_plus_pres, droite - mini_w))
+	cap.size.x = droite - cap.position.x
 
 func _row(player:Dictionary,index:int) -> void:
 	var id := str(player.id)
