@@ -64,8 +64,8 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	var objectif: int = int(d.objectif.rang) if _n(_dict(d.get("objectif")).get("rang")) else 0
 	var cap := _dict(d.get("cap"))
 	var seul := objectif < 1 and cap.is_empty()
-	var wg := w if seul else floorf(w * .56)
-	var h2 := _hauteur_mot(str(d.mot), wg, 268.0, 200.0)
+	var wg := w if seul else floorf(w * .58)
+	var h2 := _hauteur_mot(str(d.mot), wg, 268.0, 184.0)
 	# Le bandeau cède sa hauteur au mot du président : la fiche tient dans la page en petite fenêtre.
 	var h1 := clampf(HAUTEUR - 2 * E - h2 - TUILES, 220.0, 300.0)
 	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))
@@ -83,7 +83,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	A._petit(photo, 232, h1 - 30, "  ·  ".join(faits), C.IVORY, 24, w - 260)
 	# Le président et son mot, puis ce qu'il attend.
 	var y := h1 + E
-	_parole(bloc, Rect2(0, y, wg, h2), d.president, str(d.president.get("nom", "")), "Président", str(d.mot), 200.0, Charte.CONFIANCE, "ArriveePresident")
+	_parole(bloc, Rect2(0, y, wg, h2), d.president, str(d.president.get("nom", "")), "Président", str(d.mot), 184.0, Charte.CONFIANCE, "ArriveePresident")
 	if not seul: _attentes(bloc, Rect2(wg + E, y, w - wg - E, h2), d, objectif, cap)
 	y += h2 + E
 	var tuiles: Array = []
@@ -94,7 +94,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	if _n(d.get("transferts")): tuiles.append(["BUDGET TRANSFERTS", G.euros(d.transferts), _s(d.get("proprietaire")), C.IVORY])
 	var sante := _dict(d.get("sante"))
 	if not _s(sante.get("libelle")).is_empty():
-		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["solide", "saine", "riche"] else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
+		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["saine", "riche"] else C.IVORY if _s(sante.get("etiquette")) == "correcte" else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
 		tuiles.append(["CAISSE DU CLUB", str(sante.libelle), G.euros(sante.caisse) if _n(sante.get("caisse")) else "", ton])
 	if tuiles.is_empty(): return y - E
 	var h3 := maxf(TUILES, HAUTEUR - y)
