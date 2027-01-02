@@ -21,6 +21,7 @@ uniform sampler2D blason : hint_default_transparent, filter_linear_mipmap;
 uniform sampler2D stade : hint_default_black, filter_linear_mipmap;
 uniform float stade_ratio = 1.78;
 uniform vec4 stade_zone = vec4(0.0, 0.0, 1.0, 1.0); // la vue peut être une case d'une planche
+uniform bool bandeau = false; // bas assombri pour y lire le nom
 varying vec2 p;
 
 void vertex() { p = VERTEX / u; }
@@ -132,6 +133,7 @@ void fragment() {
 	// Tirage : grain léger, coins un peu plus sombres.
 	COLOR.rgb *= 1.0 + 0.035 * (bruit(p * 1.9) - 0.5);
 	COLOR.rgb *= 1.0 - 0.18 * smoothstep(0.55, 1.0, length((q - vec2(0.5, h * 0.5)) / vec2(1.0, h)) * 1.4);
+	if (bandeau) COLOR.rgb = mix(COLOR.rgb, teinte * 0.42, 0.95 * smoothstep(0.66, 0.84, q.y / h));
 	// Bords lissés quand le tirage est de travers.
 	vec2 b = min(p, dim - p) / max(fwidth(p), vec2(0.0001));
 	COLOR.a *= clamp(min(b.x, b.y), 0.0, 1.0);

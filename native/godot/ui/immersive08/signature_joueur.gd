@@ -70,20 +70,12 @@ var _ombre_contrat: ColorRect
 var _ombre_tirage: ColorRect
 var _eclair: ColorRect
 var _signature: Label
-var _paraphe: Paraphe
+var _paraphe: Line2D
+var _courbe := PackedVector2Array()
 var _legendes: Array = []
 var _cote := 1.0
 var _cible := Rect2()
 var _vise := false
-
-class Paraphe extends Control:
-	var points := PackedVector2Array()
-	var part := 0.0
-	var encre := Color.BLACK
-	var trait_ := 3.0
-	func _draw() -> void:
-		var n := int(part * (points.size() - 1))
-		for i in n: draw_line(points[i], points[i + 1], encre, trait_ * (.55 + .6 * sin(PI * float(i) / points.size())), true)
 
 # --- Faut-il une scène ? --------------------------------------------------------------------------------------------------
 
@@ -331,11 +323,15 @@ func _contenu_contrat(club: Dictionary) -> void:
 	_signature = _mot(feuille, 306, 720, _griffe(str(s.nom)), 78, ENCRE_BLEUE, 236, _main(700))
 	_signature.name = "SignatureNom"
 	_encrer(_signature, 5.0 + variante)
-	_paraphe = Paraphe.new()
+	_paraphe = Line2D.new()
 	_paraphe.name = "SignatureParaphe"
-	_paraphe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_paraphe.encre = Color(ENCRE_BLEUE, .9)
-	_paraphe.trait_ = 3.4 * u
+	_paraphe.default_color = Color(ENCRE_BLEUE, .9)
+	_paraphe.width = 3.8 * u
+	_paraphe.antialiased = true
+	_paraphe.joint_mode = Line2D.LINE_JOINT_ROUND
+	_paraphe.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_paraphe.end_cap_mode = Line2D.LINE_CAP_ROUND
+	_courbe.clear()
 	var large := float(_signature.get_meta("encre"))
 	var boucle := 1.0 if variante % 2 == 0 else -1.0
 	for i in 61:
@@ -343,7 +339,7 @@ func _contenu_contrat(club: Dictionary) -> void:
 		# Un trait qui revient sous le nom, une boucle, puis il file.
 		var x := lerpf(large * .96, large * .10, smoothstep(0.0, .42, k)) if k < .42 else lerpf(large * .10, large * 1.10, smoothstep(.36, 1.0, k))
 		var y := 14.0 + 11.0 * sin(k * PI * 1.5) * boucle + (6.0 if k < .42 else 6.0 - 13.0 * (k - .42))
-		_paraphe.points.append(Vector2(306.0 + x, 722.0 + y) * u)
+		_courbe.append(Vector2(306.0 + x, 722.0 + y) * u)
 	feuille.add_child(_paraphe)
 
 func _duree() -> String:
@@ -374,10 +370,8 @@ func _contenu_tirage(t: Vector2, club: Dictionary) -> void:
 		0:
 			# L'annonce officielle du club : photo pleine page, nom en bandeau.
 			var place := Rect2(14, 14, t.x - 28, t.y - 28)
-			_photo(face, place, club, variante % 2)
-			var teinte := _sombre(club)
+			_photo(face, place, club, variante % 2, true)
 			var encre := Charte.IVOIRE
-			_degrade(face, Rect2(14, t.y - 274, t.x - 28, 260), teinte)
 			var ecu := G.crest(club, roundi(84 * u))
 			_sourd(ecu)
 			face.add_child(ecu)
@@ -428,7 +422,7 @@ func _contenu_tirage(t: Vector2, club: Dictionary) -> void:
 
 # --- La photo ---------------------------------------------------------------------------------------------------------------
 
-func _photo(parent: Control, place: Rect2, club: Dictionary, decor: int) -> void:
+func _photo(parent: Control, place: Rect2, club: Dictionary, decor: int, bandeau := false) -> void:
 	var personne: Dictionary = s.joueur
 	var image: TextureRect = G.portrait(int(_nombre(personne.get("portraitIndex"))), 512, personne)
 	# Le portrait tel que le jeu le montre (sa matière comprise), rendu à part, puis détouré.
@@ -466,6 +460,7 @@ func _photo(parent: Control, place: Rect2, club: Dictionary, decor: int) -> void
 	m.set_shader_parameter("teinte", _sombre(club))
 	m.set_shader_parameter("blason", G.crest_surface_texture(club))
 	m.set_shader_parameter("decor", decor)
+	m.set_shader_parameter("bandeau", bandeau)
 	if decor == 1:
 		var cadre: Control = G.club_picture(club, "stadium", false)
 		var vue: Texture2D = null
@@ -614,23 +609,6 @@ func _main_legende(l: Label, graine: float) -> void:
 
 func _legende(l: Label) -> void: _legendes.append(l)
 
-func _degrade(parent: Control, zone: Rect2, couleur: Color) -> void:
-	var g := Gradient.new()
-	var bas := couleur.darkened(.45)
-	g.set_color(0, Color(bas, 0.0))
-	g.set_color(1, Color(bas, .97))
-	g.add_point(.52, Color(bas, .86))
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill_to = Vector2(0, 1)
-	var r := TextureRect.new()
-	r.texture = t
-	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(r)
-	r.position = zone.position * u
-	r.size = zone.size * u
-
 ## Où la photo s'en va : le visage du joueur sur la page qui revient.
 func _viser() -> void:
 	_vise = true
@@ -691,15 +669,15 @@ func _plume(t: float, ou: Vector2, angle: float) -> void:
 	(_signature.material as ShaderMaterial).set_shader_parameter("devoile", 1.0e5 if x >= 1.0 else lerpf(-4.0, large + 26.0, avance))
 	_signature.visible = x > 0.0
 	var k := _sin(_part(t, T_PARAPHE[0], T_PARAPHE[1]))
-	if not is_equal_approx(_paraphe.part, k):
-		_paraphe.part = k
-		_paraphe.queue_redraw()
+	var traces := int(k * _courbe.size())
+	if _paraphe.points.size() != traces: _paraphe.points = _courbe.slice(0, traces)
+	_paraphe.visible = traces > 1
 	# Hauteur de la pointe : les jambes des lettres.
 	var onde := sin(x * TAU * lettres * 1.35)
 	var ecrit := Vector2(306.0 + large * avance, 712.0 - 17.0 - 17.0 * onde - 14.0 * (1.0 - _part(x, 0.0, .18)))
 	var pointe := ecrit
-	if k > 0.0: pointe = _paraphe.points[int(k * (_paraphe.points.size() - 1))] / u
-	elif x >= 1.0: pointe = ecrit.lerp(_paraphe.points[0] / u, _sin(_part(t, T_NOM[1], T_PARAPHE[0])))
+	if k > 0.0: pointe = _courbe[int(k * (_courbe.size() - 1))] / u
+	elif x >= 1.0: pointe = ecrit.lerp(_courbe[0] / u, _sin(_part(t, T_NOM[1], T_PARAPHE[0])))
 	var vient := 1.0 - _cub(_part(t, T_ARRIVE[0], T_ARRIVE[1]))
 	var part := pow(_part(t, T_REPART[0], T_REPART[1]), 2.0)
 	var loin := maxf(vient, part)
