@@ -264,6 +264,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	m._record_timing(received_command, receive_us)
 	if live_opening: m.command_wait_overlay.dismiss()
 	if response_ok: _send_queued_action(m)
+	if response_ok and received_command != "tick": Immersive.Reception.Memoire.envoyer_etoiles(m)
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
 

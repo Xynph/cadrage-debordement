@@ -69,8 +69,28 @@ static func _list(card: Panel, app: Control, state: Dictionary, messages: Array,
 			rows.add_child(toggle)
 			if not opened: continue
 		for item: Dictionary in linked: _row(rows, app, state, item)
+	if not messages.is_empty(): _conservation(rows, app)
 	_blocking_notice(rows, app)
 	scroll.set_deferred("scroll_vertical",int(state.scroll))
+
+## Dernière ligne de la liste : combien de temps le courrier est gardé, et comment conserver une lettre.
+static func _conservation(rows: Control, app: Control) -> void:
+	var jours := Canvas.conservation(app.model)
+	if jours <= 0: return
+	var corps := C.font_px(18)
+	var largeur := Canvas.LIST_WIDTH - 16
+	var ligne := Control.new()
+	ligne.name = "InboxConservation"
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var haut := Ligne.hauteur_texte(corps)
+	ligne.custom_minimum_size = Vector2(largeur, haut * 2.0 + 44.0) * C.density
+	rows.add_child(ligne)
+	Ligne.texte(ligne, Rect2(Ligne.MARGE_X, 20, largeur - Ligne.MARGE_X * 2.0, haut), "Le courrier est gardé %s." % ("deux semaines" if jours == 14 else "%d jours" % jours), corps, C.MUTED, 500, "InboxConservationDuree", HORIZONTAL_ALIGNMENT_CENTER)
+	var mot := "Une étoile conserve une lettre."
+	var large := minf(Ligne.largeur_texte(mot, corps, 500) + 4.0, largeur - Ligne.MARGE_X * 2.0 - 26.0)
+	var x := (largeur - large - 26.0) / 2.0
+	Canvas._icon(ligne, "star", Rect2(x, 24.0 + haut + (haut - 18.0) / 2.0, 18, 18), C.GOLD)
+	Ligne.texte(ligne, Rect2(x + 26.0, 24.0 + haut, large, haut), mot, corps, C.MUTED, 500, "InboxConservationEtoile")
 
 ## En-tête de jour (« Mer 13 mars ») : bande des en-têtes de tableau, distincte des lignes rayées ; « Aujourd'hui » ou « Hier » à droite.
 static func _day_heading(rows: Control, caption: String, index: int, relatif: String = "") -> void:

@@ -1987,7 +1987,9 @@ const MAX_CARTES_DEPART = 60;
       journees: nombre(v.journees), matchs: nombre(v.matchs), championnat: v.championnat ? String(v.championnat) : null };
   }
   function project() {
-    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, pointCrise: null, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
+    // Deux semaines de courrier : durée dite en bas de la liste (absente d'une carrière qui garde encore tout).
+    const duree = globalThis.nativeAncienCourrierDeuxSemaines === false ? { conservation: C.conservation ?? 14 } : {};
+    if (typeof S === 'undefined' || !S || !obj(S.clubMail)) return { ...duree, mails: medecinPreparation(), reponses: {}, delegues: {}, attente: 0, pointCrise: null, blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])) };
     const st = S.clubMail, debut = st.mails.length - (C.projection ?? 80) - st.mails.filter(m => m.arrivee !== undefined).length;
     const list = sansAdieuxAnnules(S, st.mails.filter((m, i) => i >= debut || m.etoile === true)).reverse();
     const reponses = {};
@@ -2036,8 +2038,7 @@ const MAX_CARTES_DEPART = 60;
       delegues: Object.fromEntries(st.mails.filter(m => m.delegue === true).map(m => [m.id, true])),
       blessures: Object.fromEntries(Object.entries(BL.types || {}).map(([k, t]) => [k, t.libelle])),
       pointCrise: criseEnCours(S),
-      // Deux semaines de courrier : durée dite en bas de la liste (absente d'une carrière qui garde encore tout).
-      ...(st.anciens ? { conservation: C.conservation ?? 14 } : {}),
+      ...duree,
     };
     // Du plus récent au plus ancien, comme la boîte.
     if (medecin.length) projection.mails = [...projection.mails, ...medecin].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -2158,7 +2159,7 @@ const MAX_CARTES_DEPART = 60;
     }
     if (!payload.etoile && st) elaguer(st);
     validate(S);
-    return { clubMailEtoile: { ids: lettres.filter(m => m.etoile === true).map(m => m.id) } };
+    return {};
   }
   // `gabi` : le courrier confié au staff (responsabilites.cjs) répond avec l'identifiant choisi par Gabi.
   function execute(command, payload, gabi = false) {

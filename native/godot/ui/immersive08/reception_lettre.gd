@@ -471,7 +471,9 @@ static func _entete(card: Panel, app: Control, state: Dictionary, message: Dicti
 			ajuster.call_deferred()
 	var y := 40.0
 	_outil(card, Rect2(tools_x, y, cote, cote), "star", "InboxToggleFavorite", "Retirer des favoris" if mark.get("favorite", false) else "Favori", bool(mark.get("favorite", false)), func():
-		Canvas._mark_members(state, message, "favorite", not mark.get("favorite", false))
+		var garder: bool = not mark.get("favorite", false)
+		Canvas._mark_members(state, message, "favorite", garder)
+		Canvas.Memoire.etoiler(app, message, garder)
 		Canvas._redraw(app, "InboxToggleFavorite"))
 	if not mark.get("archived", false):
 		_outil(card, Rect2(tools_x + cote + 10.0, y, cote, cote), "mail", "InboxToggleRead", "Marquer non lu" if mark.get("read", false) else "Marquer lu", false, func():

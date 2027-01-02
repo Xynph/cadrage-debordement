@@ -138,6 +138,11 @@ static func accroche(app: Control, jour: String, occasion: String, nombre: int) 
 
 ## Réponse du moteur reçue : mémoire de la carrière ouverte, jours oubliés si la date a reculé, marques rendues.
 static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
+	# Autre carrière ouverte : les étoiles en attente étaient pour les lettres de la précédente.
+	if str(app.get_meta(CARRIERE, "")) != cle_carriere(app.model):
+		for nom: String in [ATTENTE, TRANSMISES, ENVOI]:
+			if app.has_meta(nom): app.remove_meta(nom)
+		app.set_meta(CARRIERE, cle_carriere(app.model))
 	var memoire := _memoire(app)
 	if memoire.is_empty() or not app.model.get("club") is Dictionary: return
 	var cle_c := cle_carriere(app.model)
@@ -159,12 +164,76 @@ static func recevoir(app: Control, commande: String, reponse_ok: bool) -> void:
 		if not carriere.vus.has(cle_m): carriere.vus[cle_m] = "" if (creee and not nouvelle) or recul else aujourd_hui
 	# Marques gardées : rendues aux courriers qui n'en ont pas encore dans cette session.
 	var marks: Dictionary = Canvas._state(app).marks
+	# Étoile refusée par le moteur (trop de lettres gardées) : retirée de l'écran.
+	var envoi: Variant = app.get_meta(ENVOI, {})
+	if commande == ETOILE:
+		if not reponse_ok and envoi.has("id"): marks.get_or_add(str(envoi.message), {})["favorite"] = not bool(envoi.etoile)
+		if app.has_meta(ENVOI): app.remove_meta(ENVOI)
 	for message: Dictionary in messages:
 		var id := str(message.get("id", ""))
 		var gardee: Variant = carriere.marques.get(cle(message))
+		# Étoile connue de la carrière : elle se voit même sans la mémoire de l'écran (autre ordinateur, profil neuf).
+		var source := _source(message)
+		if bool(source.get("etoile", false)) and not marks.get(id, {}).has("favorite"):
+			marks[id] = {"read": bool(gardee.get("r", false)) if gardee is Dictionary else false, "favorite": true, "archived": bool(gardee.get("a", false)) if gardee is Dictionary else false}
 		if not gardee is Dictionary or (marks.get(id) is Dictionary and not marks[id].is_empty()): continue
 		marks[id] = {"read": bool(gardee.get("r", false)), "favorite": bool(gardee.get("f", false)), "archived": bool(gardee.get("a", false))}
+	# Étoiles posées avant que la carrière les connaisse : transmises une fois, avant que les vieilles lettres partent.
+	if Canvas.conservation(app.model) > 0:
+		var connues: Dictionary = app.get_meta(TRANSMISES, {})
+		var attente: Dictionary = app.get_meta(ATTENTE, {})
+		for message: Dictionary in messages:
+			var source := _source(message)
+			if source.is_empty() or bool(source.get("etoile", false)) or not bool(marks.get(str(message.get("id", "")), {}).get("favorite", false)): continue
+			if connues.has(cle(message)): continue
+			connues[cle(message)] = true
+			attente[str(source.id)] = true
+		app.set_meta(TRANSMISES, connues)
+		app.set_meta(ATTENTE, attente)
 	_ecrire(memoire)
+
+## Commande du moteur qui garde une lettre au-delà de deux semaines (club-mail.cjs `marquer`).
+const ETOILE := "club_mail_etoile"
+const ENVOI := "reception_etoile_envoi"
+const ATTENTE := "reception_etoiles_attente"
+const TRANSMISES := "reception_etoiles_transmises"
+const CARRIERE := "reception_etoiles_carriere"
+
+## Courrier que la carrière garde elle-même : courrier du club, courrier de sélection, avis de changement de date. {} pour les autres.
+static func _source(message: Dictionary) -> Dictionary:
+	for nom: String in ["club_mail", "international_event", "calendar_notice"]:
+		var source: Variant = message.get(nom)
+		if source is Dictionary and not str(source.get("id", "")).is_empty() and not str(source.id).begins_with("med-"): return source
+	return {}
+
+## Étoile posée ou retirée sur une ligne de la liste (elle peut réunir plusieurs courriers) : la carrière l'apprend.
+static func etoiler(app: Control, message: Dictionary, garder: bool) -> void:
+	var Canvas: Variant = app.Immersive.Reception
+	if Canvas.conservation(app.model) <= 0: return
+	var vises: Array = Canvas.members(message)
+	var attente: Dictionary = app.get_meta(ATTENTE, {})
+	for item: Dictionary in Canvas._messages(app):
+		var source := _source(item)
+		if item.id in vises and not source.is_empty(): attente[str(source.id)] = garder
+	app.set_meta(ATTENTE, attente)
+	envoyer_etoiles(app)
+
+## Étoiles en attente envoyées au moteur quand il est libre : au clic, sinon après la réponse en cours (main_moteur.gd).
+static func envoyer_etoiles(app: Control) -> void:
+	var attente: Dictionary = app.get_meta(ATTENTE, {})
+	if attente.is_empty() or app.waiting or app.closing or app.connection_error or app.model.get("live") is Dictionary: return
+	var garder: bool = attente.values().has(true)
+	var ids: Array = attente.keys().filter(func(id: String): return attente[id] == garder).slice(0, 200)
+	for id: String in ids: attente.erase(id)
+	app.set_meta(ATTENTE, attente)
+	if ids.size() > 1:
+		app._command(ETOILE, {"ids": ids, "etoile": garder})
+		return
+	var ligne := ""
+	for message: Dictionary in app.Immersive.Reception._messages(app):
+		if str(_source(message).get("id", "")) == ids[0]: ligne = str(message.id)
+	app.set_meta(ENVOI, {"id": ids[0], "message": ligne, "etoile": garder})
+	app._command(ETOILE, {"id": ids[0], "etoile": garder})
 
 ## Marques de la session recopiées dans la mémoire (après chaque affichage de la Réception).
 static func enregistrer(app: Control, messages: Array) -> void:
