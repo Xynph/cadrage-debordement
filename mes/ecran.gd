@@ -1,6 +1,6 @@
 extends SceneTree
 ## Mesure clic → écran posé dans le vrai jeu. CD_MES_IMPORT=<export.json>, CD_MES_CLICS, CD_MES_SORTIE.
-const Flow = preload("res://../../tests/helpers/contextual_flow.gd")
+const Flow = preload("../tests/helpers/contextual_flow.gd")
 var app: Control
 var failures := 0
 var recu_fin := 0
