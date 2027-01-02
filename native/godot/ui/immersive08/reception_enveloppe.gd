@@ -285,7 +285,7 @@ func _peindre(t: float) -> void:
 	# L'enveloppe : au fond du tiroir, un peu de travers ; elle descend pour laisser la place au rabat, puis glisse sous la lettre.
 	var descend := _sin(_part(t, .10, .56))
 	var range_ := _cub2(_part(t, 1.08, LISIBLE))
-	var centre := Vector2(largeur / 2.0, lerpf(376.0, 496.0, descend) + 5.0 * _cub(_part(t, .58, .96)) - 7.0 * _leve).lerp(Vector2(468, 489), range_)
+	var centre := Vector2(largeur / 2.0, lerpf(376.0, 500.0, descend) + 5.0 * _cub(_part(t, .58, .96)) - 7.0 * _leve).lerp(Vector2(468, 489), range_)
 	var tourne := deg_to_rad(lerpf(lerpf(-2.6, -1.4, descend), 1.9, range_))
 	var appui := _part(t, 0.0, .07) * (1.0 - _part(t, .07, .18))
 	var ech := 1.0 - .016 * appui + .010 * _leve
@@ -312,7 +312,7 @@ func _peindre(t: float) -> void:
 	_cachet.rotation = -.07 * _cub(brisure)
 	# La lettre pliée monte derrière la poche, passe devant une fois sortie, se déplie et prend sa place.
 	var monte := _cub2(_part(t, .58, .96))
-	var sortie := Transform2D(tourne, centre) * (Vector2(0, lerpf(150.0, -123.0, monte) - T.y / 2.0) * ech)
+	var sortie := Transform2D(tourne, centre) * (Vector2(0, lerpf(150.0, -119.0, monte) - T.y / 2.0) * ech)
 	var va := _sin(_part(t, .96, 1.48))
 	var dim := _dim_feuille()
 	var but := (Vector2(_place_feuille[0]) + _feuille.size / 2.0) / C.density
