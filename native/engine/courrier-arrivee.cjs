@@ -97,6 +97,19 @@ function factory() {
   const graine = (s, cle) => [s.careerVariation?.seed ?? 0, s.club, s.arriveeClub?.jour, cle].join('|');
   const mot = (s, type, situation, vars = {}) => choisir(D.textes[type]?.[situation] ?? D.textes[type]?.ordinaire, vars, graine(s, type + ':' + situation));
 
+  // Situation d'où part chaque tournure qui juge : seuils en un seul endroit, lus sur les vrais chiffres.
+  const ASSEZ_JOUE = 3; // un classement ne se juge pas avant trois matchs
+  const SITUATIONS = {
+    classement: (rang, clubs, joues) => rang === null || !joues ? 'avant' : joues < ASSEZ_JOUE ? 'debut' : rang <= clubs / 3 ? 'haut' : rang > clubs * 2 / 3 ? 'bas' : 'milieu',
+    vestiaire: ({ retour = false, tristes, moral, defaites, victoires, commence }) => retour ? 'retour' : tristes >= 3 || moral < 50 ? 'tendu' : defaites >= 2 ? 'defaites' : moral >= 80 || victoires >= 2 && moral >= 65 ? 'bien' : commence ? 'normal' : 'avant',
+    accueil: (humeur, retour = false) => retour ? 'retour' : humeur === null ? 'tiede' : humeur >= 65 ? 'chaude' : humeur < 45 ? 'froide' : 'tiede',
+    sante: (blesses, condition) => blesses >= 6 ? 'infirmerie' : condition < 75 ? 'fatigue' : blesses <= 3 && condition >= 85 ? 'bien' : 'moyen',
+    contrats: (etiquette, fins) => etiquette === 'fragile' ? 'caisse' : fins >= 8 ? 'fins' : fins >= 4 ? 'quelques' : 'calme',
+    centre: ages => ages.some(a => a >= 18) ? 'prets' : 'jeunes',
+    effectif: moyenne => moyenne <= 1 / 3 ? 'fort' : moyenne > 2 / 3 ? 'faible' : 'moyen',
+    ligne: (rang, clubs) => rang > clubs / 2 ? 'faible' : 'solide',
+  };
+
   // ------------------------------------------------------------------ faits
   const niveau = p => sur(() => CDNiveauCalcule.niveauJoueur(p).niveau, Number(p.rating) || 0);
   const fiche = (p, suite = {}) => ({ joueur: p.id, nom: String(p.name || ''), poste: String(p.pos || ''), age: Number(p.age) || null, ...suite });
@@ -112,7 +125,7 @@ function factory() {
     const membres = arr(s.worldMode.leagues?.[ligue]?.members);
     const staff = sur(() => domaine('staffCareer').project().teams.find(t => t.id === s.club).members, []);
     const strat = sur(() => domaine('clubStrategy').project(), {}), sante = sur(() => santeFiche(s.club));
-    const F2 = { s, jour, F, ligue, rows, commence, rang: commence ? i + 1 : null, clubs: membres.length || rows.length, membres, staff, strat, sante, captain: domaine('clubMail').capitaine(F) };
+    const F2 = { s, jour, F, ligue, rows, commence, rang: commence ? i + 1 : null, joues: commence ? rows[i].played : 0, points: commence ? rows[i].points : null, clubs: membres.length || rows.length, membres, staff, strat, sante, captain: domaine('clubMail').capitaine(F) };
     F2.parNiveau = club(s).players.map(p => [niveau(p), p]).sort((a, b) => b[0] - a[0] || (a[1].id < b[1].id ? -1 : 1)).map(x => x[1]);
     F2.lignes = null;
     return F2;
@@ -157,7 +170,7 @@ function factory() {
     if (e === 'riche' || e === 'saine' && x.sante?.proprietaire?.type === 'mecene') return 'riche';
     return basDeTableau(x) ? 'bas' : 'ordinaire';
   }
-  const basDeTableau = x => x.rang !== null && x.rang > x.clubs * 2 / 3;
+  const classement = x => SITUATIONS.classement(x.rang, x.clubs, x.joues), basDeTableau = x => classement(x) === 'bas';
   function palmares(s) {
     const h = histoire(s), y = new Map([...arr(s.worldMode.annualResults), ...arr(s.worldMode.yearbook)].map(z => [z.season, z]));
     let n = h?.titres ?? 0, dernier = h?.dernier ?? null;
@@ -202,7 +215,7 @@ function factory() {
       const { s } = x, tri = triLignes(x), fort = tri[0], faible = tri.at(-1), moyenne = tri.reduce((n, l) => n + l.rang, 0) / tri.length / x.clubs;
       const patron = x.parNiveau[0], jeune = x.parNiveau.find(p => p.age <= 21 && p !== patron) ?? null; if (!patron) return null;
       const fin = p => finContrat(s, p) ? 'Contrat : juin ' + finContrat(s, p) : null;
-      const a = { mot: mot(s, 'arrivee_effectif', moyenne <= 1 / 3 ? 'fort' : moyenne > 2 / 3 ? 'faible' : 'moyen', { fort: LES[fort.nom], Fort: majuscule(LES[fort.nom]), faible: LES[faible.nom], nom: propre(patron.name) }), lignes: lignes(x), xv: xvType(s, x),
+      const a = { mot: mot(s, 'arrivee_effectif', SITUATIONS.effectif(moyenne), { fort: LES[fort.nom], Fort: majuscule(LES[fort.nom]), faible: LES[faible.nom], nom: propre(patron.name) }), lignes: lignes(x), xv: xvType(s, x),
         noms: [{ titre: 'Le patron', ...fiche(patron), detail: fin(patron) }, jeune ? { titre: 'Le jeune à suivre', ...fiche(jeune), detail: fin(jeune) } : null,
           { titre: 'À renforcer', joueur: null, nom: faible.nom, poste: null, age: null, detail: ordinal(faible.rang) + ' sur ' + faible.clubs + '. C’est là qu’un renfort change tout.' }].filter(Boolean) };
       return { de: 'Gabi, ton adjoint', arrivee: a, faits: phrase(['Nos lignes, comparées aux autres : ' + lignes(x).map(l => l.nom.toLowerCase() + ' ' + ordinal(l.rang)).join(', ') + '.', 'Le patron : ' + propre(patron.name) + '.', jeune ? 'Le jeune à suivre : ' + propre(jeune.name) + '.' : '']) };
@@ -212,7 +225,7 @@ function factory() {
       const info = p => fiche(p, enFin(s, p) ? { detail: 'contrat : juin', alerte: true } : { detail: p.age + ' ans', alerte: false });
       const C = liste.slice(0, 5), ids = new Set(C.map(p => p.id)), R = x.parNiveau.filter(p => p.age <= 23).slice(0, 8).filter(p => !ids.has(p.id)).slice(0, 5);
       const tristes = club(s).players.filter(p => Number.isFinite(p.satisfaction?.score) && p.satisfaction.score < 40).length, fins = C.filter(p => enFin(s, p)).length, moral = Math.round(s.morale ?? 70);
-      const sit = s.arriveeClub.retour ? 'retour' : tristes >= 3 || moral < 50 ? 'tendu' : x.F.streak('D') >= 2 ? 'defaites' : moral >= 80 || x.F.streak('V') >= 2 ? 'bien' : x.commence ? 'normal' : 'avant';
+      const sit = SITUATIONS.vestiaire({ retour: s.arriveeClub.retour, tristes, moral, defaites: x.F.streak('D'), victoires: x.F.streak('V'), commence: x.commence });
       const cause = r?.moraleCause?.texte ?? sur(() => domaine('moralVestiaire').cause()?.texte);
       const a = { capitaine: cap.id, capitaineFiche: fiche(cap), mot: mot(s, 'arrivee_vestiaire', sit), cadres: C.map(info), relais: R.map(info), moral, moralCause: cause ?? null, mecontents: tristes,
         mecontentsDetail: tristes ? 'À recevoir vite' : 'Personne ne se plaint', cadresFin: fins, cadresFinDetail: fins ? 'À voir avant juin' : 'Rien ne presse' };
@@ -222,7 +235,7 @@ function factory() {
       const { s } = x, f = x.strat.fans, att = arr(f?.supporters?.expectations).filter(e => e.importance >= 2).slice(0, 3).map(e => e.label === 'Classement ≤ ' + parseInt(e.label.replace(/\D/g, ''), 10) ? 'Finir dans les ' + e.label.replace(/\D/g, '') + ' premiers' : e.label);
       if (!att.length) return null;
       const h = Number.isFinite(f.humeur) ? Math.round(f.humeur) : null, a = { humeur: h, attentes: att, abonnes: f.subscribers ?? null, reputation: sur(() => domaine('reputationManager').project().mot), journal: null,
-        mot: mot(s, 'arrivee_accueil', s.arriveeClub.retour ? 'retour' : h >= 65 ? 'chaude' : h !== null && h < 45 ? 'froide' : 'tiede') };
+        mot: mot(s, 'arrivee_accueil', SITUATIONS.accueil(h, s.arriveeClub.retour)) };
       return { de: 'Service de presse', arrivee: a, faits: phrase(['Ce qu’ils attendent : ' + att.map(t => t[0].toLowerCase() + t.slice(1)).join(' ; ') + '.', a.abonnes ? nombre(a.abonnes) + ' abonnés.' : '', a.reputation ? 'Ta réputation : ' + a.reputation.toLowerCase() + '.' : '']) };
     },
     arrivee_promesse(x) {
@@ -240,7 +253,7 @@ function factory() {
         texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
       // Une autre ligne que celle de Gabi.
       const l = triLignes(x).at(-2);
-      if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', 'ordinaire', { ligne: LES[l.nom] }) });
+      if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
       return conseils.length ? { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') } : null;
     },
     arrivee_visite(x) {
@@ -259,7 +272,7 @@ function factory() {
       const libres = arr(s.market).filter(p => p.contractEnd == null && !(p.injury > 0) && reperes.some(re => re.test(p.pos)) && p.rating >= mediane && !sur(() => vedetteRefus(p), ''))
         .sort((a, b) => hash(graine(s, a.id)) - hash(graine(s, b.id)) || (a.id < b.id ? -1 : 1)).slice(0, 3).map(p => fiche(p));
       const a = { directeur: ds, masse: Math.round(pros.reduce((n, p) => n + p.salary, 0)), effectif: { occupees: pros.length, max: sur(() => professionalCapacity(club(s), s)) }, fins: { n: fins.length, joueurs: fins.slice(0, 4).map(sal) }, salaires: cher.map(sal), besoins: faibles.map(l => l.nom), libres,
-        mot: mot(s, 'arrivee_contrats', x.sante?.etiquette === 'fragile' ? 'caisse' : fins.length >= 8 ? 'fins' : 'calme') };
+        mot: mot(s, 'arrivee_contrats', SITUATIONS.contrats(x.sante?.etiquette, fins.length)) };
       return { de: ds.nom + ', directeur sportif', arrivee: a, faits: phrase(['Salaires : ' + nombre(a.masse) + ' € par semaine pour ' + pluriel(pros.length, 'joueur') + '.', fins.length ? 'À trancher en premier : ' + fins.slice(0, 4).map(p => propre(p.name)).join(', ') + '.' : '',
         'À renforcer : ' + faibles.map(l => LES[l.nom]).join(' et ') + '.', libres.length ? 'Libres à regarder : ' + libres.map(p => propre(p.nom)).join(', ') + '.' : '']) };
     },
@@ -268,12 +281,12 @@ function factory() {
       const blesses = pros.filter(p => p.injury > 0).sort((a, b) => b.injury - a.injury || (a.id < b.id ? -1 : 1)), condition = Math.round(pros.reduce((n, p) => n + (Number(p.condition) || 0), 0) / Math.max(1, pros.length));
       const fragiles = pros.slice().sort((a, b) => frag(b) - frag(a) || (a.id < b.id ? -1 : 1)).slice(0, 3), anciens = pros.filter(p => p.age >= 33).sort((a, b) => b.age - a.age || (a.id < b.id ? -1 : 1));
       const a = { medecin: personne(med), preparateur: personne(prepa), condition, blesses: blesses.map(p => fiche(p, { semaines: Math.round(p.injury) })), fragiles: fragiles.map(p => fiche(p, { fragilite: frag(p) })), anciens: anciens.map(p => p.id), anciensFiches: anciens.slice(0, 6).map(p => fiche(p)),
-        mot: mot(s, 'arrivee_sante', blesses.length >= 4 ? 'infirmerie' : condition < 75 ? 'fatigue' : 'bien') };
+        mot: mot(s, 'arrivee_sante', SITUATIONS.sante(blesses.length, condition)) };
       return { de: med ? med.name + ', médecin' : 'Le service médical', arrivee: a, faits: phrase(['Condition moyenne : ' + condition + ' %.', blesses.length ? 'À l’infirmerie : ' + blesses.slice(0, 5).map(p => propre(p.name) + ' (' + Math.round(p.injury) + ' sem.)').join(', ') + '.' : 'Personne à l’infirmerie.', 'À ménager : ' + fragiles.map(p => propre(p.name)).join(', ') + '.']) };
     },
     arrivee_centre(x) {
       const { s } = x, resp = role(x, /responsable de la formation/i, /formation|centre/i), l = pepites(s).slice(0, 3); if (!l.length) return null;
-      const a = { responsable: personne(resp), total: centre(s).length, pepites: l.map(p => fiche(p)), installations: x.strat.finance?.facility?.level ?? null, mot: mot(s, 'arrivee_centre', l.some(p => p.age >= 18) ? 'prets' : 'jeunes') };
+      const a = { responsable: personne(resp), total: centre(s).length, pepites: l.map(p => fiche(p)), installations: x.strat.finance?.facility?.level ?? null, mot: mot(s, 'arrivee_centre', SITUATIONS.centre(l.map(p => p.age))) };
       return { de: resp ? resp.name + ', centre de formation' : 'Le centre de formation', arrivee: a, faits: 'Trois noms : ' + l.map(p => p.name + ' (' + String(p.pos).toLowerCase() + ', ' + p.age + ' ans)').join(', ') + '.' };
     },
     arrivee_saison(x) {
@@ -282,9 +295,9 @@ function factory() {
       const voisins = x.rang === null ? [] : [x.rang - 1, x.rang + 1].filter(n => x.rows[n - 1]).map(n => ({ club: x.rows[n - 1].clubId, nom: nomClub(s, x.rows[n - 1].clubId), rang: n, points: x.rows[n - 1].points }));
       if (!prochains.length && !p) return null;
       const nomLigue = p ? (typeof nativeClubMailCompetitions !== 'undefined' ? nativeClubMailCompetitions[p.ligue] : null) ?? null : null;
-      const a = { analyste: personne(an), passee: p ? { saison: (annee(s.season) - 2) + '-' + String(annee(s.season) - 1).slice(2), ligue: p.ligue, nom: nomLigue, rang: p.rang, clubs: p.clubs, titre: p.titre } : null, prochains, voisins,
-        mot: mot(s, 'arrivee_saison', x.rang === null ? 'avant' : x.rang <= x.clubs / 3 ? 'haut' : basDeTableau(x) ? 'bas' : 'milieu', { rang: place(x) }) };
-      return { de: an ? an.name + ', analyste' : 'La cellule d’analyse', arrivee: a, faits: phrase([p ? 'La saison passée : ' + (p.titre ? 'champions' : p.rang ? ordinal(p.rang) : 'place inconnue') + (nomLigue ? ' (' + nomLigue + ')' : '') + '.' : '', classementCourt(x) ? 'Aujourd’hui : ' + classementCourt(x) + '.' : '',
+      const a = { analyste: personne(an), passee: p ? { saison: (annee(s.season) - 2) + '-' + String(annee(s.season) - 1).slice(2), ligue: p.ligue, nom: nomLigue, rang: p.rang, clubs: p.clubs, titre: p.titre } : null, rang: x.rang, clubs: x.clubs, points: x.points, prochains, voisins,
+        mot: mot(s, 'arrivee_saison', classement(x), { rang: place(x) }) };
+      return { de: an ? an.name + ', analyste' : 'La cellule d’analyse', arrivee: a, faits: phrase([p ? 'La saison passée : ' + (p.titre ? 'champions' : p.rang ? ordinal(p.rang) : 'place inconnue') + (nomLigue ? ' (' + nomLigue + ')' : '') + '.' : '', classementCourt(x) ? 'Aujourd’hui : ' + classementCourt(x) + ', ' + pluriel(x.points, 'point') + '.' : '',
         prochains.length ? 'Les prochains : ' + prochains.map(f => f.nom + ' le ' + jourMois(f.date) + (f.domicile ? ' chez nous' : ' là-bas')).join(', ') + '.' : '']) };
     },
     arrivee_legende(x) {
@@ -438,6 +451,6 @@ function factory() {
     if (p?.choix && !p.fin) check(date(p.le) && date(p.echeance) && int(p.saison, 1, s.season) && ids(p.joueurs) && ids(p.faits) && ids(p.centre) && ids(p.dejaJoues) && obj(p.reperes) && Object.values(p.reperes).every(k => texte(k, 60)) && (p.perdu === null || texte(p.perdu)) && (p.jeune === null || obj(p.jeune) && texte(p.jeune.joueur)) && (p.match === null || obj(p.match) && Number.isFinite(p.match.pour) && Number.isFinite(p.match.contre)) && obj(p.avant), 'promesse en cours invalide');
     return true;
   }
-  return { project: () => null, validate, execute() { throw Error('Arrivée au club : commande inconnue.'); }, installHooks, observe, arriver, refus, promettre };
+  return { project: () => null, validate, execute() { throw Error('Arrivée au club : commande inconnue.'); }, installHooks, observe, arriver, refus, promettre, situations: SITUATIONS };
 }
 module.exports = { files, commands, factory, prelude, DATA };

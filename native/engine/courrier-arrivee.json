@@ -101,7 +101,7 @@
         "On est justes, je préfère te le dire. Le mieux : {fort}. Le plus urgent : {faible}.",
         "Sur le papier, on est derrière. Il faudra s’appuyer sur {fort} et protéger {faible}.",
         "Il faudra compenser par le travail. Notre repère : {nom}. Notre chantier : {faible}.",
-        "Il y a du boulot. On commence par {faible}, sans toucher à ce qui marche : {fort}."
+        "Il y a du boulot. On commence par {faible}, et on s’appuie sur {fort}."
       ]
     },
     "arrivee_vestiaire": {
@@ -225,7 +225,13 @@
       ]
     },
     "conseil_ligne": {
-      "ordinaire": [
+      "solide": [
+        "Appuie-toi sur {ligne} : ça tient la route, même les mauvais jours.",
+        "Garde tes réglages avec {ligne}. Ça marche mieux qu’on ne le dit.",
+        "Passe du temps avec {ligne}. Le reste de l’équipe en profitera.",
+        "Regarde travailler {ligne} avant de toucher au reste."
+      ],
+      "faible": [
         "Surveille {ligne}. Je n’ai jamais trouvé la bonne formule.",
         "Ne laisse pas traîner {ligne} : c’est là qu’on souffre en fin de match.",
         "Passe du temps avec {ligne}. Le reste de l’équipe en profitera.",
@@ -259,6 +265,12 @@
       ]
     },
     "arrivee_contrats": {
+      "quelques": [
+        "Quelques contrats s’arrêtent en juin. Rien d’urgent, mais n’attendons pas le printemps.",
+        "Il y a des choix à faire avant juin. Voilà ceux par qui je commencerais.",
+        "Deux ou trois décisions pèseront sur la suite. Je t’ai mis les noms.",
+        "On a du temps, pas trop. Dis-moi lesquels tu veux garder."
+      ],
       "caisse": [
         "La caisse est courte : je préfère garder les bons que courir après d’autres.",
         "On ne pourra pas tout payer. Dis-moi vite qui est intouchable pour toi.",
@@ -279,6 +291,12 @@
       ]
     },
     "arrivee_sante": {
+      "moyen": [
+        "Rien de grave, mais tout n’est pas au vert. Voilà ceux que je surveille.",
+        "Le groupe tient debout. Dose les séances et on gardera tout le monde.",
+        "Quelques bobos, quelques jambes lourdes : la routine. Je te dirai si ça change.",
+        "On est dans la moyenne. Ménage les plus fragiles et on passera sans casse."
+      ],
       "infirmerie": [
         "L’infirmerie est bien remplie. Laisse-nous le temps de remettre tout le monde debout.",
         "On a trop de monde sur le flanc. Évite de tirer sur ceux qui restent.",
@@ -313,6 +331,12 @@
       ]
     },
     "arrivee_saison": {
+      "debut": [
+        "On est {rang}, mais le classement ne veut encore rien dire.",
+        "Trop tôt pour juger. Les trois prochains diront mieux qui on est.",
+        "La saison commence à peine. Regarde le calendrier plutôt que le classement.",
+        "Le tableau bouge encore chaque semaine. Prenons les matchs un par un."
+      ],
       "avant": [
         "Le classement est vierge, profitons-en. Voilà les trois premiers rendez-vous.",
         "Tout le monde part à zéro. Un bon départ vaut mieux qu’un long discours.",
@@ -332,9 +356,9 @@
         "On est au milieu du gué. Voilà qui on croise et qui nous entoure."
       ],
       "bas": [
-        "On est {rang}. Chaque point pris maintenant en vaudra deux au printemps.",
+        "On est {rang}. Chaque point pris maintenant comptera double à la fin.",
         "Ça se joue avec nos voisins du bas. Regarde bien les trois prochains.",
-        "On n’a plus beaucoup de marge. J’ai cherché où prendre des points.",
+        "On n’a pas beaucoup de marge. J’ai cherché où prendre des points.",
         "Le classement fait mal, mais les écarts se comblent. Commençons par le prochain."
       ]
     },

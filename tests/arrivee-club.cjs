@@ -65,6 +65,25 @@ test('Textes : quatre tournures par situation, courtes, sans mot interdit ; type
   }
 });
 
+test('Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes', () => {
+  const { situations: X } = require('../native/engine/courrier-arrivee.cjs').factory(), T = D.textes;
+  for (let clubs = 10; clubs <= 16; clubs++) for (let rang = 1; rang <= clubs; rang++) {
+    const k = X.classement(rang, clubs, 8); assert.ok(T.arrivee_saison[k]);
+    assert.equal(k, rang <= clubs / 3 ? 'haut' : rang > clubs * 2 / 3 ? 'bas' : 'milieu', rang + 'e sur ' + clubs);
+  }
+  assert.equal(X.classement(12, 14, 8), 'bas'); assert.equal(X.classement(1, 14, 1), 'debut'); assert.equal(X.classement(null, 14, 0), 'avant');
+  assert.ok(T.arrivee_saison.debut && T.arrivee_saison.avant);
+  const v = o => X.vestiaire({ tristes: 0, moral: 70, defaites: 0, victoires: 0, commence: true, ...o });
+  for (const [o, k] of [[{ moral: 49 }, 'tendu'], [{ tristes: 3, moral: 90 }, 'tendu'], [{ defaites: 2, moral: 85 }, 'defaites'], [{ victoires: 3, moral: 55 }, 'normal'], [{ victoires: 2, moral: 65 }, 'bien'], [{ moral: 80 }, 'bien'], [{ commence: false }, 'avant'], [{}, 'normal']])
+    { assert.equal(v(o), k, JSON.stringify(o)); assert.ok(T.arrivee_vestiaire[k]); }
+  for (const [h, k] of [[30, 'froide'], [44, 'froide'], [45, 'tiede'], [64, 'tiede'], [65, 'chaude'], [null, 'tiede']]) { assert.equal(X.accueil(h), k); assert.ok(T.arrivee_accueil[k]); }
+  for (const [b, c, k] of [[6, 95, 'infirmerie'], [2, 74, 'fatigue'], [3, 85, 'bien'], [5, 95, 'moyen'], [0, 80, 'moyen']]) { assert.equal(X.sante(b, c), k); assert.ok(T.arrivee_sante[k]); }
+  for (const [e, n, k] of [['fragile', 0, 'caisse'], ['saine', 8, 'fins'], ['riche', 4, 'quelques'], ['correcte', 3, 'calme']]) { assert.equal(X.contrats(e, n), k); assert.ok(T.arrivee_contrats[k]); }
+  for (const [l, k] of [[[16, 17, 17], 'jeunes'], [[16, 17, 18], 'prets'], [[19, 20, 21], 'prets']]) { assert.equal(X.centre(l), k); assert.ok(T.arrivee_centre[k]); }
+  for (const [n, k] of [[.3, 'fort'], [.5, 'moyen'], [.9, 'faible']]) { assert.equal(X.effectif(n), k); assert.ok(T.arrivee_effectif[k]); }
+  for (const [r, k] of [[3, 'solide'], [13, 'faible']]) { assert.equal(X.ligne(r, 14), k); assert.ok(T.conseil_ligne[k]); }
+});
+
 test('Carrière commencée l’été : présentation du club jour après jour, arrêts du premier jour et de la promesse', { timeout: 600000 }, () => {
   const jeu = M.ouvrir({ testVm: true, rapide: true, partieJoueur: true, arriveeClub: true });
   try {
@@ -82,6 +101,13 @@ test('Carrière commencée l’été : présentation du club jour après jour, a
     assert.deepEqual([...new Set(vus[plus(j0, 1)])], ['arrivee_club', 'arrivee_effectif'].filter(t => vus[plus(j0, 1)].includes(t)), 'les lettres du lendemain n’arrêtent rien');
     assert.ok(vus[plus(j0, 2)].includes('arrivee_promesse'), 'la promesse arrête « Continuer »');
     assert.equal(Object.values(vus).flat().some(t => !['arrivee_club', 'arrivee_effectif', 'arrivee_promesse'].includes(t)), false);
+    // Mêmes personnes que le reste du courrier : directeur sportif et président de la direction du club.
+    const dir = lire(jeu, 'S.clubDirections.clubs[S.club]'), contrats = L.find(x => x.type === 'arrivee_contrats'), fiche = t => L.find(x => x.type === t).arrivee;
+    assert.deepEqual(contrats.arrivee.directeur, { id: dir.director.id, nom: dir.director.name }); assert.equal(contrats.expediteur, dir.director.name + ', directeur sportif');
+    assert.deepEqual(fiche('arrivee_club').president, { id: dir.president.id, nom: dir.president.name });
+    // Pas encore de match : ni points ni rang ; centre : la tournure suit l'âge des trois jeunes.
+    assert.equal(fiche('arrivee_saison').points, null); assert.equal(fiche('arrivee_saison').rang, null);
+    assert.ok(D.textes.arrivee_centre[fiche('arrivee_centre').pepites.some(p => p.age >= 18) ? 'prets' : 'jeunes'].includes(fiche('arrivee_centre').mot));
     const promesse = L.find(x => x.type === 'arrivee_promesse');
     assert.equal(promesse.classe, 'savoir', 'sans réponse après sept jours : classée'); assert.equal(promesse.status, 'classe');
     assert.equal(lire(jeu, 'S.arriveeClub.promesse').fin, 'sans_reponse');
@@ -146,6 +172,9 @@ test('Carrière commencée la veille : rien autour d’un match, promesses jugé
     assert.ok(Number.isFinite(d.match.pour) && d.match.nom, 'résultat à domicile relevé');
     if (d.bilan) assert.equal(d.bilan.tenue, d.match.pour > d.match.contre);
     controler(lettres(jeu), lire(jeu, 'S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>f.date)'));
+    const sa = lettres(jeu).find(x => x.type === 'arrivee_saison');
+    if (sa) { const ligne = lire(jeu, '(()=>{const r=CDWorldCareer.rows(S,CDWorldCareer.leagueId(S)),i=r.findIndex(x=>x.clubId===S.club);return {rang:i+1,points:r[i].points};})()');
+      assert.ok(Number.isInteger(sa.arrivee.points) && Number.isInteger(sa.arrivee.rang), 'points et rang : ' + JSON.stringify(ligne)); assert.ok(sa.corps.includes(sa.arrivee.points + ' point')); }
     // Rechargement : on revient à la dernière sauvegarde et le journal rejoue la suite. Le témoin posé à la main n'y est pas : retiré des deux côtés.
     const empreinte = () => { const s = lire(jeu, 'S'); if (s.arriveeClub.promesse) { delete s.arriveeClub.promesse.centre; delete s.arriveeClub.promesse.jeune; } return { texte: sha(JSON.stringify(s)), graine: jeu.bridge.vm.seed() }; };
     const avant = empreinte(), mails = lettres(jeu); jeu.fermer(); jeu = M.ouvrir(options);
