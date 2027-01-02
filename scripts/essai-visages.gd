@@ -31,6 +31,10 @@ func photo(nom: String) -> void:
 	var f := "%s-%s.png" % [nom, OS.get_environment("CD_VISAGES_JEUNES")]
 	root.get_texture().get_image().save_png(sortie.path_join(f))
 	print("VJ capture ", f)
+	if nom.begins_with("centre"):
+		var z := root.get_texture().get_image().get_region(Rect2i(262, 282, 460, 445))
+		z.resize(1150, 1112, Image.INTERPOLATE_LANCZOS)
+		z.save_png(sortie.path_join("zoom-" + f))
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	app = load("res://main.tscn").instantiate()
@@ -53,6 +57,13 @@ func run() -> void:
 		app._navigate("Formation", false)
 		await attendre()
 		await photo("centre-" + cas)
+		for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
+			if (n as Control).is_visible_in_tree() and str(n.get("text")).begins_with("U18"):
+				print("VJ clic ", n.name)
+				(n as BaseButton).pressed.emit()
+				break
+		await attendre()
+		await photo("centre-u18-" + cas)
 		var onglets := []
 		for n: Node in app.root_content.find_children("*", "BaseButton", true, false):
 			if (n as Control).is_visible_in_tree(): onglets.append(str(n.name))
