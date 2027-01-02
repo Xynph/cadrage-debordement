@@ -200,6 +200,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'moralPreparation', date: '2026-12-29' }, // moral gardé à la clôture de la préparation : rien avant août, aucun mouvement de juillet
   { marque: 'eliteStable', date: '2026-12-29' }, // progression des meilleurs joueurs au plafond d'une qualité : aucun mouvement de juillet
   { marque: 'arriveeClub', date: '2027-01-02' }, // lettres d'arrivée dans un club : aucun mouvement de juillet
+  { marque: 'voixCourrier', date: '2027-01-02' }, // textes des lettres du club : aucun mouvement de juillet
   { marque: 'voixPredecesseur', date: '2027-01-02' }, // six voix pour la lettre du prédécesseur : aucun mouvement de juillet
   { marque: 'visagesJeunes', date: '2027-01-02' }, // portraits des moins de 20 ans : aucun mouvement de juillet
   { marque: 'memoireLongue', date: '2026-12-30' }, // beaux moments et lettres souvenir : aucun mouvement de juillet

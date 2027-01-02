@@ -56,6 +56,7 @@
         "native/engine/club-mail.cjs",
         "native/engine/club-mail.json",
         "native/engine/club-mail-routine.json",
+        "native/engine/club-mail-voix.json",
         "native/engine/courrier-classe.cjs",
         "native/engine/courrier-crise.cjs",
         "native/engine/courrier-moments.cjs",
@@ -76,6 +77,8 @@
       "suites": [
         "tests/club-mail-tour-lundi-plein.cjs",
         "tests/courrier-routine-variete.cjs",
+        "tests/courrier-voix.cjs",
+        "tests/courrier-voix-saison.cjs",
         "tests/courrier-sans-limite.cjs",
         "tests/courrier-sans-limite-decisions.cjs",
         "tests/courrier-changement-club.cjs",

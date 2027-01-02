@@ -18,8 +18,10 @@ function moments(outils) {
   }
   // Dépôts directs (adieux, débuts, caps) : jamais deux fois de suite la même formulation, comme dans la tournée du jour. Le dernier
   // mail du type dans la boîte fait foi. Ligne de journal sans marque « formulationDepots » : formulation tirée sans regarder.
+  // Formulations `voix` (02/01/2027) : servies seulement avec la marque voixCourrier.
+  const nombre = type => TYPES[type].formulations.filter(f => !f.voix || globalThis.nativeAncienVoixCourrier !== true).length;
   const formulationSuivante = (st, type, f) => {
-    const n = TYPES[type].formulations.length;
+    const n = nombre(type);
     return n > 1 && globalThis.nativeAncienFormulationDepots !== true && st.mails.findLast(m => m.type === type)?.f === f ? (f + 1) % n : f;
   };
   // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
@@ -97,7 +99,7 @@ function moments(outils) {
     if (!choisi) return true;
     const { c, p } = choisi;
     st.sent['cap:dernier'] = d;
-    st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: formulationSuivante(st, 'cap_joueur', hash('cap:' + c.id + ':' + c.vers) % TYPES.cap_joueur.formulations.length),
+    st.mails.push({ id: 'mail-' + (++st.seq), type: 'cap_joueur', date: d, f: formulationSuivante(st, 'cap_joueur', hash('cap:' + c.id + ':' + c.vers) % nombre('cap_joueur')),
       vars: sanitize({ joueur: p.name, lettre: c.vers, poste: p.fam ?? p.pos ?? '', age: p.age ?? '' }), player: c.id, status: 'info', choice: null });
     elaguer(st);
     return true;

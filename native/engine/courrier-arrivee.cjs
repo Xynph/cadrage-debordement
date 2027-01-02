@@ -99,7 +99,17 @@ function factory() {
     return pretes.length ? pretes[hash(graine) % pretes.length] : '';
   }
   const graine = (s, cle) => [s.careerVariation?.seed ?? 0, s.club, s.arriveeClub?.jour, cle].join('|');
-  const mot = (s, type, situation, vars = {}) => choisir(D.textes[type]?.[situation] ?? D.textes[type]?.ordinaire, vars, graine(s, type + ':' + situation));
+  // Ligne de journal sans la marque `voixCourrier` : textes d'avant (D.avant), au mot près.
+  const ancien = () => globalThis.nativeAncienVoixCourrier === true, sujetsDe = cle => (ancien() ? D.avant.sujets[cle] : null) ?? D.sujets[cle];
+  const accroches = retour => (ancien() ? D.avant : D)[retour ? 'accroches_retour' : 'accroches'];
+  // Le président parle selon son tempérament : ses six tournures vont deux par deux (jovial, ambitieux, bourru).
+  const DU_PRESIDENT = ['arrivee_club', 'arrivee_promesse', 'sans_promesse', 'arrivee_bilan'];
+  const ton = s => { const i = ['jovial', 'ambitieux'].indexOf(conseil(s).find(p => p.key === 'pres')?.temper); return i < 0 ? 2 : i; };
+  function mot(s, type, situation, vars = {}) {
+    const T = (ancien() ? D.avant.textes[type] : null) ?? D.textes[type], liste = T?.[situation] ?? T?.ordinaire, g = graine(s, type + ':' + situation);
+    const siens = !ancien() && DU_PRESIDENT.includes(type) ? choisir(arr(liste).filter((_, i) => Math.floor(i / 2) === ton(s)), vars, g) : '';
+    return siens || choisir(liste, vars, g);
+  }
 
   // Lettre du prédécesseur (02/01/2027, marque `voixPredecesseur`) : une voix par carrière et par club, puis une de ses lettres ENTIÈRES
   // (celle du retour si l'on revient), signée par la voix ; choix par empreinte, aucun tirage. Sans joueur ou sans match : le repli du paragraphe.
@@ -231,7 +241,7 @@ function factory() {
     arrivee_club(x) {
       const { s } = x, pres = siege(s, 'pres'), sit = situation(x), cap = sur(() => domaine('capPresident').project()), obj_ = arr(x.strat.board?.objectives).find(o => o.type === 'rank')?.target ?? null;
       const bt = sur(() => budgetTransfertsVue()), h = histoire(s), P = palmares(s), st = stade(x), caisse = Math.round(club(s).cash);
-      const a = { accroche: choisir(s.arriveeClub.retour ? D.accroches_retour : D.accroches, {}, graine(s, 'accroche')), stade: st, fonde: h?.fonde ?? null, president: pres, mot: mot(s, 'arrivee_club', sit, { rang: place(x) }), rang: x.rang, clubs: x.clubs,
+      const a = { accroche: choisir(accroches(s.arriveeClub.retour), {}, graine(s, 'accroche')), stade: st, fonde: h?.fonde ?? null, president: pres, mot: mot(s, 'arrivee_club', sit, { rang: place(x) }), rang: x.rang, clubs: x.clubs,
         objectif: Number.isInteger(obj_) ? { rang: obj_ } : null, cap: cap?.court ? { court: cap.court, annee: cap.annee } : null, palmares: P,
         supporters: Number.isFinite(x.strat.fans?.subscribers) ? { abonnes: x.strat.fans.subscribers, detail: Number.isFinite(x.strat.fans.expectedAttendance) ? nombre(x.strat.fans.expectedAttendance) + ' attendus par match' : null } : null,
         transferts: Number.isFinite(bt?.reste) ? bt.reste : null, proprietaire: x.sante?.proprietaire?.libelle ?? null, sante: x.sante?.etiquette ? { etiquette: x.sante.etiquette, libelle: x.sante.libelle, caisse } : null, situation: sit };
@@ -387,7 +397,7 @@ function factory() {
     if (choix === 'rien') {
       const p = s.arriveeClub?.promesse;
       if (p?.mail === m.id) { p.choix = 'rien'; p.fin = 'sans_promesse'; }
-      return choisir(D.textes.sans_promesse.ordinaire, {}, graine(s, 'rien:' + m.id));
+      return ancien() ? choisir(D.avant.textes.sans_promesse.ordinaire, {}, graine(s, 'rien:' + m.id)) : mot(s, 'sans_promesse', 'ordinaire');
     }
     const raison = refus(s, m, choix); check(!raison, raison.replace(/\.$/, ''));
     const o = m.arrivee.options.find(y => y.id === choix), jour = jourVu(s), x = faits(s, jour);
@@ -438,7 +448,7 @@ function factory() {
 
   // ------------------------------------------------------------------ jour après jour
   function envoyer(s, type, jour, l) {
-    const st = s.arriveeClub, sujets = D.sujets[l.sujet ?? type];
+    const st = s.arriveeClub, sujets = sujetsDe(l.sujet ?? type);
     const id = domaine('clubMail').deposerArrivee(s, jour, { type, numero: ++st.seq, joueur: l.joueur ?? null, attente: l.attente === true, arrivee: l.arrivee,
       vars: { expediteur: l.de, sujet: sujets[hash(graine(s, 'sujet:' + type)) % sujets.length], mot: l.arrivee.mot ?? '', faits: l.faits } });
     st.envoyes[type] = jour;
