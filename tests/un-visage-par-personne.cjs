@@ -28,26 +28,27 @@ const equipe = (c, n) => Array.from({ length: n }, (_, i) => ({ id: `staff:${c}:
 const monde = () => ({ visagesUnis: 1, club: 0, clubs: [0, 1, 2].map(id => ({ id, players: [] })), staffCareer: { people: [[...equipe(0, 20), ...equipe(1, 15), ...equipe(2, 15), ...equipe(null, 60)]] }, clubDirections: { clubs: {} } });
 const CONSEIL = ['tres', 'com', 'pres', 'ds', 'form'].map((key, i) => ({ key, id: key + '-0', age: 50 + i * 3 }));
 const gens = (s, c) => [...P.direction(s, c), ...(c === s.club ? CONSEIL.filter(p => !['pres', 'ds'].includes(p.key)).map(P.siege) : []), ...s.staffCareer.people.flat().filter(p => p.clubId === c).map(P.membre)];
-const images = (s, c) => gens(s, c).map(p => P.cle(P.vu(p, s.visagesPersonnes[p.id])));
+const images = (s, c) => gens(s, c).map(p => P.cle(P.vu(p, P.registre(s).get(p.id))));
 
 test('Dirigeants et staff : pas de sosie dans un club ; celui qui arrive s’adapte, personne d’autre ne change', () => {
   const s = monde();
   assert.ok(new Set(gens(s, 0).map(P.cle)).size < 25, 'le jeu d’essai contient des sosies');
   P.assurer(s, () => CONSEIL);
   for (const c of [0, 1, 2]) assert.equal(new Set(images(s, c)).size, images(s, c).length, 'club ' + c);
-  assert.equal(s.visagesPersonnes['pres-0'], 0, 'le président garde le visage de l’aperçu');
-  const avant = { ...s.visagesPersonnes };
+  assert.equal(P.registre(s).get('pres-0'), 0, 'le président garde le visage de l’aperçu');
+  const avant = P.registre(s);
   assert.equal(P.assurer(s, () => CONSEIL), 0);
   // Départ, recrue créée, nouveau président.
   const page = s.staffCareer.people[0];
   page.splice(0, 3); page.push({ ...equipe(0, 1)[0], id: 'staff:neuf', appearanceId: 'staff:neuf' });
   s.clubDirections.clubs[0] = { president: { id: 'pres-0-s3' }, director: { id: 'ds-0' } };
   assert.equal(P.assurer(s, () => CONSEIL), 2);
-  for (const id in avant) assert.equal(s.visagesPersonnes[id], avant[id], id);
+  const partis = new Set(['staff:0:0', 'staff:0:1', 'staff:0:2']);
+  for (const [id, k] of avant) assert.equal(P.registre(s).get(id), partis.has(id) ? undefined : k, id);
   assert.equal(new Set(images(s, 0)).size, images(s, 0).length);
   // Un ancien joueur garde son visage de joueur ; une carrière d'avant n'écrit rien.
   page.push({ ...equipe(0, 1)[0], id: 'staff-career:player:j1', sourcePlayerId: 'j1', appearanceId: 'j1' });
-  P.assurer(s, () => CONSEIL); assert.equal(s.visagesPersonnes['staff-career:player:j1'], 0);
+  P.assurer(s, () => CONSEIL); assert.equal(P.registre(s).get('staff-career:player:j1'), 0);
   const vieux = monde(); delete vieux.visagesUnis; const texte = JSON.stringify(vieux);
   assert.equal(P.assurer(vieux, () => CONSEIL), 0); assert.equal(JSON.stringify(vieux), texte);
 });
@@ -64,35 +65,41 @@ const sansVisages = S => { const o = JSON.parse(JSON.stringify(S, (k, v) => VISA
   for (const f of Object.values(o.memoireJoueurs?.fiches || {})) f[3] = f[4] = null; return o; };
 const parId = (model, id) => model.staff.teams.find(t => t.id === model.club.id).members.find(p => p.id === id);
 
-test('Choix du club : président et effectif ont les visages de la carrière créée ; même carrière hors visages', { timeout: 1200000 }, () => {
-  const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, ...UNIS }), temoin = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, visagesJeunes: true });
-  const montre = M.ouvrir({ testVm: true, ...UNIS });
+test('Choix du club : président et joueurs ont les visages de la carrière créée, dans tous les clubs ; aucun sosie parmi dirigeants et staff', { timeout: 900000 }, () => {
+  const jeu = M.ouvrir({ testVm: true, ...UNIS });
   try {
     // Ce que l'écran montre avant, ce que la carrière montre ensuite.
-    const apercu = montre.call('club_preview', { club: CLUB }).meta.clubPreview;
-    const m = montre.call('new_career', { mode: 'world-champ', club: CLUB }), effectif = new Map(m.squad.map(p => [p.id, p]));
+    const apercu = jeu.call('club_preview', { club: CLUB }).meta.clubPreview;
+    const m = jeu.call('new_career', { mode: 'world-champ', club: CLUB }), effectif = new Map(m.squad.map(p => [p.id, p]));
     for (const role of ['leader', 'best', 'prospect']) assert.equal(dessin(apercu.faces[role]), dessin(effectif.get(apercu.faces[role].id)), role);
     const direction = m.clubLife.visagesDirection;
     assert.equal(dessin(apercu.president), dessin(direction['pres-' + CLUB]), 'président');
     assert.deepEqual(Object.values(direction).map(p => p.cle).filter(Boolean).sort(), ['com', 'ds', 'form', 'pres', 'tres']);
-    // Tous les membres du club et ses dirigeants : aucun sosie, et la même apparence dans chaque liste du modèle.
+    // Membres du club et dirigeants : aucun sosie, et la même apparence dans chaque liste du modèle.
     const equipeMontree = m.staff.teams.find(t => t.id === CLUB).members, cles = [...Object.values(direction).filter(p => p.cle), ...equipeMontree].map(P.cle);
     assert.equal(new Set(cles).size, cles.length, 'aucun sosie parmi ' + cles.length + ' dirigeants et membres du staff');
     for (const p of m.clubLife.staffCareer.teams.find(t => t.id === CLUB).members) assert.equal(dessin(p), dessin(parId(m, p.id)), p.name);
-    // Tous les clubs jouables : les trois joueurs montrés avant la création ont le visage posé dans la carrière.
-    jeu.call('new_career', { mode: 'world-champ', club: CLUB }); temoin.call('new_career', { mode: 'world-champ', club: CLUB });
-    const S = jeu.bridge.vm.run('S'), look = jeu.bridge.vm.run('nativePortraitLook'), T = montre.bridge.vm.run('S');
-    const visage = p => look(p, true).appearanceId;
+    // Les autres clubs : les trois joueurs montrés avant la création ont aussi le visage posé dans la carrière.
+    const S = jeu.bridge.vm.run('S'), look = jeu.bridge.vm.run('nativePortraitLook'), visage = p => look(p, true).appearanceId;
     for (const c of S.clubs) assert.equal(new Set(c.players.map(p => portraits.hash(visage(p)) % 160)).size, c.players.length, 'effectif sans doublon : ' + c.name);
     let compares = 0;
-    for (const c of T.clubs.filter((x, i) => i % 9 === 0)) {
-      const { faces } = montre.call('club_preview', { club: c.id }).meta.clubPreview, joueurs = new Map(c.players.map(p => [p.id, p]));
+    for (const c of S.clubs.filter((x, i) => i % 9 === 0)) {
+      const { faces } = jeu.call('club_preview', { club: c.id }).meta.clubPreview, joueurs = new Map(c.players.map(p => [p.id, p]));
       for (const role of ['leader', 'best', 'prospect']) { assert.equal(faces[role].appearanceId, visage(joueurs.get(faces[role].id)), c.name + ' ' + role); compares++; }
     }
     assert.ok(compares >= 30, compares + ' visages comparés');
-    assert.deepEqual(sansVisages(S), sansVisages(temoin.bridge.vm.run('S')), 'même carrière hors visages');
-    assert.equal(temoin.bridge.vm.run('S.visagesPersonnes'), undefined);
-  } finally { for (const j of [jeu, temoin, montre]) j.fermer(); }
+  } finally { jeu.fermer(); }
+});
+
+test('Même carrière hors visages, à la création et trois semaines plus tard', { timeout: 900000 }, () => {
+  const ouvrir = visagesUnis => { const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, visagesJeunes: true, visagesUnis }); jeu.call('new_career', { mode: 'world-champ', club: CLUB }); return jeu; };
+  const a = ouvrir(true), b = ouvrir(false), texte = jeu => JSON.stringify(sansVisages(jeu.bridge.vm.run('S')));
+  try {
+    assert.equal(texte(a) === texte(b), true, 'création');
+    assert.equal(b.bridge.vm.run('S.visagesPersonnes'), undefined);
+    for (let k = 0; k < 3; k++) for (const jeu of [a, b]) { const m = jeu.regler(jeu.call('snapshot')); if (m.next) M.jouerLeMatch(jeu, m); else jeu.regler(jeu.call('finish_round')); }
+    assert.equal(texte(a) === texte(b), true, 'trois semaines');
+  } finally { a.fermer(); b.fermer(); }
 });
 
 test('Trois clubs, avec et sans la règle des jeunes : les trois visages de l’aperçu sont ceux de l’effectif', { timeout: 1200000 }, () => {

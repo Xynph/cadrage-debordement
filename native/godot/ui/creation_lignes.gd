@@ -756,7 +756,7 @@ static func _bloc_president(app: Control, parent: Node, selected: Dictionary, da
 	if not homme is Dictionary or str(homme.get("id", "")).is_empty(): portrait = President.Silhouette.new()
 	else:
 		var disque := President.PhotoDisc.new()
-		G.fill_portrait(disque.image, 0, homme.merged({"visageFixe": true}))
+		load("res://ui/game_skin.gd").fill_portrait(disque.image, 0, homme.merged({"visageFixe": true}))
 		disque.image.tooltip_text = ""
 		portrait = disque
 	portrait.custom_minimum_size = Vector2(C.px(60), C.px(60))

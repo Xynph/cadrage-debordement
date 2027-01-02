@@ -47,26 +47,35 @@ function direction(s,clubId){
  const d=s.clubDirections?.clubs?.[clubId];
  return [dirigeant(d?.president?.id||'pres-'+clubId,'pres'),dirigeant(d?.director?.id||'ds-'+clubId,'ds')];
 }
+// S.visagesPersonnes : pages d'un même registre { id: rang du visage }, rangées par empreinte (une sauvegarde borne la taille d'un objet).
+const PAGES=16,page=id=>portraits.hash(id)%PAGES;
+const registre=s=>new Map((s.visagesPersonnes||[]).flatMap(p=>Object.entries(p)));
+// Partis pour de bon (ni en poste, ni libres, ni dans l'historique gardé) : oubliés. Les dirigeants, rares, restent.
+function oublier(s,gens){
+ const vivants=new Set([...gens,...(s.staffCareer?.history||[])].map(p=>p.id));
+ for(const p of s.visagesPersonnes)for(const id of Object.keys(p))if(!vivants.has(id)&&!/^(pres-|ds-|board:)/.test(id))delete p[id];
+}
 // `conseil` : les cinq sièges du club joué (club-directions.cjs boardPeople). Renvoie le nombre de visages posés.
 function assurer(s,conseil=()=>[]){
  if(!actif(s))return 0;
- const table=s.visagesPersonnes??={},gens=(s.staffCareer?.people||[]).flat().filter(Boolean),equipes=new Map();
+ s.visagesPersonnes??=Array.from({length:PAGES},()=>({}));
+ const table=registre(s),poser=(id,k)=>{table.set(id,k);s.visagesPersonnes[page(id)][id]=k;},gens=(s.staffCareer?.people||[]).flat().filter(Boolean),equipes=new Map();
  for(const p of gens){const c=p.clubId??null;if(!equipes.has(c))equipes.set(c,[]);equipes.get(c).push(p);}
- const nouveau=p=>!Object.hasOwn(table,p.id);
+ const nouveau=p=>!table.has(p.id);
  let poses=0,nous=null;
  // `interdits` : d'abord refusés, puis tolérés s'il ne reste rien à l'âge de la personne.
  const groupe=(liste,interdits)=>{
-  const pris=new Set(liste.filter(p=>!nouveau(p)).map(p=>cle(vu(p,table[p.id]))));
+  const pris=new Set(liste.filter(p=>!nouveau(p)).map(p=>cle(vu(p,table.get(p.id)))));
   // Un ancien joueur garde son visage de joueur.
   for(const p of liste.filter(nouveau).sort((a,b)=>(b.sourcePlayerId?1:0)-(a.sourcePlayerId?1:0))){
    let choix=p.sourcePlayerId?0:-1;
    for(let k=0;choix<0&&interdits&&k<PROCHES;k++){const c=cle(vu(p,k));if(!pris.has(c)&&!interdits.has(c))choix=k;}
    for(let k=0;choix<0&&k<=ESSAIS;k++)if(!pris.has(cle(vu(p,k))))choix=k;
-   table[p.id]=Math.max(0,choix);pris.add(cle(vu(p,table[p.id])));poses++;
+   poser(p.id,Math.max(0,choix));pris.add(cle(vu(p,table.get(p.id))));poses++;
   }
   return pris;
  };
- const autres=()=>nous??=new Set([...direction(s,s.club),...sieges,...(equipes.get(s.club)||[]).map(membre)].map(p=>cle(vu(p,table[p.id]))));
+ const autres=()=>nous??=new Set([...direction(s,s.club),...sieges,...(equipes.get(s.club)||[]).map(membre)].map(p=>cle(vu(p,table.get(p.id)))));
  const sieges=s.clubs?.[s.club]?conseil().filter(p=>p.key!=='pres'&&p.key!=='ds').map(siege):[];
  if(s.clubs?.[s.club])groupe([...direction(s,s.club),...sieges,...(equipes.get(s.club)||[]).map(membre)],null);
  for(const c of s.clubs||[]){
@@ -76,6 +85,7 @@ function assurer(s,conseil=()=>[]){
  }
  // Libres : chacun évite les visages du club joué, pour garder le sien s'il y signe.
  for(const p of (equipes.get(null)||[]).map(membre))if(nouveau(p))groupe([p],autres());
+ if(poses)oublier(s,gens);
  return poses;
 }
 
@@ -83,21 +93,21 @@ function assurer(s,conseil=()=>[]){
 // Pose sur les lignes du modèle le visage gardé de chaque membre du staff. Calculé sur la carrière, jamais sur la ligne (qui peut
 // déjà le porter) ; parti du jeu (historique) : sur ce que la ligne a gardé de lui.
 function projeter(s,listes){
- const table=s.visagesPersonnes||{},connus=new Map();
- for(const p of (s.staffCareer?.people||[]).flat())if(p&&table[p.id])connus.set(p.id,champs(p,table[p.id]));
+ const table=registre(s),connus=new Map();
+ for(const p of (s.staffCareer?.people||[]).flat())if(p&&table.get(p.id))connus.set(p.id,champs(p,table.get(p.id)));
  for(const liste of listes)for(const p of liste||[]){
-  if(!p||!table[p.id])continue;
-  if(!connus.has(p.id))connus.set(p.id,champs(p,table[p.id]));
+  if(!p||!table.get(p.id))continue;
+  if(!connus.has(p.id))connus.set(p.id,champs(p,table.get(p.id)));
   Object.assign(p,connus.get(p.id));
  }
 }
 // Dirigeants : id → apparence, pour le club joué (`cle` : pres, ds, tres…) et pour les autres clubs quand elle n'est pas celle de
 // leur identifiant. Une carrière d'avant rend le visage qu'elle montrait déjà.
 function dirigeants(s,conseil=()=>[]){
- const table=actif(s)&&s.visagesPersonnes||{},out={};
- const poser=(p,cle)=>{out[p.id]={...vu(p,table[p.id]||0),...(cle?{cle}:{})};};
- for(const c of s.clubs||[])direction(s,c.id).forEach((p,i)=>{if(c.id===s.club||table[p.id])poser(p,c.id===s.club?['pres','ds'][i]:null);});
+ const table=actif(s)?registre(s):new Map(),out={};
+ const poser=(p,cle)=>{out[p.id]={...vu(p,table.get(p.id)||0),...(cle?{cle}:{})};};
+ for(const c of s.clubs||[])direction(s,c.id).forEach((p,i)=>{if(c.id===s.club||table.get(p.id))poser(p,c.id===s.club?['pres','ds'][i]:null);});
  if(actif(s)&&s.clubs?.[s.club])for(const p of conseil())if(p.key!=='pres'&&p.key!=='ds')poser(siege(p),p.key);
  return out;
 }
-module.exports={VERSION,AGES,actif,effectif,depart,assurer,projeter,dirigeants,dirigeant,siege,membre,direction,champs,vu,cle};
+module.exports={VERSION,registre,AGES,actif,effectif,depart,assurer,projeter,dirigeants,dirigeant,siege,membre,direction,champs,vu,cle};
