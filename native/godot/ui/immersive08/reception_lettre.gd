@@ -527,6 +527,11 @@ static func _settle_reading(scroll: ScrollContainer, footer: Control, limit: flo
 		scroll.size.y += grow
 		footer.position.y += grow
 	if _analyse_mail_ouvert(scroll): _indice_suite(scroll)
+	# Scène de la lettre de l'ancien coach : quelques pixels de trop se prennent sur le bas du décor, pas sur une barre de défilement.
+	var scene := scroll.find_child("InboxEnveloppe", true, false) as Control
+	if scene != null:
+		var trop := content.get_combined_minimum_size().y - scroll.size.y
+		if trop > 0.0 and trop <= C.px(40): (scene.get_parent() as Control).custom_minimum_size.y -= ceilf(trop)
 
 ## Le message d'analyse est ouvert dans cette zone de lecture ?
 static func _analyse_mail_ouvert(scroll: ScrollContainer) -> bool:

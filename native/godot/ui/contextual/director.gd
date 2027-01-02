@@ -139,8 +139,13 @@ func revoir_moment(fiche: Dictionary) -> void:
 	moment.relecture = true
 	sync()
 
+## L'écran souvenir est atteint : le moment a été vu.
+func moment_vu() -> void:
+	if not moment.is_empty() and not bool(moment.get("relecture", false)): GrandMoment.noter(app, moment)
+
 func fermer_moment() -> void:
 	if moment.is_empty(): return
+	moment_vu()
 	moment = {}
 	if not sync(): app._render(false)
 
@@ -249,7 +254,6 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 	elif not moment.is_empty() or not GrandMoment.attend(app).is_empty():
 		if moment.is_empty():
 			moment = GrandMoment.attend(app)
-			GrandMoment.noter(app, moment)
 		next = "moment"
 		data = moment
 		key = "moment:" + str(moment.get("cle", ""))

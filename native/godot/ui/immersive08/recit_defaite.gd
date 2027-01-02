@@ -21,6 +21,7 @@ const FILS := {
 	# Beaux moments (memoire-club.cjs, moments).
 	"titre": ["TITRE", Charte.DORE],
 	"montee": ["MONTÉE", Charte.GAIN],
+	"finale": ["FINALE", Charte.INTENSIF],
 	"record": ["RECORD", Charte.DORE],
 	"selection": ["SÉLECTION", Charte.GAIN],
 	"derby": ["DERBY", Charte.GAIN],

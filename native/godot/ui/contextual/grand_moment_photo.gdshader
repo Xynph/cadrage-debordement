@@ -1,10 +1,30 @@
 shader_type canvas_item;
-// Photo de la banque en plein cadre pour les grands moments : maillots à la couleur du club (même règle que
-// shaders/recoloration_photo.gdshader), avance de caméra, premier plan qui bouge plus que le fond, lumière qui s'allume,
-// flashs dans la tribune et bords lissés quand la photo est posée de travers.
-uniform sampler2D masque : filter_linear;
+// Photo de la banque en plein cadre pour les grands moments : vrai maillot du club (motif, manches, short et chaussettes posés par
+// grand_moment_tenue.gd), avance de caméra, premier plan qui bouge plus que le fond, lumière qui s'allume, flashs dans la tribune
+// et bords lissés quand la photo est posée de travers.
+const int PIECES = 48;
 uniform bool maillots = false;
-uniform vec4 club : source_color = vec4(0.12, 0.36, 0.26, 1.0);
+uniform sampler2D masque : filter_linear;         // V : bord adouci du tissu
+uniform sampler2D numeros : filter_nearest;       // R : numéro de la pièce x 4
+uniform vec4 piece_a[PIECES];                     // origine x, y ; genre ; cambrure
+uniform vec4 piece_b[PIECES];                     // repère inverse
+uniform sampler2D tissu_corps : filter_linear;
+uniform sampler2D tissu_short : filter_linear;
+uniform sampler2D tissu_bas : filter_linear;
+uniform bool dessine = false;                     // club créé : le tissu porte ses couleurs ; sinon masque blanc (base) et noir (motif)
+uniform bool face_miroir = false;
+uniform vec4 base_corps : source_color = vec4(1.0);
+uniform vec4 motif_corps : source_color = vec4(1.0);
+uniform vec4 base_short : source_color = vec4(1.0);
+uniform vec4 motif_short : source_color = vec4(1.0);
+uniform vec4 base_bas : source_color = vec4(1.0);
+uniform vec4 motif_bas : source_color = vec4(1.0);
+uniform vec4 place_corps = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 place_short = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 place_bas = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec2 manche_o = vec2(0.2);
+uniform vec2 manche_x = vec2(0.0);
+uniform vec2 manche_y = vec2(0.0);
 uniform float gris = 0.46;
 uniform vec2 taille = vec2(1920.0, 1080.0);
 uniform vec2 centre = vec2(0.5);
@@ -24,6 +44,36 @@ uniform float bas = 0.0;                         // ombre en bas
 uniform float flou = 0.0;                        // fond hors de la mise au point, en pixels de la photo
 
 float alea(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+// Couleur du tissu en un point de la photo (pixels) : la pièce, sa place dans le maillot du jeu, son motif.
+vec3 tissu(vec2 p, int k, float pli) {
+	vec4 a = piece_a[k], b = piece_b[k];
+	vec2 d = p - a.xy;
+	vec2 q = vec2(dot(b.xy, d), dot(b.zw, d));
+	q.y -= a.w * 4.0 * (0.25 - (q.x - 0.5) * (q.x - 0.5));
+	// Le motif suit un peu les plis.
+	q += vec2(0.010, 0.014) * pli;
+	q = clamp(q, vec2(0.02), vec2(0.98));
+	int genre = int(a.z + 0.5);
+	if (genre == 4) {
+		float m = textureLod(tissu_short, mix(place_short.xy, place_short.zw, q), 0.0).r;
+		return mix(motif_short.rgb, base_short.rgb, smoothstep(0.35, 0.65, m));
+	}
+	if (genre == 5) {
+		vec4 c = textureLod(tissu_bas, mix(place_bas.xy, place_bas.zw, q), 0.0);
+		return dessine ? c.rgb : mix(motif_bas.rgb, base_bas.rgb, smoothstep(0.35, 0.65, c.r));
+	}
+	vec2 uv;
+	if (genre == 2 || genre == 3) {
+		uv = manche_o + manche_x * q.x + manche_y * q.y;
+		if (genre == 3) uv.x = 1.0 - uv.x;
+	} else {
+		uv = mix(place_corps.xy, place_corps.zw, q);
+		if (genre == 6 && face_miroir) uv.x = 1.0 - uv.x;
+	}
+	vec4 c = textureLod(tissu_corps, uv, 0.0);
+	return dessine ? c.rgb : mix(motif_corps.rgb, base_corps.rgb, smoothstep(0.35, 0.65, c.r));
+}
 
 void fragment() {
 	vec2 t = vec2(textureSize(TEXTURE, 0));
@@ -47,14 +97,20 @@ void fragment() {
 	float lum = dot(p, vec3(0.299, 0.587, 0.114));
 	if (maillots) {
 		float sat = max(p.r, max(p.g, p.b)) - min(p.r, min(p.g, p.b));
-		// Le masque est adouci : vu de près, son bord ferait des marches.
-		vec2 px = 1.1 / t;
-		float n = texture(masque, uv).r * 0.28 + (texture(masque, uv + px).r + texture(masque, uv - px).r + texture(masque, uv + vec2(px.x, -px.y)).r + texture(masque, uv + vec2(-px.x, px.y)).r) * 0.18;
-		n *= 1.0 - smoothstep(0.06, 0.16, sat);
-		// Un maillot clair garde ses plis : il n'atteint le blanc que sous les projecteurs.
-		float clair = smoothstep(0.35, 0.85, dot(club.rgb, vec3(0.299, 0.587, 0.114)));
-		float o = lum / (gris * (1.0 + 0.42 * clair));
-		p = mix(p, club.rgb * min(o, 1.0) + clamp(o - 1.0, 0.0, 0.6) * vec3(0.25), n);
+		float n = texture(masque, uv).g * (1.0 - smoothstep(0.07, 0.18, sat));
+		int k = int(texture(numeros, uv).r * 255.0 / 4.0 + 0.5) - 1;
+		if (n > 0.004 && k >= 0) {
+			vec2 ici = uv * t;
+			vec2 e = fwidth(ici) * 0.3;
+			float pli = clamp(lum / gris - 1.0, -0.6, 0.6);
+			vec3 c = (tissu(ici + e, k, pli) + tissu(ici - e, k, pli) + tissu(ici + vec2(e.x, -e.y), k, pli) + tissu(ici + vec2(-e.x, e.y), k, pli)) * 0.25;
+			float l = dot(c, vec3(0.299, 0.587, 0.114));
+			// Un noir garde un peu de matière ; un maillot clair n'atteint le blanc que sous les projecteurs.
+			c = mix(c, c + vec3(0.055), 1.0 - smoothstep(0.0, 0.16, l));
+			float o = lum / (gris * (1.0 + 0.42 * smoothstep(0.35, 0.85, l)));
+			o = pow(max(o, 0.0), 1.45);
+			p = mix(p, c * min(o, 1.0) + clamp(o - 1.0, 0.0, 0.6) * (vec3(0.16) + c * 0.28), n);
+		}
 	}
 	lum = dot(p, vec3(0.299, 0.587, 0.114));
 	p = mix(vec3(lum), p, couleur) * clarte * teinte;
