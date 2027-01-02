@@ -17,6 +17,7 @@ const Banque = preload("res://ui/banque_images.gd")
 const TRAME := preload("res://ui/immersive08/canvas_presse_trame_papier.gdshader")
 const LUMIERE := preload("res://ui/immersive08/lettre_papier.gdshader")
 const ENCRE := preload("res://ui/immersive08/lettre_encre.gdshader")
+const OMBRE := preload("res://ui/immersive08/enveloppe.gdshader")
 const FLOU := preload("res://ui/immersive08/lettre_fond.gdshader")
 
 const H := 776.0
@@ -870,13 +871,13 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 	for k: float in [1.0, 2.0]:
 		_dessin(f, Rect2(0, hf * k / 3.0 - 15.0, lf, 30), func(c: Control):
 			for b in 10: c.draw_rect(Rect2(0, c.size.y * (.5 + b * .05), c.size.x, c.size.y * .05 + .6), Color(0, 0, 0, .05 * (1.0 - b / 10.0)))
-			c.draw_line(Vector2(0, c.size.y * .5), Vector2(c.size.x, c.size.y * .5), Color(0, 0, 0, .10), maxf(1.0, C.px(2)))
-			c.draw_line(Vector2(0, c.size.y * .5 - C.px(2)), Vector2(c.size.x, c.size.y * .5 - C.px(2)), Color(1, 1, 1, .35), maxf(1.0, C.px(2))))
+			c.draw_line(Vector2(0, c.size.y * .5), Vector2(c.size.x, c.size.y * .5), Color(0, 0, 0, .10), maxf(1.0, C.px(2)), true)
+			c.draw_line(Vector2(0, c.size.y * .5 - C.px(2)), Vector2(c.size.x, c.size.y * .5 - C.px(2)), Color(1, 1, 1, .35), maxf(1.0, C.px(2)), true))
 	var rang := 0
 	for i in textes.size():
 		var lignes := _ecrit(f, pose.haut + rang * pas, pose.alinea + str(textes[i]) if i > 0 else str(textes[i]), encre, main, lf, pose.corps, pas)
 		rang += lignes
-		if pose.aere or i == 0 or i == textes.size() - 2: rang += 1
+		if pose.aere or i == 0 or (i == textes.size() - 2 and pose.finale): rang += 1
 	# Signature à part, sur ses propres lignes, puis le club en plus petit.
 	var ici := _dit(d, "ici")
 	var sous := int(pose.rangs)
@@ -916,9 +917,9 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 				_vers_joueur(app, photo, Rect2(0, 0, 250, 272), p)
 				y += 276.0
 			"match":
-				var billet := _billet(app, bureau, Rect2(x, y, l, 170), c, encre)
-				_vers(app, billet, Rect2(0, 0, l, 166), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
-				y += 166.0
+				var billet := _billet(app, bureau, Rect2(x, y, l, 176), c, encre)
+				_vers(app, billet, Rect2(0, 0, l, 176), {"kind": "club", "id": str(int(c.get("club", 0)))}, _dit(c, "nom"))
+				y += 172.0
 			"stade":
 				var vue := _papier(bureau, Rect2(x + 30, y, l - 34, 244), 2.0, Charte.PAPIER_CLAIR, "FeuilleStade")
 				var lv := l - 34.0
@@ -970,7 +971,7 @@ static func _billet(app: Control, bureau: Control, zone: Rect2, c: Dictionary, e
 	var lt := l - souche - 34.0
 	_ligne(b, souche + 18, 42, _jour(c.get("date")).to_upper(), 25, encre, lt)
 	_mot(b, Rect2(souche + 18, 47, lt, 76), "contre " + _dit(c, "nom"), 30, encre, Charte.TITRE_FICHE)
-	_ligne(b, souche + 18, 149, "Tribune, place %d" % (1 + absi(hash(_dit(c, "nom"))) % 88), 24, Color(encre, .75), lt)
+	_ligne(b, souche + 18, 154, "Tribune, place %d" % (1 + absi(hash(_dit(c, "nom"))) % 88), 24, Color(encre, .75), lt)
 	return b
 
 ## Papier posé sous la lampe : lumière commune, grain, deux ombres opposées à la lampe (contact et portée).
@@ -979,27 +980,24 @@ static func _papier(bureau: Control, zone: Rect2, angle: float, couleur: Color, 
 	p.name = nom
 	var style := p.get_theme_stylebox("panel") as StyleBoxFlat
 	style.set_corner_radius_all(C.px(2))
-	style.shadow_color = Color(0, 0, 0, .5)
-	style.shadow_size = C.px(5)
-	style.shadow_offset = Vector2(-2, 3) * C.density
 	style.anti_aliasing = true
 	p.pivot_offset = p.size / 2.0
 	p.rotation_degrees = angle
 	p.material = _lumiere(p, zone, angle)
-	var ombre := Panel.new()
+	# Les ombres de contact et portée, à l'opposé de la lampe ; `hauteur` les éloigne tant que le papier tombe.
+	var k := C.density * (1.0 if grand else .6)
+	var marge := Vector2(90, 70)
+	var ombre := ColorRect.new()
 	ombre.name = "OmbrePortee"
 	ombre.show_behind_parent = true
 	ombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var o := StyleBoxFlat.new()
-	o.bg_color = Color(0, 0, 0, .0)
-	o.draw_center = false
-	o.set_corner_radius_all(C.px(4))
-	o.shadow_color = Color(0, 0, 0, .34 if grand else .38)
-	o.shadow_size = C.px(26 if grand else 15)
-	o.shadow_offset = (Vector2(-12, 14) if grand else Vector2(-7, 9)) * C.density
-	ombre.add_theme_stylebox_override("panel", o)
+	var m := ShaderMaterial.new()
+	m.shader = OMBRE
+	for reglage: Array in [["piece", 5], ["u", k], ["t", p.size / k], ["origine", -marge]]: m.set_shader_parameter(reglage[0], reglage[1])
+	ombre.material = m
 	p.add_child(ombre)
-	ombre.size = p.size
+	ombre.position = -marge * k
+	ombre.size = p.size + marge * k * 2.0
 	return p
 
 static func _lumiere(c: Control, zone: Rect2, angle: float, dans := Vector2.ZERO) -> ShaderMaterial:
@@ -1070,7 +1068,9 @@ static func _mise_en_page(main: Font, textes: Array, lf: float, hf: float) -> Di
 		pose = {"corps": essai[0], "pas": essai[1], "haut": essai[2], "aere": essai[3], "alinea": "" if essai[3] else ALINEA, "rangs": floori((hf - 24.0 - essai[2]) / essai[1])}
 		var n := 0
 		for i in textes.size(): n += _lignes(main, (pose.alinea if i > 0 else "") + str(textes[i]), lf, pose.corps)
-		n += textes.size() - 1 if essai[3] else mini(2, textes.size() - 1)
+		# La formule finale tient sur une ligne ; un vrai paragraphe à la fin suit les autres.
+		pose.finale = textes.size() > 2 and _lignes(main, pose.alinea + str(textes[-1]), lf, pose.corps) == 1
+		n += textes.size() - 1 if essai[3] else 2 if pose.finale else 1
 		# Une ligne vide au moins avant la signature.
 		if n <= int(pose.rangs) - 2: break
 	return pose
