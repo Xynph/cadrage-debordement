@@ -33,10 +33,10 @@ const T_RABAT := [.42, .74, 1.08]
 const T_SORTIE := [1.16, 1.62]
 const T_BAS := [1.68, 2.08]
 const T_HAUT := [1.84, LISIBLE]
-const T_OBJET := [LISIBLE + .06, .22, .40]
-const T_PLUME := [2.86, 3.36]
-const T_TRAIT := [3.32, 3.46]
-const T_CLUB := [3.38, 3.58]
+const T_OBJET := [LISIBLE + .06, .18, .40]
+const T_PLUME := [2.96, 3.42]
+const T_TRAIT := [3.43, 3.55]
+const T_CLUB := [3.44, 3.58]
 ## Sons, à la seconde de leur geste (audio/soundscape.gd, jouer_geste) : le début du bruit tombe sur le début du mouvement,
 ## le « toc » sur la pose.
 const SONS := [["cachet", T_CACHET[0] - .02], ["rabat", T_RABAT[0] + .02], ["glisse", T_SORTIE[0] - .02], ["deplie", T_BAS[0] - .02],
