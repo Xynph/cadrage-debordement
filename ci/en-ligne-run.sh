@@ -76,6 +76,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   cap="$out/captures"; mkdir -p "$cap"
   for p in pauvre riche; do
     veut "heure-$p" && CD_EL_PHASE_MIN=55 phase "première heure ($p)" "captures-heure-$p.log" env CD_HEURE_CLUB="$p" CD_HEURE_OUTPUT="$cap/heure" node scripts/premiere-heure.cjs
+    veut "heure-$p" && { python3 -m pip install -q pillow >/dev/null 2>&1; python3 scripts/heure-images.py "$cap/heure/$p"; }
     veut "heure-$p" && grep -E "^HEURE" "$out/captures-heure-$p.log" | cut -c1-700
   done
   if veut attributs; then
