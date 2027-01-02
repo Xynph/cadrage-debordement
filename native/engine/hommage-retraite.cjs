@@ -6,7 +6,7 @@
 // Qui : un cadre qui prend sa retraite et qui a compté AVEC TOI (hommage-retraite.json, `seuil`) : au moins `saisons` saisons
 // jouées sous tes ordres et un poids (matchs avec toi + brassard, titres, débuts) d'au moins `poids` ; les `parSaison` plus forts.
 // Souvenirs (genre) : debut (première titularisation donnée à un jeune du club), titre, montee, capitaine, record, selection,
-// blessure (longue absence puis retour), recrue (arrivé sous tes ordres), essais, points, fidelite (sa plus grosse saison).
+// blessure (longue absence puis retour), recrue (arrivé sous tes ordres), essais, points, fidelite (matchs ensemble).
 // Le mot : une voix par scène, jamais la même deux fois de suite (`tour`), et vingt phrases de fin avant d'en revoir une.
 const TEXTES = require('./hommage-retraite.json');
 
@@ -63,13 +63,15 @@ function souvenirs({ joueur, lignes, releve, memoire, libelle, nomClub }) {
   const arrivee = array(releve.mouvements).find(m => m[1] === 1 && m[2] === id && (m[6] === 'transfert' || m[6] === 'libre'));
   if (arrivee) poser('recrue', arrivee[0], 'Son arrivée au club', '', { annee: libelle(arrivee[0]).slice(0, 4) });
 
-  // Essais et points sous tes ordres ; la saison la plus forte en titre de preuve.
-  const toi = joueur.avecToi || {};
-  const meilleure = k => [...jouees.values()].filter(l => Number.isSafeInteger(l[k])).sort((a, b) => b[k] - a[k] || a[0] - b[0])[0];
-  if ((toi.points ?? 0) >= T.points) { const m = meilleure(3); poser('points', m?.[0] ?? null, nombre(toi.points) + ' points', m ? 'dont ' + nombre(m[3]) + ' cette saison-là' : '', { nombre: toi.points }); }
-  else if ((toi.essais ?? 0) >= T.essais) { const m = meilleure(2); poser('essais', m?.[0] ?? null, toi.essais + ' essais', m ? 'dont ' + m[2] + ' cette saison-là' : '', { nombre: toi.essais }); }
-  const pleine = meilleure(1);
-  if (pleine) poser('fidelite', pleine[0], nombre(toi.matchs) + ' matchs ensemble', 'dont ' + pleine[1] + ' cette saison-là', { nombre: toi.matchs });
+  // Totaux sous tes ordres, en dernier : essais ou points, puis matchs ; sa meilleure saison si une seule se détache.
+  const toi = joueur.avecToi || {}, total = (genre, k, n, mot) => {
+    const l = [...jouees.values()].filter(x => Number.isSafeInteger(x[k])).sort((a, b) => b[k] - a[k]);
+    const seule = l.length > 1 && l[0][k] > l[1][k] ? l[0] : null;
+    out.push({ genre, saison: null, rang: releve.saison + 1, titre: nombre(n) + ' ' + mot, detail: seule ? 'dont ' + nombre(seule[k]) + ' en ' + libelle(seule[0]) : 'avec toi', nombre: n });
+  };
+  if ((toi.points ?? 0) >= T.points) total('points', 3, toi.points, 'points');
+  else if ((toi.essais ?? 0) >= T.essais) total('essais', 2, toi.essais, 'essais');
+  if (toi.matchs > 0) total('fidelite', 1, toi.matchs, 'matchs ensemble');
   return out;
 }
 

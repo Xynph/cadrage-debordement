@@ -41,6 +41,11 @@ static func viser_legendes(application: Control) -> void:
 static func ouvrir(application: Control, donnees: Dictionary) -> void:
 	var ancien := application.get_node_or_null(NOM)
 	if ancien != null: return
+	# Joueur qui a compté avec le manager : la haie d'honneur et le maillot (hommage_retraite.gd).
+	var Hommage: Script = load("res://ui/immersive08/hommage_retraite.gd")
+	if Hommage.convient(donnees):
+		Hommage.ouvrir(application, donnees)
+		return
 	var ecran: Control = load("res://ui/immersive08/histoire_adieux.gd").new()
 	ecran.name = NOM
 	ecran.app = application
