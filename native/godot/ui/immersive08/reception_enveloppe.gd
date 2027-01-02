@@ -250,7 +250,7 @@ func _fondre(x: float) -> void:
 	if x < .5:
 		modulate.a = 1.0 - maxf(x, 0.0) * 2.0
 		return
-	if _feuille.get_parent() != bureau:
+	if _rangee():
 		_rendre_feuille()
 		_peindre(FIN)
 	modulate.a = x * 2.0 - 1.0
@@ -330,7 +330,7 @@ func _peindre(t: float) -> void:
 		var ombre := o.get_node_or_null("OmbrePortee") as Control
 		if ombre != null: ombre.position = Vector2(-26, 30) * C.density * (1.0 - e)
 	# Dès que la lettre est posée, la vraie feuille remplace son image ; la signature s'écrit en dernier.
-	if t >= LISIBLE and _feuille.get_parent() != bureau: _rendre_feuille()
+	if t >= LISIBLE and _rangee(): _rendre_feuille()
 	if t >= LISIBLE: _lettre.visible = false
 	_signer(t)
 
@@ -351,6 +351,9 @@ func _signer(t: float) -> void:
 
 ## La feuille passe dans une petite scène à part : son image se plie et se déplie, à la taille exacte de l'écran.
 func _photographier() -> void:
+	if not anime(app) or Entree.mouvement_reduit(app):
+		_feuille.visible = false
+		return
 	if _page == null:
 		_page = SubViewport.new()
 		_page.name = "EnveloppePage"
@@ -369,7 +372,10 @@ func _photographier() -> void:
 	_page.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_regle(_lettre, "page", _page.get_texture())
 
+func _rangee() -> bool: return _feuille.get_parent() != bureau or not _feuille.visible
+
 func _rendre_feuille() -> void:
+	_feuille.visible = true
 	if _feuille.get_parent() == bureau: return
 	_feuille.get_parent().remove_child(_feuille)
 	bureau.add_child(_feuille)
