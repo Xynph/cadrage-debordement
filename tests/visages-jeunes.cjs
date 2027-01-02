@@ -79,7 +79,12 @@ const verifier = (S, titre) => {
   assert.deepEqual(mauvais.slice(0, 5).map(({ p, ou }) => [ou, p.id, p.age, p.appearanceId]), [], titre + ' : ' + mauvais.length + ' moins de 20 ans sans visage jeune sur ' + tous.length);
   return tous.length;
 };
-const sansVisages = S => JSON.stringify(S, (k, v) => ['appearanceId', 'appearanceBankVersion', 'visagesJeunes'].includes(k) ? undefined : v);
+// La mémoire des joueurs (memoire-joueurs.cjs) range l'apparence dans un tableau : [nom, poste, âge, apparence, banque, nation].
+const sansVisages = S => { const o = JSON.parse(JSON.stringify(S, (k, v) => ['appearanceId', 'appearanceBankVersion', 'visagesJeunes'].includes(k) ? undefined : v));
+  for (const f of Object.values(o.memoireJoueurs?.fiches || {})) f[3] = f[4] = null; return o; };
+const ecart = (a, b, ou = 'S') => { if (a === b) return null; if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return ou + ' : ' + JSON.stringify(a)?.slice(0, 80) + ' ≠ ' + JSON.stringify(b)?.slice(0, 80);
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const e = ecart(a[k], b[k], ou + '.' + k); if (e) return e; } return null; };
+const memeCarriere = (S, T, titre) => assert.equal(ecart(sansVisages(S), sansVisages(T)), null, titre + ' : même carrière hors visages');
 const generation = jeu => { jeu.bridge.vm.run('CDNativeAcademyGroups.afterSeason(S,S.club)'); jeu.call('save'); return jeu.bridge.vm.run('S'); };
 
 test('Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans doublon, même carrière hors visages, génération suivante', { timeout: 900000 }, () => {
@@ -90,7 +95,8 @@ test('Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans 
     assert.equal(S.visagesJeunes, 1); assert.equal(T.visagesJeunes, undefined);
     const n = verifier(S, 'création');
     assert.ok(moinsDe20(T).every(({ p }) => !V.CHOISI.test(p.appearanceId || '')));
-    assert.equal(sansVisages(S) === sansVisages(T), true, 'création : même carrière hors visages');
+    memeCarriere(S, T, 'création');
+    for (const c of S.clubs) for (const p of c.players) if (S.memoireJoueurs?.fiches?.[p.id]?.[3]) assert.equal(S.memoireJoueurs.fiches[p.id][3], p.appearanceId, 'mémoire du club : même visage');
     const visages = c => c.players.map(p => portraits.hash(look(p, true).appearanceId) % 160);
     for (const c of S.clubs) assert.equal(new Set(visages(c)).size, c.players.length, 'effectif sans doublon : ' + c.name);
     const centre = S.development.academy, u20 = centre.filter(p => p.age < 20), pros = new Set(visages(S.clubs[S.club]));
@@ -98,13 +104,13 @@ test('Carrière neuve : moins de 20 ans au visage jeune partout, effectifs sans 
     console.log(`moins de 20 ans : ${n} ; centre du club : ${centre.length} jeunes, ${u20.length} de moins de 20 ans, ${faces.size} visages (${u20.filter(p => AGES[cellule(p)] === 'J').length} jeunes, ${u20.filter(p => AGES[cellule(p)] === 'P').length} jeunes adultes), ${u20.filter(p => pros.has(cellule(p))).length} partagés avec l’effectif`);
     for (let k = 0; k < 3; k++) for (const jeu of [a, b]) { const m = jeu.regler(jeu.call('snapshot')); if (m.next) M.jouerLeMatch(jeu, m); else jeu.regler(jeu.call('finish_round')); }
     verifier(a.bridge.vm.run('S'), 'trois semaines');
-    assert.equal(sansVisages(a.bridge.vm.run('S')) === sansVisages(b.bridge.vm.run('S')), true, 'trois semaines : même carrière hors visages');
+    memeCarriere(a.bridge.vm.run('S'), b.bridge.vm.run('S'), 'trois semaines');
     const avant = new Map(moinsDe20(a.bridge.vm.run('S')).map(({ p }) => [p.id, p.appearanceId]));
     const S2 = generation(a), T2 = generation(b);
     assert.ok(S2.academyIntake.players.length >= 12); verifier(S2, 'génération suivante');
     for (const { p } of moinsDe20(S2)) if (avant.has(p.id)) assert.equal(p.appearanceId, avant.get(p.id), 'visage gardé');
     assert.ok(T2.academyIntake.players.every(p => !V.CHOISI.test(p.appearanceId || '')), 'carrière d’avant : ses futurs jeunes non plus');
-    assert.equal(sansVisages(S2) === sansVisages(T2), true, 'génération suivante : même carrière hors visages');
+    memeCarriere(S2, T2, 'génération suivante');
   } finally { a.fermer(); b.fermer(); }
 });
 
