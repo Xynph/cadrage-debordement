@@ -4,7 +4,7 @@
 // (`moments.toString()`), donc sans `require` ; tout ce qu'il lit vient de `outils` ou des globaux de la VM.
 
 function moments(outils) {
-  const { elaguer, TYPES, date, hash, obj, sanitize, todayOf } = outils;
+  const { elaguer, toutes, TYPES, date, hash, obj, sanitize, todayOf } = outils;
   // Cadres du club du manager sur le départ (même règle que Club › Histoire › Légendes), d'après la mémoire des joueurs
   // et les totaux de carrière pour le club.
   function partants(s) {
@@ -20,7 +20,7 @@ function moments(outils) {
   // mail du type dans la boîte fait foi. Ligne de journal sans marque « formulationDepots » : formulation tirée sans regarder.
   const formulationSuivante = (st, type, f) => {
     const n = TYPES[type].formulations.length;
-    return n > 1 && globalThis.nativeAncienFormulationDepots !== true && st.mails.findLast(m => m.type === type)?.f === f ? (f + 1) % n : f;
+    return n > 1 && globalThis.nativeAncienFormulationDepots !== true && toutes(st).findLast(m => m.type === type)?.f === f ? (f + 1) % n : f;
   };
   // Courrier « Les adieux de … » : une fois le dernier match à domicile de la saison joué, un par cadre qui part (la scène
   // existe alors). Hors quotas, sans tirage ; n'écrit que la boîte. Journal d'avant le marqueur adieuxCourrier : rien.
@@ -32,7 +32,7 @@ function moments(outils) {
     let ecrit = false;
     for (const [id, motif] of liste) {
       const key = 'adieux:' + s.season + ':' + id;
-      if (st.sent[key] || st.mails.some(m => m.type === 'adieux' && m.player === id && m.vars.saison === s.season)) continue;
+      if (st.sent[key] || toutes(st).some(m => m.type === 'adieux' && m.player === id && m.vars.saison === s.season)) continue;
       const fiche = releve.fiches.find(f => f[0] === id);
       if (!fiche) continue;
       st.sent[key] = d;

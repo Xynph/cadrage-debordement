@@ -97,7 +97,7 @@ function factory(){
   const effectif=s.clubs?.[s.club]?.players||[],mental=p=>p?.skills?.mental??p?.rating??50;
   const joue=new Set(alignes.map(j=>j[0])),parId=new Map(effectif.map(p=>[String(p.id),p]));
   const debut=(2025+s.season)+'-07-01',nommes=new Map();
-  for(const m of Array.isArray(s.clubMail?.mails)?s.clubMail.mails:[]){
+  for(const m of [...(s.clubMail?.anciens?.lettres||[]),...(Array.isArray(s.clubMail?.mails)?s.clubMail.mails:[])]){
    if(m?.type!=='moral_groupe'||!(m.date>=debut)||m.player==null)continue;
    const id=String(m.player);
    // Courrier d'un autre club (manager arrivé en cours de saison) : écarté.

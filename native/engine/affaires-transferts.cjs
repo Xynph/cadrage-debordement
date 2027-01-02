@@ -115,6 +115,8 @@ function factory() {
  function expirer(e) { const s = vm(); for (const a of Object.values(e.affaires)) if (perimee(a, s)) a.statut = 'abandonne'; }
  const offresEnCours = s => new Set((s.economy?.offers || []).filter(o => o.expires >= s.economy.week).map(o => o.id));
  const venteExpiree = (a, offres) => a.sens === 'vente' && a.statut === 'a_traiter' && a.offerId && !offres.has(a.offerId);
+ // Lettres de la boîte et traces de celles parties au bout de deux semaines (club-mail.cjs, ranger) : l'historique des transferts les lit.
+ const lettres = s => [...(s?.clubMail?.anciens?.lettres || []), ...(s?.clubMail?.mails || [])];
  function lettreDuDossier(m, a) {
   if (m.affaire !== a.id || m.player !== a.playerId || ORDRE[a.statut] < ORDRE.conclu) return false;
   const memeClub = id => m.club === id || m.club === String(id);
@@ -143,7 +145,7 @@ function factory() {
   });
   for (const id of finies.slice(0, ids.length - max)) {
    const a = e.affaires[id];
-   for (const m of s.clubMail?.mails || []) if (lettreDuDossier(m, a)) m.dossierTransfert = a;
+   for (const m of lettres(s)) if (lettreDuDossier(m, a)) m.dossierTransfert = a;
    delete e.affaires[id];
   }
  }
@@ -332,11 +334,11 @@ function factory() {
   }
   // Offre disparue sans réponse (expirée) : affaire abandonnée à l'affichage.
   const offres = offresEnCours(s);
-  for (const m of s.clubMail?.mails || []) {
+  for (const m of lettres(s)) {
    if (m.dossierTransfert && !res[m.affaire]) res[m.affaire] = m.dossierTransfert;
   }
   // Le courrier conserve l'offre d'origine, y compris dans les sauvegardes où aucune affaire n'a été écrite.
-  for (const m of s.clubMail?.mails || []) {
+  for (const m of lettres(s)) {
    if (m.type !== 'offre_transfert' || !m.affaire?.startsWith('v:') || res[m.affaire] || !m.player || !entier(m.club)) continue;
    const montant = /^([\d ]+) €$/.exec(m.vars?.montant);
    if (!montant) continue;
@@ -1138,7 +1140,7 @@ function factory() {
  }
  function validate(s) {
   if (s && s.affairesTransferts !== undefined && !etatValide(s.affairesTransferts)) throw Error('Affaires de transfert invalides.');
-  for (const m of s?.clubMail?.mails || []) {
+  for (const m of lettres(s)) {
    const a = m.dossierTransfert;
    if (a !== undefined && !(affaireValide(a, m.affaire) && lettreDuDossier(m, a))) throw Error('Affaires de transfert invalides.');
   }

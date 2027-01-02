@@ -354,7 +354,7 @@ function factory(){
  // Sans club (worker.cjs) : en plus de ce qu'un sélectionneur seul peut décider, répondre aux lettres du conseil et des clubs.
  function permise(command,payload){
   const s=etat();if(!regle(s))return false;
-  return command==='renvoi_detente'||command==='club_mail_reply'&&String(s.clubMail?.mails?.find(m=>m.id===payload?.id)?.type).startsWith('renvoi_');
+  return command==='renvoi_detente'||command==='club_mail_etoile'||command==='club_mail_reply'&&String(s.clubMail?.mails?.find(m=>m.id===payload?.id)?.type).startsWith('renvoi_');
  }
 
  // ------------------------------------------------------------------ réglage, projection, validation

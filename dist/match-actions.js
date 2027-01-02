@@ -514,7 +514,7 @@ function staffReasonWords(raisons){
  const aptitudes=typeof nativePositionAptitudes!=='undefined'?nativePositionAptitudes:null,maison=p=>{const k=POS.indexOf(p.pos);return aptitudes&&k>=0?aptitudes.rating(p,k):p.rating},note=(p,i)=>aptitudes&&i<15?aptitudes.rating(p,i):maison(p);
  // Lettre de retour du médecin dans les quinze derniers jours (club-mail.cjs) : le rival sort vraiment de blessure.
  let limite=null;try{limite=new Date(Date.parse(CDWorldCareer.calendarToday(S))-15*864e5).toISOString().slice(0,10)}catch(e){limite=null}
- const revenus=new Set(limite?(S.clubMail?.mails||[]).filter(m=>m.type==='retour_blesse'&&m.date>=limite).map(m=>m.player):[]);
+ const revenus=new Set(limite?[...(S.clubMail?.anciens?.lettres||[]),...(S.clubMail?.mails||[])].filter(m=>m.type==='retour_blesse'&&m.date>=limite).map(m=>m.player):[]);
  const pc=p=>Math.round(p.condition),fr=n=>n===null?'':n.toFixed(1).replace('.',',');
  const semaine=(S.season||1)*46+(S.round||0);
  const lire=(x,label)=>{

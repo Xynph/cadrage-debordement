@@ -4,7 +4,7 @@
 // (`crise.toString()`), donc sans `require` ; tout ce qu'il lit vient de `outils` ou des globaux de la VM.
 
 function crise(outils) {
-  const { C, elaguer, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf } = outils;
+  const { C, elaguer, toutes, D, TYPES, captain, clampN, conditionOf, date, facts, hash, obj, pick, sanitize, shift, todayOf } = outils;
   // ------------------------------------------------------------------ point de crise (choix C de Léo, 16/12/2026)
   // Après la 3e défaite officielle de suite, une fois par série (clé : sa première défaite ; une victoire ou un nul la
   // ferme), Gabi écrit le lendemain du match à la place du débrief : ce qui cloche, tiré des chiffres réels des matchs
@@ -124,7 +124,7 @@ function crise(outils) {
     const n = F.streak('D'), last = F.season[F.season.length - 1];
     if (n < 3 || !last?.date || last.date < shift(d, -3) || last.date >= d) return null;
     const start = F.season[F.season.length - n], cle = 'point_crise:' + (start.fixtureId || start.date);
-    if (st.sent[cle] || st.mails.some(m => m.type === 'point_crise' && m.crise?.cle === cle)) return null;
+    if (st.sent[cle] || toutes(st).some(m => m.type === 'point_crise' && m.crise?.cle === cle)) return null;
     const crise = photoCrise(s, F, F.season.slice(-Math.min(n, 6)), n, cle);
     const resume = crise.indicateurs.map(x => x.label + ' ' + x.affiche + (x.eux !== null ? ' (eux ' + x.eux + ')' : '')).join(' · ');
     st.sent[cle] = d;
@@ -252,7 +252,7 @@ function crise(outils) {
     for (let i = rows.length - 1; i >= 0; i--) { const k = rows[i].pair.indexOf(s.club); if (rows[i].score[k] < rows[i].score[1 - k]) n++; else break; }
     if (n < 3) return null;
     const start = rows[rows.length - n], cle = 'point_crise:' + (start.fixtureId || start.date);
-    const m = st.mails.findLast(x => x.type === 'point_crise' && x.crise?.cle === cle);
+    const m = toutes(st).findLast(x => x.type === 'point_crise' && x.crise?.cle === cle);
     return m ? { mail: m.id, defaites: n, gabi: m.crise.gabi } : null;
   }
   return { criseAncienne, defaiteAncienne, plafondAncien, plafondJour, pointCrise, recitDefaite, actionsCrise, criseEnCours, annoncerRecit, lignesDuMatch, LABELS_CRISE };

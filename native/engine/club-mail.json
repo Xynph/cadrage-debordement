@@ -8,6 +8,7 @@
     "boite": 160,
     "projection": 80,
     "delaiReponse": 7,
+    "conservation": 14,
     "memoire": 150
   },
   "categories": {
