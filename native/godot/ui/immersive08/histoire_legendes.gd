@@ -69,7 +69,7 @@ static func court(nom: String, taille: float, place: float, mini_: float = 18.0)
 	if mots.size() < 2: return nom
 	var abrege := mots[0].left(1) + ". " + " ".join(mots.slice(1))
 	if V.largeur_texte(abrege, mini_) <= place: return abrege
-	return mots[mots.size() - 1]
+	return load("res://ui/person_name.gd").surname(nom)
 
 static func initiales(nom: String) -> String:
 	var out := ""

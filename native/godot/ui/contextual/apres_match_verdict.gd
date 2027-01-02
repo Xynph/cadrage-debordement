@@ -250,7 +250,7 @@ static func famille(nom: String) -> String:
 	var majuscules: Array[String] = []
 	for m: String in mots:
 		if m == m.to_upper() and m.to_lower() != m and not m.ends_with("."): majuscules.append(m)
-	return (" ".join(PackedStringArray(majuscules)) if not majuscules.is_empty() else mots[mots.size() - 1]).to_upper()
+	return (" ".join(PackedStringArray(majuscules)) if not majuscules.is_empty() else str(load("res://ui/person_name.gd").surname(nom.strip_edges()))).to_upper()
 
 ## Notes : les trois meilleurs et les trois moins bons de notre XV (visage, note dans sa pastille, nom ; clic : sa fiche),
 ## et le lien vers toutes les notes (sous-page du détail).

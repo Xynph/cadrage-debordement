@@ -142,7 +142,7 @@ static func _classement(tuile: Control, c: Dictionary, w: float) -> void:
 	if avant > 0: _petit(tuile, 22 + large + 108, 88, "%s à l’ultimatum" % ordinal(avant), 20, C.MUTED, 190)
 	if objectif > 0:
 		_petit(tuile, w - 22, 34, "OBJECTIF", 17, C.MUTED, 160, HORIZONTAL_ALIGNMENT_RIGHT)
-		var mot := ordinal(objectif)
+		var mot: String = load("res://ui/objectif_club.gd").mot(objectif)
 		var lo: float = Charte.TITRE_FICHE.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(44))).x / C.density + 8.0
 		_valeur(tuile, w - 22 - lo, 88, mot, 44, C.IVORY, lo + 4.0, "InboxConseilObjectif")
 	var pas := (w - 44.0 + 4.0) / total

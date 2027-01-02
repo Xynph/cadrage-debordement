@@ -27,6 +27,7 @@ const BORDEAUX := Color("7d2b32")
 const PAS := 5
 const PAS_ACTIF := Color("5a9bd8")
 const PREFIXE_EFFECTIF := "Construire un effectif compétitif en "
+const Objectif = preload("res://ui/objectif_club.gd")
 ## Attente du club (club.goal du modèle) → [groupe nominal dit par Gabi, chute de sa phrase].
 const OBJECTIFS := {
 	"Jouer le titre": ["le titre", "Rien que ça."],
@@ -79,6 +80,11 @@ static func ouvrir(parent: Control, donnees: Dictionary) -> Control:
 static func objectif(donnees: Dictionary) -> Dictionary:
 	var club: Dictionary = donnees.get("club", {}) if donnees.get("club") is Dictionary else {}
 	var but := str(club.get("goal", "")).strip_edges()
+	# La place que le conseil note passe avant la phrase générale du club.
+	var rang := Objectif.rang(donnees)
+	if rang > 0:
+		var chute: String = OBJECTIFS[but][1] if OBJECTIFS.has(but) else "Rien que ça." if rang == 1 else "Faut s’accrocher."
+		return {"nom": Objectif.groupe(rang), "chute": chute, "libelle": but}
 	if but.is_empty():
 		var vie: Variant = donnees.get("clubLife")
 		var strategie: Variant = vie.get("clubStrategy") if vie is Dictionary else null

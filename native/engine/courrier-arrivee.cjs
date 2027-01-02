@@ -101,6 +101,22 @@ function factory() {
   const graine = (s, cle) => [s.careerVariation?.seed ?? 0, s.club, s.arriveeClub?.jour, cle].join('|');
   // Ligne de journal sans la marque `voixCourrier` : textes d'avant (D.avant), au mot près.
   const ancien = () => globalThis.nativeAncienVoixCourrier === true, sujetsDe = cle => (ancien() ? D.avant.sujets[cle] : null) ?? D.sujets[cle];
+  // Marque `debutCoherent` (02/01/2027) : l'objectif dit comme partout (« top 12 », « le titre »), pas de « 1 premiers », et
+  // la promesse ne nomme personne parti en tournée ou en sélection. Sans elle, les lettres d'avant, au mot près.
+  const coherent = () => globalThis.nativeAncienDebutCoherent !== true;
+  const objectifDit = n => n === 1 ? 'le titre' : n >= 14 ? n + 'e ou mieux' : 'le top ' + n;
+  const attenteSupporters = label => {
+    const n = parseInt(label.replace(/\D/g, ''), 10);
+    if (label !== 'Classement ≤ ' + n) return label;
+    if (!coherent()) return 'Finir dans les ' + n + ' premiers';
+    return n === 1 ? 'Finir premier' : n >= 14 ? 'Finir ' + n + 'e ou mieux' : 'Finir dans le top ' + n;
+  };
+  function auLoin(s, jour) {
+    if (!coherent()) return new Set();
+    const tournee = sur(() => CDReprise.absentees(s).map(p => p.id), []);
+    const appeles = arr(s.national?.career?.callups).filter(c => (!c.from || c.from <= jour) && c.through >= jour).flatMap(c => arr(c.playerIds));
+    return new Set([...tournee, ...appeles]);
+  }
   const accroches = retour => (ancien() ? D.avant : D)[retour ? 'accroches_retour' : 'accroches'];
   // Le président parle selon son tempérament : ses six tournures vont deux par deux (jovial, ambitieux, bourru).
   const DU_PRESIDENT = ['arrivee_club', 'arrivee_promesse', 'sans_promesse', 'arrivee_bilan'];
@@ -247,7 +263,7 @@ function factory() {
         transferts: Number.isFinite(bt?.reste) ? bt.reste : null, proprietaire: x.sante?.proprietaire?.libelle ?? null, sante: x.sante?.etiquette ? { etiquette: x.sante.etiquette, libelle: x.sante.libelle, caisse } : null, situation: sit };
       return { de: pres?.nom ?? 'Le président', arrivee: a, sujet: s.arriveeClub.retour ? 'arrivee_club_retour' : 'arrivee_club', faits: phrase([
         st.nom ? st.nom + (st.places ? ', ' + nombre(st.places) + ' places' : '') + '.' : '', P.detail && P.texte !== 'À écrire' ? P.texte + ', ' + P.detail[0].toLowerCase() + P.detail.slice(1) + '.' : '',
-        a.objectif ? 'Objectif de la saison : ' + (obj_ === 1 ? 'la première place' : 'les ' + obj_ + ' premières places') + '.' : '', a.cap ? 'Mon cap : ' + a.cap.court[0].toLowerCase() + a.cap.court.slice(1) + ', en ' + a.cap.annee + '.' : '',
+        a.objectif ? 'Objectif de la saison : ' + (coherent() ? objectifDit(obj_) : obj_ === 1 ? 'la première place' : 'les ' + obj_ + ' premières places') + '.' : '', a.cap ? 'Mon cap : ' + a.cap.court[0].toLowerCase() + a.cap.court.slice(1) + ', en ' + a.cap.annee + '.' : '',
         a.transferts !== null ? 'Pour les transferts, il reste ' + nombre(a.transferts) + ' €.' : '']) };
     },
     arrivee_effectif(x) {
@@ -271,7 +287,7 @@ function factory() {
       return { de: propre(cap.name) + ', capitaine', joueur: cap.id, arrivee: a, faits: phrase(['Les cadres : ' + C.map(p => propre(p.name)).join(', ') + '.', R.length ? 'Ceux qui poussent : ' + R.map(p => propre(p.name)).join(', ') + '.' : '', 'Moral du groupe : ' + moral + ' sur 100.', tristes ? pluriel(tristes, 'joueur') + (tristes > 1 ? ' ne sont pas contents.' : ' n’est pas content.') : '']) };
     },
     arrivee_accueil(x) {
-      const { s } = x, f = x.strat.fans, att = arr(f?.supporters?.expectations).filter(e => e.importance >= 2).slice(0, 3).map(e => e.label === 'Classement ≤ ' + parseInt(e.label.replace(/\D/g, ''), 10) ? 'Finir dans les ' + e.label.replace(/\D/g, '') + ' premiers' : e.label);
+      const { s } = x, f = x.strat.fans, att = arr(f?.supporters?.expectations).filter(e => e.importance >= 2).slice(0, 3).map(e => attenteSupporters(e.label));
       if (!att.length) return null;
       const h = Number.isFinite(f.humeur) ? Math.round(f.humeur) : null, a = { humeur: h, attentes: att, abonnes: f.subscribers ?? null, reputation: sur(() => domaine('reputationManager').project().mot), journal: null,
         mot: mot(s, 'arrivee_accueil', SITUATIONS.accueil(h, s.arriveeClub.retour)) };
@@ -365,7 +381,7 @@ function factory() {
   const aDomicile = x => x.F.own.find(f => f.homeId === x.s.club && !f.neutral && f.date >= x.jour && !x.F.results.some(r => r.fixtureId === f.id)) ?? null;
   function optionsPromesse(x) {
     const { s } = x, effets = jauge => ({ tenue: jauge + ' +' + EFFET, rompue: '−' + EFFET }), noms = l => l.map(p => p.id), vue = (id, titre, mesure, l, jauge, suite = {}) => ({ id, titre, mesure, joueurs: noms(l), fiches: l.map(p => fiche(p)), ...effets(jauge), ...suite });
-    const valides = p => !(p.injury >= 5), C = cadres(x).liste.filter(valides).slice(0, 3), J = pepites(s, true).slice(0, 3), G = x.parNiveau.filter(p => !signeDepart(s, p.id)).slice(0, 3), out = [];
+    const loin = auLoin(s, x.jour), valides = p => !(p.injury >= 5) && !loin.has(p.id), C = cadres(x).liste.filter(valides).slice(0, 3), J = pepites(s, true).filter(p => !loin.has(p.id)).slice(0, 3), G = x.parNiveau.filter(p => !signeDepart(s, p.id)).slice(0, 3), out = [];
     if (C.length) out.push(vue('ecoute', 'Voir les cadres', 'Un tête-à-tête avec chacun', C, 'moral'));
     if (J.length && Number.isFinite(s.pressRelations?.fanTrust)) out.push(vue('jeunes', 'Lancer un jeune', 'Un joueur du centre sur le terrain', J, 'supporters'));
     const m = fenetreOuverte(s) ? null : aDomicile(x);
@@ -375,10 +391,10 @@ function factory() {
   }
   // Joueur nommé parti ou blessé pour longtemps avant le choix : retiré de la lettre ; option sans joueur : plus proposée.
   function rafraichirOptions(s, m) {
-    const pros = new Map(club(s).players.map(p => [p.id, p])), jeunes = new Map(centre(s).map(p => [p.id, p]));
+    const pros = new Map(club(s).players.map(p => [p.id, p])), jeunes = new Map(centre(s).map(p => [p.id, p])), loin = auLoin(s, jourVu(s));
     for (const o of m.arrivee.options) {
       if (o.id === 'domicile') continue;
-      const reste = o.joueurs.filter(id => { const p = pros.get(id) ?? (o.id === 'jeunes' ? jeunes.get(id) : null); return p && !(o.id !== 'garder' && p.injury >= 5); });
+      const reste = o.joueurs.filter(id => { const p = pros.get(id) ?? (o.id === 'jeunes' ? jeunes.get(id) : null); return p && !(o.id !== 'garder' && (p.injury >= 5 || loin.has(id))); });
       if (reste.length !== o.joueurs.length) { o.joueurs = reste; o.fiches = o.fiches.filter(f => reste.includes(f.joueur)); if (o.id === 'garder') o.mesure = reste.length > 1 ? 'Aucun des deux ne part' : 'Il ne part pas'; }
     }
   }

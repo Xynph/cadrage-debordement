@@ -25,6 +25,7 @@ const Ferme = preload("res://ui/ferme.gd")
 const TRI := "creation_tri"
 const TRI_INVERSE := "creation_tri_inverse"
 const FILTRES := "creation_filtres_etat"
+const Objectif = preload("res://ui/objectif_club.gd")
 const STARTS := ["premiers-clubs", "club", "veille"]
 ## Trois visages du vestiaire (clé de l'aperçu moteur, rôle affiché).
 const VISAGES := [["leader", "Le cadre"], ["best", "Le meilleur"], ["prospect", "La pépite"]]
@@ -393,7 +394,8 @@ static func _barre_filtres(app: Control, ctx: Dictionary) -> Control:
 	for g: String in buts.keys():
 		if g not in ordre: ordre.append(g)
 	for g: String in ordre:
-		if buts.has(g): pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", g, _conseil_court(g), int(buts[g]), _conseil_couleur(g), "trophy"))
+		# Une seule attente dans la division : le filtre ne trierait rien.
+		if buts.size() > 1 and buts.has(g): pastilles.append(Visuel._filtre_pastille(app, etat, "Creation", g, _conseil_court(g), int(buts[g]), _conseil_couleur(g), "trophy"))
 	var selected: Dictionary = ctx.selected
 	if not selected.is_empty():
 		var n := 0
@@ -535,7 +537,7 @@ static func _ligne_club(app: Control, corps: GridContainer, club: Dictionary, in
 	c = SelVue._cellule(COLS[5][2])
 	rang.add_child(c.get_meta("enveloppe"))
 	var but := str(club.get("goal", "")).strip_edges()
-	c.add_child(_puce(_conseil_court(but), _conseil_couleur(but), "", 17) if not but.is_empty() else _t("—", 20, Charte.IVOIRE_3))
+	c.add_child(_puce(Objectif.creation(club, Defis.choix(app, int(club.get("id", -1)))), _conseil_couleur(but), "", 17) if not but.is_empty() else _t("—", 20, Charte.IVOIRE_3))
 	# Saison passée
 	if not _saison_connue(clubs): return
 	c = SelVue._cellule(COLS[6][2])
@@ -730,7 +732,7 @@ static func _bloc_club(app: Control, parent: Node, selected: Dictionary, preferr
 	if selected.has("cashMillions"): faits.append(["Trésorerie", _t(President.millions(float(selected.cashMillions)), 21, Charte.GAIN, 800), ""])
 	var defi := Defis.choix(app, int(selected.get("id", -1))) if cree.is_empty() else {}
 	var but := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
-	if not but.is_empty(): faits.append(["Conseil", _puce(but, _conseil_couleur(but), "trophy", 17), ""])
+	if not but.is_empty(): faits.append(["Conseil", _puce(Objectif.creation(selected, defi) if cree.is_empty() else but, _conseil_couleur(but), "trophy", 17), ""])
 	var histoire: Dictionary = selected.get("history", {}) if selected.get("history") is Dictionary else {}
 	if not cree.is_empty(): faits.append(["Fondé", _t(str(int(cree.annee)), 19, Charte.IVOIRE, 700), ""])
 	elif histoire.has("founded"): faits.append(["Fondé", _t(str(int(histoire.founded)), 19, Charte.IVOIRE, 700), ""])
@@ -772,7 +774,8 @@ static func _bloc_president(app: Control, parent: Node, selected: Dictionary, da
 		n.name = "CreationPresidentName"
 		noms.add_child(n)
 	noms.add_child(_caps("Président", 14))
-	var defi := Defis.choix(app, int(selected.get("id", -1))) if _canvas().Porte.champ(app, int(selected.get("id", -1)), "club").is_empty() else {}
+	var cree: bool = not _canvas().Porte.champ(app, int(selected.get("id", -1)), "club").is_empty()
+	var defi := {} if cree else Defis.choix(app, int(selected.get("id", -1)))
 	var but := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
 	if not but.is_empty():
 		# Objectif du conseil en pastille (mot seul, couleur de l'exigence).
@@ -781,7 +784,7 @@ static func _bloc_president(app: Control, parent: Node, selected: Dictionary, da
 		var s := Visuel._boite(Charte.PANNEAU_3.lerp(_conseil_couleur(but), .2), Color.TRANSPARENT, Charte.RAYON_PETIT, 4)
 		s.content_margin_left = C.px(12); s.content_margin_right = C.px(12)
 		objectif.add_theme_stylebox_override("panel", s)
-		objectif.add_child(C.label(_conseil_court(but), 17, _conseil_couleur(but).lerp(Charte.IVOIRE, .2), true, 700))
+		objectif.add_child(C.label(_conseil_court(but) if cree else Objectif.creation(selected, defi), 17, _conseil_couleur(but).lerp(Charte.IVOIRE, .2), true, 700))
 		objectif.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.add_child(_centrer(objectif))
 	if not defi.is_empty():

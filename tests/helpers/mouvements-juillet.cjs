@@ -202,6 +202,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'arriveeClub', date: '2027-01-02' }, // lettres d'arrivée dans un club : aucun mouvement de juillet
   { marque: 'voixCourrier', date: '2027-01-02' }, // textes des lettres du club : aucun mouvement de juillet
   { marque: 'voixPredecesseur', date: '2027-01-02' }, // six voix pour la lettre du prédécesseur : aucun mouvement de juillet
+  { marque: 'debutCoherent', date: '2027-01-02' }, // textes des lettres d'arrivée : aucun mouvement de juillet
   { marque: 'visagesJeunes', date: '2027-01-02' }, // portraits des moins de 20 ans : aucun mouvement de juillet
   { marque: 'memoireLongue', date: '2026-12-30' }, // beaux moments et lettres souvenir : aucun mouvement de juillet
 ];

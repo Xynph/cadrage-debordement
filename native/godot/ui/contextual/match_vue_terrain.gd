@@ -103,12 +103,7 @@ static func poser(between: Control) -> Node:
 	return vue
 
 static func nom_court(nom: String) -> String:
-	var mots := nom.split(" ", false)
-	var famille: Array = []
-	for i in range(1, mots.size()):
-		if mots[i] == mots[i].to_upper(): famille.append(mots[i])
-	if famille.is_empty() and not mots.is_empty(): famille.append(mots[-1])
-	return " ".join(famille)
+	return load("res://ui/person_name.gd").surname(nom.strip_edges())
 
 func _deplacer(noeud: Control, parent: Control) -> void:
 	if noeud == null: return

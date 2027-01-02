@@ -146,7 +146,8 @@ static func _objectifs(panneau: Panel, app: Control, finance: Dictionary, board:
 	var largeur := panneau.size.x / C.density
 	var suivi := func(): _open_strategy(app, 1)
 	_lien(panneau, Rect2(largeur - 24 - 240, 12, 240, 36), "Projet sportif →", suivi, "ClubSportProject", 18).alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var but := str(board.get("rankLabel", app.model.club.get("goal", "Projet sportif")))
+	var place: int = load("res://ui/objectif_club.gd").rang(app.model)
+	var but: String = load("res://ui/objectif_club.gd").mot(place) if place > 0 else str(board.get("rankLabel", app.model.club.get("goal", "Projet sportif")))
 	var titre := _texte_lignes(panneau, 24, 60, largeur - 48, but, 28, Charte.TITRE_GRAS_ITALIQUE, Charte.IVOIRE, 2)
 	titre.name = "ClubGoal"
 	titre.tooltip_text = but

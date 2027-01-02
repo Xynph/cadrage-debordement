@@ -337,7 +337,7 @@ static func _club_preview(app: Control, parent: VBoxContainer, club: Dictionary,
 		var summary := _dossier_fact(metrics, "Niveau", _rating(roster), "rating", compact)
 		summary.name = "CreationRosterSummary"
 		_rating_rail(summary, float(roster.average), Editorial.RAIL_GOLD)
-	_dossier_fact(metrics, "Objectif du conseil", str(club.get("goal", "Développer le projet sportif")), "target", compact)
+	_dossier_fact(metrics, "Objectif du conseil", load("res://ui/objectif_club.gd").creation(club) if club.has("attente") or club.has("goal") else "Développer le projet sportif", "target", compact)
 	if club.has("cashMillions"):
 		_dossier_fact(metrics, "Trésorerie de départ", G.euros(roundi(float(club.cashMillions) * 1_000_000)), "money", compact)
 	parent.add_child(C.rule())
@@ -858,7 +858,7 @@ static func creation(app: Control) -> Control:
 		over.add_child(name)
 		over.add_child(G.label(_territory(selected), 18,G.WHITE))
 		over.add_child(G.wrap(selected.get("stadium", ""), 14, G.WHITE))
-		var goal := str(selected.get("goal", ""))
+		var goal: String = load("res://ui/objectif_club.gd").creation(selected)
 		if not goal.is_empty(): over.add_child(G.label("OBJECTIF  /  " + goal.to_upper(), 14, G.WHITE))
 	var list := G.panel(row, (.62 if screen.y < 850 else .66) if modern else 1.2)
 	if modern:

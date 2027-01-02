@@ -358,8 +358,8 @@ class Compo extends Control:
 		return s
 
 	static func _court(nom: String) -> String:
-		var morceaux := nom.strip_edges().split(" ", false)
-		return (morceaux[morceaux.size() - 1] if morceaux.size() > 0 else nom).to_upper()
+		# « Julien Le Moal » donne « LE MOAL » : le nom de famille entier, particule comprise.
+		return str(load("res://ui/person_name.gd").surname(nom.strip_edges())).to_upper()
 
 	func _draw() -> void:
 		_centres.clear()

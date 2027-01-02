@@ -143,6 +143,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienVoixCourrier",marque:"voixCourrier",doc:"Avant voixCourrier : deux à six formulations pour les lettres du président, des agents, du directeur sportif… (club-mail.json) et quatre ou cinq tournures par lettre d'arrivée (courrier-arrivee.json, avant ; club-mail-voix.json, 02/01/2027)."},
   {ancien:"nativeAncienVoixPredecesseur",marque:"voixPredecesseur",sauf:"set_tactics",doc:"Avant voixPredecesseur : la lettre du prédécesseur tirait un mot et trois conseils de textes sans voix ni signature (courrier-arrivee.cjs, 02/01/2027)."},
   {ancien:"nativeAncienVisagesJeunes",marque:"visagesJeunes",seulement:"new_career",doc:"Avant visagesJeunes : le portrait d'un joueur était tiré sans regarder son âge, un jeune de 16 ans pouvait porter une barbe de trentenaire (visages-jeunes.cjs, S.visagesJeunes, 02/01/2027)."},
+  {ancien:"nativeAncienDebutCoherent",marque:"debutCoherent",sauf:"set_tactics",doc:"Avant debutCoherent : « Finir dans les 1 premiers », l'objectif écrit « les 12 premières places », et la promesse « Voir les cadres » pouvait nommer un joueur parti en tournée (courrier-arrivee.cjs, 02/01/2027)."},
 ].map(Object.freeze));
 
 // Au rejeu d'une ligne : pose chaque drapeau « ancien » selon les marques de la ligne.

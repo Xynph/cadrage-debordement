@@ -55,8 +55,7 @@ static func raisons(app: Control, b: Dictionary, gens: Array) -> Array:
 	return out
 
 static func nom_famille(p: Dictionary) -> String:
-	var mots := Kit.casse(str(p.get("name", ""))).split(" ", false)
-	return mots[-1] if not mots.is_empty() else ""
+	return load("res://ui/person_name.gd").surname(Kit.casse(str(p.get("name", ""))))
 
 ## Nos joueurs confirmés à ce maillot, la meilleure lettre d'abord.
 static func nos_joueurs(app: Control, maillot: int) -> Array:

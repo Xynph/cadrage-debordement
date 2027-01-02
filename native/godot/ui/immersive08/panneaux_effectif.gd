@@ -431,8 +431,7 @@ static func _n(v: Variant) -> String:
 	return str(int(round(float(v)))) if v is int or v is float else "—"
 
 static func _nom_court(nom: String) -> String:
-	var morceaux := nom.split(" ", false)
-	return morceaux[morceaux.size() - 1] if not morceaux.is_empty() else nom
+	return load("res://ui/person_name.gd").surname(nom)
 
 # ---------------------------------------------------------------- actions et pièces
 

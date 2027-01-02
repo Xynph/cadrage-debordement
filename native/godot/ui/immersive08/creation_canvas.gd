@@ -5,6 +5,7 @@ extends RefCounted
 ## Joueurs, conseil, « Continuer avec … », président, rivaux, bulle de Gabi), liste triable à droite (creation_lignes.gd).
 ## Toutes les valeurs viennent du catalogue de création (pack Rugby Réel compris) et de l'aperçu moteur du club
 ## (`club_preview` : président, rivalités) ; une donnée absente est omise, jamais inventée.
+const Objectif = preload("res://ui/objectif_club.gd")
 const C = preload("res://ui/immersive08/components.gd")
 const Charte = preload("res://ui/charte.gd")
 const G = preload("res://ui/carnet_skin.gd")
@@ -595,7 +596,8 @@ static func _chiffres_club(app: Control, content: VBoxContainer, ctx: Dictionary
 	var largeur := 128 if dense else 176
 	var defi := Defis.choix(app, int(selected.id))
 	var goal := str(defi.objectif) if not defi.is_empty() else str(selected.get("goal", "")).strip_edges()
-	if not goal.is_empty(): _ligne(table, "Conseil", goal + (" (défi)" if not defi.is_empty() else ""), largeur)
+	var cree: bool = not Porte.champ(app, int(selected.id), "club").is_empty()
+	if not goal.is_empty(): _ligne(table, "Conseil", (goal if cree else Objectif.creation(selected, defi)) + (" (défi)" if not defi.is_empty() else ""), largeur)
 	var last := _saison_passee(selected)
 	if not last.is_empty(): _ligne(table, "Saison passée", "%s · %s" % ["Champion" if last.court == "champion" else str(last.court),_competition_name(app, str(selected.get("division", "")))], largeur).name = "CreationSaisonPassee"
 	var history: Dictionary = selected.get("history", {}) if selected.get("history") is Dictionary else {}
@@ -767,7 +769,11 @@ static func conseil_gabi(ctx: Dictionary) -> String:
 	if level > total - ceili(total / 3.0) and cash > total - ceili(total / 3.0):
 		# Le conseil peut viser plus haut que le maintien malgré le petit effectif : Gabi dit la même chose que lui.
 		var but := str(selected.get("goal", ""))
-		return "Petit poucet : le maintien sera une fête." if but.is_empty() or but.to_lower().contains("maint") or but.begins_with("Se m") else "Petit effectif, grande ambition : le conseil attend « %s »." % load("res://ui/creation_lignes.gd")._conseil_court(but)
+		# La même place que la colonne « Conseil » et que la carrière.
+		var attente := int(selected.get("attente", 0))
+		if attente <= 0: return "Petit poucet : le maintien sera une fête."
+		if but.is_empty() or but.to_lower().contains("maint") or but.begins_with("Se m"): return "Petit poucet : %s serait une fête." % Objectif.groupe(attente)
+		return "Petit effectif, grande ambition : le conseil attend « %s »." % Objectif.mot(attente)
 	if cash <= ceili(total / 3.0): return "De l’argent pour bâtir."
 	return "Un club du milieu : bon choix."
 

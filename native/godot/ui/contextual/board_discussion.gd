@@ -48,7 +48,7 @@ const REPLIQUES := {
 	"ouverture_rouge": ["Les comptes passent dans le rouge. Il faut en parler.", "La trésorerie m’inquiète. On doit se voir.", "Les finances glissent. Le conseil veut des réponses."],
 	# Rendez-vous provoqué (jalon, comptes) : le cap est rappelé, pour que les réponses y répondent.
 	"cap_rappel": ["Et le conseil veut toujours finir {cap}.", "Au classement, le cap reste de finir {cap}.", "Et on vise toujours de finir {cap}."],
-	"cap_ok": ["Les {n} premiers, c’est entendu.", "{n_maj} premiers. Compris.", "Les {n} premiers, on y va."],
+	"cap_ok": ["{cap_court_maj}, c’est entendu.", "Compris : {cap_court}.", "{cap_court_maj}, on y va."],
 	"cap_ok_titre": ["Le titre, c’est entendu.", "La première place. Compris.", "Le titre, on y va."],
 	"cap_ok_libre": ["C’est entendu.", "Compris.", "On y va."],
 	"cap_haut": ["On peut viser plus haut.", "Je vise plus haut que ça.", "On peut faire mieux."],
@@ -357,9 +357,11 @@ static func contexte(model: Dictionary, meeting: Dictionary) -> Dictionary:
 	# Avant la première journée, le classement ne veut rien dire : on n'annonce pas de rang.
 	if _joues(model) == 0: rang = null
 	var v := {"club": str(club.get("name", "")), "c_target": t}
-	v["cap"] = "en tête" if t == 1 else "dans les %s premiers" % _mot(t) if t > 1 else ""
-	v["cap_court"] = "la première place" if t == 1 else "le top %s" % _mot(t) if t > 1 else ""
-	v["cap_court_maj"] = "La première place" if t == 1 else "Le top %s" % _mot(t) if t > 1 else ""
+	# Les mêmes mots que le choix du club, le président et le Club (objectif_club.gd).
+	var place: String = load("res://ui/objectif_club.gd").groupe(t) if t > 0 else ""
+	v["cap"] = "en tête" if t == 1 else ("à %s ou mieux" if t >= 14 else "dans %s") % place if t > 1 else ""
+	v["cap_court"] = "la première place" if t == 1 else place
+	v["cap_court_maj"] = "La première place" if t == 1 else place.left(1).to_upper() + place.substr(1)
 	v["n"] = _mot(t)
 	v["n_maj"] = _mot(t).capitalize()
 	v["rang"] = ("%s" % rang_mot(int(rang))) if nombre(rang) and int(rang) > 0 else ""

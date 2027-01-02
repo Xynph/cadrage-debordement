@@ -102,9 +102,21 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(club.country!=='GB')return club.country;
   return club.leagueId==='urc'?urcBritishCountries[club.shield]:'GB-ENG';
  }
+ // Place que le président demandera à l'arrivée : même calcul que rankTarget (club-strategy.cjs), montrée au choix du
+ // club avec les mots de la carrière. Lecture seule (tests/debut-coherent.cjs vérifie l'égalité avec la carrière).
+ function attente(R,club,forces){
+  const membres=R.clubs.filter(c=>c.leagueId===club.leagueId).map(c=>c.id),n=membres.length;
+  const top=/Top (\d+)/.exec(String(club.goal||''));
+  let cible=top?+top[1]:null;
+  if(cible===null){const rang=membres.sort((x,y)=>forces.get(y)-forces.get(x)||x-y).indexOf(club.id)+1;cible=rang<=Math.ceil(n/3)?rang-1:rang;}
+  const sure={elite:12,accession:14,nationale:13}[club.leagueId]??n-2;
+  return Math.max(1,Math.min(cible,Math.min(sure,n-1)));
+ }
  function catalogue(R){
   if(!catalogues.has(R)){
-   const rosters=R.clubs.map(({id})=>rosterProfile(W.previewRoster(R.id,id))),divisions=new Map();
+   const effectifs=R.clubs.map(({id})=>W.previewRoster(R.id,id)),rosters=effectifs.map(rosterProfile),divisions=new Map();
+   // Moyenne des 23 meilleurs : la force que lit l'objectif du président à la création (club-strategy.cjs, rankTarget).
+   const forces=new Map(R.clubs.map(({id},i)=>{const r=effectifs[i].map(p=>p.rating).sort((x,y)=>y-x).slice(0,23);return [id,r.length?r.reduce((x,y)=>x+y,0)/r.length:0];}));
    const leagues=R.leagues.filter(league=>league.id!=='guest');
    const nationalCountries=new Map();
    for(const {id} of leagues){
@@ -121,7 +133,7 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
     const country=clubCountry(c);
     const defaultDetailedLeagues=leagues.filter(({id})=>id===c.leagueId||country&&nationalCountries.get(id)===country).map(({id})=>id);
     return {
-     ...c,division:c.leagueId,playable:c.leagueId!=='guest',startingRoster:startingRoster(rosters[index],divisions.get(c.leagueId)),
+     ...c,division:c.leagueId,playable:c.leagueId!=='guest',...(c.leagueId!=='guest'?{attente:attente(R,c,forces)}:{}),startingRoster:startingRoster(rosters[index],divisions.get(c.leagueId)),
      defaultDetailedLeagues,
      ...(history?{history:{founded:history.founded,bio:history.bio,results:history.results}}:{}),
     };

@@ -16,7 +16,7 @@ module.exports=function nativeSeasonRecapFactory(){
  const person=p=>({id:p.id,name:p.name,pos:p.pos,age:p.age});
  // Choix déterministe d'une variante (même saison, même club → même phrase).
  const pick=(list,key)=>{let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return list[(h>>>0)%list.length];};
- const lastName=name=>String(name||'').trim().split(/\s+/).pop()||'';
+ const lastName=name=>String(name||'').trim().replace(/^\S+\s+/,'');
  // Identité de S par WeakMap (pas WeakRef : une WeakRef garde S en vie jusqu'à la fin du tour de boucle, soit toute une partie jouée en synchrone, et les sauvegardes rouvertes s'empilaient en mémoire).
  let cacheKey=null,cacheText=null,cacheState=new WeakMap(),derniereCloture=null;
 

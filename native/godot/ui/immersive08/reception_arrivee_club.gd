@@ -113,7 +113,7 @@ static func _attentes(bloc: Control, zone: Rect2, d: Dictionary, objectif: int, 
 		var clubs: int = int(d.clubs) if _n(d.get("clubs")) else 0
 		var ton: Color = Charte.GAIN if rang <= objectif else Charte.PERTE
 		A._petit(t, 24, haut + 26, "CETTE SAISON", C.MUTED, 18, l * .55)
-		A._titre(t, 24, haut + 88, "Champion" if objectif == 1 else "%s ou mieux" % A._ordinal(objectif), 46, C.IVORY, l * (.66 if rang > 0 else 1.0))
+		A._titre(t, 24, haut + 88, load("res://ui/objectif_club.gd").mot(objectif), 46, C.IVORY, l * (.66 if rang > 0 else 1.0))
 		if rang > 0:
 			A._petit(t, 24 + l, haut + 26, "AUJOURD’HUI", C.MUTED, 18, l * .4, HORIZONTAL_ALIGNMENT_RIGHT)
 			A._titre(t, 24 + l, haut + 88, A._ordinal(rang), 46, ton, l * .32, HORIZONTAL_ALIGNMENT_RIGHT)

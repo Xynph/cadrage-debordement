@@ -53,9 +53,38 @@ static func construire(view: Control, outcome: Dictionary) -> void:
 	var y := 110.0
 	y = _promesses_en_cours(view, page, y)
 	y = _domaines(page, outcome, y)
+	var phrase := raison(outcome, view.data.get("history", []).filter(func(f: Dictionary): return view._context_key(f) == view._context))
+	if not phrase.is_empty():
+		D.text(page, 4, y + 38.0, phrase, 27, Charte.IVOIRE, 600, 2240).name = "PressOutcomeRaison"
+		y += 40.0
 	var annonce := _annonce_presente(view)
 	var bas := _bandes(view, page, outcome, y + 22.0, 1300.0 - (104.0 if annonce else 0.0))
 	_annonce(view, page, bas + 14.0)
+
+## Ton des réponses « r0 » à « r4 » (dist/press-conference-interactive.js) : ce que le coach a fait.
+const DITS := ["Tu as annoncé la couleur", "Tu as parlé franchement", "Tu as haussé le ton", "Tu es resté prudent", "Tu as plaisanté"]
+
+## Pourquoi du rouge après des réponses bien reçues, en une phrase lue sur les vrais écarts ; "" si rien n'est rouge.
+static func raison(outcome: Dictionary, fiches: Array) -> String:
+	var delta: Dictionary = outcome.get("delta", {})
+	var couts: Array[String] = []
+	if float(delta.get("boardPressure", 0)) > 0.0: couts.append("la pression monte")
+	if float(delta.get("trust", 0)) < 0.0: couts.append("la direction attend des preuves")
+	if float(delta.get("mediaTrust", 0)) < 0.0: couts.append("les journalistes ont moins apprécié")
+	if couts.is_empty(): return ""
+	var tons := [0, 0, 0, 0, 0]
+	for f: Variant in fiches:
+		var id := str((f as Dictionary).get("answerId", "")) if f is Dictionary else ""
+		if id.begins_with("r") and id.substr(1).is_valid_int() and int(id.substr(1)) < 5: tons[int(id.substr(1))] += 1
+	var dit := "Tes réponses ont porté"
+	if int(tons.max()) * 2 > fiches.size(): dit = DITS[tons.find(tons.max())]
+	if outcome.get("delegated", false): dit = "Gabi a répondu pour toi"
+	var gains: Array[String] = []
+	if float(delta.get("morale", 0)) > 0.0: gains.append("le groupe")
+	if float(delta.get("fanTrust", 0)) > 0.0: gains.append("les supporters")
+	var suite := couts[0] if couts.size() == 1 else "%s et %s" % [", ".join(couts.slice(0, -1)), couts[-1]]
+	if gains.is_empty(): return "%s : %s." % [dit, suite]
+	return "%s : %s %s, mais %s." % [dit, " et ".join(gains), "aiment" if gains.size() > 1 or gains[0] == "les supporters" else "aime", suite]
 
 ## Rappel des promesses en cours, en pastilles (couleur = bien partie ou non).
 static func _promesses_en_cours(view: Control, page: Control, y: float) -> float:

@@ -54,12 +54,14 @@ function build({clubId,raw,names,pack,playerIdentity,patchLook,registry}){
  };
  const roster=raw.roster;
  const healthy=roster.filter(p=>!(p.injury>0));
- const leader=[...healthy].sort((a,b)=>b.leadership-a.leadership||byId(a,b))[0]||null;
+ // Trois personnes différentes : le cadre est le plus fort caractère APRÈS le meilleur, la pépite une troisième.
  const best=[...roster].sort((a,b)=>b.rating-a.rating||byId(a,b))[0]||null;
- const young=roster.filter(p=>p.age<=21);
+ const leader=healthy.filter(p=>p.id!==best?.id).sort((a,b)=>b.leadership-a.leadership||byId(a,b))[0]||null;
+ const deja=p=>p.id===best?.id||p.id===leader?.id;
+ const young=roster.filter(p=>p.age<=21&&!deja(p));
  const prospect=(young.length
   ?young.sort((a,b)=>(b.potential??0)-(a.potential??0)||b.rating-a.rating||byId(a,b))
-  :[...roster].sort((a,b)=>a.age-b.age||(b.potential??0)-(a.potential??0)||byId(a,b)))[0]||null;
+  :roster.filter(p=>!deja(p)).sort((a,b)=>a.age-b.age||(b.potential??0)-(a.potential??0)||byId(a,b)))[0]||null;
  const f=raw.fixtures[0]||null;
  const firstFixture=f?{date:f.date,kickoff:kickoff(f),opponentId:f.homeId===clubId?f.awayId:f.homeId,opponentName:nameOf(f.homeId===clubId?f.awayId:f.homeId),
   home:f.homeId===clubId,competition:f.competitionId,round:Number.isInteger(f.round)?f.round+1:1}:null;

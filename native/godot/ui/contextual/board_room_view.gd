@@ -654,7 +654,7 @@ func _lignes() -> Array:
 		cap_tags = [[SemaineDate.echeance(model, int(c.get("deadline", 0))), Charte.IVOIRE_2, ""]]
 		if str(c.get("id", "")).begins_with("pres:"): cap_tags.append(["Président", Charte.DORE, "lock"])
 	out.append({"id": "cap", "icone": "flag", "couleur": Charte.DORE, "libelle": "Classement",
-		"valeur": ("%s ou mieux" % D.rang_mot(int(c.target)) if int(c.target) > 1 else "1er") if not c.is_empty() else "", "tags": cap_tags, "courant": _noeud == "cap"})
+		"valeur": load("res://ui/objectif_club.gd").mot(int(c.target)) if not c.is_empty() else "", "tags": cap_tags, "courant": _noeud == "cap"})
 	var prio := str(_board().get("priority", "")) if (sujet > 1 or fini) else ""
 	var pr: Array = D.PRIORITES.get(prio, [])
 	out.append({"id": "prio", "icone": str(pr[1]) if not pr.is_empty() else "shield", "couleur": pr[2] if not pr.is_empty() else Charte.CONFIANCE, "libelle": "Priorité",

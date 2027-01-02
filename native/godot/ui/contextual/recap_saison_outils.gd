@@ -407,7 +407,7 @@ static func nom_famille(nom: String) -> String:
 	var capitales: Array = []
 	for m in mots:
 		if _capitales(m): capitales.append(m)
-	return " ".join(capitales) if not capitales.is_empty() else str(mots[-1]).to_upper()
+	return " ".join(capitales) if not capitales.is_empty() else str(load("res://ui/person_name.gd").surname(nom.strip_edges())).to_upper()
 
 static func prenom(nom: String) -> String:
 	var mots := nom.strip_edges().split(" ", false)

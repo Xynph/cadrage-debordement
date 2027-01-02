@@ -125,7 +125,8 @@ static func command_wait_context(m: Control, command: String) -> Dictionary:
 			facts.append("Moral du groupe : %d / 100." % int(meta.morale))
 		var strategie: Variant = m.model.get("clubLife", {}).get("clubStrategy", {})
 		var board: Dictionary = strategie.get("board", {}) if strategie is Dictionary and strategie.get("board") is Dictionary else {}
-		var objectif := str(board.get("rankLabel", club.get("goal", "")))
+		var place: int = load("res://ui/objectif_club.gd").rang(m.model)
+		var objectif: String = load("res://ui/objectif_club.gd").mot(place) if place > 0 else str(board.get("rankLabel", club.get("goal", "")))
 		# « Saison suivante » : la cible de la saison qui s'achève ne s'affiche pas pendant la bascule.
 		if not objectif.is_empty() and command != "next_season":
 			facts.append("Objectif fixé par la direction : %s." % objectif.to_lower())

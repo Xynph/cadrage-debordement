@@ -286,7 +286,7 @@ static func _frise(fond: Control, ctx: Dictionary, W: float, y_haut: float) -> v
 			for e: Dictionary in rangee:
 				var mots := str(e.nom).split(" ", false)
 				if mots.size() > 1:
-					e.nom = "Pénalité" if e.essai.get("penalite", false) == true else mots[mots.size() - 1]
+					e.nom = "Pénalité" if e.essai.get("penalite", false) == true else str(load("res://ui/person_name.gd").surname(str(e.nom)))
 					e.lw = R.largeur(str(e.nom), 17) + 64 + (22.0 if e.o[1] != "ball" else 0.0) + _place_info(ctx, str(e.essai.get("id", "")))
 			# Encore trop longue : les plus longues étiquettes raccourcies (nom coupé « … », entier en infobulle),
 			# jusqu'à la minute et l'initiale.
