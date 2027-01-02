@@ -46,6 +46,7 @@ const vu = []; let T0 = Date.now();
   const etatTexte = zlib.brotliDecompressSync(Buffer.concat(fs.readdirSync(path.dirname(etat)).filter(f => f.startsWith(path.basename(etat) + '.br')).sort().map(f => fs.readFileSync(path.join(path.dirname(etat), f)))));
   fs.writeFileSync(tmp + '/etat.json', etatTexte);
   execFileSync(process.execPath, ['--max-old-space-size=4000', '-e', `const {ouvrir}=require(${JSON.stringify(R + '/tests/helpers/carriere-monde.cjs')}),fs=require('fs');const j=ouvrir({testVm:true,partieJoueur:true,seed:7});j.call('new_career',{mode:'world-champ',club:29,feuille:'staff'});j.bridge.vm.reprendre(JSON.parse(fs.readFileSync(${JSON.stringify(tmp + '/etat.json')},'utf8')));const e=j.brut('export',{proof:true});if(!e.ok)throw Error(e.error);fs.writeFileSync(${JSON.stringify(tmp + '/export.json')},e.model.meta.exportText);j.fermer();`], { env: { ...process.env, CD_HARNAIS_FEUILLE_HISTORIQUE: '0' }, stdio: 'inherit' });
+  if (reste.includes('--export')) fs.copyFileSync(tmp + '/export.json', reste[reste.indexOf('--export') + 1]);
   await echange('snapshot', {}); const im = await echange('import', { text: fs.readFileSync(tmp + '/export.json', 'utf8'), confirmed: true }); if (!im.r.ok) throw Error(im.r.error);
   console.log('import', Math.round(im.ms), 'ms', model.meta.calendarToday, model.club?.name);
   }

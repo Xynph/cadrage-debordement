@@ -1759,7 +1759,7 @@ function createBridge(options={}){
    const handler=request?.command==='advance_until_event'?advanceUntilEvent:handleCommand;
    if(!timing)return handler(request);
    phases={};phaseAt=performance.now();const started=phaseAt;
-   const response=handler(request);mark('reste');phases.total=Math.round((performance.now()-started)*10)/10;
+   const response=handler(request);mark('reste');try{phases.memo=JSON.parse(run('JSON.stringify(nativeSystems.memoStats())'));}catch{}phases.total=Math.round((performance.now()-started)*10)/10;
    if(response&&typeof response==='object')response.timing=phases;phases=null;return response;
   }
   function brancherFinances(){

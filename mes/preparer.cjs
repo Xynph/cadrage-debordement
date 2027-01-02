@@ -6,7 +6,7 @@ const fs = require('node:fs'), path = require('node:path'), zlib = require('node
 const { ouvrir, jouerLeMatch } = require('../tests/helpers/carriere-monde.cjs');
 const [dossier, graine = 7, club = 29] = process.argv.slice(2);
 fs.mkdirSync(dossier, { recursive: true });
-const jeu = ouvrir({ testVm: true, rapide: true, projectionMinimale: true, partieJoueur: true, semaineDoublon: false, seed: Number(graine) });
+const jeu = ouvrir({ testVm: true, rapide: true, projectionMinimale: true, partieJoueur: true, seed: Number(graine) });
 const run = s => jeu.bridge.vm.run(s), t0 = Date.now();
 let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: Number(club), feuille: 'staff', start: 'premiers-clubs', varyCurrent: true, detailedLeagues: ['elite', 'accession', 'nationale'] }));
 const garder = nom => { const b = zlib.brotliCompressSync(JSON.stringify(jeu.bridge.vm.etat()), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } });
@@ -22,7 +22,7 @@ for (let saison = 1; saison <= 3; saison++) {
     if (model.next && d?.matchReady && model.next.competitionId !== 'amical') { model = jouerLeMatch(jeu, model); matchs++; if (matchs === 10 && saison !== 2) garder('s' + saison + '-milieu'); continue; }
     const r = jeu.brut('advance_day', { fromDate: model.meta.calendarToday });
     if (r.ok) { model = r.model; continue; }
-    console.log('refus', r.error); model = jeu.regler(jeu.call('snapshot'));
+    console.log('refus', model.meta.calendarToday, r.error, run("(()=>{const t=S.clubMail;let e='';try{validateCareer(S)}catch(x){e=x.stack}return JSON.stringify([e.slice(0,900),t&&{v:t.version,seq:t.seq,last:t.last,n:t.mails.length,suites:t.suites.length,types:t.suites.reduce((o,x)=>(o[x.type]=(o[x.type]||0)+1,o),{}),sans:S.courrierSansLimite}])})()")); process.exit(2); model = jeu.regler(jeu.call('snapshot'));
   }
   if (saison !== 2) garder('s' + saison + '-fin');
   console.log('saison', saison, 'matchs', matchs, 'tours', tours);
