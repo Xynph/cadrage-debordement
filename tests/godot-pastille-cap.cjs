@@ -11,7 +11,7 @@ const { test } = require('node:test');
 const godot = process.env.CD_GODOT_EXECUTABLE;
 const depot = path.resolve(__dirname, '..');
 
-test('Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 1080 et 1440', {
+for (const graine of [1,2,3,4,5,6,7,8,9,10]) test('Pastille de cap et « Ce qui a bougé » graine ' + graine, {
   skip: !godot && 'SDK Godot requis : CD_GODOT_EXECUTABLE absent', timeout: 900000,
 }, () => {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-godot-pastille-cap-'));
@@ -21,11 +21,12 @@ test('Pastille de cap et « Ce qui a bougé » : écrans du vrai jeu à 720, 108
     if (!process.env.CD_PC_CAPTURES) argv.unshift('--headless');
     const resultat = spawnSync(godot, argv, {
       cwd: depot, encoding: 'utf8', windowsHide: true, timeout: 420000,
-      env: { ...process.env, CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_INTRO: '0', CD_GODOT_DATA_DIR: dossier },
+      env: { ...process.env, CD_GODOT_SEED: String(graine), CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_INTRO: '0', CD_GODOT_DATA_DIR: dossier },
     });
     const journal = (resultat.stdout || '') + (resultat.stderr || '');
     if (resultat.error) { console.log(journal.slice(-3000)); throw resultat.error; }
     console.log(journal.split('\n').filter(l => /FAIL|PASTILLE CAP/.test(l)).join('\n'));
+    console.log('GRAINE ' + graine);
     assert.equal(resultat.status, 0, journal.slice(-6000));
     assert.doesNotMatch(journal, /SCRIPT ERROR|Parse Error/);
     assert.match(journal, /PASTILLE CAP : 0 échec\(s\)/, journal.slice(-6000));
