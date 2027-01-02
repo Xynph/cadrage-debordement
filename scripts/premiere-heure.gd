@@ -153,7 +153,7 @@ func shot(tag: String, force := false) -> void:
 	f.store_string(JSON.stringify(steps, " "))
 	f.close()
 	print("HEURE %s %s route=%s date=%s clics=%d att=%d mots=%d bloc=%s err=%s" % [name, tag, app.route, day(), clicks, rec.attente_ms, rec.mots, JSON.stringify(rec.blocage), rec.erreur])
-	print("HEURE-B %s %s" % [name, " ;; ".join(btns.slice(0, 45))])
+	print("HEURE-B %s %s" % [name, " ;; ".join(btns.slice(0, 60))])
 
 func click(c: Control, why := "") -> void:
 	var vp := c.get_viewport()
@@ -324,7 +324,7 @@ func decide(list: Array) -> Control:
 		var s := label_of(c)
 		if str(c.name).begins_with("Immersive") or c.get_global_rect().position.x < 240 and subwindow() == null: return false
 		return RegEx.create_from_string(PASSER).search(s.to_lower()) == null)
-	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^ConversationContinue", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option[_0-9]"]:
+	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^InboxOpenSceneInvitation", "^InboxOpenPressInvitation", "^ConversationContinue", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option[_0-9]"]:
 		var c := find(list, re)
 		if c != null: return c
 	var t := find(content, "", "^(répondre|confirmer|valider|continuer|c.est parti|compris|ok|allons-y|commencer|démarrer|suivant|terminer|signer|accepter|lancer|tenir la conférence|ouvrir la conférence|à la salle de presse)")
@@ -466,7 +466,7 @@ func run() -> void:
 			b = find(list, "", "coup d.envoi|jouer le match|^jouer|disputer|entrer sur le terrain|vivre le match|aller au match|avant-match|au vestiaire")
 		if b == null: b = decide(list)
 		# Un nouveau joueur suit le gros bouton tant qu'il fait avancer.
-		if prim != null and (b == null or stuck == 0 and subwindow() == null and not (friendly and prepared) and not str(b.name).begins_with("Conversation") and not str(b.name).begins_with("Talk") and not str(b.name).begins_with("Gabi")): b = prim
+		if prim != null and (b == null or stuck == 0 and subwindow() == null and not (friendly and prepared) and RegEx.create_from_string("^(Conversation|Talk|Gabi|Inbox|Press|Board|Medical|Dilemme)").search(str(b.name)) == null): b = prim
 		if stuck >= 1 or (b != null and tried.has(str(b.name) + label_of(b)) and stuck > 0):
 			b = null
 			var d := decide(list)
