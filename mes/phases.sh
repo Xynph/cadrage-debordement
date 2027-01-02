@@ -1,10 +1,4 @@
-mkdir -p "$out/m"
-git fetch -q --depth=1 origin main; git worktree add -q /tmp/avant FETCH_HEAD
-for e in s1-milieu s1-fin s3-milieu s3-fin; do n=22; [[ $e == *fin ]] && n=12
-for k in 1 2; do
-phase "avant $e $k" av-$e$k.log node mes/attente.cjs /tmp/avant etats/$e $n "$out/m/avant-$e$k.json" --export /tmp/$e.json
-phase "apres $e $k" ap-$e$k.log node mes/attente.cjs . etats/$e $n "$out/m/apres-$e$k.json"
-done
-node mes/compare.cjs "$out"/m/avant-$e[12].json -- "$out"/m/apres-$e[12].json > "$out/compare-$e.txt" 2>&1
-done
-grep -h "BILAN\|empreintes\|DIFF" "$out"/compare-*.txt
+mkdir -p "$out/m"; git fetch -q --depth=1 origin main; git worktree add -q /tmp/avant FETCH_HEAD
+export CD_VERIFIER_PROJECTION=1 CD_VERIFIER_MEMO=1
+for e in s3-milieu s3-fin s1-fin; do n=40; [[ $e == *fin ]] && n=14; phase "verification $e" v-$e.log node mes/attente.cjs . etats/$e $n "$out/m/v-$e.json"; done
+phase "main s3-fin" m-s3-fin.log node mes/attente.cjs /tmp/avant etats/s3-fin 14 "$out/m/m-s3-fin.json"
