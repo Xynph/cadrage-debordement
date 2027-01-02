@@ -1759,7 +1759,7 @@ function createBridge(options={}){
    const handler=request?.command==='advance_until_event'?advanceUntilEvent:handleCommand;
    if(!timing)return handler(request);
    phases={};phaseAt=performance.now();const started=phaseAt;
-   const response=handler(request);mark('reste');phases.total=Math.round((performance.now()-started)*10)/10;
+   const response=handler(request);mark('reste');try{phases.memo=JSON.parse(run('JSON.stringify(nativeSystems.memoStats())'));}catch{}if(process.env.CD_DIFF_JOUR==='1')try{phases.diff=run(`(()=>{const d=globalThis.__diff??={c:new Map(),w:new Map(),t:new Map()},champs={},ids=new Set();for(const c of S.clubs){if(c.id===S.club)continue;const voir=(k,v)=>{const t=JSON.stringify(v)??'',q=c.id+'|'+k;if(d.c.has(q)&&d.c.get(q)!==t){const n=k.split('|').pop();champs[n]=(champs[n]||0)+1;ids.add(c.id);}d.c.set(q,t);};for(const k of Object.keys(c))if(k!=='players')voir(k,c[k]);else for(const p of c.players)for(const f of Object.keys(p))voir(p.id+'|'+f,p[f]);}const w=[],t=[];for(const k of Object.keys(S.worldMode)){const x=JSON.stringify(S.worldMode[k]);if(d.w.get(k)!==x)w.push(k);d.w.set(k,x);}for(const k of Object.keys(S)){if(k==='clubs'||k==='worldMode')continue;const x=JSON.stringify(S[k]);if(d.t.get(k)!==x)t.push(k);d.t.set(k,x);}return JSON.stringify({clubs:ids.size,champs,w,t});})()`);}catch(e){phases.diff=String(e);}phases.total=Math.round((performance.now()-started)*10)/10;
    if(response&&typeof response==='object')response.timing=phases;phases=null;return response;
   }
   function brancherFinances(){
