@@ -65,8 +65,8 @@ function assurer(s, looks) {
       return m;
     });
     groupe.forEach((joueurs, i) => {
-      for (const p of joueurs) {
-        if (!aTraiter(looks, p)) continue;
+      // Les plus jeunes d'abord : les portraits les plus jeunes vont aux 15-17 ans, les replis et les doublons aux 18-19 ans.
+      for (const p of joueurs.filter(x => aTraiter(looks, x)).sort((a, b) => a.age - b.age)) {
         const c = choisir(looks, p, comptes[i], comptes[1 - i]), id = c < 0 ? null : identifiant(p.id, c);
         if (id === null) continue;
         p.appearanceId = id; p.appearanceBankVersion = 2;
