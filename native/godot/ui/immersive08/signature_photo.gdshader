@@ -70,10 +70,11 @@ vec4 tissu(vec2 j) {
 	float m = smoothstep(0.42, 0.58, texture(masque, j).r);
 	vec3 c = mix(couleur_motif, couleur_base, m);
 	if (dessine) {
-		// Col et poignets : le masque les donne ; le reste vient du dessin du manager.
+		// Col et poignets : le blanc du masque les donne (resserré sur le col) ; le reste vient du dessin du manager.
 		vec4 d = texture(dessin, j);
 		vec3 corps = mix(couleur_base, d.rgb / max(d.a, 0.001), smoothstep(0.5, 0.9, d.a));
-		c = mix(couleur_motif, corps, m);
+		float pres = max(1.0 - smoothstep(0.146, 0.150, abs(j.x - 0.5)), step(0.30, abs(j.x - 0.5)));
+		c = mix(corps, couleur_motif, m * pres);
 	}
 	return vec4(clamp(c * min(ombre, 1.06) + max(ombre - 1.0, 0.0) * vec3(0.32), 0.0, 1.0), carte.a);
 }
