@@ -67,6 +67,8 @@
         "native/engine/diplomes-manager.json",
         "native/engine/attributs-manager.cjs",
         "native/engine/attributs-manager.json",
+        "native/engine/courrier-arrivee.cjs",
+        "native/engine/courrier-arrivee.json",
         "native/engine/attributs-staff.cjs",
         "native/engine/attributs-staff.json",
         "native/engine/courrier-souvenirs.cjs"
@@ -84,6 +86,8 @@
         "tests/passe-manager.cjs",
         "tests/passe-manager-mots.cjs",
         "tests/diplomes-manager.cjs",
+        "tests/arrivee-club.cjs",
+        "tests/arrivee-club-changement.cjs",
         "tests/attributs-staff.cjs",
         "tests/attributs-reprise.cjs",
         "tests/attributs-visibles.cjs",

@@ -123,6 +123,8 @@ une partie du raisonnement sont perdus au changement).
     en local, poser la variable à la main pour les suites écrites avant la règle ;
   - conférence d'arrivée le premier jour (28/12/2026) : la CI pose `CD_HARNAIS_PRESSE_ARRIVEE=0` sauf pour les suites
     `presse-arrivee` ; en local, la poser pour les suites de jeu écrites avant ;
+  - lettres d'arrivée dans un club (02/01/2027) : la CI pose `CD_HARNAIS_ARRIVEE_CLUB=0` sauf pour les suites
+    `arrivee-club*` et `godot-arrivee-*` ; en local, la poser pour les suites de jeu écrites avant ;
   - projet Godot : `godot --path native/godot`.
 - PC de Léo indisponible : voir `AGENTS.md` (tests en ligne via `bash ci/en-ligne.sh`).
 
