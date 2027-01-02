@@ -15,7 +15,7 @@ const un = visagesJeunes => {
         console.log(quand, 'moins de 20 ans', tous.filter(p => p.age < 20).length, 'sans visage jeune', mauvais.length, mauvais.slice(0, 3).map(p => p.id + ' ' + p.age), 'visages changés', change, 'suivis', suivi.size);
         if (mauvais.length) process.exitCode = 1;
       } else assert.ok(tous.every(p => !V.CHOISI.test(p.appearanceId || '')));
-      textes.push(require('node:crypto').createHash('sha256').update(JSON.stringify(S, (k, v) => ['appearanceId', 'appearanceBankVersion', 'visagesJeunes'].includes(k) ? undefined : Array.isArray(v) ? v.map(x => typeof x === 'string' && /:(j|look|u|c)\d+$|^v[0-9a-z]{4,8}$/.test(x) ? null : x) : v)).digest('hex'));
+      textes.push(require('node:crypto').createHash('sha256').update(JSON.stringify(S, (k, v) => ['appearanceId', 'appearanceBankVersion', 'visagesJeunes'].includes(k) ? undefined : Array.isArray(v) ? v.map(x => typeof x === 'string' && /:(j|look|u|c)\d+$|^v[0-9a-z]{4,8}$/.test(x) ? null : x) : v)).digest('hex')); console.log('EMPREINTE', visagesJeunes, quand, textes.at(-1).slice(0, 20));
     };
     releve('création'); m = jouerSaison(jeu, m); releve('fin de saison');
     m = jeu.regler(jeu.call('next_season', { confirmed: true })); releve('saison 2');

@@ -240,7 +240,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
     done
   fi
   if veut visagesj; then
-    for m in 0 1; do phase "visages jeunes ($m)" "captures-visagesj-$m.log" env CD_VISAGES_JEUNES=$m CD_HARNAIS_PRESSE_ARRIVEE=0 CD_VJ_OUTPUT="$cap/visagesj" node scripts/essai-visages.cjs; done
+    CD_EL_PHASE_MIN=75 phase "saison entiere" saison-entiere.log bash -c 'node tests/visages-jeunes-saison-avec.cjs & a=$!; node tests/visages-jeunes-saison-sans.cjs; b=$?; wait $a && exit $b'
   fi
   if veut visibles; then
     # Attributs d'un joueur jamais observé (01/01/2027), options « Précises » et « En fourchette » ; 720p et 1080p.
