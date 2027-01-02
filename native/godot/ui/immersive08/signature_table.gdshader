@@ -95,10 +95,10 @@ float mots(vec2 q, float fin) {
 	float mot = floor(x / 31.0);
 	float long_ = 0.55 + 0.45 * hasard(vec2(mot, rang));
 	float dans = step(fract(x / 31.0), long_) * step(q.x, fin * (mod(rang, 5.0) == 4.0 ? 0.45 : 1.0)) * step(0.0, q.x) * step(mod(rang, 5.0), 4.5);
-	float lettre = smoothstep(0.30, 0.62, bruit(vec2(x * 0.95, rang * 7.0 + y * 0.28)));
-	float corps = smoothstep(6.0, 7.5, y) * (1.0 - smoothstep(12.5, 14.0, y));
-	float hampe = smoothstep(2.5, 4.0, y) * (1.0 - smoothstep(12.5, 14.0, y)) * step(0.74, hasard(vec2(floor(x / 5.0), rang + 2.0)));
-	return dans * lettre * max(corps, hampe);
+	// Imprimé serré vu de haut : chaque mot est une trace grise, à peine modelée.
+	float lettre = 0.50 + 0.50 * bruit(vec2(x * 0.42, rang * 7.0));
+	float corps = smoothstep(4.5, 7.5, y) * (1.0 - smoothstep(11.0, 14.0, y));
+	return dans * lettre * corps;
 }
 
 vec4 contrat() {
@@ -212,7 +212,7 @@ vec4 tirage() {
 		c *= 1.0 + 0.55 * exp(-pow((b - 5.0) / 2.5, 2.0)) - 0.45 * exp(-pow((b - 30.0) / 4.0, 2.0));
 		if (b > 34.0) {
 			c = vec3(0.90, 0.875, 0.81) * (1.0 + 0.02 * fibres(p));
-			c *= 0.62 + 0.38 * smoothstep(34.0, 48.0, b + 6.0 * step(0.0, p.x - p.y * 0.2));
+			c *= 0.66 + 0.34 * smoothstep(34.0, 46.0, b);
 		}
 	} else if (genre == 2) {
 		// Carte de membre : plastique satiné, bandeau du club.
@@ -243,7 +243,7 @@ void fragment() {
 	} else c = tirage();
 	vec2 ou = org + vec2(axe.x * p.x - axe.y * p.y, axe.y * p.x + axe.x * p.y);
 	float k = smoothstep(300.0, 1250.0, distance(ou, lampe_ou));
-	vec3 lumiere = mix(vec3(1.06, 1.0, 0.90), vec3(0.44, 0.45, 0.47), k);
+	vec3 lumiere = mix(vec3(1.05, 1.0, 0.935), vec3(0.44, 0.45, 0.47), k);
 	if (piece == 0) lumiere *= mix(1.0, 0.72, k);
 	COLOR = vec4(c.rgb * lumiere, c.a * voile);
 }

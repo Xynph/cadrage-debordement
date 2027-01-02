@@ -72,6 +72,7 @@ func run() -> void:
 	tri()
 	await sans_demande()
 	Scene.forcer = true
+	await recrue()
 	await prolongation()
 	await libre()
 	await jeune()
@@ -117,9 +118,11 @@ func a_prolonger() -> Array:
 	tries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.salary) > float(b.salary))
 	return tries
 
-func signer_nego(p: Dictionary, kind: String) -> bool:
+func signer_nego(p: Dictionary, kind: String, affaire := "") -> bool:
 	fermer()
-	if not Nego.ouvrir(app, str(p.id), kind): return false
+	app._navigate("Effectif" if kind == "renew" else "Recrutement")
+	await settle(4)
+	if not Nego.ouvrir(app, str(p.id), kind, affaire): return false
 	await attendre()
 	var cle := kind + ":" + str(p.id)
 	var d: Variant = Nego.vue(app).get("dossiers", {}).get(cle)
@@ -147,6 +150,15 @@ func prolongation() -> void:
 		return
 	check(false, "aucune prolongation possible")
 
+func recrue() -> void:
+	check(await signer_nego({"id": OS.get_environment("CD_SIGNATURE_RECRUE")}, "recruit", OS.get_environment("CD_SIGNATURE_ACHAT")), "achat signé avec l'agent : " + str(app.last_error))
+	var s := scene()
+	check(s != null and s.genre == 0, "grosse recrue : la scène s'ouvre")
+	if s == null: return
+	check(not str(s.s.nom).is_empty() and s.s.indemnite != null and s.s.fin != null, "recrue connue : %s, %s, %s" % [s.s.nom, str(s.s.indemnite), str(s.s.fin)])
+	vraies["recrue"] = s.s
+	fermer()
+
 func libre() -> void:
 	var seuils: Dictionary = Scene.reglages().seuils.libre
 	var vrai: int = int(seuils.salaire)
@@ -169,7 +181,7 @@ func jeune() -> void:
 	seuils["potentiel"] = -1
 	var ap: Dictionary = app.model.clubLife.get("academyPathways", {})
 	if not bool(ap.get("active", false)):
-		check(await commande("academy_activate", (ap.get("context", {}) as Dictionary).duplicate()), "formation ouverte : " + str(app.last_error))
+		check(await commande("academy_activate", (ap.get("context", {}) as Dictionary).merged({"confirmed": true}, true)), "formation ouverte : " + str(app.last_error))
 		ap = app.model.clubLife.get("academyPathways", {})
 	for p: Dictionary in ap.get("players", []):
 		if not await commande("academy_promote", (ap.context as Dictionary).merged({"playerId": p.id, "years": 1, "confirmed": true})):
@@ -270,10 +282,6 @@ func lisible() -> void:
 # --- Images et film ---------------------------------------------------------------------------------------------------------
 
 func images() -> void:
-	var recrue: Dictionary = {}
-	for p: Dictionary in app.model.market:
-		if str(p.get("pos", "")) in ["Ailier", "Centre", "Arrière"]: recrue = p
-	vraies["recrue"] = Scene._fiche(recrue if not recrue.is_empty() else app.model.squad[3], {"genre": "recrue", "saisons": 3, "fin": 2, "arrivee": "1er juillet", "salaire": 9000})
 	for taille: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = taille
 		DisplayServer.window_set_size(taille)
@@ -306,6 +314,13 @@ func images() -> void:
 		fermer()
 	# Film : 30 images par seconde.
 	for g: String in Scene.GENRES:
+		# Derrière, la vraie page de la signature.
+		if g != "jeune":
+			app._navigate("Effectif" if g == "cadre" else "Recrutement")
+			app.management_ui["nego_donnant"] = {"cle": ("renew:" if g == "cadre" else "recruit:") + str(vraies[g].id), "route": str(app.route)}
+		else: app._navigate("Centre")
+		app._render()
+		await settle(20)
 		DirAccess.make_dir_recursive_absolute(captures.path_join("film-" + g))
 		var s := Scene.ouvrir(app, (vraies.get(g, vraies.cadre) as Dictionary).merged({"genre": g}, true), 0)
 		s.set_process(false)
