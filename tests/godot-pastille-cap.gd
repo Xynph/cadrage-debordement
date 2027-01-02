@@ -154,6 +154,12 @@ func effectif(nom: String) -> void:
 		await settle(12)
 	await settle(4)
 	verifier_effectif(nom, false)
+	for ligne: Button in lignes_effectif():
+		var autres := ligne.get_node_or_null("RosterSecondaryPositions") as Label
+		if autres != null and autres.text == "2E L·3E L" and ligne.get_node_or_null("RosterCap") != null:
+			(app.find_child("SquadScroll", true, false) as ScrollContainer).ensure_control_visible(ligne)
+			await settle(6)
+			break
 	await capture("effectif-vue-" + nom)
 	var b3 := app.find_child("RosterTab3", true, false) as Button
 	check(b3 != null, "Onglet Développement")
