@@ -15,12 +15,13 @@ test('Réception : deux semaines de courrier, étoile gardée, ligne discrète e
     // carrière neuve, une seule fois, et seulement dans ce cas précis (aucun contrôle n'est assoupli).
     let r;
     for (let essai = 0; essai < 2; essai++) {
+      // CD_HARNAIS_FEUILLE_HISTORIQUE=0 : la partie du joueur, où la règle vaut (les autres suites gardent la carrière de test).
       r = spawnSync(godot, [
         ...(graphique ? ['--windowed', '--resolution', process.env.CD_COURRIER_TAILLE || '2560x1440'] : ['--headless']),
         '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-courrier-deux-semaines.gd'),
       ], {
         cwd: racine, encoding: 'utf8', timeout: 600000,
-        env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_HARNAIS_COURRIER_LU: '1', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil },
+        env: { ...process.env, CD_GODOT_SELF_TEST: '0', CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '0', CD_HARNAIS_PRESSE_ARRIVEE: '0', CD_HARNAIS_ARRIVEE_CLUB: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil },
       });
       const sortie = (r.stdout || '') + (r.stderr || '');
       if (!/Worker réel · delegate · Rendez-vous du club/.test(sortie)) break;

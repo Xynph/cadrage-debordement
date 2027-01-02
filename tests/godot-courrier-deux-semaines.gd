@@ -51,11 +51,14 @@ func run() -> void:
 	var until := Time.get_ticks_msec() + 120000
 	while app.model.is_empty() and Time.get_ticks_msec() < until: await process_frame
 	app.timer.stop()
-	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille"})
+	await command("new_career", {"mode": "world-champ", "club": 102, "start": "veille", "feuille": "staff"})
 	await Flow.settle_club_meetings(app, self, check)
 	check(reception().conservation(app.model) == 14, "Le moteur dit la durée de garde")
-	for n in 3: await jour()
-	var infos: Array = lettres().filter(func(m: Dictionary): return str(m.status) == "info")
+	var infos: Array = []
+	for n in 9:
+		await jour()
+		infos = lettres().filter(func(m: Dictionary): return str(m.status) == "info")
+		if infos.size() >= 3: break
 	check(infos.size() >= 3, "Assez de lettres (%d)" % infos.size())
 	if infos.size() < 3: return finish()
 	var cliquee := str(infos[-1].id)
