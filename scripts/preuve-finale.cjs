@@ -11,7 +11,7 @@ function jusquALaFinale(seed, club) {
   const jeu = M.ouvrir({ testVm: true, hebdomadaire: true, rapide: true, seed });
   const run = s => jeu.bridge.vm.run(s, 600000), json = s => JSON.parse(run(`JSON.stringify(${s})`));
   let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club }));
-  const forcer = () => run("club().players.forEach(p=>{if(!p.__f){p.rating=Math.min(96,p.rating+14);}});''");
+  const forcer = () => run("club().players.forEach(p=>{if(!p.__f){p.rating=Math.min(94,p.rating+14);p.dev.potential=Math.max(p.dev.potential,p.rating);if(Number.isFinite(p.potential))p.potential=Math.max(p.potential,p.rating);}});''");
   forcer();
   const t = Date.now();
   for (let k = 0; k < 80; k++) {

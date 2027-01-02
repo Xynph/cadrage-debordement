@@ -32,7 +32,7 @@ func habiller(nom: String) -> void:
 		for x: Dictionary in app.catalogue:
 			var col := Color(str(Vue.G.identity(x).get("color", "#ffffff")))
 			var ok := col.h < .03 and col.s > .6 and col.v > .5 if nom == "rouge" else Vue.Tenue.motif(x) == "cerceaux" and col.s > .4
-			if ok and not x.get("presentation") == null:
+			if ok:
 				for k: String in x: c[k] = x[k]
 				print("CLUB ", nom, " ", x.name, " ", Vue.Tenue.motif(x))
 				return
