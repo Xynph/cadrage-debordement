@@ -12,7 +12,7 @@
   "envie": {
     "blesse": ["{ancien} est sorti blessé. {nom} sait que sa chance est peut-être là.", "{ancien} est blessé. Derrière lui, {nom} se tient prêt."],
     "jeune": ["À {age} ans, {nom} a joué comme un grand. Tu le relances ?", "{nom}, {age} ans, n’a pas tremblé. Il regarde déjà la prochaine feuille."],
-    "banc": ["{nom} est entré et tout le monde l’a vu. Il va vouloir commencer.", "{nom} a marqué des points en sortant du banc. Titulaire la prochaine fois ?"],
+    "banc": ["{nom} est entré et tout le monde l’a vu. Il va vouloir commencer.", "{nom} a tapé dans l’œil en sortant du banc. Titulaire la prochaine fois ?"],
     "revanche": ["Le vestiaire veut effacer ça. Le prochain arrive vite.", "Ils ont demandé la date du prochain avant même la douche."],
     "essais": ["Il reste {n} matchs pour choisir tes hommes avant le championnat.", "{n} matchs encore avant que ça compte. Chacun joue sa place."],
     "dernier": ["La prochaine fois, ça compte pour de vrai.", "Fini les essais : le prochain, c’est le championnat."],
