@@ -324,7 +324,7 @@ func decide(list: Array) -> Control:
 		var s := label_of(c)
 		if str(c.name).begins_with("Immersive") or c.get_global_rect().position.x < 240 and subwindow() == null: return false
 		return RegEx.create_from_string(PASSER).search(s.to_lower()) == null)
-	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^InboxOpenSceneInvitation", "^InboxOpenPressInvitation", "^ConversationContinue", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option[_0-9]"]:
+	for re in ["^GabiVestiaire_", "^AccueilGabiCommencer", "^InboxOpenSceneInvitation", "^InboxOpenPressInvitation", "^ConversationContinue", "^ConversationFermer", "^TalkContinue", "^ConversationChoice_", "^TalkChoice_", "^DilemmeChoix|^Dilemma", "Choix|Choice|Reply|Reponse|Réponse|Answer|Option[_0-9]"]:
 		var c := find(list, re)
 		if c != null: return c
 	var t := find(content, "", "^(répondre|confirmer|valider|continuer|c.est parti|compris|ok|allons-y|commencer|démarrer|suivant|terminer|signer|accepter|lancer|tenir la conférence|ouvrir la conférence|à la salle de presse)")
@@ -479,6 +479,10 @@ func run() -> void:
 		if b == null:
 			var autres: Array = list.filter(func(c: Control) -> bool: return not str(c.name).begins_with("Guide") and RegEx.create_from_string(PASSER).search(label_of(c).to_lower()) == null)
 			if not autres.is_empty(): b = autres[-1]
+		if b == null: b = find(list, "", "fermer|retour|plus tard")
+		if b == null and stuck < 4:
+			await pause(6.0)
+			continue
 		if b == null or stuck > 9:
 			print("HEURE-BLOQUE arrêt stuck=%d route=%s" % [stuck, app.route])
 			await shot("bloque", true)
