@@ -268,6 +268,9 @@ static func etoiler(app: Control, message: Dictionary, garder: bool) -> void:
 	var carriere := _carriere(app)
 	for item: Dictionary in Canvas._messages(app, true):
 		if not item.id in vises: continue
+		# Étoile retirée d'une vieille lettre : elle quitte la liste avant d'y être relue, la mémoire l'oublie ici.
+		var gardee: Variant = carriere.get("marques", {}).get(cle(item))
+		if not garder and gardee is Dictionary: gardee.erase("f")
 		var source := _source(item)
 		if not source.is_empty(): attente[str(source.id)] = garder
 		elif carriere.is_empty(): continue
