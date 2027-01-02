@@ -11,8 +11,8 @@ console.log(j.split('\n').filter(l => /^CLUB|^CAPTURE|^FILM|FAIL|ERROR|^\s+at: /
 if (film) {
   if (!spawnSync('ffmpeg', ['-version']).stdout) spawnSync('sudo', ['apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], { stdio: 'ignore' });
   for (const g of fs.readdirSync(sortie).filter(x => x.startsWith('film-'))) {
-    for (const crf of ['18', '20', '22', '24', '26', '28', '30']) {
-      const f = spawnSync('ffmpeg', ['-y', '-framerate', '30', '-i', path.join(sortie, g, '%04d.jpg'), '-c:v', 'libx264', '-crf', crf, '-preset', 'veryslow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(sortie, g + '.mp4')], { encoding: 'utf8' });
+    for (const crf of ['20', '22', '24', '25', '27', '29', '31']) {
+      const f = spawnSync('ffmpeg', ['-y', '-framerate', '30', '-i', path.join(sortie, g, '%04d.jpg'), '-c:v', 'libx264', ...(crf > 24 ? ['-vf', 'scale=1280:-2'] : []), '-crf', crf, '-preset', 'veryslow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(sortie, g + '.mp4')], { encoding: 'utf8' });
       const o = f.status === 0 ? fs.statSync(path.join(sortie, g + '.mp4')).size : 0;
       console.log('FFMPEG', g, f.status, 'crf', crf, o);
       if (f.status || o < 1040000) break;
