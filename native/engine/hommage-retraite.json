@@ -1,27 +1,49 @@
 {
-  "_doc": "Retraite d'un joueur marquant (hommage-retraite.cjs). seuil : qui a droit à la haie d'honneur ; les autres gardent la scène d'adieux habituelle. voix : ce que dit le joueur, une phrase sur votre histoire (selon le souvenir le plus fort) puis une phrase pour finir. Ne rien y affirmer que la carrière ne garde pas (ni météo, ni parole du manager, ni projet d'après). {adv} adversaire, {an} année, {n} nombre, {s} semaines.",
-  "seuil": { "poids": 60, "saisons": 2, "souvenirs": 2, "parSaison": 2, "brassard": 15, "titre": 20, "debut": 10, "blessureSemaines": 12, "essais": 10, "points": 150, "part": 0.35 },
+  "_doc": "Retraite d'un joueur marquant (hommage-retraite.cjs). seuil : qui y a droit ; les autres gardent la scène d'adieux habituelle. ouverture : les deux lignes sur le stade vide. voix : une phrase sur votre histoire (selon le souvenir le plus fort), puis une pour finir (« si » joue : seulement s'il a joué le dernier match à domicile ; « sauf » : jamais après ce sujet). Ne rien affirmer que la carrière ne garde pas ou peut démentir, pas de genre supposé du manager. {adv} adversaire, {an} année, {n} nombre, {s} semaines.",
+  "seuil": {
+    "poids": 60,
+    "saisons": 2,
+    "souvenirs": 2,
+    "parSaison": 2,
+    "brassard": 15,
+    "titre": 20,
+    "debut": 10,
+    "blessureSemaines": 12,
+    "essais": 10,
+    "points": 150,
+    "part": 0.35
+  },
   "voix": {
     "pudique": {
       "debut": "Tu m’as titularisé contre {adv} alors que je n’avais encore rien prouvé. Je n’ai pas oublié.",
-      "titre": "On a été champions ensemble. Je n’ai rien à ajouter, et c’est très bien comme ça.",
-      "montee": "On est montés ensemble. Ça, personne ne nous le reprendra.",
-      "capitaine": "J’ai porté le brassard. Je ne parlais pas beaucoup, mais j’y tenais.",
-      "record": "Mon nom en haut d’une ligne du club. Ça me gêne un peu, et ça me fait plaisir.",
-      "selection": "J’étais joueur ici quand le pays m’a appelé. Je sais d’où c’est parti.",
+      "titre": "On a été champions ensemble. Je n’ai rien à ajouter.",
+      "montee": "On est montés ensemble. Personne ne nous le reprendra.",
+      "capitaine": "Tu m’as confié le brassard. Je n’ai pas su quoi te dire. J’y tenais.",
+      "record": "Mon nom en haut d’une ligne du club. Ça me gêne un peu. Ça me fait plaisir aussi.",
+      "selection": "J’étais joueur ici quand le pays m’a appelé. Je sais d’où je suis parti.",
       "blessure": "{s} semaines sans jouer. À mon retour, ma place dans le vestiaire n’avait pas bougé.",
-      "prolongation": "J’aurais pu partir. J’ai prolongé. Ça dit tout, je crois.",
+      "prolongation": "J’aurais pu partir. J’ai prolongé. Tu connais la suite.",
       "recrue": "Je suis arrivé en {an}, avec toi sur le banc. J’ai bien fait de dire oui.",
       "essais": "{n} essais avec toi. Derrière chacun, il y avait quatorze gars.",
       "points": "{n} points avec toi. Les coups de pied ratés, je m’en souviens aussi.",
       "fidelite": "{n} matchs avec toi. Je n’ai pas vu passer le temps.",
-      "fin": ["Je rends le maillot. Il est propre.", "Voilà. Merci, coach.", "Je ne sais pas faire les discours. Celui-là est déjà long.", "On se reverra au stade."]
+      "fin": [
+        "Je rends le maillot. Il est propre.",
+        "Voilà. Merci, coach.",
+        {
+          "t": "Je ne sais pas faire les discours. Celui-là est déjà long.",
+          "sauf": [
+            "capitaine"
+          ]
+        },
+        "On se reverra au stade."
+      ]
     },
     "chambreur": {
-      "debut": "Ma première titularisation, contre {adv}, c’est toi. Si tu as regretté ce jour-là, il est trop tard pour le dire.",
+      "debut": "Ma première titularisation, contre {adv}, c’est toi. Si tu l’as regrettée, il est trop tard pour le dire.",
       "titre": "Champions. Je te préviens, je vais le raconter pendant trente ans, et en mieux.",
       "montee": "On est montés. À m’entendre le raconter, j’étais tout seul sur le terrain.",
-      "capitaine": "Capitaine, moi. Il y a des profs qui n’y croient toujours pas.",
+      "capitaine": "Moi, capitaine. J’ai des profs qui n’y croient toujours pas.",
       "record": "J’ai un record du club. Maintenant, je vais surveiller les jeunes de très près.",
       "selection": "International. Ma mère a encadré la convocation avant que je l’aie lue.",
       "blessure": "{s} semaines arrêté. Le kiné connaît mieux mes vacances que ma famille.",
@@ -30,52 +52,93 @@
       "essais": "{n} essais avec toi. Certains étaient même prévus.",
       "points": "{n} points avec toi. Les poteaux vont enfin dormir tranquilles.",
       "fidelite": "{n} matchs avec toi. Même mon canapé me voit moins souvent.",
-      "fin": ["Mon casier est libre. Bon courage à celui qui le prend.", "Mes genoux te saluent. Ils sont ravis, eux.", "Si vous perdez la saison prochaine, je dirai que c’est parce que je n’y étais pas.", "Donne vite mon numéro à un jeune, qu’il arrête de me demander la date."]
+      "fin": [
+        "Mon casier est libre. Bon courage à celui qui le prend.",
+        "Mes genoux te saluent. Ils sont ravis, eux.",
+        "Si vous perdez la saison prochaine, je dirai que je n’y étais pas.",
+        "On me conseille du repos. J’ai commencé hier."
+      ]
     },
     "ancien": {
-      "debut": "On n’oublie pas celui qui vous aligne au coup d’envoi pour la première fois. Contre {adv}, c’était toi.",
-      "titre": "Un titre, ça se gagne à beaucoup et ça se garde toute une vie. Merci d’avoir été de ceux-là.",
-      "montee": "Faire monter un club, c’est laisser la maison plus haute qu’on ne l’a trouvée. On l’a fait.",
-      "capitaine": "Le brassard, c’est léger au bras et lourd les soirs de défaite. Je l’ai porté du mieux que j’ai pu.",
-      "record": "Un record, c’est fait pour être battu. J’espère que ce sera par un gars d’ici.",
-      "selection": "Le maillot du pays, je l’ai porté avec celui d’ici en dessous. C’est une image, mais à peine.",
-      "blessure": "{s} semaines loin du terrain. C’est là qu’on apprend qui vous attend.",
-      "prolongation": "J’ai signé une fois pour rester. C’est la plus belle signature, celle où l’on ne bouge pas.",
-      "recrue": "En {an}, je venais jouer au rugby. Je repars avec un club.",
-      "essais": "{n} essais avec toi. Les plus beaux, c’est toujours un autre qui a fait le travail.",
-      "points": "{n} points avec toi. Un buteur, c’est surtout quelqu’un à qui les autres font confiance.",
-      "fidelite": "{n} matchs avec toi. À la fin, on ne compte plus les matchs, on compte les gens.",
-      "fin": ["Un maillot, ça se prête. C’est l’heure de le passer.", "Le rugby m’a pris les épaules et m’a donné des copains. Je resigne pour le même marché.", "Garde un œil sur les jeunes. Ils écoutent plus qu’ils ne le montrent.", "Ici, on m’a dit bonjour pareil les soirs de défaite. C’est rare."]
+      "debut": "Contre {adv}, tu m’as mis au coup d’envoi pour la première fois. J’ai gardé la feuille de match.",
+      "titre": "J’ai rangé la médaille du titre dans un tiroir. Je l’ouvre plus souvent que je ne le dis.",
+      "montee": "Le jour de la montée, j’ai fait le tour du terrain à pied. Je voulais prendre mon temps.",
+      "capitaine": "Tu m’as donné le brassard. Il pèse trois grammes. Les soirs de défaite, j’aurais juré dix kilos.",
+      "record": "Je tiens un record du club. J’espère le perdre un jour contre un gars d’ici.",
+      "selection": "Sous le maillot du pays, j’ai souvent pensé à celui-ci.",
+      "blessure": "{s} semaines loin du terrain. J’ai appris à regarder les matchs debout, derrière la main courante.",
+      "prolongation": "J’ai signé une fois de plus pour rester. Je n’ai pas eu un seul carton à faire.",
+      "recrue": "Arrivé en {an} pour jouer au rugby. J’ai fini par connaître le prénom de tout le monde.",
+      "essais": "{n} essais avec toi. Pour les plus beaux, un autre avait fait le travail.",
+      "points": "{n} points avec toi. Les gars se taisaient toujours avant que je frappe. Remercie-les.",
+      "fidelite": "{n} matchs avec toi. J’ai usé deux sacs et beaucoup de lacets.",
+      "fin": [
+        "Un maillot, ça se prête. Voici le mien.",
+        "Le rugby m’a pris les épaules et m’a donné des copains. Je resigne pour le même marché.",
+        "Garde un œil sur les jeunes. Ils écoutent plus qu’ils ne le montrent.",
+        "Ici, on m’a dit bonjour pareil les soirs de défaite."
+      ]
     },
     "sensible": {
-      "debut": "Le matin de ma première titularisation, contre {adv}, j’ai relu la feuille trois fois. Mon nom y était. C’est toi qui l’avais mis.",
-      "titre": "Le soir du titre, je suis resté assis dans le vestiaire sans rien dire. Je n’avais pas envie que ça passe.",
-      "montee": "Le jour de la montée, j’ai vu des gens pleurer que je croisais depuis des années. Ça ne part pas.",
-      "capitaine": "Entrer le premier sur la pelouse avec le brassard, je n’ai jamais réussi à m’y habituer. Tant mieux.",
-      "record": "Quand on m’a parlé du record, j’ai pensé à tous ceux dont je connais le nom sans les avoir vus jouer.",
+      "debut": "Le matin de ma première titularisation, contre {adv}, j’ai relu la feuille trois fois. Mon nom y était. Tu l’avais mis.",
+      "titre": "Le soir du titre, je suis resté assis au vestiaire sans rien dire. Je n’avais pas envie que ça passe.",
+      "montee": "Le jour de la montée, j’ai vu pleurer des gens que je croyais solides.",
+      "capitaine": "Quand tu m’as donné le brassard, je l’ai mis dans ma poche pour le montrer à la maison.",
+      "record": "Quand on m’a parlé du record, j’ai pensé aux anciens sur les photos du couloir.",
       "selection": "Pendant l’hymne, j’ai pensé à ici. Je ne l’avais dit à personne.",
-      "blessure": "Pendant ces {s} semaines, j’ai cru que c’était fini. Tout ce qui est venu après, c’était du bonheur en plus.",
+      "blessure": "Pendant ces {s} semaines, j’ai cru que c’était fini. Le jour du retour, j’ai lacé mes crampons deux fois.",
       "prolongation": "Le jour où j’ai prolongé, je suis rentré à pied. J’avais envie que ça dure.",
-      "recrue": "En {an}, j’arrivais avec deux sacs. Je repars avec beaucoup plus.",
+      "recrue": "En {an}, j’arrivais avec deux sacs. Je repars avec un carton de photos.",
       "essais": "{n} essais avec toi, et à chaque fois la même demi-seconde de silence avant le bruit.",
       "points": "{n} points avec toi. Avant chaque coup de pied, je cherchais le même coin de tribune.",
       "fidelite": "{n} matchs avec toi. J’en rejouerais n’importe lequel, même les mauvais.",
-      "fin": ["Ça va me manquer. Même les lundis.", "J’avais préparé mieux que ça. Je n’y arrive pas.", "J’ai regardé les tribunes un peu plus longtemps que d’habitude. Je voulais les emporter.", "Merci de m’avoir laissé aller jusqu’au bout."]
+      "fin": [
+        "Ça va me manquer. Même les lundis.",
+        "J’avais préparé mieux que ça. Je n’y arrive pas.",
+        {
+          "t": "La dernière fois, j’ai regardé les tribunes un peu plus longtemps que d’habitude.",
+          "si": "joue"
+        },
+        "Laisse-moi encore cinq minutes ici."
+      ]
     },
     "competiteur": {
-      "debut": "Première titularisation, {score} contre {adv}. Ce jour-là, j’ai su que je ne voudrais plus sortir de l’équipe.",
-      "titre": "On est venus pour gagner quelque chose et on l’a gagné. Le reste, ce sont des discours.",
+      "debut": "Première titularisation, {score} contre {adv}. Je n’ai plus jamais voulu sortir de l’équipe.",
+      "titre": "On voulait gagner quelque chose, on l’a gagné. Le reste, des discours.",
       "montee": "On voulait monter, on est montés. Je n’aime rien autant que ça.",
-      "capitaine": "Capitaine, j’ai parfois été dur avec eux. Aucun ne m’a lâché.",
-      "record": "Le record du club, je le voulais. Autant le dire aujourd’hui.",
+      "capitaine": "Tu m’as donné le brassard. J’ai parfois été dur avec eux. Aucun ne m’a lâché.",
+      "record": "Le record du club, je le voulais. Je peux le dire, maintenant que je l’ai.",
       "selection": "La sélection, j’y pensais tous les jours. Merci de ne pas m’avoir demandé d’y penser moins.",
       "blessure": "{s} semaines arrêté. Je les ai comptées une par une, et je suis revenu.",
-      "prolongation": "J’ai prolongé parce qu’il restait des choses à gagner ici. Je le referais.",
-      "recrue": "Je suis venu en {an} parce qu’ici on voulait gagner. Je n’ai pas été trompé.",
+      "prolongation": "J’ai prolongé parce que j’avais encore des matchs à gagner ici.",
+      "recrue": "Je suis arrivé en {an} avec l’envie de gagner. Elle n’est pas partie.",
       "essais": "{n} essais avec toi. Je me souviens mieux de ceux que j’ai laissés en route.",
       "points": "{n} points avec toi. Le prochain coup de pied, je le voulais encore.",
       "fidelite": "{n} matchs avec toi. Je n’en ai pas joué un seul pour faire le nombre.",
-      "fin": ["Il reste des matchs que j’aimerais rejouer. C’est que ça comptait.", "Continue à leur en demander beaucoup. Avec moi, ça a marché.", "Je préfère partir en ayant encore faim.", "Trouve-moi un remplaçant qui déteste perdre. C’est tout ce que je demande."]
+      "fin": [
+        "Il reste des matchs que j’aimerais rejouer.",
+        "Continue à leur en demander beaucoup. Avec moi, ça a marché.",
+        "Je préfère partir en ayant encore faim.",
+        "Trouve-moi un remplaçant qui déteste perdre. Je n’en demande pas plus."
+      ]
     }
-  }
+  },
+  "ouverture": [
+    [
+      "La saison est finie.",
+      "Au vestiaire, il reste quelqu’un."
+    ],
+    [
+      "Le stade est vide.",
+      "Une lumière est restée allumée au vestiaire."
+    ],
+    [
+      "Plus un match au calendrier.",
+      "Un maillot attend encore sa place."
+    ],
+    [
+      "Les portes vont fermer.",
+      "Passe au vestiaire avant de partir."
+    ]
+  ]
 }

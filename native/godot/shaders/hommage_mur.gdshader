@@ -7,7 +7,7 @@ uniform float unite = 1.0;
 uniform vec4 lampes[5];
 uniform float ambiance = 1.0;
 uniform vec4 club : source_color = vec4(0.1, 0.3, 0.2, 1.0);
-const float BANC = 1168.0;
+const float BANC = 1012.0;
 const float TRANCHE = 1214.0;
 const float SOUS = 1284.0;
 
@@ -40,8 +40,11 @@ void fragment() {
 		// Ombre du mur au ras du banc.
 		relief *= mix(0.42, 1.0, smoothstep(0.0, 90.0, BANC - p.y));
 	} else if (p.y < TRANCHE) {
-		c = bois(vec2(p.y * 2.6, p.x), 2.7, clair * 1.75, sombre * 1.7);
-		relief = mix(0.55, 1.12, smoothstep(BANC, TRANCHE, p.y));
+		// Plateau vu de trois quarts : deux lames, les veines serrées au loin.
+		float h = (p.y - BANC) / (TRANCHE - BANC);
+		float fond_ = h / mix(1.5, 1.0, h);
+		c = bois(vec2(fond_ * 300.0, p.x), h < 0.44 ? 2.7 : 6.2, clair * 1.7, sombre * 1.65);
+		relief = mix(0.38, 1.10, smoothstep(0.0, 0.5, h)) * (0.35 + 0.65 * smoothstep(0.0, 0.014, abs(h - 0.44)));
 	} else if (p.y < SOUS) {
 		c = bois(vec2(p.y, p.x), 5.1, clair * 1.25, sombre * 1.2);
 		relief = mix(0.95, 0.5, smoothstep(TRANCHE, SOUS, p.y));

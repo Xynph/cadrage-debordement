@@ -145,6 +145,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'objectifEffectif', date: '2026-12-28', coupee: true }, // à partir de la 2e saison, objectif selon la réputation et la force
   { marque: 'groupeSelection', date: '2026-12-22' }, // groupe de sélection retouché par le manager
   { marque: 'courbeAge', date: '2026-12-22', coupee: true }, // piste D : progression par âge et déclin de l'âge en données
+  { marque: 'adieuxRetraite', date: '2027-01-02' }, // date du courrier d'adieux d'un futur retraité : aucun mouvement de juillet
   { marque: 'formulationDepots', date: '2026-12-22' }, // jamais deux fois de suite le même texte d'adieux, de débuts ou de cap
   { marque: 'jaugeConseil', date: '2026-12-22' }, // une seule confiance du conseil : objectif et défis sur celle du jeu
   { marque: 'renvoiManager', date: '2026-12-22' }, // le conseil peut renvoyer le manager : carrières créées avec la règle seulement

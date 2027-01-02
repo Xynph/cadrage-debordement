@@ -77,6 +77,7 @@ const ANCIEN = [
   ["nativeAncienPoidsLeviers", "replay.poidsLeviers!==true&&replay.c==='new_career'"],
   ["nativeAncienLibresCredibles", "replay.libresCredibles!==true"],
   ["nativeAncienCourbeAge", "replay.courbeAge!==true"],
+  ["nativeAncienAdieuxRetraite", "replay.adieuxRetraite!==true"],
   ["nativeAncienFormulationDepots", "replay.formulationDepots!==true"],
   ["nativeAncienJaugeConseil", "replay.jaugeConseil!==true"],
   ["nativeAncienSurcoutTitulaire", "replay.surcoutTitulaire!==true"],

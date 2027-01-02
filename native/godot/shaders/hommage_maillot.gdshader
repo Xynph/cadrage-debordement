@@ -13,9 +13,15 @@ const float HAUT = 0.085;
 
 vec4 lire(sampler2D t, vec2 uv) {
 	float ombre = 1.0;
-	// Couché : le haut, plus loin, paraît un peu plus étroit.
-	float h = clamp((uv.y - HAUT) / (PLI - HAUT), 0.0, 1.0);
-	uv.x = (uv.x - 0.5) / mix(mix(0.86, 1.0, h), 1.0, couche) + 0.5;
+	// Couché sur le banc : vraie perspective, le col au fond, le pli devant.
+	if (couche < 1.0 && uv.y <= PLI) {
+		float r = mix(0.80, 1.0, couche), h = clamp((uv.y - HAUT) / (PLI - HAUT), 0.0, 1.0), w = mix(r, 1.0, h);
+		uv.x = (uv.x - 0.5) / w + 0.5;
+		if (uv.y > HAUT) uv.y = HAUT + h / w * (PLI - HAUT);
+		// Le pli de devant s'arrondit et prend la lumière, le fond s'éteint un peu.
+		float plat = 1.0 - couche;
+		ombre *= 1.0 + plat * (0.16 * smoothstep(0.80, 0.94, h) - 0.34 * smoothstep(0.95, 1.0, h) - 0.14 * (1.0 - h));
+	}
 	if (uv.y > PLI) {
 		float s = max(0.0001, bas);
 		float v = (uv.y - PLI) / s;

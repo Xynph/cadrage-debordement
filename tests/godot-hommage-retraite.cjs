@@ -1,5 +1,5 @@
 'use strict';
-// Retraite d'un joueur marquant (ui/immersive08/hommage_retraite.gd, hommage_haie.gd) : Godot réel + worker réel, carrière Monde ;
+// Retraite d'un joueur marquant (ui/immersive08/hommage_retraite.gd) : Godot réel + worker réel, carrière Monde ;
 // les scènes viennent des vraies fonctions du moteur sur une mémoire de club fabriquée (tests/helpers/hommage-scenes.cjs).
 // CD_HOMMAGE_CAPTURES=<dossier> (écran réel) : images et film au lieu des contrôles seuls.
 const assert = require('node:assert/strict');
@@ -23,7 +23,7 @@ function preparer(dossier) {
   } finally { jeu.fermer(); }
 }
 
-test('Retraite marquante : haie d’honneur, maillot accroché, souvenirs et mot, quatre tailles', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
+test('Retraite marquante : stade vide, maillot accroché, souvenirs et mot, quatre tailles', { skip: !godot && 'SDK Godot requis', timeout: 900000 }, () => {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-hommage-'));
   try {
     preparer(profil);
