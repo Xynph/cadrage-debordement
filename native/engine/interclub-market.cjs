@@ -122,9 +122,9 @@ function factory(){
   const activeLoans=new Map(loans().map(l=>[l.id,l])),budget=typeof budgetTransfertsContexte==='function'?budgetTransfertsContexte():null;
   // Une seule mémoire des demandes par passe (club-budget.cjs, recrueMemoAvec).
   const lire=fn=>typeof recrueMemoAvec==='function'?recrueMemoAvec(fn):fn();
-  // Lignes gardées club par club d'une journée à l'autre (state-versions.cjs, parClub) : un blessé ailleurs ne refait que son club.
-  const parClub=typeof nativeStateVersions!=='undefined'?(c,i,fn)=>nativeStateVersions.parClub('interclub',i,fn):(c,i,fn)=>fn();
-  base.candidates=lire(()=>S.clubs.flatMap((c,i)=>c.id===S.club?[]:parClub(c,i,()=>c.players.map(p=>{
+  // Un blessé ailleurs, et rien d'autre de changé, ne refait que les lignes de son club (state-versions.cjs, parClub).
+  const parClub=typeof nativeStateVersions!=='undefined'?(i,fn)=>nativeStateVersions.parClub(i,fn):(i,fn)=>fn();
+  base.candidates=lire(()=>S.clubs.flatMap((c,i)=>c.id===S.club?[]:parClub(i,()=>c.players.map(p=>{
    const candidate=quote(c,p,activeLoans,budget),loan=activeLoans.get(p.id);
    if(loan?.to===c.id)candidate.loanFromClubId=loan.from;
    return candidate;
