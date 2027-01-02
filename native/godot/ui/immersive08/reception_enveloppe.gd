@@ -33,6 +33,7 @@ const T_RABAT := [.42, .74, 1.08]
 const T_SORTIE := [1.16, 1.62]
 const T_BAS := [1.68, 2.08]
 const T_HAUT := [1.84, LISIBLE]
+<<<<<<< HEAD
 const T_OBJET := [LISIBLE + .06, .18, .40]
 const T_PLUME := [2.96, 3.42]
 const T_TRAIT := [3.43, 3.55]
@@ -41,6 +42,12 @@ const T_CLUB := [3.44, 3.58]
 ## le « toc » sur la pose.
 const SONS := [["cachet", T_CACHET[0] - .02], ["rabat", T_RABAT[0] + .02], ["glisse", T_SORTIE[0] - .02], ["deplie", T_BAS[0] - .02],
 	["pose-1", T_OBJET[0] + .24], ["pose-2", T_OBJET[0] + T_OBJET[1] + .24], ["pose-3", T_OBJET[0] + T_OBJET[1] * 2 + .24], ["plume", T_PLUME[0] + .02]]
+=======
+const T_OBJET := [LISIBLE + .06, .22, .40]
+const T_PLUME := [2.86, 3.36]
+const T_TRAIT := [3.32, 3.46]
+const T_CLUB := [3.38, 3.58]
+>>>>>>> origin/main
 ## Seul réglage de vitesse : enveloppe.json.
 const REGLAGE := "res://ui/immersive08/enveloppe.json"
 static var _vitesse := 0.0
@@ -76,8 +83,11 @@ var _garde: Control
 var _envs: Array[ColorRect] = []
 var _leve := 0.0
 var _reduit := false
+<<<<<<< HEAD
 ## Prochain son de la partition.
 var _son := 0
+=======
+>>>>>>> origin/main
 
 static func est(m: Variant) -> bool: return m is Dictionary and str(m.get("type", "")) == TYPE
 
@@ -215,16 +225,23 @@ func _lancer(depart: float) -> void:
 		return
 	etat = OUVERTURE
 	temps = depart
+<<<<<<< HEAD
 	_son = 0
+=======
+>>>>>>> origin/main
 	_ouvrir.visible = false
 	_garde.visible = true
 	_boutons()
 	set_process(true)
 
 func terminer() -> void:
+<<<<<<< HEAD
 	if etat != OUVERTURE: return
 	_couper_sons()
 	_finir()
+=======
+	if etat == OUVERTURE: _finir()
+>>>>>>> origin/main
 
 func _finir() -> void:
 	etat = POSEE
@@ -288,6 +305,7 @@ func _process(delta: float) -> void:
 			if temps >= FONDU: _finir()
 			else: _fondre(temps / FONDU)
 		elif temps >= FIN: _finir()
+<<<<<<< HEAD
 		else:
 			_peindre(maxf(temps, 0.0))
 			_sonner()
@@ -308,6 +326,9 @@ func _couper_sons() -> void:
 ## Courrier quitté en route : le papier se tait aussi.
 func _exit_tree() -> void:
 	if etat == OUVERTURE: _couper_sons()
+=======
+		else: _peindre(maxf(temps, 0.0))
+>>>>>>> origin/main
 
 ## Animations réduites : l'enveloppe s'efface, la lettre posée apparaît. Aucun déplacement.
 func _fondre(x: float) -> void:
@@ -387,7 +408,11 @@ func _peindre(t: float) -> void:
 		var x := _part(t, T_OBJET[0] + T_OBJET[1] * i, T_OBJET[0] + T_OBJET[1] * i + T_OBJET[2])
 		var e := _cub(x)
 		o.visible = x > 0.0
+<<<<<<< HEAD
 		o.modulate.a = minf(1.0, x * 24.0)
+=======
+		o.modulate.a = minf(1.0, x * 10.0)
+>>>>>>> origin/main
 		o.position = Vector2(_objets[i][1]) + Vector2(-100, 24 if i == 0 else -16) * C.density * (1.0 - e)
 		o.scale = Vector2.ONE * (1.0 + .08 * (1.0 - e))
 		o.rotation_degrees = float(_objets[i][2]) + 7.0 * (1.0 - e)
