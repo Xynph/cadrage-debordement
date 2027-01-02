@@ -86,7 +86,8 @@ static func lire(item: Dictionary, direct: Dictionary, live: Dictionary, model: 
 	var nous := camp == notre
 	var score: Array = item.get("score") if item.get("score") is Array and (item.score as Array).size() == 2 else [0, 0]
 	var avant := [int(score[0]), int(score[1])]
-	avant[camp] = maxi(0, int(avant[camp]) - 5)
+	# Le score du fait compte déjà la transformation réussie, comme au bandeau du haut.
+	avant[camp] = maxi(0, int(avant[camp]) - (7 if bool(item.get("transformation", false)) else 5))
 	var id := ""
 	var nom := ""
 	var notres := 0
