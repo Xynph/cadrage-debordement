@@ -48,6 +48,8 @@ func run() -> void:
 		app.coach.visible = false
 	Enveloppe.forcer = true
 	var mail := lettre()
+	if mail.is_empty():
+		print("FAIL sans lettre"); quit(1); return
 	print("LETTRE ", JSON.stringify(mail))
 	print("ATTENTE ", Regle.non_lus(app).map(func(m: Dictionary): return str(m.get("subject", ""))))
 	await taille(Vector2i(1280, 720))
