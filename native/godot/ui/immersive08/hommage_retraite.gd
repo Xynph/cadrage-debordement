@@ -310,7 +310,7 @@ func _dessiner_maillot(club: Dictionary, nom: String) -> void:
 		fonds = [Color(str(k.c1))]
 		voulue = Color(str(k.c3))
 		if k.motif != "uni": fonds.append(Color(str(k.c2)))
-		_lettre(nom, C.font(800), 104, 540, 352, encre(fonds, voulue))
+		_lettre(nom, C.font(800), 122, 570, 362, encre(fonds, voulue))
 	else:
 		var id := "maillot-%s-dos" % Tenue.motif(club)
 		for item: Array in [[_atelier, Tenue.image(id, couleurs[0], couleurs[1], Vector2(1024, 1024))], [_face, Tenue.maillot(club, Vector2(1024, 1024))]]:
@@ -318,7 +318,7 @@ func _dessiner_maillot(club: Dictionary, nom: String) -> void:
 			item[0].add_child(item[1])
 			(item[1] as Control).size = Vector2(1024, 1024)
 		if not Tenue.motif(club) in ["uni", "manches-contrastees", "col-poignets-contrastes"]: fonds.append(couleurs[1])
-		_lettre(nom, C.font(800), 104, 540, 352, encre(fonds, voulue))
+		_lettre(nom, C.font(800), 122, 570, 362, encre(fonds, voulue))
 		var carte := BanqueImages.texture(id)
 		if carte != null:
 			var plis := TextureRect.new()
@@ -473,8 +473,8 @@ func _dessiner_plaque(joueur: Dictionary, annees: Variant) -> void:
 func _dessiner_souvenirs(club: Dictionary, joueur: Dictionary, souvenirs: Array) -> void:
 	var n := mini(3, souvenirs.size())
 	if n == 0: return
-	var w := 432.0 if n == 3 else 520.0
-	var ecart := (1330.0 - w * n) / maxf(1.0, n - 1) if n == 3 else 90.0
+	var w := 432.0
+	var ecart := (1330.0 - w * n) / maxf(1.0, n - 1) if n == 3 else 96.0
 	# Même hauteur pour tous, juste ce que demande la plus longue légende.
 	var lignes := 0
 	for s: Dictionary in souvenirs: lignes = maxi(lignes, _lignes(s, w - 64).size())
@@ -536,7 +536,7 @@ static func legende(s: Dictionary) -> Array[String]:
 	var detail := str(s.get("detail", ""))
 	if genre == "record" and not saison.is_empty():
 		out.append(detail)
-		out.append("Battu en " + saison)
+		out.append("Depuis " + saison)
 		return out
 	if s.get("match") is Dictionary:
 		var m: Dictionary = s.match
@@ -781,7 +781,7 @@ func poser() -> void:
 			_cadres[i].modulate = Color(Color(.35, .3, .26).lerp(Color.WHITE, a), _doux(_de(q, 0, .45)))
 			_cadres[i].position.y = -lerpf(16, 0, _sortie(q)) * d
 		var n := maxi(1, _cadres.size())
-		lampes.append(Vector4(1120 + (i + .5) * 1330.0 / n if n == 3 else 1380 + i * 610, 310, 400, a * .62))
+		lampes.append(Vector4(1120 + (i + .5) * 1330.0 / n if n == 3 else 1336 + i * 528, 310, 400, a * .62))
 	# La patère luit doucement tant qu'on ne lui a rien donné ; ensuite cette lampe passe sur ses mots.
 	if etat == ATTENTE: lampes.append(Vector4(X, 128, 120, (.55 + (0.0 if _reduit else .22 * sin(temps * 3.0))) * _doux(_de(temps, .6, 1.4))))
 	else: lampes.append(Vector4(1780, 860, 700, .26 * (_doux(_de(t, _t_mot() - .3, _t_mot() + .6)) if t >= 0 else 0.0)))
