@@ -22,7 +22,8 @@ const PETIT := 24
 ## Interligne de la lettre du prédécesseur.
 const REGLE := 47.0
 ## Corps de son écriture : la manuscrite a de petites minuscules, il lui en faut plus qu'à un texte imprimé.
-const MAIN := 42
+static var MAIN := 42
+static var POLICE: Font = Charte.MANUSCRITE
 const GAUCHE := HORIZONTAL_ALIGNMENT_LEFT
 const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const DROITE := HORIZONTAL_ALIGNMENT_RIGHT
@@ -885,7 +886,7 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 ## Manuscrite du jeu à la graisse voulue ; un signe qu'elle n'a pas (nom étranger) est pris dans le texte de la presse.
 static func _manuscrite(graisse: int) -> FontVariation:
 	var v := FontVariation.new()
-	v.base_font = Charte.MANUSCRITE
+	v.base_font = POLICE
 	v.variation_opentype = {Charte.TAG_GRAISSE: graisse}
 	var repli: Array[Font] = [Charte.journal_texte()]
 	v.fallbacks = repli
