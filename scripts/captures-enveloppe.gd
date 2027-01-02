@@ -57,6 +57,7 @@ func run() -> void:
 	var e := await ouvrir(mail)
 	await image("fermee-720")
 	e.ouvrir(); e.terminer()
+	await settle(20)
 	await image("posee-720")
 	# Plus longue lettre, noms longs.
 	var D_: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../engine/courrier-arrivee.json")))
@@ -65,7 +66,7 @@ func run() -> void:
 		var v: Dictionary = D_.lettre.voix[voix]
 		for l: Dictionary in v.lettres + [v.retour]:
 			k += 1
-			if OS.get_environment("CD_ENVELOPPE_TOUTES").is_empty() and not k in [1, 3, 4, 7, 9, 13, 18, 22]: continue
+			if not k in [9]: continue
 			var y := mail.duplicate(true)
 			y.id = "mail-%d" % (990100 + k)
 			var nom := "Christophe-Alexandre Vaea-Tuipulotu"
@@ -88,7 +89,7 @@ func run() -> void:
 	await image("survol-1080")
 	e._lancer(0.0); e.set_process(false)
 	await settle(3)
-	for t: float in [.12, .24, .32, .40, .50, .60, .80, .92, 1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30, 1.40, 1.46, 1.56, 1.64, 1.80, 2.20]:
+	for t: float in [.24, .32, .60, .74, 1.00, 1.40, 1.80, 1.90, 2.00, 2.10, 2.30, 2.70, 3.10]:
 		e.temps = t
 		e._peindre(t)
 		await image("t-%.2f" % t)
@@ -128,7 +129,7 @@ func run() -> void:
 	for i in 30:
 		curseur.modulate.a = 1.0 - clampf((i - 8) / 14.0, 0.0, 1.0)
 		await filmer(1)
-	await filmer(100)
+	await filmer(125)
 	print("FILM FIN ", n_image, " etat ", e.etat)
 	app.closing = true
 	app.bridge.stop()
