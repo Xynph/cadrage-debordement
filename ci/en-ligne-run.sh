@@ -82,7 +82,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   fi
   if veut hommage; then
     mkdir -p "$cap/hommage"
-    phase "captures hommage" captures-hommage.log env CD_HOMMAGE_CAPTURES="$cap/hommage" node scripts/captures-hommage.cjs
+    phase "captures hommage" captures-hommage.log env CD_HOMMAGE_CAPTURES="$cap/hommage" node tests/godot-hommage-retraite.cjs
   fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
