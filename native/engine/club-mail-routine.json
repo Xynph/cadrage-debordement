@@ -595,12 +595,12 @@
   },
   {
    "sujet": "Bruits de couloir et signatures",
-   "avant": "Il y a du signé et du supposé. Je te laisse trier.",
+   "avant": "Voici ce qu’on lit dans les journaux cette semaine.",
    "apres": "Aucun effectif ne bouge avant le {arrivee}."
   },
   {
    "sujet": "La semaine des agents",
-   "avant": "Leur téléphone a chauffé. Voilà ce qu’il en reste.",
+   "avant": "Leur téléphone a chauffé. Voilà ce qui en est sorti.",
    "apres": "Date d’effet des accords signés : le {arrivee}.",
    "blague": "telephone"
   },
@@ -703,7 +703,7 @@
    },
    {
     "sujet": "Les absents du lundi",
-    "corps": "Toujours en soins : {liste}.\n\nLes autres peuvent suivre le programme prévu. Une séance de récupération reste possible.",
+    "corps": "En soins ce lundi : {liste}.\n\nLes autres peuvent suivre le programme prévu. Une séance de récupération reste possible.",
     "voix": true
    },
    {
@@ -718,9 +718,8 @@
    },
    {
     "sujet": "Le tableau des soins",
-    "corps": "Au tableau : {liste}.\n\nJ’ai une séance de récupération prête pour tous les autres. Elle sent déjà le camphre.",
-    "voix": true,
-    "blague": "metier"
+    "corps": "Au tableau : {liste}.\n\nJ’ai une séance de récupération prête pour tous les autres. Dis-moi si je la lance.",
+    "voix": true
    }
   ],
   "retour_blesse": [
@@ -967,7 +966,7 @@
    },
    {
     "sujet": "Avant de sortir les ballons",
-    "corps": "Séance « {mode} ». Condition moyenne : {condition} %.\n\nLes piliers votent pour alléger. Ils votent toujours pour alléger.",
+    "corps": "Séance « {mode} ». Condition moyenne : {condition} %.\n\nLes piliers votent pour alléger. C’est toi qui tranches.",
     "voix": true,
     "blague": "avants"
    },

@@ -1499,7 +1499,7 @@ const MAX_CARTES_DEPART = 60;
     let permis = rangs(pool).filter(i => (neuve || !pool[i].voix) && (!pool[i].public || x.public) && (!hebdo || !sansObjet(pool[i], c.vars)));
     // Sujet grave (confiance entamée, deux défaites de suite, moral bas) : aucune plaisanterie.
     const grave = neuve && hebdo && (c.type === 'president' && (c.vars?.niveau === 'entamée' || (TYPES.president.variantes?.serie_noire || []).some(m => String(c.vars?.message || '').startsWith(m)))
-      || c.type === 'moral_groupe' && Number(c.vars?.moral) < 50);
+      || c.type === 'moral_groupe' && Number(c.vars?.moral) < 55);
     if (grave && permis.some(i => !pool[i].blague)) permis = permis.filter(i => !pool[i].blague);
     if (!permis.length) return null;
     // Deux plaisanteries de la même famille ne se suivent pas en moins d'une semaine (lu dans la boîte, sans tirage ni mémoire).
