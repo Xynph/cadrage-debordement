@@ -79,39 +79,35 @@ func ouvrir_fiche_club_id(id: int) -> void:
 	var ligne := _ligne_classement(id)
 	var club: Dictionary = _club_complet(teams[cote] if cote >= 0 else ligne if not ligne.is_empty() else {"id": id})
 	if cote < 0 and ligne.is_empty() and not club.has("name"): return
-	var fond := _ouvrir_fenetre(FENETRE_CLUB, S.G.club_name(club).to_upper(), 960, 490 if cote >= 0 else 300)
+	var rencontre := {} if cote >= 0 else _match_du_club(id)
+	var meilleurs := _meilleurs_du_match(cote) if cote >= 0 else []
+	var hauteur := (646.0 if not meilleurs.is_empty() else 500.0) if cote >= 0 else (520.0 if not rencontre.is_empty() else 320.0)
+	var fond := _ouvrir_fenetre(FENETRE_CLUB, S.G.club_name(club).to_upper(), 1040, hauteur)
 	fond.set_meta("club_id", id)
-	var ecusson := ecusson_club(club, C.px(150))
-	ecusson.name = "MatchFenetreClubEcusson"
-	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fond.add_child(ecusson)
-	D.place(ecusson, Rect2(36, 84, 150, 150))
-	var rang := int(ligne.get("rank", club.get("rank", 0)))
+	_bande(fond, 160, [_couleur_club(club, 1)])
+	_blason_fenetre(fond, club, Rect2(28, 10, 140, 140), "MatchFenetreClubEcusson")
+	_titre_bande(fond, FENETRE_CLUB, 196, 84, 46, 730)
 	var nous: bool = app.model.get("club") is Dictionary and str(app.model.club.get("id", "")) == str(id)
-	Pieces.tuile(fond, Rect2(216, 84, 176, 108), ("1er" if rang == 1 else "%de" % rang) if rang > 0 else "—", "classement", Charte.IVOIRE, "MatchFenetreClubRang", 46, "", "trophy")
-	Pieces.tuile(fond, Rect2(406, 84, 176, 108), str(int(ligne.get("points", club.get("points", 0)))), "points", Charte.IVOIRE, "MatchFenetreClubPoints", 46)
-	# Forme : les cinq derniers résultats de championnat, le plus récent à droite.
-	var forme: Array = ligne.get("form", []) if ligne.get("form") is Array else []
-	forme = forme.slice(maxi(0, forme.size() - 5))
-	var bloc := D.rect(fond, Rect2(596, 84, 328, 108), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	bloc.name = "MatchFenetreClubForme"
-	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	D.text(bloc, 14, 98, "FORME", 14, Charte.IVOIRE_2, 600, 200)
-	for i in forme.size():
-		var code := str(forme[i])
-		var teinte: Color = FORME_TEINTES.get(code, Charte.IVOIRE_2)
-		var case := D.rect(bloc, Rect2(14 + i * 62, 14, 52, 52), Color(teinte, .2), Charte.RAYON_PETIT, teinte)
-		case.name = "MatchFenetreClubForme%d" % i
-		case.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		D.text(case, 26, 38, code, 26, teinte, 800, 52, HORIZONTAL_ALIGNMENT_CENTER)
-	if forme.is_empty(): D.text(bloc, 14, 52, "—", 30, Charte.IVOIRE_3, 700, 100)
 	# Où il joue ce match, et notre club.
-	var x := 216.0
+	var x := 196.0
 	if cote >= 0:
 		var lieu := "Domicile" if cote == 0 else "Extérieur"
-		x += Pieces.pastille(fond, x, 208, lieu, "home" if cote == 0 else "bus", "MatchFenetreClubLieu") + 10.0
-	if nous: Pieces.pastille(fond, x, 208, "Nous", "star", "MatchFenetreClubNous", "", Charte.GAIN)
-	if cote < 0: return
+		x += Pieces.pastille(fond, x, 106, lieu, "home" if cote == 0 else "bus", "MatchFenetreClubLieu") + 10.0
+	if nous: Pieces.pastille(fond, x, 106, "Nous", "star", "MatchFenetreClubNous", "", Charte.GAIN)
+	# Saison : rang et points officiels, forme, puis la place si les scores du moment en restaient là.
+	var rang := int(ligne.get("rank", club.get("rank", 0)))
+	var direct := _place_en_direct(id)
+	Pieces.tuile(fond, Rect2(32, 180, 160, 112), ("1er" if rang == 1 else "%de" % rang) if rang > 0 else "—", "classement", Charte.IVOIRE, "MatchFenetreClubRang", 50, "", "trophy")
+	Pieces.tuile(fond, Rect2(204, 180, 140, 112), str(int(ligne.get("points", club.get("points", 0)))), "points", Charte.IVOIRE, "MatchFenetreClubPoints", 50)
+	_forme_club(fond, Rect2(356, 180, 356.0 if not direct.is_empty() else 652.0, 112), ligne.get("form", []) if ligne.get("form") is Array else [])
+	if not direct.is_empty():
+		var place := int(direct.get("rang", 0))
+		var officiel: int = int(direct.rangOfficiel) if direct.get("rangOfficiel") != null else place
+		Pieces.tuile(fond, Rect2(724, 180, 284, 112), "%s · %d pts" % ["1er" if place == 1 else "%de" % place, int(direct.get("points", 0))], "si ça finit ainsi",
+			Charte.GAIN if place < officiel else Charte.PERTE if place > officiel else Charte.IVOIRE, "MatchFenetreClubDirect", 42)
+	if cote < 0:
+		if not rencontre.is_empty(): _affiche_du_club(fond, rencontre, Rect2(32, 348, 976, 140))
+		return
 	# Le match en cours, jamais en avance sur l'image (le moteur a une minute d'avance en temps forts) : le score du
 	# bandeau, la minute de l'horloge, les essais et chiffres du direct borné (tiroir Statistiques).
 	var live := _live()
@@ -119,16 +115,188 @@ func ouvrir_fiche_club_id(id: int) -> void:
 	var pour := marque[cote]
 	var contre := marque[1 - cote]
 	var minute := clock.text.strip_edges()
-	D.text(fond, 36, 300, "MATCH · %s" % (minute if not minute.is_empty() else "%d’" % maxi(1, int(live.get("minute", 0)))), 16, Charte.IVOIRE_2, 700, 400)
+	_surtitre_fenetre(fond, 32, 332, "CE MATCH · %s" % (minute if not minute.is_empty() else "%d’" % maxi(1, int(live.get("minute", 0)))))
 	var tuiles: Array = [["%d – %d" % [pour, contre], "score", Charte.GAIN if pour > contre else Charte.PERTE if pour < contre else Charte.IVOIRE, "Score"]]
 	tuiles.append([str(_essais_montres(cote)), "essais", Charte.IVOIRE, "Essais"])
 	for libelle: Array in [["Possession", "possession"], ["Territoire", "territoire"], ["Pénalités concédées", "pénalités"]]:
 		tuiles.append([_chiffre_match(str(libelle[0]), cote), str(libelle[1]), Charte.IVOIRE, str(libelle[0]).get_slice(" ", 0)])
-	var largeur := (960.0 - 72.0 - 4 * 12.0) / 5.0
+	var gauche := 32.0
 	for i in tuiles.size():
 		var t: Array = tuiles[i]
-		Pieces.tuile(fond, Rect2(36 + i * (largeur + 12.0), 318, largeur, 128), str(t[0]), str(t[1]), t[2], "MatchFenetreClub" + str(t[3]), 50 if i > 0 else 46)
+		var largeur := 248.0 if i == 0 else 170.0
+		Pieces.tuile(fond, Rect2(gauche, 348, largeur, 120), str(t[0]), str(t[1]), t[2], "MatchFenetreClub" + str(t[3]), 60 if i == 0 else 48)
+		gauche += largeur + 12.0
 	fond.set_meta("cote", cote)
+	if meilleurs.is_empty(): return
+	_surtitre_fenetre(fond, 32, 506, "SES MEILLEURS DU MATCH" if not nous else "NOS MEILLEURS DU MATCH")
+	for i in meilleurs.size(): _carte_meilleur(fond, Rect2(32 + i * 329.3, 520, 317.3, 102), meilleurs[i], club, i)
+
+# --- Pièces communes des petites fenêtres : bande aux couleurs du club, blason, visages --------------------------------
+
+## Bande de tête aux couleurs d'un club (deux clubs : l'un puis l'autre), dans l'arrondi haut de la fenêtre.
+func _bande(fond: Panel, hauteur: float, couleurs: Array) -> void:
+	var bande := Panel.new()
+	bande.name = "MatchFenetreBande"
+	bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bande.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var style := StyleBoxFlat.new()
+	style.bg_color = Charte.PANNEAU
+	style.corner_radius_top_left = Charte.RAYON_PANNEAU - 1
+	style.corner_radius_top_right = Charte.RAYON_PANNEAU - 1
+	style.anti_aliasing = true
+	bande.add_theme_stylebox_override("panel", style)
+	fond.add_child(bande)
+	fond.move_child(bande, 0)
+	bande.position = Vector2.ONE
+	bande.size = Vector2(fond.size.x - 2.0, C.px(hauteur))
+	var gradient := Gradient.new()
+	var premiere := C.readable_primary_fill(couleurs[0])
+	gradient.set_color(0, premiere)
+	gradient.set_color(1, C.readable_primary_fill(couleurs[1]) if couleurs.size() > 1 else premiere.darkened(0.62))
+	if couleurs.size() > 1: gradient.add_point(0.5, Charte.PANNEAU)
+	var image := GradientTexture2D.new()
+	image.gradient = gradient
+	image.width = 256
+	image.height = 4
+	var teinte := TextureRect.new()
+	teinte.texture = image
+	teinte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	teinte.stretch_mode = TextureRect.STRETCH_SCALE
+	teinte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bande.add_child(teinte)
+	teinte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+## Titre de la fenêtre, en grand sur la bande : corps réduit si le nom est long.
+func _titre_bande(fond: Panel, nom: String, x: float, base: float, taille: int, largeur: float, couleur: Color = Charte.IVOIRE) -> Label:
+	var titre := fond.find_child(nom + "Titre", false, false) as Label
+	if titre == null: return null
+	var corps := maxi(C.plancher, C.px(taille))
+	while corps > maxi(C.plancher, C.px(20)) and Charte.TITRE_FICHE.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x > largeur * C.density: corps -= 1
+	titre.add_theme_font_override("font", Charte.TITRE_FICHE)
+	titre.add_theme_font_size_override("font_size", corps)
+	titre.add_theme_color_override("font_color", couleur)
+	titre.position = Vector2(C.px(x), C.px(base) - Charte.TITRE_FICHE.get_ascent(corps))
+	titre.size = Vector2(C.px(largeur), Charte.TITRE_FICHE.get_height(corps))
+	return titre
+
+func _surtitre_fenetre(parent: Node, x: float, base: float, texte: String) -> Label:
+	return D.text(parent, x, base, texte, 17, Charte.IVOIRE_2, 700, 600)
+
+func _blason_fenetre(parent: Node, club: Dictionary, zone: Rect2, nom: String) -> Control:
+	var ecusson := ecusson_club(club, C.px(zone.size.x))
+	ecusson.name = nom
+	ecusson.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(ecusson)
+	D.place(ecusson, zone)
+	return ecusson
+
+## Cinq derniers résultats de championnat, le plus récent à droite ; les matchs pas encore joués restent en creux.
+func _forme_club(fond: Panel, zone: Rect2, resultats: Array) -> void:
+	var forme := resultats.slice(maxi(0, resultats.size() - 5))
+	var bloc := D.rect(fond, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	bloc.name = "MatchFenetreClubForme"
+	bloc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	D.text(bloc, 14, 103, "FORME", 14, Charte.IVOIRE_2, 600, 200)
+	for i in 5:
+		var joue := i < forme.size()
+		var code := str(forme[i]) if joue else ""
+		var teinte: Color = FORME_TEINTES.get(code, Charte.IVOIRE_2)
+		var case := D.rect(bloc, Rect2(14 + i * 66, 16, 56, 56), Color(teinte, .22) if joue else Charte.PANNEAU_3, Charte.RAYON_PETIT, teinte if joue else Color.TRANSPARENT)
+		case.name = "MatchFenetreClubForme%d" % i
+		case.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if joue: D.text(case, 28, 41, code, 30, teinte, 800, 56, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Journée en direct telle que l'écran la montre (multiplex et classement de l'entracte), {} sans elle.
+func _journee_montree() -> Dictionary:
+	var vue: Variant = regie.between.journee_vue if regie != null and is_instance_valid(regie.between) else null
+	return vue if vue is Dictionary else {}
+
+func _place_en_direct(id: int) -> Dictionary:
+	for r: Variant in _journee_montree().get("classement", []):
+		if r is Dictionary and r.get("clubId") != null and int(float(r.clubId)) == id: return r
+	return {}
+
+## Match de la journée que joue ce club en ce moment (jamais le nôtre : il a sa propre vue), {} sinon.
+func _match_du_club(id: int) -> Dictionary:
+	for m: Variant in _journee_montree().get("matchs", []):
+		if not m is Dictionary: continue
+		for cle: String in ["home", "away"]:
+			if m.get(cle) is Dictionary and m[cle].get("id") != null and int(float(m[cle].id)) == id: return m
+	return {}
+
+func _club_de_journee(c: Dictionary) -> Dictionary:
+	return _club_complet({"id": c.get("id"), "name": c.get("nom", ""), "abbr": c.get("abbr", "")}) if c.get("id") != null else c
+
+## Affiche du match d'un club : deux blasons, le score en grand, la minute.
+func _affiche_du_club(fond: Panel, rencontre: Dictionary, zone: Rect2) -> void:
+	var fini := bool(rencontre.get("fini", false))
+	_surtitre_fenetre(fond, zone.position.x, zone.position.y - 16, "SON MATCH · %s" % ("TERMINÉ" if fini else "%d′" % int(rencontre.get("minute", 0))))
+	var carte := D.rect(fond, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	carte.name = "MatchFenetreClubAffiche"
+	var cotes: Array = [rencontre.get("home", {}), rencontre.get("away", {})]
+	D.text(carte, zone.size.x / 2.0, 98, "%d – %d" % [int(cotes[0].get("score", 0)), int(cotes[1].get("score", 0))], 76, Charte.IVOIRE, 800, 280, HORIZONTAL_ALIGNMENT_CENTER).name = "MatchFenetreClubAfficheScore"
+	for k in 2:
+		var c := _club_de_journee(cotes[k])
+		_blason_fenetre(carte, c, Rect2(20 if k == 0 else zone.size.x - 116, 22, 96, 96), "MatchFenetreClubAfficheEcusson%d" % k)
+		var nom := D.text(carte, 132 if k == 0 else zone.size.x - 132, 80, S.G.club_name(c).to_upper(), 24, Charte.IVOIRE, 700, 210, HORIZONTAL_ALIGNMENT_LEFT if k == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
+		D.fit_title(nom, 210, 60)
+	Pieces.rendre_cliquable(carte, zone.size, func(): call("ouvrir_fenetre_match", rencontre), "MatchFenetreClubAfficheLien", "Voir ce match", "", Charte.RAYON_CARTE)
+
+## Trois meilleures notes montrées d'un club du match : [{id, nom, note}]. Un joueur sans aucun fait de jeu n'y est pas.
+func _meilleurs_du_match(cote: int) -> Array:
+	var live := _montre()
+	var direct: Dictionary = live.get("direct", {}) if live.get("direct") is Dictionary else {}
+	var liste: Array = []
+	if cote == _camp_stats(live):
+		var notes: Dictionary = direct.get("notes", {}) if direct.get("notes") is Dictionary else {}
+		for p: Variant in app.model.get("squad", []):
+			if not p is Dictionary: continue
+			var n: Variant = notes.get(str(p.get("id", "")))
+			if n is Dictionary and int(n.get("faits", 0)) > 0: liste.append({"id": str(p.id), "nom": str(p.get("name", "")), "note": float(n.get("note", 0.0))})
+	else:
+		for j: Variant in direct.get("adversaire", []) if direct.get("adversaire") is Array else []:
+			if j is Dictionary and int(j.get("faits", 0)) > 0 and not str(j.get("nom", "")).is_empty(): liste.append({"id": str(j.get("joueur", "")), "nom": str(j.nom), "note": float(j.get("note", 0.0))})
+	liste.sort_custom(func(a: Dictionary, b: Dictionary): return a.note > b.note or (a.note == b.note and a.id < b.id))
+	return liste.slice(0, 3) if liste.size() >= 3 else []
+
+func _carte_meilleur(fond: Panel, zone: Rect2, j: Dictionary, club: Dictionary, index: int) -> void:
+	var carte := D.rect(fond, zone, Charte.PANNEAU_2, Charte.RAYON_CARTE)
+	carte.name = "MatchFenetreClubMeilleur%d" % index
+	_visage_fenetre(carte, Rect2(0, 0, 102, zone.size.y), j.id, club)
+	var nom := D.text(carte, 118, 44, ApresMatch.famille(j.nom), 24, Charte.IVOIRE, 700, zone.size.x - 128)
+	D.fit_title(nom, zone.size.x - 128, 34, 1)
+	_note_fenetre(carte, Rect2(118, 58, 58, 32), j.note)
+	if not (load("res://ui/immersive08/fiche_commune.gd").trouver(app, j.id, "squad") as Dictionary).is_empty():
+		Pieces.rendre_cliquable(carte, zone.size, func(): ouvrir_fenetre_joueur(j.id), carte.name + "Lien", j.nom, "", Charte.RAYON_CARTE)
+
+func _note_fenetre(parent: Node, zone: Rect2, note: float) -> void:
+	var pilule := D.rect(parent, zone, Charte.couleur_note(note), Charte.RAYON_PETIT)
+	D.text(pilule, zone.size.x / 2.0, zone.size.y * 0.78, ("%.1f" % note).replace(".", ","), roundi(zone.size.y * 0.75), Charte.encre_note(note), 800, zone.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Visage d'un joueur des deux camps, recadré dans une carte arrondie ; jamais vu : le maillot de son club.
+func _visage_fenetre(parent: Node, zone: Rect2, id: String, club: Dictionary) -> Panel:
+	var cadre := D.rect(parent, zone, Charte.PANNEAU_3, Charte.RAYON_CARTE)
+	cadre.name = "MatchFenetreVisage"
+	cadre.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	var Commune: Script = load("res://ui/immersive08/fiche_commune.gd")
+	var trouve: Dictionary = Commune.trouver(app, id, "squad")
+	if trouve.is_empty(): trouve = Commune.trouver(app, id, "adverse")
+	var image: TextureRect
+	if trouve.is_empty():
+		image = load("res://ui/tenue_club.gd").maillot(club)
+		if image == null: return cadre
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	else:
+		image = S.G.portrait_lazy(int(trouve.joueur.get("portraitIndex", 0)), C.px(maxf(zone.size.x, zone.size.y)), trouve.joueur)
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		image.set_meta("sans_bulle", true)
+	image.tooltip_text = ""
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.custom_minimum_size = Vector2.ZERO
+	cadre.add_child(image)
+	D.place(image, Rect2(Vector2.ZERO, zone.size))
+	return cadre
 
 ## Fenêtre d'un club du match ouverte pendant la minute en cours (la pause part dès que le jeu est libre) : son score
 ## et ses essais suivent le bandeau si un point y est montré avant la pause.
@@ -172,38 +340,30 @@ func ouvrir_fenetre_joueur(id: String) -> void:
 		if carton is Dictionary: cartons[str(carton.get("id", ""))] = carton
 	var feuille: Dictionary = direct.get("feuille", {}) if direct.get("feuille") is Dictionary else {}
 	var d := Tableau.donnees_joueur(joueur, notes, cartons, feuille)
-	var fond := _ouvrir_fenetre(FENETRE_JOUEUR, str(joueur.get("name", "")).to_upper(), 900, 420)
+	var fond := _ouvrir_fenetre(FENETRE_JOUEUR, str(joueur.get("name", "")).to_upper(), 960, 420)
 	fond.set_meta("player_id", id)
-	# Portrait (carte rayon 12, image recadrée).
-	var cadre := D.rect(fond, Rect2(36, 84, 190, 236), Charte.PANNEAU_2, Charte.RAYON_CARTE)
-	cadre.name = "MatchFenetreJoueurPortrait"
-	cadre.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var image: TextureRect = S.G.portrait_lazy(int(joueur.get("portraitIndex", 0)), C.px(236), joueur)
-	image.tooltip_text = ""
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	image.custom_minimum_size = Vector2.ZERO
-	cadre.add_child(image)
-	D.place(image, Rect2(-23, 0, 236, 264))
+	var club := _club_complet(S.Base.equipe_dirigee(app.model))
+	_bande(fond, 150, [_couleur_club(club, 0)])
+	# Portrait en grand, à cheval sur la bande et les chiffres.
+	_visage_fenetre(fond, Rect2(32, 28, 250, 360), id, club).name = "MatchFenetreJoueurPortrait"
+	_titre_bande(fond, FENETRE_JOUEUR, 310, 78, 42, 560)
 	# Poste, numéro, état : pastilles.
-	var x := 254.0
+	var x := 310.0
 	var poste := str(joueur.get("pos", ""))
-	if not poste.is_empty(): x += Pieces.pastille(fond, x, 84, poste, "people", "MatchFenetreJoueurPoste") + 10.0
-	if numero > 0: x += Pieces.pastille(fond, x, 84, "N° %d" % numero, "", "MatchFenetreJoueurNumero") + 10.0
-	if bool(d.get("blesse", false)): Pieces.pastille(fond, x, 84, "Blessé", "warning", "MatchFenetreJoueurEtat", "", Charte.PERTE)
-	elif bool(d.get("carton", false)): Pieces.pastille(fond, x, 84, "Carton jaune", "warning", "MatchFenetreJoueurEtat", "", Charte.INTENSIF)
-	elif numero > 0: Pieces.pastille(fond, x, 84, "Sur le terrain" if titulaire else "Banc", "check" if titulaire else "", "MatchFenetreJoueurEtat", "", Charte.GAIN if titulaire else Charte.IVOIRE_2)
+	if not poste.is_empty(): x += Pieces.pastille(fond, x, 98, poste, "people", "MatchFenetreJoueurPoste") + 10.0
+	if numero > 0: x += Pieces.pastille(fond, x, 98, "N° %d" % numero, "", "MatchFenetreJoueurNumero") + 10.0
+	if bool(d.get("blesse", false)): Pieces.pastille(fond, x, 98, "Blessé", "warning", "MatchFenetreJoueurEtat", "", Charte.PERTE)
+	elif bool(d.get("carton", false)): Pieces.pastille(fond, x, 98, "Carton jaune", "warning", "MatchFenetreJoueurEtat", "", Charte.INTENSIF)
+	elif numero > 0: Pieces.pastille(fond, x, 98, "Sur le terrain" if titulaire else "Banc", "check" if titulaire else "", "MatchFenetreJoueurEtat", "", Charte.GAIN if titulaire else Charte.IVOIRE_2)
 	# Note du match (barème de l'entracte), énergie, niveau.
-	var largeur := (900.0 - 254.0 - 36.0 - 2 * 12.0) / 3.0
+	var largeur := (960.0 - 310.0 - 32.0 - 2 * 12.0) / 3.0
 	var note_connue := notes.has(id)
 	var note := float(d.get("note", 6.5))
 	var teinte_note: Color = load("res://ui/contextual/match_between.gd")._teinte_note(note) if note_connue else Charte.IVOIRE_3
-	Pieces.tuile(fond, Rect2(254, 136, largeur, 116), ("%.1f" % note).replace(".", ",") if note_connue else "—", "note du match", teinte_note, "MatchFenetreJoueurNote", 50, "", "rating")
+	Pieces.tuile(fond, Rect2(310, 168, largeur, 112), ("%.1f" % note).replace(".", ",") if note_connue else "—", "note du match", teinte_note, "MatchFenetreJoueurNote", 50, "", "rating")
 	var energie := clampf(float(d.get("energie", 100.0)), 0.0, 100.0)
 	var teinte_energie := Charte.CONDITION if energie >= 75.0 else Charte.INTENSIF if energie >= 55.0 else Charte.PERTE
-	var tuile_energie := Pieces.tuile(fond, Rect2(254 + largeur + 12.0, 136, largeur, 116), "%d %%" % roundi(energie), "énergie", teinte_energie, "MatchFenetreJoueurEnergie", 50, "", "heart")
+	var tuile_energie := Pieces.tuile(fond, Rect2(310 + largeur + 12.0, 168, largeur, 112), "%d %%" % roundi(energie), "énergie", teinte_energie, "MatchFenetreJoueurEnergie", 50, "", "heart")
 	D.bar(tuile_energie, Rect2(12, 12, largeur - 52, 8), energie, teinte_energie)
 	# Niveau : lettre du staff (notation façon FM), jamais le chiffre du moteur.
 	var fiche_niv: Dictionary = joueur
@@ -212,12 +372,12 @@ func ouvrir_fenetre_joueur(id: String) -> void:
 	var Notation: Script = load("res://ui/notation_staff.gd")
 	var l_niv: Dictionary = Notation.lettre_champ(fiche_niv, "rating", true, app.model)
 	var niveau_connu := int(l_niv.bas) >= 0
-	Pieces.tuile(fond, Rect2(254 + 2 * (largeur + 12.0), 136, largeur, 116), Notation.texte_note(l_niv) if niveau_connu else "—", "niveau", Notation.couleur(int(l_niv.haut)).lightened(.15) if niveau_connu else Charte.IVOIRE, "MatchFenetreJoueurNiveau", 50)
+	Pieces.tuile(fond, Rect2(310 + 2 * (largeur + 12.0), 168, largeur, 112), Notation.texte_note(l_niv) if niveau_connu else "—", "niveau", Notation.couleur(int(l_niv.haut)).lightened(.15) if niveau_connu else Charte.IVOIRE, "MatchFenetreJoueurNiveau", 50)
 	# Ses chiffres du match.
 	for i in 3:
 		var cle: String = ["essais", "plaquages", "metres"][i]
 		var valeur := str(int(d.get(cle, 0))) if note_connue or not feuille.is_empty() else "—"
-		Pieces.tuile(fond, Rect2(254 + i * (largeur + 12.0), 264, largeur, 100), valeur, ["essais", "plaquages", "mètres"][i], Charte.IVOIRE, "MatchFenetreJoueur" + cle.capitalize(), 42)
+		Pieces.tuile(fond, Rect2(310 + i * (largeur + 12.0), 292, largeur, 96), valeur, ["essais", "plaquages", "mètres"][i], Charte.IVOIRE, "MatchFenetreJoueur" + cle.capitalize(), 42)
 
 ## Ouvre le calque d'une petite fenêtre du direct et rend son panneau (unités du gabarit 2248 × 1230, centré).
 ## Une fenêtre déjà ouverte est remplacée. Le match se met en pause (sauf sous la fenêtre Équipe, qui tient la pause),

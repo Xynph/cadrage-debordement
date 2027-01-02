@@ -162,15 +162,19 @@ func _commandes() -> void:
 	C.style_bouton_lien(plus)
 	plus.add_theme_font_size_override("font_size", fpx(22 * BARRE_HAUT))
 	var menu := plus.get_popup()
-	menu.add_theme_font_size_override("font_size", fpx(22))
-	_habiller_menu(menu)
+	var echelle_menu := _densite * 1.3
+	MenuIcones.habiller(menu, echelle_menu)
 	for libelle: String in ["Statistiques", "Journal du match", "Confier la fin à l’adjoint", "Autres matchs et classement en direct"]: menu.add_item(libelle)
+	# Une couleur franche par action, comme la barre de pause et les Cris.
+	var icones := [["barres", Charte.MORAL], ["news", Charte.IVOIRE_2], ["people", Charte.INTENSIF], ["screen", Charte.CONDITION]]
+	for n in icones.size(): MenuIcones.icone(menu, n, icones[n][0], echelle_menu, icones[n][1])
 	# Caméras du direct 3D (la barre du bas est masquée en temps forts).
 	if Match3D.actif():
 		menu.add_separator("Caméra des temps forts")
 		for paire: Array in [["Vue TV", "tv"], ["Vue de dessus", "tactical"], ["Vue contact", "action"]]:
 			menu.add_item(str(paire[0]))
 			menu.set_item_metadata(menu.item_count - 1, paire[1])
+			MenuIcones.icone(menu, menu.item_count - 1, "camera", echelle_menu, Charte.REPOS)
 	# Vitesse de l'horloge entre deux temps forts : seulement ici (retouche de Léo du 21/11/2026), la courante cochée.
 	menu.add_separator("Vitesse de l’horloge")
 	for n in HORLOGES_IDS.size(): menu.add_radio_check_item(HORLOGES_COURTS[n], ID_VITESSE + n)

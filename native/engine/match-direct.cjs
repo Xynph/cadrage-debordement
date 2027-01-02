@@ -77,7 +77,11 @@ function lecteur(){
    const cartons=l.userSide>=0?l.sheets[l.userSide].cards.map(c=>({id:c.id,nom:matchPlayer(l,l.userSide,c.id)?.name||'',retour:typeof bancRules==='function'&&bancRules(l)?matchReturnMinute(l,c.until):c.until})):[];
    // Effectif adverse du jour (titulaires et remplaçants) : nom, poste et état visible de chacun.
    const eux=l.userSide>=0?1-l.userSide:-1,feuille=eux>=0?l.sheets[eux]:null;
-   const effectifAdverse=feuille?[...feuille.on,...(feuille.bench||[])].filter(Boolean).map(id=>{const p=matchPlayer(l,eux,id);return p?{id:String(p.id),name:p.name,pos:p.pos,condition:Math.round(p.condition??100)}:null}).filter(Boolean):[];
+   // Match fini : de quoi dessiner le visage de l'homme du match adverse (même calcul que la fiche de son club), rien d'autre.
+   const visage=p=>{const r=typeof nativePortraitLook==='function'?nativePortraitLook(p,!!S.worldMode):null;
+    return {id:String(p.id),name:p.name,pos:p.pos,age:p.age,...(p.portraitPath?{portraitPath:p.portraitPath}:{}),
+     ...(r?{appearanceId:r.appearanceId,appearanceBuild:r.appearanceBuild,...(r.bank===2?{appearanceBankVersion:2}:{})}:{})};};
+   const effectifAdverse=feuille?[...feuille.on,...(feuille.bench||[])].filter(Boolean).map(id=>{const p=matchPlayer(l,eux,id);return p?{id:String(p.id),name:p.name,pos:p.pos,condition:Math.round(p.condition??100),...(l.finished?{visage:visage(p)}:{})}:null}).filter(Boolean):[];
    // XV adverse actuel (demande de Léo : ses remplacements se voient tout de suite).
    const xvAdverseActuel=feuille?feuille.on.map(id=>id==null?null:String(id)):[];
    // Contexte de la note de match (feuille, minutes, niveau au poste), même calcul qu'en fin de match.
@@ -560,7 +564,7 @@ function project(model,niveau,lire,options={}){
   notesFinales=r.joueurs;
   if(n){const fiche=(etat.effectifAdverse||[]).find(p=>String(p.id)===h);
    // Clé `joueur` (pas id/name), comme le XV adverse : la couche « connaissance » ne la masque pas.
-   direct.hommeDuMatch={joueur:h,camp:n.cote,nom:etat.notes.noms?.[h]||fiche?.name||'',note:n.note,essais:n.essais,plaquages:n.plaquages,metres:n.metres};}
+   direct.hommeDuMatch={joueur:h,camp:n.cote,nom:etat.notes.noms?.[h]||fiche?.name||'',note:n.note,essais:n.essais,plaquages:n.plaquages,metres:n.metres,...(fiche?.visage?{visage:fiche.visage}:{})};}
  }
  // « Pourquoi » d'après-match : trois raisons au plus, tirées des faits mesurés ci-dessus (match-pourquoi.cjs).
  if(live.finished&&borne>=events.length){
