@@ -1,17 +1,14 @@
 extends "../tests/godot-courrier-arrivee.gd"
-## Lettre du prédécesseur dans trois écritures, courte puis au plus long (branche de captures seulement).
+## Une lettre par voix, une lettre de retour et la plus longue (branche de captures seulement). Textes : CD_LETTRES (captures-lettre.cjs).
 const Lettre = preload("res://ui/immersive08/reception_arrivee_groupe.gd")
-const ESSAIS := [["1-caveat", "Caveat.ttf", 42], ["2-kalam", "Kalam-Regular.ttf", 31], ["3-marck", "MarckScript-Regular.ttf", 37]]
 
-func longue(x: Dictionary) -> Dictionary:
-	var y := x.duplicate(true)
-	y.arrivee.mot = "Tu trouveras tes marques tout seul. Voilà quand même de quoi gagner du temps, Łukasz, Žiga et les autres."
-	y.arrivee.auteur = "Maximilien de La Rochefoucauld"
-	var textes := ["Demande son avis à Christophe-Alexandre Vaea-Tuipulotu. Il ne te dira pas ce que tu veux entendre : « ça, c’est sûr »…",
-		"Ne prends pas Saint-Germain-en-Laye Rugby Club à la légère. Chez nous, on n’a pas le droit de se rater le 28 août 2026.",
-		"Ne laisse pas traîner la troisième ligne : c’est là qu’on souffre en fin de match, Șerban Ţurcanu le sait."]
-	for i in mini(3, y.arrivee.conseils.size()): y.arrivee.conseils[i].texte = textes[i]
-	return y
+func prendre(nom: String) -> void:
+	if is_instance_valid(app.coach): app.coach.visible = false
+	await settle(20)
+	await create_timer(1.5).timeout
+	for passe in 2: RenderingServer.force_draw(false)
+	root.get_texture().get_image().save_png(captures.path_join("lettre-%s-%d.png" % [nom, root.size.y]))
+	print("CAPTURE ", nom, " ", root.size)
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -29,24 +26,24 @@ func run() -> void:
 		app.coach.close()
 	var bruts: Array = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../../tests/fixtures/courriers-arrivee.json")))
 	var x: Dictionary = (bruts.map(placer) as Array).filter(func(m: Dictionary): return m.type == "arrivee_predecesseur")[0]
+	var joueur := Arrivee._joueur(app, x.arrivee.joueur.joueur)
+	var adv := "Vienne Rhône Rugby"
+	var lettres: Array = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("CD_LETTRES")))
+	var stade: Dictionary = {"nom": app.model.club.get("stadium"), "places": 9000}
 	for v: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		await taille(v)
-		for e: Array in ESSAIS:
-			Lettre.POLICE = load("res://ui/immersive08/fonts/" + e[1])
-			Lettre.MAIN = e[2]
-			for cas: Array in [["courte", x], ["longue", longue(x)]]:
-				await controler(cas[1], "%s %s %d" % [e[0], cas[0], v.y])
-				await prendre("%s-%s" % [e[0], cas[0]])
+		for l: Dictionary in lettres:
+			var y := x.duplicate(true)
+			var longue: bool = l.nom == "longue"
+			var nom := "Christophe-Alexandre Vaea-Tuipulotu" if longue else Lettre._entier(joueur)
+			var club := "Saint-Germain-en-Laye Rugby Club" if longue else adv
+			var blocs: Array = l.blocs.map(func(t: String): return t.replace("§NOM", nom).replace("§ADV", club))
+			y.arrivee = {"voix": l.voix, "auteur": l.signature, "mot": blocs[0], "blocs": blocs, "joueur": {"joueur": "inconnu" if longue else str(joueur.id), "nom": nom}, "match": {"club": x.arrivee.match.club, "nom": club, "date": "2026-09-11"}, "stade": stade}
+			y.sujet = "Une lettre dans ton tiroir"
+			y.expediteur = "Ton prédécesseur"
+			await controler(y, "%s %d" % [l.nom, v.y])
+			await prendre(l.nom)
 	print("COURRIER_ARRIVEE %d controles, %d echec(s)" % [checks, failures.size()])
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
-
-## La publication des résultats ne garde que les PNG.
-func prendre(nom: String) -> void:
-	if is_instance_valid(app.coach): app.coach.visible = false
-	await settle(20)
-	await create_timer(1.5).timeout
-	for passe in 2: RenderingServer.force_draw(false)
-	root.get_texture().get_image().save_png(captures.path_join("lettre-%s-%d.png" % [nom, root.size.y]))
-	print("CAPTURE ", nom, " ", root.size)
