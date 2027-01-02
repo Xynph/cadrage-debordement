@@ -164,13 +164,14 @@ def construire(essai=None):
     for nom, pieces in P.items():
         masque = np.array(Image.open(os.path.join(RACINE, 'banque', images[nom + '-neutre-masque-nous']['fichier'])).convert('L')) > 127
         photo = np.array(Image.open(os.path.join(RACINE, 'banque', images[nom + '-neutre']['fichier'])).convert('RGB')).astype(int)
-        if nom == 'vestiaire-victoire':
-            # Couture éclairée oubliée par le masque, sur le short de gauche.
-            masque[424:452, 1372:1379] |= photo[424:452, 1372:1379].mean(2) > 95
         # Bord du tissu : trous d'un pixel bouchés, rentré d'un pixel, puis fondu sur deux à trois.
         masque = nd.binary_closing(masque, iterations=2) | masque
         bord = nd.gaussian_filter(nd.binary_erosion(masque, iterations=1).astype(float), 1.15)
         bord = np.clip(bord * 1.12 - .06, 0, 1)
+        if nom == 'vestiaire-victoire':
+            # Couture beige du short de gauche : trop colorée pour passer pour du tissu, elle est traitée comme un bord.
+            c = np.s_[422:454, 1373:1380]
+            bord[c] = np.where(photo[c].mean(2) > 70, np.minimum(np.maximum(bord[c], .9), .92), bord[c])
         large = np.clip(nd.gaussian_filter(nd.binary_dilation(masque, iterations=2).astype(float), .8), 0, 1)
         h, l = masque.shape
         num = Image.new('L', (l, h), 0)
