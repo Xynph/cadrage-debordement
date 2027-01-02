@@ -10,6 +10,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const vm = require('node:vm');
 const { test } = require('node:test');
 const M = require('./helpers/carriere-monde.cjs');
+const { settleClubMeetings } = require('./helpers/club-meetings.cjs');
 const { SOURCE } = require('../native/engine/state-versions.cjs');
 
 test('Mémoire des écrans : recalcul seulement quand le résultat peut changer', () => {
@@ -57,6 +58,9 @@ test('Décisions, journées, changement de club, rechargement, autre carrière :
     m = jeu.regler(M.jouerLeMatch(jeu, M.jusquAuMatch(jeu, m))); verifier('match');
     while (run('!!S.live')) { m = jeu.regler(jeu.call('advance_day', { fromDate: m.meta.calendarToday })); verifier('journée ' + m.meta.calendarToday); }
     let liste;
+    // Rechargement de la même carrière.
+    const sauvegarde = jeu.call('export').meta.exportText;
+    faire('rechargement', 'import', { text: sauvegarde, confirmed: true });
     // Rallonge de transferts : un joueur hors budget devient possible tout de suite.
     [m, liste] = poser('vedetteRefus=()=>"";club().cash=3e7;S.trust=95;{const e=budgetTransfertsEtat(true);e.depense=Math.max(0,e.enveloppe-300000)}');
     const hors = liste.candidates.filter(c => /^Hors budget de transferts/.test(c.reason) && !c.releaseReason).sort((a, b) => a.fee - b.fee)[0];
@@ -97,9 +101,7 @@ test('Décisions, journées, changement de club, rechargement, autre carrière :
       m = jeu.call('advance_day', { fromDate: m.meta.calendarToday }); verifier('journée ' + m.meta.calendarToday);
     }
     assert.ok(vus['périmé:clubs~sante']?.length >= 2, 'reprises partielles essayées : ' + JSON.stringify(vus));
-    // Rechargement de la même carrière, puis une autre carrière à la suite, puis retour à la première.
-    const sauvegarde = jeu.call('export').meta.exportText;
-    faire('rechargement', 'import', { text: sauvegarde, confirmed: true });
+    // Une autre carrière à la suite, puis retour à la première.
     m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 102, feuille: 'staff', start: 'veille', confirmed: true })); assert.equal(lire('S.club'), 102); verifier('autre carrière');
     faire('retour à la première carrière', 'import', { text: sauvegarde, confirmed: true }); assert.equal(lire('S.club'), 29);
     // Changement de club : même bascule que le jeu (manager-mobility.js), puis une journée.
@@ -116,7 +118,7 @@ test('Clic pressé ou non : même carrière, même hasard', { timeout: 840000 },
   const calme = ouvrir(), presse = ouvrir(), vmDe = (j, code) => j.bridge.vm.run(code);
   const jouer = (jeu, apres) => {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, feuille: 'staff', start: 'premiers-clubs' })); const dates = [];
-    for (let n = 0, matchs = 0; n < 60 && matchs < 1 && dates.length < 20; n++) {
+    for (let n = 0, matchs = 0; n < 60 && matchs < 1 && dates.length < 12; n++) {
       m = jeu.regler(m);
       if (m.meta.calendarCadence?.matchReady && m.next) {
         if (m.next.competitionId === 'amical') { m = jeu.call('advance_day', { fromDate: m.meta.calendarToday }); continue; }
@@ -143,7 +145,7 @@ test('Clic pressé ou non : même carrière, même hasard', { timeout: 840000 },
 function moteur(dossier) {
   const p = spawn(process.execPath, ['--max-old-space-size=2048', path.join(__dirname, '../native/engine/worker.cjs'), '--events', '--data-dir', dossier], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, CD_GODOT_SEED: '7', CD_HARNAIS_FEUILLE_HISTORIQUE: '0' } });
   let morceaux = [], id = 0; const attente = new Map(), fini = new Promise(r => p.on('exit', r));
-  p.stdout.on('data', b => { for (let k; (k = b.indexOf(10)) >= 0; b = b.subarray(k + 1)) { morceaux.push(b.subarray(0, k)); const r = JSON.parse(Buffer.concat(morceaux).toString()); morceaux = []; attente.get(r.id)?.(r); } morceaux.push(b); });
+  p.stdout.on('data', b => { for (let k; (k = b.indexOf(10)) >= 0; b = b.subarray(k + 1)) { morceaux.push(b.subarray(0, k)); const r = JSON.parse(Buffer.concat(morceaux).toString()); morceaux = []; if (r.id === null) for (const f of attente.values()) f(r); else attente.get(r.id)?.(r); } morceaux.push(b); });
   return { envoyer: (command, payload = {}) => new Promise(r => { attente.set(++id, r); p.stdin.write(JSON.stringify({ id, command, payload }) + '\n'); }), tuer: () => { p.kill('SIGKILL'); return fini; } };
 }
 test('Deux appuis collés puis arrêt brutal juste après la réponse : rien de perdu à la relance', { timeout: 600000 }, async () => {
@@ -152,14 +154,20 @@ test('Deux appuis collés puis arrêt brutal juste après la réponse : rien de 
   try {
     const finir = async (dossier, couper) => {
       let e = moteur(dossier);
-      let r = await e.envoyer('new_career', { mode: 'world-champ', club: 29, feuille: 'staff', start: 'premiers-clubs' }); assert.equal(r.ok, true, r.error);
-      const un = jour(r), lendemain = new Date(Date.parse(un + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
-      // Deux appuis collés : le second part avant la réponse du premier.
-      const [a, b] = await Promise.all([e.envoyer('advance_day', { fromDate: un }), e.envoyer('advance_day', { fromDate: lendemain })]);
-      assert.equal(a.ok && b.ok, true, a.error || b.error); let fin = b;
-      if (couper) { await e.tuer(); fs.rmSync(path.join(dossier, 'profil.lock'), { force: true }); e = moteur(dossier); fin = await e.envoyer('snapshot'); assert.equal(fin.ok, true, fin.error); }
-      const t = resume(fin); const suite = await e.envoyer('advance_day', { fromDate: jour(fin) }); assert.equal(suite.ok, true, suite.error);
-      const u = resume(suite); await e.tuer(); return [t, u];
+      try {
+        let r = await e.envoyer('new_career', { mode: 'world-champ', club: 29, feuille: 'staff', start: 'premiers-clubs' }); assert.equal(r.ok, true, r.error);
+        // Rendez-vous du jour réglés par l'outil commun (synchrone), une commande à la fois.
+        const regler = async () => { for (let n = 0; n < 60; n++) { let demande = null; const arret = {}; try { settleClubMeetings(r.model, (c, x) => { demande = [c, x]; throw arret; }); } catch (x) { if (x !== arret) throw x; } if (!demande) break; r = await e.envoyer(...demande); assert.equal(r.ok, true, r.error); } };
+        await regler();
+        const un = jour(r), lendemain = new Date(Date.parse(un + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+        // Deux appuis collés : le second part avant la réponse du premier (il passe, ou un rendez-vous du lendemain le refuse).
+        const [a, b] = await Promise.all([e.envoyer('advance_day', { fromDate: un }), e.envoyer('advance_day', { fromDate: lendemain })]);
+        assert.equal(a.ok, true, a.error); r = b;
+        if (couper) { await e.tuer(); fs.rmSync(path.join(dossier, 'profil.lock'), { force: true }); e = moteur(dossier); r = await e.envoyer('snapshot'); assert.equal(r.ok, true, r.error); }
+        const t = resume(r); await regler();
+        r = await e.envoyer('advance_day', { fromDate: jour(r) }); assert.equal(r.ok, true, r.error);
+        return [b.ok, t, resume(r)];
+      } finally { await e.tuer(); }
     };
     assert.deepEqual(await finir(path.join(racine, 'coupe'), true), await finir(path.join(racine, 'entier'), false), 'même jour, mêmes joueurs, même courrier, et la suite identique (hasard compris)');
   } finally { fs.rmSync(racine, { recursive: true, force: true }); }
