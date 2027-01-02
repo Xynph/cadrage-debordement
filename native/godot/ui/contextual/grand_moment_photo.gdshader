@@ -98,7 +98,16 @@ void fragment() {
 	float lum = dot(p, vec3(0.299, 0.587, 0.114));
 	if (maillots) {
 		float sat = max(p.r, max(p.g, p.b)) - min(p.r, min(p.g, p.b));
-		float n = texture(masque, uv).g * (1.0 - smoothstep(0.07, 0.18, sat));
+		float tissu_ici = texture(masque, uv).g;
+		float n = tissu_ici * (1.0 - smoothstep(0.07, 0.18, sat));
+		// La silhouette des tenues grises a des marches d'un pixel : adoucies juste sur le bord.
+		float lisiere = clamp(4.0 * tissu_ici * (1.0 - tissu_ici), 0.0, 1.0) * 0.85;
+		if (lisiere > 0.02) {
+			vec2 px = 1.3 / t;
+			p = mix(p, (texture(TEXTURE, uv + px).rgb + texture(TEXTURE, uv - px).rgb + texture(TEXTURE, uv + vec2(px.x, -px.y)).rgb + texture(TEXTURE, uv + vec2(-px.x, px.y)).rgb) * 0.25, lisiere);
+			lum = dot(p, vec3(0.299, 0.587, 0.114));
+			n = tissu_ici;
+		}
 		int k = int(texture(numeros, uv).r * 255.0 / 4.0 + 0.5) - 1;
 		if (n > 0.004 && k >= 0) {
 			vec2 ici = uv * t;
@@ -110,7 +119,7 @@ void fragment() {
 			c = mix(c, c + vec3(0.055), 1.0 - smoothstep(0.0, 0.16, l));
 			float o = lum / (gris * (1.0 + 0.42 * smoothstep(0.35, 0.85, l)));
 			o = pow(max(o, 0.0), 1.45);
-			p = mix(p, c * 0.76 * min(o, 1.25) + clamp(o - 1.0, 0.0, 0.8) * vec3(0.10), n);
+			p = mix(p, c * mix(0.76, 0.98, smoothstep(0.45, 0.9, l)) * min(o, 1.25) + clamp(o - 1.0, 0.0, 0.8) * vec3(0.10), n);
 		}
 	}
 	lum = dot(p, vec3(0.299, 0.587, 0.114));
