@@ -188,22 +188,29 @@ function factory(){
   noter(s,scene);if(k!==scene)s.passeManager.tours[k]=(s.passeManager.tours[k]||0)+1;
   return true;
  }
+ function premiereLettre(s,jour,quand={}){
+  const p=s.passeManager,m=moi(s);
+  p.contact=choisirContact(s);p.premiere=jour;
+  const c=p.contact;if(!c)return;
+  const club=clubDuContact(s),membre=c.sorte==='staff'?staff(s,m.passe==='preparateur'?'fitness':'analyst'):null,role=String(membre?.roleLabel||'');
+  ecrire(s,'passe_lettre',m.passe,'debut','lettre',{contact:c.nom,club_contact:club===null?'':s.clubs[club].name,role_contact:role?role.toLowerCase():'du staff'},{...quand,...(club===null?{}:{club}),...(c.sorte==='joueur'?{joueur:c.id}:{})});
+ }
  function observe(){
   const s=etat();if(!present(s)||!monde(s)||sansClub(s))return 0;
   compter(s);
   // Carrière à la semaine (simulations) : aucun courrier, mais l'ancien coéquipier est bien sur son banc.
   if(s.worldMode.day===undefined&&s.passeManager.contact===null)s.passeManager.contact=choisirContact(s);
+  // Marque `debutCoherent` (02/01/2027) : « Il t'écrit le premier jour » vaut aussi en pré-saison, avant que le courrier du
+  // monde n'ait commencé (la lettre attendait sinon la reprise, plus d'un mois après).
+  if(s.passeManager.premiere===null&&globalThis.nativeAncienDebutCoherent!==true&&s.worldMode.day!==undefined&&!s.live&&s.phase!=='ended'&&obj(s.clubMail)){
+   let pre=null;try{pre=typeof CDPreseason!=='undefined'?CDPreseason.pending(s)?.today??null:null;}catch(e){}
+   if(pre){premiereLettre(s,pre,{le:pre});return 1;}
+  }
   if(s.worldMode.day===undefined||s.live||s.phase==='ended'||!obj(s.clubMail)||s.clubMail.last===null)return 0;
   let jour=null;try{jour=CDWorldCareer.calendarToday(s);}catch(e){}
   if(!jour)return 0;
   const p=s.passeManager,m=moi(s);
-  if(p.premiere===null){
-   p.contact=choisirContact(s);p.premiere=jour;
-   const c=p.contact;if(!c)return 1;
-   const club=clubDuContact(s),membre=c.sorte==='staff'?staff(s,m.passe==='preparateur'?'fitness':'analyst'):null,role=String(membre?.roleLabel||'');
-   ecrire(s,'passe_lettre',m.passe,'debut','lettre',{contact:c.nom,club_contact:club===null?'':s.clubs[club].name,role_contact:role?role.toLowerCase():'du staff'},{...(club===null?{}:{club}),...(c.sorte==='joueur'?{joueur:c.id}:{})});
-   return 1;
-  }
+  if(p.premiere===null){premiereLettre(s,jour);return 1;}
   const f=CDWorldCareer.userFixture?.(s);if(!f?.date||f.date!==demain(jour))return 0;
   const rival=f.homeId===s.club?f.awayId:f.homeId,ami=clubDuContact(s);
   if(ami===rival&&libre(s,'retrouvailles'))ecrire(s,'passe_retrouvailles',m.passe,s.season+':'+f.id,'retrouvailles',{contact:p.contact.nom,club_contact:s.clubs[rival].name},{club:rival});

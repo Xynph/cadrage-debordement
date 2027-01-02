@@ -2243,9 +2243,10 @@ const MAX_CARTES_DEPART = 60;
   // Courrier déposé par un autre système le jour même (imprevus-carriere.cjs) ; `cle` : une seule fois. Lettres du conseil
   // (renvoi-manager.cjs) : `varie`, une formulation différente de la précédente ; `attente`, réponse attendue ; `club`, club cité ;
   // `tournure` : rang de la formulation, choisi par l'appelant (reputation-manager.cjs) ; `joueur` : celui qui écrit.
-  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null, tournure = null, joueur = null } = {}) {
+  function deposer(s, type, cle, vars, { varie = false, attente = false, club = null, tournure = null, joueur = null, le = null } = {}) {
     if (!TYPES[type] || !world(s)) return false;
-    const d = todayOf(s), st = ensure(s), key = type + ':' + cle;
+    // `le` : jour vu par le manager quand il précède le calendrier du monde (pré-saison).
+    const d = le ?? todayOf(s), st = ensure(s), key = type + ':' + cle;
     if (!date(d) || st.sent[key]) return false;
     st.sent[key] = d;
     const n = TYPES[type].formulations.length;
