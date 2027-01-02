@@ -41,3 +41,12 @@ func run() -> void:
 	app.closing = true
 	app.bridge.stop()
 	quit(0 if failures.is_empty() else 1)
+
+## La publication des résultats ne garde que les PNG.
+func prendre(nom: String) -> void:
+	if is_instance_valid(app.coach): app.coach.visible = false
+	await settle(20)
+	await create_timer(1.5).timeout
+	for passe in 2: RenderingServer.force_draw(false)
+	root.get_texture().get_image().save_png(captures.path_join("lettre-%s-%d.png" % [nom, root.size.y]))
+	print("CAPTURE ", nom, " ", root.size)
