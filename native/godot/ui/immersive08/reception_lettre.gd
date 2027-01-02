@@ -282,7 +282,7 @@ static func _detail(card: Panel, app: Control, state: Dictionary, message: Dicti
 		# Fiche d'arrivée dans un club : son bouton est l'action principale, en doré comme celui d'un courrier court.
 		elif fiche.name == "InboxArrivee": bref = bande <= 0.0
 		support.add_child(fiche)
-		if message.get("category") == "Médical" and not national and tests == null and joker == null: column.add_child(Coupure._infirmary(app, reading_width))
+		if message.get("category") == "Médical" and not national and tests == null and joker == null and fiche.name != "InboxArrivee": column.add_child(Coupure._infirmary(app, reading_width))
 		content = column
 	C.fill(content)
 	# Courrier court : ses actions sont plus hautes.
