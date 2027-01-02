@@ -23,7 +23,8 @@ async function echange(command, payload) {
   return { r, ms: t1 - t0, analyse: t2 - t1, octets: b.length };
 }
 const call = async (c, x = {}) => { const e = await echange(c, x); if (!e.r.ok) throw Error(c + ' : ' + e.r.error); return model; };
-const calme = async () => { for (let i = 0; i < 400; i++) { await dormir(50); if (!persist || persist.f) break; } await dormir(1300); };
+const presse = reste.includes('--presse') ? Number(reste[reste.indexOf('--presse') + 1]) : null;
+const calme = async () => { if (presse !== null) return; for (let i = 0; i < 400; i++) { await dormir(50); if (!persist || persist.f) break; } await dormir(1300); };
 async function reunions() { // settleClubMeetings est synchrone : rejoué pas à pas
   for (let n = 0; n < 200; n++) { let demande = null; const stop = Symbol(); try { settleClubMeetings(model, (c, x) => { demande = [c, x]; throw stop; }); } catch (e) { if (e !== stop) throw e; } if (!demande) return; await call(...demande); }
 }
@@ -56,7 +57,7 @@ const vu = []; let T0 = Date.now();
     const de = model.meta.calendarToday, phase = model.meta.phase, tr = []; let e, charge = x, cumul = 0;
     const t0 = performance.now();
     for (;;) { e = await echange(c, charge); tr.push({ ms: Math.round(e.ms), t: e.r.timing }); { const c = JSON.stringify(model?.clubLife?.interclubMarket?.candidates ?? null); console.log('   entre clubs :', c.length, c === noter.der ? 'identique' : 'différent', JSON.stringify(e.r.timing?.memo), '\n   DIFF', e.r.timing?.diff ?? '', '\n   JOURS', vu.length === 12 || vu.length === 16 ? e.r.timing?.jours : ''); noter.der = c; } cumul += e.ms; if (!e.r.ok || !e.r.progress || e.r.patch) break; charge = { ...x, fromDate: e.r.progress.today }; }
-    const a = model.meta.advanceUntilEvent, fin = performance.now(); await calme();
+    const a = model.meta.advanceUntilEvent, fin = performance.now(); if (presse !== null) await dormir(presse); else await calme();
     const l = { type, de, au: model.meta.calendarToday, phase, jours: a?.days ?? null, arret: a?.stop?.kind ?? null, sujet: a?.stop?.type ?? null, ok: e.r.ok, erreur: e.r.ok ? undefined : e.r.error, attente: Math.round(cumul), analyseNode: Math.round(e.analyse), octets: e.octets, sections: e.r.patch ? Object.entries({ ...e.r.patch.set, ...Object.fromEntries(Object.entries(e.r.patch.sub).flatMap(([k, v]) => Object.entries(v.set).map(([n, y]) => [k + '.' + n, y]))) }).map(([k, v]) => [k, JSON.stringify(v).length]).sort((p, q) => q[1] - p[1]).slice(0, 14) : [], tranches: tr, apres: persist?.f ? Math.round(persist.f - fin) : 0 };
     vu.push(l); console.log(type, l.de, '→', l.au, l.jours + ' j', l.arret + '/' + l.sujet, l.attente + ' ms', Math.round(l.octets / 1024) + ' Ko', 'après', l.apres, l.ok ? '' : l.erreur); return e.r.ok;
   };
