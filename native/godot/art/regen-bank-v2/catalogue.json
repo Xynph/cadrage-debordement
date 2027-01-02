@@ -608,7 +608,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
-      "apparentAge": "jeune-adulte",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
@@ -2966,7 +2966,7 @@
       },
       "traitSource": "docs/regen-bank-v2/player-trait-plan.json",
       "traitConfidence": "visual-estimate",
-      "apparentAge": "jeune-adulte",
+      "apparentAge": "adulte",
       "carrure": "fine"
     },
     {
