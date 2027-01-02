@@ -20,6 +20,7 @@
       ],
       "note": "état du journal de sauvegarde, changé à chaque décision : ligne d'état mise à jour en place à chaque réponse ; le voyant de la barre latérale (alerte) fait partie de l'état noté au rendu (status_error), tout changement donne le rendu complet ; préférences (écran Réglages et réglages du match) : réglage local du même nom, le contrôle se redessine lui-même au clic ; menu pause : pastille « AUTO » relue par la carte elle-même tant qu’elle est ouverte"
     },
+    "meta.etoilesRefusees": {"ecrans": ["Réception"], "lecteurs": ["ui/immersive08/reception_memoire.gd"], "note": "lettres dont l’étoile est refusée (100 gardées au plus) : retirée de la liste"},
     "meta.clubFollow": {
       "ecrans": [],
       "lecteurs": [],

@@ -136,12 +136,13 @@ static func _faits(c: Dictionary, matchs: Array, i: int, liste: Array, noms: Dic
 	var memoire := _dico(vie.get("memoireJoueurs"))
 	var out: Array = []
 	# --- Joueurs
-	for m: Variant in _liste(_dico(vie.get("clubMail")).get("mails")):
-		if not m is Dictionary or str(m.get("type", "")) != "adieux" or _n(_dico(m.get("vars")).get("saison")) != saison: continue
-		var p := _joueur_du(liste, str(m.get("player", "")))
-		if p.is_empty() or k != 0 or bool(r.get("neutral", false)) or str(m.get("date", "")) < str(r.date): continue
-		if i + 1 < matchs.size() and str(m.date) >= str(matchs[i + 1].date): continue
-		out.append({"sujet": "adieux", "joueur": p})
+	# Adieux d'un cadre : lus dans les Légendes du club (la lettre, elle, quitte la boîte au bout de deux semaines).
+	for scene: Variant in _liste(_dico(c.model.get("legendesClub")).get("scenes")):
+		var fin := _dico(_dico(scene).get("match"))
+		if fin.is_empty() or k != 0 or bool(r.get("neutral", false)) or _n(fin.get("pour")) != sf or _n(fin.get("contre")) != sa: continue
+		if A._cle_id(_dico(fin.get("adversaire")).get("id")) != A._cle_id(r.pair[1]): continue
+		var p := _joueur_du(liste, str(_dico(scene.get("joueur")).get("id", "")))
+		if not p.is_empty(): out.append({"sujet": "adieux", "joueur": p})
 	var debuts := {}
 	for d: Variant in _liste(memoire.get("debuts")):
 		if not d is Array or (d as Array).size() < 8 or _n(d[2]) != saison or absi(_n(d[3]) - _n(r.get("week"))) > 1: continue

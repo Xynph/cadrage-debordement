@@ -878,6 +878,13 @@ module.exports = function nativeInternational(run, ctx, facts, enabled, peek = r
     });
     model.international = {...out.international,managerReputation,jobs};
     if (Array.isArray(model.international.mail)) model.international.mail = model.international.mail.map(mail => offerMail(mail,jobs));
+    // Courriers marqués d'une étoile (club-mail.cjs, S.clubMail.selections) : leur copie est montrée quand l'original est parti.
+    const gardes = JSON.parse(run('JSON.stringify(S?.clubMail?.selections??[])'));
+    if (gardes.length && Array.isArray(model.international.mail)) {
+      const ids = new Set(gardes.map(mail => mail.id)), presents = new Set(model.international.mail.map(mail => mail.id));
+      model.international.mail = [...model.international.mail.map(mail => ids.has(mail.id) ? {...mail,etoile:true} : mail),
+        ...gardes.filter(mail => !presents.has(mail.id)).map(mail => ({...offerMail(mail,jobs),etoile:true}))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    }
     const { date, current, managedClub } = out;
     if (ended()) {
       const waiting = attenteReouverture(date);

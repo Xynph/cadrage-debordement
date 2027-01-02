@@ -264,6 +264,7 @@ static func receive(m: Control, value: Dictionary, live_opening: bool) -> void:
 	m._record_timing(received_command, receive_us)
 	if live_opening: m.command_wait_overlay.dismiss()
 	if response_ok: _send_queued_action(m)
+	if response_ok and received_command != "tick": Immersive.Reception.Memoire.envoyer_etoiles(m)
 	# Fiche cliquée pendant cette requête (navigation_controller.open_entity) : ouverte maintenant que la page est à jour.
 	if is_instance_valid(m.navigation_controller): m.navigation_controller.call_deferred("reprendre_differee")
 
@@ -354,6 +355,11 @@ static func send_command(m: Control, command: String, payload: Dictionary, targe
 	# Courrier non lu ou à trancher : aucune avance du temps, quel que soit le chemin ; le courrier s'ouvre à la place.
 	if (command in ["advance_until_event", "advance_day", "preseason_advance", "next_season"] or SeasonPreparation.is_advance(command)) \
 			and (RegleCourrier.ouvrir_plus_ancien(m) or ActionObligatoire.ouvrir(m, m.model)): return false
+	# Étoiles et enveloppe ouverte dites au moteur avant que le temps passe : l'avance part aussitôt après (file d'une action).
+	if (command in ["advance_until_event", "advance_day", "preseason_advance", "next_season"] or SeasonPreparation.is_advance(command)) \
+			and not m.waiting and m.queued_action.is_empty() and Immersive.Reception.Memoire.envoyer_etoiles(m, true):
+		m.queued_action = {"command": command, "payload": payload.duplicate(true), "target_route": target_route}
+		return true
 	# Les avances de préparation (jusqu'à 4 semaines) s'arrêtent aussi à l'arrivée d'un courrier.
 	if SeasonPreparation.is_advance(command) and RegleCourrier.active(): payload = payload.merged({"courrier": true})
 	if m.waiting:

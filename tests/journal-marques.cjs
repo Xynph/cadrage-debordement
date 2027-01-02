@@ -137,6 +137,7 @@ const ANCIEN = [
   ["nativeAncienJokerQualifie", "replay.c==='promote_cover'&&replay.jokerQualifie!==true"],
   ["nativeAncienArriveeSansDepart", "replay.arriveeSansDepart!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienJeunesDabord", "replay.jeunesDabord!==true&&replay.c!=='set_tactics'"],
+  ["nativeAncienCourrierDeuxSemaines", "replay.courrierDeuxSemaines!==true&&replay.c!=='set_tactics'"],
   ["nativeAncienVisagesJeunes", "replay.c==='new_career'&&replay.visagesJeunes!==true"]
 ];
 assert.strictEqual(MARQUES.length, ANCIEN.length, 'autant de marques que dans le bloc d origine');

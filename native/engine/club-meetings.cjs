@@ -26,7 +26,7 @@ module.exports={
   // Réglage « Conseil : Exigeant / Détente » (renvoi-manager.cjs) : possible à tout moment depuis les Réglages.
   // Choix d'un contrat sur le récap de saison : une intention appliquée à « Nouvelle saison ». La scène est en plein
   // écran : ce choix ne doit ni attendre un rendez-vous ni en faire naître un qu'on ne pourrait pas ouvrir d'ici.
-  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow','renvoi_detente'];
+  const presentationCommands=['pack_inspect','pack_install','pack_select','club_follow','recap_contract','interclub_follow','renvoi_detente','club_mail_etoile','club_mail_ouverte'];
   const reponseCommands=['club_mail_reply','dilemme_decider','dilemme_revenir','imprevu_decider'];
   // Composer sa feuille et régler ses consignes : ni temps ni match (saison jouée du 27/12/2026 : Gabi montrait « Proposition du
   // staff », et le jeu la refusait tant que la conférence de presse d'arrivée attendait). Même garde que les réponses.

@@ -137,7 +137,7 @@ static func ligne(rows: Control, app: Control, state: Dictionary, message: Dicti
 	var attenuee := not non_lu and not selected
 	var x := droite - etiquette(row, Canvas._service(message), droite, MARGE_Y, haut1, attenuee) - 12.0
 	if mark.get("favorite", false):
-		Canvas._icon(row, "star", Rect2(x - 18, MARGE_Y + (haut1 - 18) / 2.0, 18, 18), C.GOLD)
+		Canvas._icon(row, "star-solid", Rect2(x - 18, MARGE_Y + (haut1 - 18) / 2.0, 18, 18), C.Charte.OR)
 		x -= 28
 	if count > 1:
 		texte(row, Rect2(x - 40, MARGE_Y, 40, haut1), "×%d" % count, C.font_px(T_ETIQUETTE), C.MUTED, 700, "InboxRowCount", HORIZONTAL_ALIGNMENT_RIGHT)

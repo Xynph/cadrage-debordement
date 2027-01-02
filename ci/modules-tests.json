@@ -87,6 +87,8 @@
         "tests/passe-manager-mots.cjs",
         "tests/diplomes-manager.cjs",
         "tests/arrivee-club.cjs",
+        "tests/courrier-deux-semaines.cjs",
+        "tests/courrier-deux-semaines-selection.cjs",
         "tests/arrivee-club-boite-pleine.cjs",
         "tests/arrivee-club-octobre.cjs",
         "tests/arrivee-club-octobre-2.cjs",

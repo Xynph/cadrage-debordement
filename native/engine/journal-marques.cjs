@@ -141,6 +141,7 @@ const MARQUES = Object.freeze([
   {ancien:"nativeAncienJeunesDabord",marque:"jeunesDabord",sauf:"set_tactics",doc:"Avant jeunesDabord : un jeune du centre monté pour un match était payé cette semaine-là, et « Signer les renforts » engageait un joueur par place vide (club-budget.cjs, gestion.cjs, 31/12/2026)."},
   {ancien:"nativeAncienArriveeClub",marque:"arriveeClub",sauf:"set_tactics",doc:"Avant arriveeClub : rien ne présentait le club au manager qui arrive, et aucune promesse n'était demandée (courrier-arrivee.cjs, S.arriveeClub, 02/01/2027)."},
   {ancien:"nativeAncienVoixPredecesseur",marque:"voixPredecesseur",sauf:"set_tactics",doc:"Avant voixPredecesseur : la lettre du prédécesseur tirait un mot et trois conseils de textes sans voix ni signature (courrier-arrivee.cjs, 02/01/2027)."},
+  {ancien:"nativeAncienCourrierDeuxSemaines",marque:"courrierDeuxSemaines",sauf:"set_tactics",doc:"Avant courrierDeuxSemaines : la boîte gardait 160 courriers, sans limite de date (club-mail.cjs ranger, 02/01/2027)."},
   {ancien:"nativeAncienVisagesJeunes",marque:"visagesJeunes",seulement:"new_career",doc:"Avant visagesJeunes : le portrait d'un joueur était tiré sans regarder son âge, un jeune de 16 ans pouvait porter une barbe de trentenaire (visages-jeunes.cjs, S.visagesJeunes, 02/01/2027)."},
 ].map(Object.freeze));
 

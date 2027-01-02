@@ -33,7 +33,7 @@ const UNTOUCHED = Object.freeze({
   staff_services_target: NONE,
   // Liste européenne validée (liste-europe.cjs) : S.listeEurope seulement.
   epcr_validate: NONE,
-  set_delegation: NONE, press_policy: NONE, club_follow: NONE, set_lineup: NONE, auto_lineup: NONE,
+  set_delegation: NONE, press_policy: NONE, club_follow: NONE, club_mail_etoile: NONE, club_mail_ouverte: NONE, set_lineup: NONE, auto_lineup: NONE,
   set_intensite_auto: NONE,
   // Brassard et consignes de match gardées (consignes-capitaine.cjs) : S.consignesCapitaine et le direct (sections légères).
   brassard: NONE, consignes_match: NONE,

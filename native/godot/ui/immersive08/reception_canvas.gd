@@ -105,7 +105,8 @@ static func new_priority(previous: Dictionary, current: Dictionary) -> String:
 		if id not in before: return id
 	return ""
 
-static func _messages(app: Control) -> Array[Dictionary]:
+## `tout` : aussi les messages de plus de deux semaines que la liste ne montre plus (mémoire de la Réception).
+static func _messages(app: Control, tout := false) -> Array[Dictionary]:
 	var national: bool = app.Immersive.Selections.nation_only(app.model)
 	var source: Array = [] if national else app.model.get("messages", [])
 	var parts: Dictionary = app.model.get("messageParts", {})
@@ -207,6 +208,8 @@ static func _messages(app: Control) -> Array[Dictionary]:
 	for item: Dictionary in load("res://ui/immersive08/tirage_ceremonie.gd").courriers(app.model):
 		item.position = messages.size() + 1
 		messages.push_front(item)
+	# Messages étoilés que le moteur ne garde pas (actualité, rendez-vous passé, avis de date) : leur copie, une fois l'original parti.
+	messages.append_array(Memoire.copies(app, messages))
 	# Courriers sans date (actualités, invitations) : le jour où ils sont apparus, gardé par la mémoire de la Réception.
 	for message: Dictionary in messages:
 		if not _day(message).is_empty(): continue
@@ -214,7 +217,24 @@ static func _messages(app: Control) -> Array[Dictionary]:
 		if vu.length() >= 10: message.jour = vu
 	var horloge: Variant = app.model.get("meta", {}).get("horloge", {}) if app.model.get("meta") is Dictionary else {}
 	_assign_hours(messages, horloge.get("courriers", {}) if horloge is Dictionary and horloge.get("courriers") is Dictionary else {}, _today(app), BarreTemps.heure_du_modele(app.model))
-	return messages
+	var duree := conservation(app.model)
+	var limite := _shift(_today(app), -duree) if duree > 0 and _today(app).length() >= 10 else ""
+	if tout or limite.is_empty(): return messages
+	return messages.filter(func(message: Dictionary): return _gardee(app, message, limite))
+
+## Durée de garde du courrier, en jours (moteur, club-mail.cjs `conservation`) ; 0 : carrière sans cette règle.
+static func conservation(model: Dictionary) -> int:
+	var vie: Variant = model.get("clubLife")
+	var boite: Variant = vie.get("clubMail") if vie is Dictionary else null
+	return int(boite.get("conservation", 0)) if boite is Dictionary else 0
+
+## Courrier à montrer : de deux semaines au plus, ou marqué d'une étoile, ou qui attend encore un geste. Le courrier du club est rangé
+## par le moteur, qui l'efface aussi de la carrière ; les autres messages (actualités, rendez-vous passés…) quittent seulement la liste.
+static func _gardee(app: Control, message: Dictionary, limite: String) -> bool:
+	if limite.is_empty() or message.has("club_mail"): return true
+	var jour := _day(message)
+	if jour.is_empty() or jour >= limite: return true
+	return Memoire.etoilee(app, message) or Reading.status(message, app.model).key != "info"
 
 ## Ordre d'arrivée dans une journée : les courriers datés hors courrier du club dans leur ordre d'arrivée (`position`,
 ## croissante avec l'arrivée : sélections, presse, avis du calendrier), puis le courrier du club par numéro (stable).
@@ -433,6 +453,11 @@ static func open_message(app: Control, id: String) -> void:
 		if Reading.status(message, app.model).key == "info": state.activity_filter = "all"
 		state.expanded_threads[Reading.thread_key(message)] = true
 		break
+	# Lettre partie au bout de deux semaines : la Réception s'ouvre sur son courrier, sans filtre.
+	if not _messages(app).any(func(message: Dictionary): return message.id == id):
+		state.folder = 0
+		state.activity_filter = "all"
+		state.recherche = ""
 	state.selected = id
 	Matin.fermer(state)
 	app._navigate("Réception")

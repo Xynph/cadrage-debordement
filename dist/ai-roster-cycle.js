@@ -1066,7 +1066,7 @@ function aiRosterManagerClubIn(season){
 function aiRosterYouthIdle(p){const o=p.population;return !!o&&o.origin==='academy'&&p.joinedSeason===undefined&&S.season-o.availableSince>=(o.clubId===aiRosterManagerClubIn(o.availableSince)?2:1)}
 // Identifiants (parmi `ids`) que le manager suit ou dont une discussion est en cours : liste de suivi, étoiles, pistes, négociations,
 // affaires, pré-contrats, pistes et rapports du recruteur, observations payées en cours, courrier (S.clubMail), notes personnelles (S.coachNotebook), invitations. Les historiques (mémoire des joueurs, évolution, relevés) ne retiennent personne.
-const AI_YOUTH_ENGAGED=Object.freeze([['listeSuivi'],['manager','watch'],['manager','inbox'],['manager','missions'],['manager','reports'],['manager','contractDesk'],['interclubSuivis'],['playerKnowledge','jobs'],['clubMail','mails'],['coachNotebook','entries'],
+const AI_YOUTH_ENGAGED=Object.freeze([['listeSuivi'],['manager','watch'],['manager','inbox'],['manager','missions'],['manager','reports'],['manager','contractDesk'],['interclubSuivis'],['playerKnowledge','jobs'],['clubMail','mails'],['clubMail','anciens'],['coachNotebook','entries'],
  ['economy','talks'],['economy','offers'],['economy','listings'],['negoDonnant'],['affairesTransferts'],['calendrierMutations','preContrats'],['sceneInvitations']]);
 function aiRosterYouthEngaged(ids){
  const held=new Set();

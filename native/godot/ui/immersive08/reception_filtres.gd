@@ -77,7 +77,7 @@ static func barre(card: Panel, app: Control, state: Dictionary, actifs: Array) -
 static func trouve(app: Control, state: Dictionary, message: Dictionary) -> bool:
 	var cherche := U.fold(str(state.get("recherche", ""))).strip_edges()
 	if cherche.is_empty(): return true
-	var favori := " favori" if state.marks.get(message.id, {}).get("favorite", false) else ""
+	var favori := " favori conservée étoile" if state.marks.get(message.id, {}).get("favorite", false) else ""
 	var texte := U.fold("%s %s %s %s%s" % [Canvas._sender(app, message), message.get("subject", ""), message.text, Canvas._service(message), favori])
 	for mot: String in cherche.split(" ", false):
 		if not mot in texte: return false
