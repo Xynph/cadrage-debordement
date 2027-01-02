@@ -80,11 +80,13 @@ static func _mot(parent: Control, zone: Rect2, texte: String, taille := 28, coul
 	if police != null: l.add_theme_font_override("font", police)
 	l.add_theme_constant_override("line_spacing", C.px(2))
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if milieu else VERTICAL_ALIGNMENT_TOP
-	parent.add_child(l)
 	var f := l.get_theme_font("font")
 	var px := l.get_theme_font_size("font_size")
 	while px > C.plancher and f.get_multiline_string_size(l.text, GAUCHE, C.px(zone.size.x) - 2, px).y + C.px(2) * 5.0 > C.px(zone.size.y): px -= 1
 	l.add_theme_font_size_override("font_size", px)
+	# Largeur posée avant l'ajout : sinon le retour à la ligne se calcule sur une largeur nulle et grandit la boîte.
+	D.place(l, zone)
+	parent.add_child(l)
 	D.place(l, zone)
 	return l
 
@@ -610,7 +612,7 @@ static func _centre(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 
 static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> void:
 	var prochains := _liste(d.get("prochains")).slice(0, 3)
-	var wd := 452.0
+	var wd := 480.0
 	var wt := w - wd - E
 	var craie := Color(C.IVORY, .9)
 	var tableau := D.rect(bloc, Rect2(0, 0, wt, H), Charte.PELOUSE.darkened(.45), Charte.RAYON_CARTE)
@@ -717,9 +719,9 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 		var moi: bool = l.get("nous", false)
 		if moi: D.rect(v, Rect2(12, cy - pas / 2.0 + 4, wd - 24, pas - 8), Charte.CREME, Charte.RAYON_PETIT)
 		_titre(v, 26, cy + 14, _rang(l.rang), 36, Charte.ENCRE if moi else C.MUTED, 74)
-		_blason(v, _club(app, int(l.club), str(l.nom)), Rect2(106, cy - 32, 64, 64))
-		_ligne(v, 184, cy + 10, str(l.nom), 28, Charte.ENCRE if moi else C.IVORY, wd - 184 - 110)
-		if l.get("points") != null: _ligne(v, wd - 26, cy + 10, "%d pt%s" % [int(l.points), "s" if int(l.points) > 1 else ""], 28, Charte.ENCRE if moi else C.IVORY, 80, DROITE)
+		_blason(v, _club(app, int(l.club), str(l.nom)), Rect2(92, cy - 28, 56, 56))
+		_ligne(v, 158, cy + 10, str(l.nom), 27, Charte.ENCRE if moi else C.IVORY, wd - 158 - 26 - 74)
+		if l.get("points") != null: _ligne(v, wd - 26, cy + 10, "%d pt%s" % [int(l.points), "s" if int(l.points) > 1 else ""], 28, Charte.ENCRE if moi else C.IVORY, 70, DROITE)
 		if not moi: _vers(app, v, Rect2(12, cy - pas / 2.0 + 4, wd - 24, pas - 8), {"kind": "club", "id": str(int(l.club))}, str(l.nom))
 
 static func _mot_saison(prochains: Array) -> String:
@@ -884,6 +886,7 @@ static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: F
 	var large := float(C.px(lf - 130.0))
 	l.add_theme_constant_override("line_spacing", roundi(C.px(REGLE) - main.get_height(px)))
 	var lignes := clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, large - 1.0, px).y / main.get_height(px)), 1, 4)
+	l.size.x = large
 	f.add_child(l)
 	l.position = Vector2(C.px(100), C.px(104 + depuis * REGLE - 8.0) - main.get_ascent(px))
 	l.size = Vector2(large, C.px(lignes * REGLE))
