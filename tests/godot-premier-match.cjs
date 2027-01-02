@@ -11,7 +11,7 @@ test('Premier match : grand terrain, essais fêtés, bandeau jamais vide, soiré
   try {
     const r = spawnSync(godot, [...(captures ? ['--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--fixed-fps', '30', '--disable-vsync'] : ['--headless', '--max-fps', '120']), '--audio-driver', 'Dummy',
       '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'godot-premier-match.gd')], {
-      env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profil, CD_GODOT_SEED: '12345', CD_MATCH_TEMPS_FORTS_VITESSE: '1' },
+      env: { ...process.env, CD_NODE_EXECUTABLE: process.env.CD_NODE_EXECUTABLE || process.execPath, CD_GODOT_SELF_TEST: '0', CD_GODOT_DATA_DIR: profil, CD_GODOT_SEED: '12345', CD_MATCH_TEMPS_FORTS_VITESSE: captures ? '1' : '4' },
       encoding: 'utf8', windowsHide: true, timeout: 2500000, maxBuffer: 1 << 27 });
     const sortie = (r.stdout || '') + (r.stderr || '');
     console.log(sortie.split('\n').filter(l => /contrôles|FAIL|ERROR|DIAG|FETES|SOIREE|RAISON|^\s+at: /.test(l)).slice(0, 80).join('\n'));
