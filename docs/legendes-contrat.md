@@ -86,7 +86,7 @@ Legende = {
   gagné ensemble, 10 pour une première titularisation donnée), au moins 2 souvenirs, 2 joueurs par saison au plus. Lecture seule : ni
   écriture, ni tirage. Souvenirs, tous lus dans ce que la carrière garde : `debut` (journal des débuts d'un jeune du club), `titre` et
   `montee` (beaux moments, s'il a joué 35 % des matchs de l'année), `capitaine`, `record` et `selection` (à son nom), `blessure`
-  (12 semaines et un retour), `recrue` (arrivé sous tes ordres), `points`, `essais`, `fidelite`.
+  (12 semaines et un retour), `recrue` (arrivé sous tes ordres), `prolongation` (resté avec toi), `points`, `essais`, `fidelite`.
   **Ce que le jeu ne garde pas** (donc jamais écrit) : les matchs des saisons passées joueur par joueur (qui a marqué, qui jouait la
   finale ou le derby), la première titularisation d'un joueur qui n'est pas un jeune du club, le numéro porté chaque saison.
   Écran : `ui/immersive08/hommage_retraite.gd` (haie d'honneur `hommage_haie.gd`, puis maillot à accrocher), ouvert à la place de la

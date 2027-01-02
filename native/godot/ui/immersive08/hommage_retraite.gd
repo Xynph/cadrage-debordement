@@ -43,7 +43,7 @@ const COL := 76.0
 
 ## Genre de souvenir → photo de la banque, recolorée à la tenue du club, et point regardé (0 à gauche, 1 à droite).
 const PHOTOS := {"debut": ["match-tunnel", .69], "titre": ["resultat-titre-trophee-leve", .74], "montee": ["resultat-victoire", .66],
-	"selection": ["mail-selection-nationale", .80], "blessure": ["club-salle-recuperation-bains", .66], "recrue": ["mail-contrat", .66],
+	"selection": ["mail-selection-nationale", .80], "blessure": ["club-salle-recuperation-bains", .66], "recrue": ["mail-transfert-signe", .76], "prolongation": ["mail-contrat", .66],
 	"essais": ["action-essai", .74], "points": ["action-coup-de-pied-but", .76], "fidelite": ["vestiaire-avant-match", .58]}
 
 enum { HAIE, ATTENTE, ACCROCHE, POSE }
