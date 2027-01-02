@@ -12,6 +12,9 @@ try { M.creer(jeu); const C = require('../native/engine/club-mail.json').types.c
  const l = L.map(([type, t, v], i) => ({ id: 'mail-99' + (100 + i), type, date: 'J', f: t === null ? C - 3 : 0, ...(t === null ? {} : { t }), vars: { ...S, ...v }, player: null, status: 'nouveau', choice: null }));
  mails = JSON.parse(jeu.bridge.vm.run(`(()=>{const J=CDWorldCareer.calendarToday(S),D=nativeSystems.domain('clubMail');D.recevoir(S,J);const g=S.clubMail.mails;S.clubMail.mails=${JSON.stringify(l)}.map(m=>({...m,date:J}));const p=D.project(S).mails;S.clubMail.mails=g;return JSON.stringify(p)})()`));
 } finally { jeu.fermer(); }
+const j2 = M.ouvrir({ testVm: true, rapide: true, partieJoueur: true, arriveeClub: true, seed: 4242 });
+try { let m = j2.regler(j2.call('new_career', { mode: 'world-champ', club: 29, start: 'premiers-clubs' })); for (let i = 0; i < 6; i++) m = j2.regler(j2.call('advance_day', { fromDate: m.meta.calendarToday }));
+ mails.push(...JSON.parse(j2.bridge.vm.run("JSON.stringify(nativeSystems.domain('clubMail').project(S).mails.filter(m=>m.type.startsWith('arrivee_')))")).map(x => ({ ...x, id: 'arr-' + x.id }))); console.log('ARR', mails.filter(x => x.id.startsWith('arr-')).map(x => x.type + ' ' + x.corps.slice(0, 90))); } finally { j2.fermer(); }
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), lot = path.join(profil, 'lot.json'); fs.writeFileSync(lot, JSON.stringify(mails)); delete process.env.CD_HARNAIS_ARRIVEE_CLUB;
 const r = spawnSync(process.env.CD_GODOT_EXECUTABLE, ['--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--path', 'native/godot', '--script', path.resolve(__dirname, 'godot-arrivee-planche.gd')], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8', timeout: 800000,
  env: { ...process.env, CD_GODOT_SEED: '4242', CD_LOT: lot, CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil } });
