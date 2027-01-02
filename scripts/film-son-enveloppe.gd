@@ -24,6 +24,7 @@ func run() -> void:
 	s.preferences.data.music_on = false
 	s.apply_preferences()
 	s.geste_joue.connect(func(id: String): print("SON ", id, " image ", n_image))
+	await taille(Vector2i(1920, 1080))
 	var e: Control
 	# Le film : vrai clic, vrai temps.
 	refermer(mail)

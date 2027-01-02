@@ -6,7 +6,7 @@ const sortie = path.resolve(process.env.CD_ENVELOPPE_CAPTURES); fs.mkdirSync(sor
 const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-film-'));
 // La taille du film est celle du projet : 1920x1080 le temps de l'enregistrement.
 const reglage = path.resolve(__dirname, '../native/godot/override.cfg');
-fs.writeFileSync(reglage, '[display]\nwindow/size/viewport_width=1920\nwindow/size/viewport_height=1080\n');
+fs.writeFileSync(reglage, '[display]\nwindow/size/viewport_width=1920\nwindow/size/viewport_height=1080\nwindow/size/window_width_override=1920\nwindow/size/window_height_override=1080\nwindow/size/mode=0\n');
 const r = spawnSync(process.env.CD_GODOT_EXECUTABLE, ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--fixed-fps', '30', '--disable-vsync', '--write-movie', path.join(sortie, 'brut.avi'), '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'film-son-enveloppe.gd')], {
   env: { ...process.env, CD_GODOT_SEED: '12345', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_HARNAIS_COURRIER_LU: '0', CD_HARNAIS_PRESSE_ARRIVEE: '0', CD_HARNAIS_ARRIVEE_CLUB: '1', CD_HARNAIS_FEUILLE_HISTORIQUE: '0', CD_HARNAIS_ACCUEIL_GABI: '0' }, encoding: 'utf8', timeout: 2400000, maxBuffer: 1 << 27 });
 fs.rmSync(reglage);
