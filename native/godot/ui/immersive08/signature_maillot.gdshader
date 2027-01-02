@@ -45,8 +45,8 @@ void fragment() {
 	vec4 c = vec4(vec3(0.0), o / 20.0 * mix(0.52, 0.34, hauteur));
 	if (plie) {
 		// L'épaisseur du reste du maillot, replié dessous.
-		float dos = 1.0 - smoothstep(-0.0016, 0.0016, boite(j - PLI_C - vec2(0.006, 0.010), PLI_T - vec2(0.0, 0.03), 0.024));
-		c = mix(c, vec4(couleur_base * 0.34, 1.0), dos * step(0.11, j.y));
+		float dos = forme(j - vec2(0.006, 0.011));
+		c = mix(c, vec4(couleur_base * 0.34, 1.0), dos);
 	}
 	if (j.x > 0.0 && j.x < 1.0 && j.y > 0.0 && j.y < 1.0) {
 		vec4 carte = texture(carte_ombres, j);

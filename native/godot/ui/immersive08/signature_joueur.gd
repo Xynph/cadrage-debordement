@@ -61,9 +61,9 @@ const ENCRE_BLEUE := Color("1f2f5c")
 const TIRAGES := [Vector2(456, 612), Vector2(440, 556), Vector2(640, 400), Vector2(480, 590)]
 ## Photo dans chaque tirage (carrée), et places sur la table quand le contrat est à gauche.
 const PHOTOS := [Rect2(18, 18, 420, 420), Rect2(20, 20, 400, 400), Rect2(28, 116, 250, 250), Rect2(62, 62, 356, 356)]
-const OU_CONTRAT := Vector2(-340, 14)
-const OU_TIRAGE := [Vector2(150, 64), Vector2(160, -50), Vector2(300, 150), Vector2(160, 4)]
-const OU_MAILLOT := [Vector2(560, -60), Vector2(610, 70), Vector2(530, -200), Vector2(570, 30)]
+const OU_CONTRAT := Vector2(-356, 14)
+const OU_TIRAGE := [Vector2(186, 30), Vector2(166, -60), Vector2(300, 150), Vector2(186, -10)]
+const OU_MAILLOT := [Vector2(592, -50), Vector2(640, 76), Vector2(530, -200), Vector2(600, 20)]
 
 ## Suites et captures lancées avec --script : rien, sauf demande.
 static var forcer := false
@@ -420,11 +420,11 @@ func _contenu_contrat(club: Dictionary) -> void:
 		var y := 340.0 + 42.0 * i + 28.0
 		_mot(feuille, 52, y, lignes[i][0], 22, Color(noir, .74), 138, fin)
 		_mot(feuille, 194, y, lignes[i][1], 23, noir, 358, serif).name = "SignatureClause_%d" % i
-	var bas := 545.0 if mineur else 640.0
+	var bas := 528.0 if mineur else 640.0
 	_mot(feuille, 52, bas, "Pour le club", 22, Color(noir, .78), 210, fin)
 	_mot(feuille, 300, 640, "Le joueur", 22, Color(noir, .78), 250, fin)
 	var president := str(load("res://ui/immersive08/organigramme_donnees.gd").direction(app).president) if app.model.get("club") is Dictionary else ""
-	if not president.is_empty(): _deja_signe(feuille, Vector2(60, bas + 80), _griffe(president), Color("2a2a33"), absi(hash(president)) % 3)
+	if not president.is_empty(): _deja_signe(feuille, Vector2(60, bas + (72.0 if mineur else 80.0)), _griffe(president), Color("2a2a33"), absi(hash(president)) % 3)
 	if mineur:
 		_mot(feuille, 52, 668, "Son représentant légal", 22, Color(noir, .78), 236, fin).name = "SignatureRepresentant"
 		_deja_signe(feuille, Vector2(64, 726), _griffe(str(s.nom)).get_slice(" ", 1) if " " in _griffe(str(s.nom)) else str(s.nom), Color("23303a"), 1)
@@ -981,13 +981,16 @@ func _arriver(t: float) -> void:
 ## Retour à la page : la scène s'efface ; la photo, pleine, rejoint le visage du joueur et s'y fond.
 func _sortir(t: float) -> void:
 	var x := _part(t, float(SORTIE[0]), float(SORTIE[1]))
-	_monde.modulate.a = 1.0 - _sin(_part(x, 0.0, .60)) if not reduit else 1.0
+	_monde.modulate.a = 1.0 - _sin(_part(x, 0.0, .55)) if not reduit else 1.0
+	var photo := _tirage.get_node("SignatureTirage/SignatureVisage") as Control
+	photo.visible = true
 	_envol.visible = x > 0.0 and not reduit
 	if not _envol.visible: return
 	if not _vise: _viser()
 	_envol.visible = _cible.size.x > 0.0
 	if not _envol.visible: return
-	var photo := _tirage.get_node("SignatureTirage/SignatureVisage") as Control
+	# Un seul visage à l'écran : le tirage perd le sien quand il s'envole.
+	photo.visible = false
 	var z := photo.get_global_transform()
 	var depart := z * (photo.size / 2.0)
 	var k := _cub2(_part(x, 0.0, .80))
