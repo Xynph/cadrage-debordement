@@ -75,7 +75,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   veut() { [[ "$quoi" == *" $1 "* ]]; }
   cap="$out/captures"; mkdir -p "$cap"
   if veut hommage-sonde; then
-    CD_EL_PHASE_MIN=78 phase "fréquence des hommages (a)" hommage-sonde.log bash -c 'for g in "7 29" "42 8" "99 32" "5 88"; do node scripts/sonde-fin-club.cjs $g \& done; wait; for g in "11 70" "12 103" "13 2"; do node scripts/sonde-fin-club.cjs $g \& done; wait'
+    CD_EL_PHASE_MIN=78 phase "fin de saison du club" hommage-sonde.log bash -c 'for g in "7 29" "42 8" "99 32" "5 88"; do node scripts/sonde-fin-club.cjs $g & done; wait; for g in "11 70" "12 103" "13 2"; do node scripts/sonde-fin-club.cjs $g & done; wait'
   fi
   if veut hommage-sondeb; then
     CD_EL_PHASE_MIN=78 phase "fréquence des hommages (b)" hommage-sondeb.log bash -c 'for g in "4242 3" "12345 14" "5 21"; do node scripts/sonde-hommages.cjs $g 7 & done; wait'
