@@ -7,6 +7,7 @@ const Locker = preload("res://ui/contextual/locker_view.gd")
 const Live = preload("res://ui/contextual/live_view.gd")
 const Conversation = preload("res://ui/contextual/conversation_view.gd")
 const Training = preload("res://ui/contextual/training_view.gd")
+const GrandMoment = preload("res://ui/contextual/grand_moment_memoire.gd")
 var app: Control
 var overlay: Control
 var view: Control
@@ -79,7 +80,7 @@ func _ouvrir_atelier_apres_validation(cible: Dictionary) -> void:
 ## changeant d'écran, seulement par son « Continuer » une fois l'action finie.
 ## Un compte rendu rouvert depuis son courrier déjà traité reste une simple consultation : on en sort librement.
 func active_meeting() -> bool:
-	if not _meeting().is_empty() or recap_ouvert() or passage_open: return true
+	if not _meeting().is_empty() or recap_ouvert() or passage_open or kind == "moment": return true
 	var press := postmatch_press()
 	return not press.is_empty() and str(app.get_meta("press_compte_rendu", "")) != str(press.get("invitationId", ""))
 
@@ -126,6 +127,26 @@ func fermer_passage() -> void:
 	if not passage_open: return
 	passage_open = false
 	passage_avant = {}
+	if not sync(): app._render(false)
+
+## Grand moment du club (titre, montée, finale : grand_moment_view.gd) : joué une fois le jour où il arrive, avant les
+## rendez-vous et le récap ; revu depuis Club › Histoire › Souvenirs (`revoir_moment`). Aucune commande du moteur n'en part.
+var moment: Dictionary = {}
+
+func revoir_moment(fiche: Dictionary) -> void:
+	if app == null or fiche.is_empty() or match_immersed() or active(): return
+	moment = fiche.duplicate()
+	moment.relecture = true
+	sync()
+
+## L'écran souvenir est atteint : le moment a été vu.
+func moment_vu() -> void:
+	if not moment.is_empty() and not bool(moment.get("relecture", false)): GrandMoment.noter(app, moment)
+
+func fermer_moment() -> void:
+	if moment.is_empty(): return
+	moment_vu()
+	moment = {}
 	if not sync(): app._render(false)
 
 func _meeting() -> Dictionary:
@@ -230,6 +251,12 @@ func sync(_received_command: String = "", _response_ok: bool = true) -> bool:
 		next = "passage"
 		key = "passage"
 		data = passage_avant
+	elif not moment.is_empty() or not GrandMoment.attend(app).is_empty():
+		if moment.is_empty():
+			moment = GrandMoment.attend(app)
+		next = "moment"
+		data = moment
+		key = "moment:" + str(moment.get("cle", ""))
 	elif invitation is Dictionary:
 		next = "conversation"
 		data = invitation
@@ -299,6 +326,7 @@ func _open(value: String, key: String, data: Dictionary) -> void:
 		"board": view = load("res://ui/contextual/board_room_view.gd").new()
 		"recap": view = load("res://ui/contextual/recap_saison_view.gd").new()
 		"passage": view = load("res://ui/contextual/passage_saison_view.gd").new()
+		"moment": view = load("res://ui/contextual/grand_moment_view.gd").new()
 	view.director = self
 	S.full(view)
 	overlay.add_child(view)

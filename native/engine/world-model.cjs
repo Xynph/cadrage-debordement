@@ -297,6 +297,8 @@ module.exports=function worldModel(base,fixtureVenue,clubHistory,rotationPremier
   if(S.worldMode.annualResults)m.archives.annualResults=copy(S.worldMode.annualResults);
   // Récap de la saison passée (season-recap.cjs) : à l'arrêt de fin de saison seulement, calculé depuis S sans rien y écrire.
   m.seasonRecap=S.phase==='ended'&&!S.live&&typeof nativeSeasonRecap!=='undefined'?nativeSeasonRecap.project(m,id=>{let c;try{c=clubSummary(id);}catch(e){const x=S.clubs[id]||{};c={id,name:x.name,abbr:x.abbr,color:x.color,presentation:null};}return {id:c.id,name:c.name,abbr:c.abbr,color:c.color,presentation:c.presentation};}):null;
+  // Titre, montée, finale (grands-moments.cjs) : lecture seule, null tant que le club n'en a vécu aucun.
+  m.grandsMoments=typeof nativeGrandsMoments!=='undefined'?nativeGrandsMoments.project(S,id=>R.leagues.find(l=>l.id===id)?.name||names[id]||''):null;
   if(m.live)m.live.teams=m.live.pair.map(clubSummary);
   // Le bilan du retour précède la validation du résultat. Appliquer le départage officiel aux deux manches.
   const liveFixture=S.live?.worldContext;
