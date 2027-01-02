@@ -312,7 +312,8 @@ func _dessiner_maillot(club: Dictionary, nom: String, numero: Variant) -> void:
 			_atelier.add_child(tissu)
 			tissu.size = Vector2(1024, 1024)
 		# Lisible sur les deux couleurs du maillot : le nom passe souvent de l'une à l'autre.
-		var fonds: Array[Color] = [couleurs[0]] if Tenue.motif(club) in ["uni", "manches-contrastees", "col-poignets-contrastes"] else [couleurs[0], couleurs[1]]
+		var fonds: Array[Color] = [couleurs[0]]
+		if not Tenue.motif(club) in ["uni", "manches-contrastees", "col-poignets-contrastes"]: fonds.append(couleurs[1])
 		var encre := _encre(fonds, couleurs[1])
 		var liseret := Color("14161a") if encre.get_luminance() > .5 else Color("f0ebdd")
 		var police: Font = C.font(800)
