@@ -8,11 +8,11 @@
    },
    {
     "sujet": "Je passais devant ton bureau",
-    "corps": "Tu n’y étais pas, alors j’écris. Ma confiance reste {niveau}. {message}\n\nDis-moi ce que tu promets, ou ce que tu défends. S’il te faut des moyens, il y a 20 000 €, pas un de plus."
+    "corps": "Tu n’y étais pas, alors j’écris. Ma confiance est {niveau}. {message}\n\nDis-moi ce que tu promets, ou ce que tu défends. S’il te faut des moyens, il y a 20 000 €, pas un de plus."
    },
    {
     "sujet": "On me pose des questions en tribune",
-    "corps": "{message} Et si on me demande ma confiance, je réponds : {niveau}.\n\nPour le reste, je dis « vous verrez ». Aide-moi : un engagement, ton bilan, ou 20 000 € à réclamer.",
+    "corps": "{message} Et si on me demande où en est ma confiance, je réponds : {niveau}.\n\nPour le reste, je dis « vous verrez ». Aide-moi : un engagement, ton bilan, ou 20 000 € à réclamer.",
     "blague": "secret"
    },
    {
