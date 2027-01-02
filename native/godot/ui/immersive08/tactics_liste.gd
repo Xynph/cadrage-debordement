@@ -137,8 +137,8 @@ static func _onglets(app: Control, bloc: Control, courante: String, ctx: Diction
 
 ## Écarts face à l'adversaire (mêmes duels que le détail) : [["▲2", vert], ["▼3", rouge]] ; vide sans rapport.
 static func _ecarts(app: Control) -> Array:
-	var preparation: Variant = app.model.get("decisions", {}).get("preparation")
-	if not preparation is Dictionary: return []
+	var preparation: Dictionary = Impact.rapport(app)
+	if preparation.is_empty(): return []
 	var ref := Notation.reference_effectif(app.model)
 	var mieux := 0
 	var moins := 0
@@ -583,7 +583,7 @@ static func _remplir(app: Control, liste: Control, ctx: Dictionary) -> void:
 	var comptes := [0, 0]
 	for slot in 23:
 		var person := Selection.occupant(app.model, slot)
-		if not person.is_empty(): comptes[0 if slot < 15 else 1] += 1
+		if not person.is_empty() and not Selection.a_remplacer(app.model, slot): comptes[0 if slot < 15 else 1] += 1
 		if not retenu.call(person, Selection.number(app.model, slot)): continue
 		var entree := {"id":str(person.get("id", "vacant")) + "/" + str(slot), "slot":slot, "person":person}
 		(titulaires if slot < 15 else remplacants).append(entree)
@@ -968,6 +968,9 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 	var taille := 20 if C.dense() else 15
 	var lu := ""
 	var tags: Array = []
+	if slot >= 0 and Selection.a_remplacer(app.model, slot):
+		tags.append(["À remplacer", Charte.PERTE, "TacticsRowReplace%02d" % (slot + 1)])
+		lu += " · à remplacer"
 	var avis: Dictionary = ctx.avis
 	if slot >= 0 and avis.has(slot):
 		tags.append(["! Avis staff", Charte.INTENSIF, "TacticsStaffAdviceMark%02d" % (slot + 1) if slot >= 15 else "TacticsRowAdvice%02d" % (slot + 1)])
@@ -1016,7 +1019,8 @@ static func _etats(app: Control, bouton: Button, contenu: Control, zone: Rect2, 
 		if x + l > fin: continue
 		var couleur: Color = tag[1]
 		var haut := h - (12.0 if C.dense() else 10.0)
-		var p := D.rect(contenu, Rect2(x, (h - haut) / 2.0, l, haut), Color(couleur, .2), Charte.RAYON_PILULE)
+		# « À remplacer » reste franc sur la ligne grisée du blessé.
+		var p := D.rect(bouton if str(tag[2]).begins_with("TacticsRowReplace") else contenu, Rect2(x, (h - haut) / 2.0, l, haut), Color(couleur, .2), Charte.RAYON_PILULE)
 		p.name = str(tag[2])
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := D.text(p, l / 2.0, haut / 2.0 + (7.0 if C.dense() else 5.0), texte, taille, couleur, 700, l, HORIZONTAL_ALIGNMENT_CENTER, true)

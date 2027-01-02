@@ -15,6 +15,8 @@ const Selection = preload("res://ui/immersive08/tactics_selection.gd")
 const PersonName = preload("res://ui/person_name.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const Prochain = preload("res://ui/immersive08/prochain_match.gd")
+const Amicaux = preload("res://ui/amicaux.gd")
+const CarteClub = preload("res://ui/carte_club_survol.gd")
 const PORTRAIT = preload("res://guide/coach_portrait.gd")
 ## Duels dans l'ordre de la maquette : [clé du moteur, libellé, libellé court].
 const DUELS := [["scrum", "Mêlée", "mêlée"], ["lineout", "Touche", "touche"], ["power", "Puissance des avants", "puissance"],
@@ -24,6 +26,21 @@ const LARGE := ["backs", "kick"]
 ## Écart en couleur franche (▲ vert / ▼ rouge, avec le signe) : options du terrain vertical (tactics_vertical.gd).
 static var colore := false
 
+## Projection du staff pour la rencontre affichée. Avant un amical, le moteur projette encore la 1re journée : ses duels ne
+## sont pas ceux de l'adversaire annoncé, ils attendent le jour du match.
+static func rapport(app: Control) -> Dictionary:
+	var preparation: Variant = app.model.get("decisions", {}).get("preparation")
+	if not preparation is Dictionary: return {}
+	var rencontre := Prochain.rencontre(app)
+	if Amicaux.est(rencontre):
+		var nous: Variant = app.model.get("club", {}).get("id")
+		var eux: Dictionary = rencontre.get("away", {}) if rencontre.get("home", {}).get("id") == nous else rencontre.get("home", {})
+		if CarteClub.cle(preparation.get("opponent", {}).get("id", "")) != CarteClub.cle(eux.get("id", "")): return {}
+	return preparation
+
+static func _attente_mot(app: Control) -> String:
+	return "Projection livrée le jour du match" if Amicaux.est(Prochain.rencontre(app)) else "Projection livrée la semaine du match"
+
 static func build(app: Control, page: Control, zone: Rect2, adversaire: String, choisir: Callable = Callable()) -> Panel:
 	var bloc := D.rect(page, zone, Charte.PANNEAU, Charte.RAYON_PANNEAU)
 	bloc.name = "TacticsImpact"
@@ -32,8 +49,7 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	var titre_impact := Kit.titre(bloc, 24, 40 if colore else 34, "Impact face à " + adversaire if not adversaire.is_empty() else "Impact face à l’adversaire", 26 if colore else 24, w - 48)
 	if colore: titre_impact.add_theme_font_override("font", Charte.TITRE_FICHE)
 	D.line(bloc, Vector2(24, 52 if colore else 46), Vector2(w - 24, 52 if colore else 46), Charte.FILET)
-	var preparation: Variant = app.model.get("decisions", {}).get("preparation")
-	var domaines: Array = preparation.get("domains", []) if preparation is Dictionary else []
+	var domaines: Array = rapport(app).get("domains", [])
 	var valeurs := {}
 	for domaine: Variant in domaines:
 		if domaine is Dictionary: valeurs[str(domaine.get("key", ""))] = domaine
@@ -44,7 +60,7 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 	if not rencontre.is_empty():
 		return _attente(app, bloc, zone.size, rencontre, choisir)
 	if valeurs.is_empty():
-		var attente := Kit.texte(bloc, 24, y, "Projection livrée la semaine du match", Charte.IVOIRE_2, colonne - 48)
+		var attente := Kit.texte(bloc, 24, y, _attente_mot(app), Charte.IVOIRE_2, colonne - 48)
 		attente.name = "TacticsNoReport"
 		y += 30
 	else:
@@ -64,7 +80,7 @@ static func build(app: Control, page: Control, zone: Rect2, adversaire: String, 
 static func _attente(app: Control, bloc: Panel, taille: Vector2, rencontre: Dictionary, choisir: Callable) -> Panel:
 	var w := taille.x
 	var carte := Prochain.affiche(app, bloc, Rect2(20, 68, w - 40, 420), rencontre, "TacticsAffiche")
-	var mot := "Projection livrée la semaine du match"
+	var mot := _attente_mot(app)
 	D.text(carte, (w - 40) / 2.0, 404, mot, 20, Charte.IVOIRE_2, 700, 460, HORIZONTAL_ALIGNMENT_CENTER).name = "TacticsNoReport"
 	var colonne := 700.0 if C.dense() else 760.0
 	_lignes(app, bloc, 506, colonne, {})

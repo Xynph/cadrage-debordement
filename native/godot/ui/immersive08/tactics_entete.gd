@@ -24,6 +24,8 @@ const CarteClub = preload("res://ui/carte_club_survol.gd")
 const RI = preload("res://ui/contextual/rooms/room_identity.gd")
 const FeuilleMatch = preload("res://ui/feuille_match.gd")
 const Dialogue = preload("res://ui/delegation_dialog.gd")
+const Aide = preload("res://ui/immersive08/tactics_aide.gd")
+const Rebours = preload("res://ui/rebours_match.gd")
 const MemeSemaine = preload("res://ui/immersive08/meme_semaine.gd")
 ## Deux couleurs de club plus proches que cela : l'adversaire passe en anneau (comme l'Avant-match).
 const CLUBS_PROCHES := 0.22
@@ -39,7 +41,8 @@ static func build(app: Control, page: Control, rappels: Dictionary) -> void:
 	var largeur_titre := Charte.TITRE_FICHE.get_string_size("COMPOSITION", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(38))).x / C.density
 	titre.size.x = (largeur_titre + 4) * C.density
 	var x := largeur_titre + 24
-	if P.is_derby(app.model):
+	# Derby de la rencontre affichée : un amical à venir n'emprunte pas celui de la 1re journée.
+	if _derby(Rebours.rencontre(app.model)):
 		Kit.puce(page, Rect2(x, 14, 90, 26), "DERBY", Charte.PANNEAU_3, Charte.IVOIRE, "DerbyTag").tooltip_text = "Derby : une rivalité ancienne, plus de tension sur le terrain et dans les tribunes."
 		x += 108
 	var gauche_actions := _actions(app, page, rappels)
@@ -47,6 +50,10 @@ static func build(app: Control, page: Control, rappels: Dictionary) -> void:
 	var fin_bandeau := _bandeau(app, page)
 	_suite_feuille(app, page, fin_bandeau + 24, rappels)
 	D.line(page, Vector2(0, 122), Vector2(2248, 122), Charte.FILET)
+
+static func _derby(match_: Dictionary) -> bool:
+	var derby: Variant = match_.get("derby")
+	return derby is Dictionary and int(derby.get("tension", 0)) > 0
 
 # --- Actions (droite de la ligne 1) -------------------------------------------------------------------------------
 
@@ -123,7 +130,8 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 	var vide_xv := -1
 	var vide_banc := -1
 	for index in 23:
-		var occupe := not Selection.occupant(app.model, index).is_empty()
+		# Un blessé, un suspendu ou un absent resté sur la feuille ne compte pas : sa place est à revoir.
+		var occupe := not Selection.occupant(app.model, index).is_empty() and not Selection.a_remplacer(app.model, index)
 		if index < 15:
 			if occupe: titulaires += 1
 			elif vide_xv < 0: vide_xv = index
@@ -133,41 +141,51 @@ static func _feuille(app: Control, page: Control, x: float, limite: float, rappe
 	var premiere := Selection.premiere_ligne(app.model)
 	var corriger := int(rappels.get("corriger", -1))
 	var y := LIGNE_1 + 4
-	# Valide / Incomplète : la raison du moteur au survol ; clic → place à corriger (sinon le bouton Valider).
-	var etat: Array
-	if valide:
-		etat = _pastille(page, x, y, "Valide", "check", "TacticsValidity", Pieces.VERT, rappels.get("valide", func(): _focus(app, "TacticsValidate")))
-	else:
-		# Réglage « Le staff fait la composition » : il complétera la feuille au coup d'envoi, ce n'est pas une alerte (bleu, sans triangle).
-		var staff := str(app.model.get("meta", {}).get("feuilleMode", "")) == "staff"
-		etat = _pastille(page, x, y, "Incomplète", "flag" if staff else "warning", "TacticsValidity", Pieces.BLEU if staff else Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), "\n".join(erreurs))
-		var lien := (etat[0] as Control).get_node_or_null("TacticsValidityLien")
-		if lien != null: lien.name = "TacticsCorriger"
-	x += float(etat[1]) + 10
 	var cible := int(premiere.get("cible", 6))
 	var formes := mini(int(premiere.get("formes", 0)), cible)
 	var place_premiere := 0
 	for poste: Dictionary in premiere.get("postes", []):
 		if int(poste.get("formes", 0)) < 2:
-			place_premiere = int(poste.titulaire) if not Selection.premiere_ligne_formee(app.model, Selection.occupant(app.model, int(poste.titulaire))) else int(poste.remplacant)
+			place_premiere = int(poste.titulaire) if not Selection.premiere_ligne_formee(app.model, Selection.occupant(app.model, int(poste.titulaire))) or Selection.a_remplacer(app.model, int(poste.titulaire)) else int(poste.remplacant)
 			break
 	var compteurs := [
 		["XV %d/15" % titulaires, titulaires >= 15, "TacticsCountStarters", maxi(vide_xv, 0)],
 		["Banc %d/8" % remplacants, remplacants >= 8, "TacticsCountBench", vide_banc if vide_banc >= 0 else 15],
 		["1re ligne %d/%d" % [formes, cible], formes >= cible, "TacticsCountFrontRow", place_premiere],
 	]
+	# Quota du championnat (JIFF / EQP) : nom LineupJiffNotice conservé.
+	var quota: Dictionary = app.model.get("clubLife", {}).get("jiff", {})
+	var texte_quota := ""
+	if bool(rappels.get("quota", true)) and bool(quota.get("applies", false)):
+		var compte := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0))
+		texte_quota = "%s %d/%s" % [str(quota.get("label", "JIFF")), compte, String.num(float(quota.get("target", 16)), 1).trim_suffix(".0").replace(".", ",")]
+	# Valide, sinon ce qui manque en toutes lettres (« 2 blessés à remplacer ») ; clic → place à corriger (sinon le bouton Valider).
+	var etat: Array
+	if valide:
+		etat = _pastille(page, x, y, "Valide", "check", "TacticsValidity", Pieces.VERT, rappels.get("valide", func(): _focus(app, "TacticsValidate")))
+	else:
+		var manque := Aide.bilan(app)
+		# Sélection : mot d'origine. Place mesurée avec les pastilles qui suivent, phrase courte si elle manque.
+		var mot := "Incomplète"
+		if not Selection.nation(app) and not str(manque.phrase).is_empty():
+			var suite := 0.0
+			for c: Array in compteurs: suite += Pieces.largeur_pastille(str(c[0]), "check") + 10.0
+			if not texte_quota.is_empty(): suite += Pieces.largeur_pastille(texte_quota, "flag") + 10.0
+			mot = str(manque.phrase) if x + Pieces.largeur_pastille(str(manque.phrase), "warning") + 10.0 + suite <= limite else str(manque.court)
+		# Réglage « Le staff fait la composition » : il complétera la feuille au coup d'envoi, ce n'est pas une alerte (bleu, sans triangle).
+		var staff := str(app.model.get("meta", {}).get("feuilleMode", "")) == "staff"
+		etat = _pastille(page, x, y, mot, "flag" if staff else "warning", "TacticsValidity", Pieces.BLEU if staff else Pieces.ROUGE, func(): choisir.call(maxi(corriger, 0)), str(manque.detail) if not str(manque.detail).is_empty() else "\n".join(erreurs))
+		var lien := (etat[0] as Control).get_node_or_null("TacticsValidityLien")
+		if lien != null: lien.name = "TacticsCorriger"
+	x += float(etat[1]) + 10
 	for c: Array in compteurs:
 		var slot: int = c[3]
 		var p := _pastille(page, x, y, str(c[0]), "check" if c[1] else "warning", str(c[2]), Pieces.VERT if c[1] else Pieces.ORANGE, func(): choisir.call(slot))
 		x += float(p[1]) + 10
-	# Quota du championnat (JIFF / EQP) : nom LineupJiffNotice conservé.
-	var quota: Dictionary = app.model.get("clubLife", {}).get("jiff", {})
-	if bool(rappels.get("quota", true)) and bool(quota.get("applies", false)):
-		var compte := int(quota.get("currentSheet", 0)) + int(quota.get("doublon", 0))
+	if not texte_quota.is_empty():
 		var alerte := bool(quota.get("alert", false))
-		var texte := "%s %d/%s" % [str(quota.get("label", "JIFF")), compte, String.num(float(quota.get("target", 16)), 1).trim_suffix(".0").replace(".", ",")]
 		var bulle: String = app.SquadViews.quota_line(quota) + "\n" + app.SquadViews.quota_tooltip(quota)
-		var q := _pastille(page, x, y, texte, "warning" if alerte else "flag", "LineupJiffNotice", Pieces.ROUGE if alerte else Pieces.BLEU, Callable(), bulle)
+		var q := _pastille(page, x, y, texte_quota, "warning" if alerte else "flag", "LineupJiffNotice", Pieces.ROUGE if alerte else Pieces.BLEU, Callable(), bulle)
 		x += float(q[1]) + 10
 	# Joueurs de la feuille sous 80 % : menu déroulant (exception autorisée) ; l'entrée montre les candidats du poste.
 	var bas := sous_80(app)
@@ -221,7 +239,8 @@ static func _focus(app: Control, id: String) -> void:
 
 ## Rend l'abscisse droite du bandeau.
 static func _bandeau(app: Control, page: Control) -> float:
-	var match_ := P.next_fixture(app.model)
+	# Le match annoncé par la barre et le Bureau : l'amical qui vient, sinon la prochaine rencontre officielle.
+	var match_ := Rebours.rencontre(app.model)
 	if match_.is_empty():
 		Kit.texte(page, 0, LIGNE_2 + 32, "Aucun prochain match", Charte.IVOIRE_2, 400, 18).name = "TacticsFixture"
 		return 400.0

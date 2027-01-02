@@ -21,6 +21,7 @@ const Poste = preload("res://ui/immersive08/tactics_poste.gd")
 const Notation = preload("res://ui/notation_staff.gd")
 const SurvolLigne = preload("res://ui/survol_ligne.gd")
 const LIGNE := 33.0
+const METIERS := {1: "pilier gauche", 2: "talonneur", 3: "pilier droit"}
 const ENCART := 720.0
 const ENCART_DESSOUS := 262.0
 
@@ -211,13 +212,16 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 	var dispo := Commune.disponibilite(app, person, "squad")
 	if dispo.etat == "suspendu":
 		return {"texte":"! " + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":"Libérer" if source == slot else ""}
+	# Blessé encore en place : sa raison, sous le séparateur, et « Libérer » ; les candidats qui peuvent jouer passent devant.
+	if source == slot and dispo.etat == "blesse":
+		return {"texte":"✚ Blessé", "couleur":Charte.D, "eligible":false, "action":"Libérer"}
 	if source == slot:
 		return {"texte":("Titulaire n° %d" if slot < 15 else "Rempl. n° %d") % (slot + 1), "couleur":Charte.IVOIRE, "eligible":true, "action":"Libérer"}
 	if dispo.etat in ["blesse", "suspendu"]:
 		return {"texte":("✚ " if dispo.etat == "blesse" else "! ") + str(dispo.texte), "couleur":Charte.D, "eligible":false, "action":""}
 	if not qualifie:
-		var raison := "Non qualifié au poste" if dispo.etat in ["apte", "reprise"] else str(dispo.texte)
-		return {"texte":raison, "couleur":Charte.IVOIRE_2, "eligible":false, "action":""}
+		var raison := raison_refus(app, person, slot) if dispo.etat in ["apte", "reprise"] else str(dispo.texte)
+		return {"texte":raison, "couleur":Charte.IVOIRE_2, "eligible":false, "action":"", "non_qualifie":dispo.etat in ["apte", "reprise"]}
 	if source >= 0:
 		# Maillot visé vide : le joueur y est déplacé, il n'y a personne avec qui échanger.
 		var action := "Déplacer →" if Selection.slot(app.model, slot).get("playerId") == null else "Échanger →"
@@ -225,6 +229,17 @@ static func statut(app: Control, person: Dictionary, slot: int) -> Dictionary:
 	var texte := "Hors groupe"
 	if dispo.etat in ["selection", "reprise"]: texte += " · " + str(dispo.texte).to_lower()
 	return {"texte":texte, "couleur":Charte.IVOIRE, "eligible":true, "action":"Choisir →"}
+
+## Pourquoi un joueur en état de jouer ne peut pas tenir la place. Le moteur ne ferme par métier que la première ligne (loi 3 :
+## seuls les joueurs formés entrent en mêlée, aux n° 1, 2, 3 et sur leurs remplaçants) ; ailleurs chacun peut dépanner, et un
+## refus veut dire absent ce jour-là (sélection, congé d'un amical) ou, au Japon, hors inscription ou quota.
+static func raison_refus(app: Control, person: Dictionary, slot: int) -> String:
+	var numero := Selection.number(app.model, slot)
+	if numero in [1, 2, 3] and not Selection.forme_premiere_ligne(app.model, person, numero):
+		var autres: Array = [1, 2, 3].filter(func(n: int): return Selection.forme_premiere_ligne(app.model, person, n))
+		if autres.size() == 1: return "Seulement " + str(METIERS[autres[0]])
+		return "Pas formé " + str(METIERS[numero])
+	return "Hors inscription ou quota" if app.model.has("japanEligibility") else "Absent ce jour-là"
 
 static func _remplir(app: Control, lignes: Control, compte: Label, slot: int, largeur: float, colonnes: Dictionary) -> void:
 	for enfant in lignes.get_children():
@@ -254,7 +269,7 @@ static func _remplir(app: Control, lignes: Control, compte: Label, slot: int, la
 	qualifies.sort_custom(tri)
 	autres.sort_custom(tri)
 	var toutes: Array = qualifies + autres
-	compte.text = ("%d candidat%s · %d plus bas" % [qualifies.size(), "s" if qualifies.size() > 1 else "", autres.size()] if C.dense() else "%d candidat%s · %d non qualifié%s plus bas" % [qualifies.size(), "s" if qualifies.size() > 1 else "", autres.size(), "s" if autres.size() > 1 else ""]).to_upper()
+	compte.text = ("%d candidat%s · %d plus bas" % [qualifies.size(), "s" if qualifies.size() > 1 else "", autres.size()] if C.dense() else "%d candidat%s · %d autre%s plus bas" % [qualifies.size(), "s" if qualifies.size() > 1 else "", autres.size(), "s" if autres.size() > 1 else ""]).to_upper()
 	# Choisissables d'abord (triés), puis les indisponibles et non qualifiés sous un séparateur visible : le tri ne paraît
 	# jamais contradictoire (une lettre B blessée sous des D, revue du vérificateur du 25/11).
 	var separateur := not qualifies.is_empty() and not autres.is_empty()
@@ -267,9 +282,14 @@ static func _remplir(app: Control, lignes: Control, compte: Label, slot: int, la
 		bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lignes.add_child(bande)
 		D.place(bande, Rect2(0, qualifies.size() * LIGNE, largeur, LIGNE))
-		D.rect(bande, Rect2(0, LIGNE / 2.0 - 1.0, largeur, 2.0), Color(Charte.IVOIRE_3, .45))
-		var titre := D.text(bande, 16, LIGNE / 2.0 + 6.0, "  INDISPONIBLES OU NON QUALIFIÉS  ", 15, Charte.IVOIRE_2, 700, 420)
-		titre.add_theme_stylebox_override("normal", Charte.sans_ombre(C.box(Charte.PANNEAU, Color.TRANSPARENT, 0, 0)))
+		# Première ligne : la raison de la longue liste grise, dite une fois.
+		var mot := "SÉCURITÉ EN MÊLÉE : SEULS LES JOUEURS FORMÉS À CE POSTE Y JOUENT" if Selection.number(app.model, slot) in [1, 2, 3] else "INDISPONIBLES"
+		var large := minf(largeur - 48.0, C.font(700).get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(C.plancher, C.px(15))).x / C.density + 4.0)
+		# Le filet s'arrête de part et d'autre du texte.
+		for bout: Array in [[0.0, 14.0], [30.0 + large, largeur - 30.0 - large]]:
+			D.rect(bande, Rect2(bout[0], LIGNE / 2.0 - 1.0, maxf(0.0, bout[1]), 2.0), Color(Charte.IVOIRE_3, .45))
+		var titre := D.text(bande, 16, LIGNE / 2.0 + 6.0, mot, 15, Charte.IVOIRE_2, 700, large)
+		titre.name = "TacticsCandidatesRaison"
 	for i in toutes.size():
 		_ligne(app, lignes, i + (1 if separateur and i >= qualifies.size() else 0), toutes[i].person, toutes[i].statut, slot, largeur, colonnes)
 
@@ -322,7 +342,7 @@ static func _ligne(app: Control, parent: Control, rang: int, person: Dictionary,
 	Sante.poser(app, bouton, Rect2(colonnes.info[0], 0, colonnes.info[1], LIGNE), person)
 	var postes := Kit.texte(bouton, colonnes.positions[0], 23, texte_postes(Selection.positions(person), float(colonnes.positions[1]) - 4.0), Charte.IVOIRE_3 if gris else Charte.IVOIRE_2, colonnes.positions[1], 16)
 	postes.name = "TacticsCandidatePositions"
-	var non_qualifie := str(s.texte) == "Non qualifié au poste"
+	var non_qualifie := bool(s.get("non_qualifie", false))
 	# Note au poste en lettre + familiarité (les étoiles ont été rejetées par Léo le 21/11/2026, le chiffre le 24/11) ;
 	# le tri reste sur la note cachée.
 	# Non qualifié : sa lettre reste visible (grisée), jamais une pastille vide.
@@ -419,7 +439,7 @@ static func _poste_court(libelle: String) -> String:
 static func _phrase_regle(premiere: Dictionary, slot: int) -> String:
 	var cible := int(premiere.cible)
 	var formes := int(premiere.formes)
-	if formes < cible: return "Loi 3 · %d formés sur %d requis · feuille bloquée" % [formes, cible]
+	if formes < cible: return "Loi 3 · il faut %d joueurs formés en première ligne, tu en as %d" % [cible, formes]
 	var poste_courant := {}
 	for poste: Dictionary in premiere.postes:
 		if int(poste.titulaire) == slot or int(poste.remplacant) == slot: poste_courant = poste

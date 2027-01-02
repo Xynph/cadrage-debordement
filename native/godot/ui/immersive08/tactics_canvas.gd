@@ -25,6 +25,8 @@ const Cover = preload("res://ui/lineup_cover.gd")
 const Espoir = preload("res://ui/espoir_appel.gd")
 const PersonName = preload("res://ui/person_name.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const Aide = preload("res://ui/immersive08/tactics_aide.gd")
+const Rebours = preload("res://ui/rebours_match.gd")
 const Entete = preload("res://ui/immersive08/tactics_entete.gd")
 const Onglets = preload("res://ui/immersive08/tactics_onglets.gd")
 const Finisseurs = preload("res://ui/immersive08/tactics_finisseurs.gd")
@@ -96,6 +98,8 @@ static func _construire(app: Control, page: Control) -> Control:
 	var premiere := Selection.premiere_ligne(app.model)
 	var bas := hauteur(app) - 4.0
 	Vertical.build(app, page, choisir_cb, clavier_cb, avis, bleus, bas)
+	Aide.echelle(app, page, 270.0, 770.0, Vertical.BANDEAU.position.y + 30.0)
+	Aide.choix(app, page, Rect2(Vertical.TERRAIN.position, Vector2(Vertical.TERRAIN.size.x, bas - Vertical.TERRAIN.position.y)), func(slot: int): montrer_candidats(app, slot))
 	# Feuille de la sélection : ses deux réglages de feuille et « Vider la feuille » sur la ligne des onglets.
 	if nation: app.tactics_nation.panneau(app, page, Rect2(1148, 132, 1100, 44))
 	Liste.build(app, page, bas, {"choisir": choisir_cb, "clavier": clavier_cb, "candidats": func(slot: int): montrer_candidats(app, slot),
@@ -104,7 +108,7 @@ static func _construire(app: Control, page: Control) -> Control:
 	return page
 
 static func _adversaire(app: Control) -> String:
-	var match_ := P.next_fixture(app.model)
+	var match_ := Rebours.rencontre(app.model)
 	if match_.is_empty(): return ""
 	var club_id: Variant = app.model.get("club", {}).get("id")
 	var autre: Dictionary = match_.get("away", {}) if match_.get("home", {}).get("id") == club_id else match_.get("home", {})
@@ -207,6 +211,11 @@ static func _bleus_marques(app: Control) -> Dictionary:
 static func choisir(app: Control, index: int) -> void:
 	var etat := Selection.state(app)
 	var vue := Liste.vue(app)
+	# Un clic sur une place d'une feuille vide : le manager compose lui-même. Place à revoir : ses candidats tout de suite.
+	if Aide.choix_visible(app): Aide.je_compose(app)
+	if Selection.a_remplacer(app.model, index) and not (app.selected_slot == index and vue == "doublures"):
+		montrer_candidats(app, index)
+		return
 	if app.selected_slot == index:
 		if app.root_content.find_child("TacticsCandidateRows", true, false) != null:
 			_focus_candidat(app)
@@ -318,7 +327,7 @@ static func _restore_focus(app: Control) -> void:
 	if focus != null: FocusLater.grab(focus)
 
 ## « Valider la feuille » : feuille valide → préparation du match. Sinon rien n'est envoyé : la ligne de validité dit
-## pourquoi (pastille « Incomplète ») et son lien prend le focus (aucune fenêtre).
+## pourquoi (pastille rouge) et son lien prend le focus (aucune fenêtre).
 static func validate(app: Control) -> void:
 	if app.model.get("selection", {}).get("valid", false) and _place_a_corriger(app) < 0:
 		app._navigate("Préparation")

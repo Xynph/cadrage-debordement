@@ -226,6 +226,15 @@ static func occupant(model: Dictionary,index: int) -> Dictionary:
 	var id: Variant=slot(model,index).get("playerId")
 	return {} if id==null else player(model,str(id))
 
+## Joueur resté sur la feuille que le moteur n'y accepte plus (blessé, suspendu, absent ce jour-là) : il ne compte pas et
+## sa place est à revoir. Tant que le moteur n'a publié aucune liste (sélection pas encore chargée), rien n'est signalé.
+static func a_remplacer(model: Dictionary,index: int) -> bool:
+	var place:=slot(model,index)
+	if place.get("playerId")==null or player(model,str(place.playerId)).is_empty():return false
+	var admis: Array=place.get("eligibleIds",[])
+	if admis.is_empty() and not model.get("selection",{}).get("slots",[]).any(func(s: Dictionary):return not (s.get("eligibleIds",[]) as Array).is_empty()):return false
+	return str(place.playerId) not in admis
+
 ## Le joueur est-il formé à ce poste de première ligne (1, 2 ou 3) ? Qualifications projetées par le moteur
 ## (qualifiedFrontRowPositions) ; à défaut, éligibilité du moteur au maillot correspondant.
 static func forme_premiere_ligne(model: Dictionary,person: Dictionary,poste: int) -> bool:
@@ -256,12 +265,13 @@ static func premiere_ligne(model: Dictionary) -> Dictionary:
 			if int(slot(model,index).get("positionNumber",-1))==poste:remplacant=index;break
 		var titulaire_joueur:=occupant(model,poste-1)
 		var remplacant_joueur:=occupant(model,remplacant)
-		var formes:=int(forme_premiere_ligne(model,titulaire_joueur,poste))+int(forme_premiere_ligne(model,remplacant_joueur,poste))
+		# Un blessé resté sur la feuille n'entrera pas en mêlée : il ne compte pas.
+		var formes:=int(forme_premiere_ligne(model,titulaire_joueur,poste) and not a_remplacer(model,poste-1))+int(forme_premiere_ligne(model,remplacant_joueur,poste) and not a_remplacer(model,remplacant))
 		postes.append({"poste":poste,"libelle":libelles[poste],"titulaire":poste-1,"remplacant":remplacant,"formes":formes})
 	var vus:={}
 	for index in 23:
 		var person:=occupant(model,index)
-		if premiere_ligne_formee(model,person):vus[str(person.id)]=true
+		if premiere_ligne_formee(model,person) and not a_remplacer(model,index):vus[str(person.id)]=true
 	var resultat:={"postes":postes,"formes":vus.size(),"cible":6}
 	if not lu.is_empty():lu.premiere=resultat
 	return resultat
