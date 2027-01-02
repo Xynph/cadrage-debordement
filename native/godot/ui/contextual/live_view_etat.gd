@@ -4,6 +4,8 @@ extends "res://ui/contextual/live_view_widgets.gd"
 ## Après-match (verdict, pourquoi, classement complet, « Valider le résultat ») : posé sur toute la vue une fois
 ## le match fini et entièrement montré (bouton de validation du direct visible).
 var apres_match: Control
+## Soir du premier amical (premier_soir.gd), par-dessus l’après-match.
+var premier_soir: Control
 var _viewport: SubViewport
 var director: Node
 ## Régie du match en temps forts (mode de base ; absente avec CD_MATCH_TEMPS_FORTS=0).

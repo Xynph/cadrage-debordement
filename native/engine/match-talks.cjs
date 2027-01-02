@@ -170,11 +170,25 @@ module.exports={
     return {...o,tendance:porte&&crispe?'divise':porte?'porte':crispe?'crispe':'neutre',gabi:o.tone===avis};
    });
   }
+  // Pourquoi une parole a braqué (02/01/2027) : la cause qui pèse le plus dans la réaction attendue, parmi celles que le
+  // staff peut voir (ton déjà employé, moment mal choisi, vestiaire qui ne connaît pas encore son manager, caractères).
+  // Lecture pure, jamais enregistrée ; rien quand la parole a porté ou que peu de joueurs se sont braqués.
+  function raison(p){
+   const d=p.decision;
+   if(!d||typeof tonsRecents!=='function'||typeof TON_CONTEXTE==='undefined')return null;
+   const braques=d.reactions.filter(x=>x.delta<0),portes=d.reactions.filter(x=>x.delta>0).length;
+   if(!braques.length||d.audience!=='players'&&(braques.length<SEUIL_TENDANCE||braques.length<=portes))return null;
+   const avant=tonsRecents().slice(0,-1).slice(-4),fois=avant.filter(x=>x===d.tone).length,moment=situationCauserie(p.phase,p.context);
+   const confiance=braques.reduce((n,x)=>n+confianceManager(x.id),0)/braques.length;
+   const causes=[['usure',fois*(d.tone==='furious'?1:.6)],['moment',-(TON_CONTEXTE[moment]?.[d.tone]||0)],['confiance',(50-confiance)*.04],['caractere',.15]];
+   const cle=causes.sort((a,b)=>b[1]-a[1])[0][0];
+   return {cle,ton:d.tone,moment,fois,braques:braques.length};
+  }
   function project(){
    const st=S?.contextualMatch,r=st?.current,p=r&&matches(S,r)?pending(r):null;
    // Déclarations du manager accordées à la présentation seulement : la carrière enregistre le texte de la banque.
    const dit=x=>x&&typeof accordTexte==='function'?{...x,text:accordTexte(x.text)}:x;
-   return {scene:p?{key:r.key,phase:p.phase,context:{...copy(r.context),...copy(p.context)},participants:copy(r.participants),options:conseils(r,p,options(r.key,p)).map(dit),decision:dit(copy(p.decision))}:null,receipts:copy(st?.receipts||[])};
+   return {scene:p?{key:r.key,phase:p.phase,context:{...copy(r.context),...copy(p.context)},participants:copy(r.participants),options:conseils(r,p,options(r.key,p)).map(dit),decision:dit(copy(p.decision)),...(raison(p)?{raison:raison(p)}:{})}:null,receipts:copy(st?.receipts||[])};
   }
   function decide(r,p,choice,audience,ids,par){
    const feedback=reactions(S,r,ids,choice.tone,p.phase,p.context);

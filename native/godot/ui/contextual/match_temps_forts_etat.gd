@@ -15,6 +15,7 @@ extends Node
 const S = preload("res://ui/contextual/skin.gd")
 const Match3D = preload("res://match_3d.gd")
 const Between = preload("res://ui/contextual/match_between.gd")
+const Fete = preload("res://ui/contextual/match_essai_fete.gd")
 const Cadrage = preload("res://match_cadrage.gd")
 const Liaison = preload("res://match_liaison.gd")
 const Arbitre = preload("res://match_arbitre.gd")

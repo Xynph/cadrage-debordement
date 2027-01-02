@@ -82,6 +82,7 @@ func setup(owner_view: Control, container: Control, target: SubViewport, space: 
 	# Mon XV : un joueur choisi ouvre la fenêtre Équipe sur lui (le match se met en pause).
 	between.joueur_choisi.connect(func(poste: int): view.ouvrir_equipe("composition", poste))
 	between.score_joue.connect(_score_joue)
+	between.essai_joue.connect(_feter_essai)
 	between.image_avancee.connect(_suivre_rattrapage)
 	between.consigne_bonus.connect(appliquer_consigne_bonus)
 	# Petite fenêtre des consignes (idée FM27 n° 33) : le match continue derrière, changements au prochain arrêt.
@@ -421,6 +422,8 @@ func _process(delta: float) -> void:
 		return
 	if _entracte_et_horloge(delta): return
 	_suivre_rattrapage()
+	# Un essai se fête : la minute suivante attend.
+	if between.en_fete(): return
 	if _live.is_empty() or app.waiting:
 		_sans_reponse = 0.0
 		return
@@ -505,7 +508,7 @@ func pause_image(voulue: bool) -> bool:
 ## doit attendre (temps fort retenu).
 func _entracte_et_horloge(delta: float) -> bool:
 	var fige: bool = _live.get("paused", false) and not _live.get("atBreak", false) and not _live.get("finished", false)
-	if not fige:
+	if not fige and not between.en_fete():
 		if _entracte >= 0.0: _entracte += delta
 		_roule += delta
 		if not _retenu.is_empty(): _retenu_depuis += delta
@@ -515,7 +518,7 @@ func _entracte_et_horloge(delta: float) -> bool:
 	# Le terrain 2D se fige avec le match (pause, tiroir ouvert, arrêt sur carton). Moteur arrêté par la régie seule
 	# (arrêt-décision attendu) : le terrain finit de jouer jusqu'au fait, sauf pause du manager ou fenêtre par-dessus.
 	var d_office: bool = fige and _pause_d_office()
-	between.terrain.gel = (fige and (not d_office or _couvert())) or pause_manager or _tiroir or not arret.is_empty()
+	between.terrain.gel = (fige and (not d_office or _couvert())) or pause_manager or _tiroir or not arret.is_empty() or between.en_fete()
 	if _tiroir and not _pause_tiroir and not fige and not _live.is_empty() and not _live.get("finished", false) and not _live.get("atBreak", false) and not app.waiting:
 		_pause_tiroir = app._command("pause", {"paused": true})
 	_habiller_horloge()

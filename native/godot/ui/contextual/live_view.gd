@@ -397,6 +397,8 @@ func _suivre_apres_match() -> void:
 		add_child(apres_match)
 		apres_match.update_frame(model)
 		if is_instance_valid(drawer) and drawer.visible: _fermer_tiroir()
+	# Premier amical de la saison : la soirée d'abord, le bilan en chiffres dessous.
+	if fini and not is_instance_valid(premier_soir) and PremierSoir.due(app, model, cle): premier_soir = PremierSoir.poser(self, model, cle)
 	if is_instance_valid(apres_match) and apres_match.visible != fini:
 		apres_match.visible = fini
 		if fini: apres_match.update_frame(model)

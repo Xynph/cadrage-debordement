@@ -3,7 +3,7 @@ extends Control
 ## manager, annonce l'objectif réel du club, trois réponses en un clic, Gabi réagit, puis fin. Plein écran :
 ## on ne sort qu'en répondant. Ni son ni bulle au survol, aucune écriture de carrière ni de profil.
 ## Avec sa réaction, le choix de la vue du match en deux images (un clic) : `vue` le porte, l'appelant l'enregistre ;
-## « Allons-y » garde la vue ordinaire.
+## « Allons-y » laisse le tout premier match s'ouvrir en grand terrain (ui/contextual/premier_match.gd), puis le choix se fait au soir.
 ##
 ## Entrée :
 ##     var scene = preload("res://guide/gabi_vestiaire.gd").ouvrir(app, app.model)
@@ -14,6 +14,7 @@ signal termine(reponse: String)
 
 const Portrait = preload("res://guide/coach_portrait.gd")
 const Charte = preload("res://ui/charte.gd")
+const PremierMatch = preload("res://ui/contextual/premier_match.gd")
 const Mots = preload("res://guide/identite_mots.gd")
 const FOND = preload("res://art/immersive08/lockerroom.png")
 const CORPS = preload("res://fonts/DMSans.ttf")
@@ -230,10 +231,11 @@ func _poser() -> void:
 		bouton.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		pose.call(bouton, x, 940, largeur, 62)
 		x += largeur + 20.0
-	# À droite de Gabi, l'une sous l'autre ; la vue ordinaire est cerclée d'or (celle que « Allons-y » garde).
+	# À droite de Gabi, l'une sous l'autre ; cerclée d'or, celle que « Allons-y » garde (le grand terrain au tout premier match).
+	var d_office := 1 if PremierMatch.en_attente(get_parent()) else 0
 	for index in _vues.size():
 		var carte := _vues[index]
-		var repos := _boite(PANNEAU, 10 * k, DORE if index == 0 else Color(Charte.IVOIRE, 0.35), (3 if index == 0 else 2) * k)
+		var repos := _boite(PANNEAU, 10 * k, DORE if index == d_office else Color(Charte.IVOIRE, 0.35), (3 if index == d_office else 2) * k)
 		var survol := _boite(PANNEAU, 10 * k, DORE.lightened(0.18), 4 * k)
 		carte.add_theme_stylebox_override("normal", repos)
 		carte.add_theme_stylebox_override("hover", survol)
