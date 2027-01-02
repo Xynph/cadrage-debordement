@@ -346,7 +346,7 @@ static func _vestiaire(app: Control, bloc: Control, d: Dictionary, w: float) -> 
 		match quoi:
 			"moral":
 				_sur(t, 22, 36, "Moral du groupe", C.MUTED, wd - 120)
-				if serre: _titre(t, wd - 22, 42, str(int(d.moral)), 40, Charte.MORAL, 90, DROITE)
+				if serre: _titre(t, wd - 22, 44, str(int(d.moral)), 32, Charte.MORAL, 90, DROITE)
 				else: _titre(t, 22, 90, str(int(d.moral)), 48, Charte.MORAL, 90)
 				D.bar(t, Rect2(22, 54, wd - 44, 12) if serre else Rect2(106, 66, wd - 130, 14), float(d.moral), Charte.MORAL)
 				if d.get("moralCause") != null: _mot(t, Rect2(22, 70, wd - 40, haute - 74) if serre else Rect2(22, 102, wd - 40, haute - 110), str(d.moralCause), 25, C.MUTED)
@@ -731,7 +731,7 @@ static func _saison(app: Control, bloc: Control, d: Dictionary, w: float) -> voi
 		if moi: D.rect(v, Rect2(12, cy - pas / 2.0 + 4, wd - 24, pas - 8), Charte.CREME, Charte.RAYON_PETIT)
 		_titre(v, 26, cy + 14, _rang(l.rang), 36, Charte.ENCRE if moi else C.MUTED, 74)
 		_blason(v, _club(app, int(l.club), str(l.nom)), Rect2(84, cy - 24, 48, 48))
-		_ligne(v, 140, cy + 10, str(l.nom), 27, Charte.ENCRE if moi else C.IVORY, wd - 140 - 26 - 64)
+		_ligne(v, 138, cy + 10, str(l.nom), 27, Charte.ENCRE if moi else C.IVORY, wd - 138 - 26 - 54)
 		if l.get("points") != null: _ligne(v, wd - 26, cy + 10, "%d pt%s" % [int(l.points), "s" if int(l.points) > 1 else ""], 28, Charte.ENCRE if moi else C.IVORY, 70, DROITE)
 		if not moi: _vers(app, v, Rect2(12, cy - pas / 2.0 + 4, wd - 24, pas - 8), {"kind": "club", "id": str(int(l.club))}, str(l.nom))
 
