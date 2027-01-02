@@ -311,11 +311,13 @@ func _dessiner_maillot(club: Dictionary, nom: String, numero: Variant) -> void:
 		if tissu != null:
 			_atelier.add_child(tissu)
 			tissu.size = Vector2(1024, 1024)
-		var clair := Color("f5f1e6")
-		var encre := couleurs[1] if absf(couleurs[1].get_luminance() - couleurs[0].get_luminance()) > .28 else clair if couleurs[0].get_luminance() < .45 else Color("17191d")
+		# Lisible sur les deux couleurs du maillot : le nom passe souvent de l'une à l'autre.
+		var fonds: Array[Color] = [couleurs[0]] if Tenue.motif(club) in ["uni", "manches-contrastees", "col-poignets-contrastes"] else [couleurs[0], couleurs[1]]
+		var encre := _encre(fonds, couleurs[1])
+		var liseret := Color("14161a") if encre.get_luminance() > .5 else Color("f0ebdd")
 		var police: Font = C.font(800)
-		_lettre(nom, police, 92, 520, 318, encre, couleurs[0])
-		if numero != null: _lettre(str(int(numero)), police, 400, 470, 650, encre, couleurs[0])
+		_lettre(nom, police, 92, 520, 318, encre, liseret)
+		if numero != null: _lettre(str(int(numero)), police, 400, 470, 650, encre, liseret)
 		var carte := BanqueImages.texture(id)
 		if carte != null:
 			var plis := TextureRect.new()
@@ -342,7 +344,20 @@ func _dessiner_maillot(club: Dictionary, nom: String, numero: Variant) -> void:
 	_zone.pressed.connect(geste)
 	_accrocher = _bouton(_toile, Rect2(X - 235, 1318, 470, 82), "HommageHang", "Accrocher son maillot", true, geste)
 
-func _lettre(texte: String, police: Font, corps: int, largeur: float, ligne: float, encre: Color, fond: Color) -> void:
+## Encre la plus lisible sur tous ces fonds ; la deuxième couleur du club quand elle l'est assez.
+static func _encre(fonds: Array[Color], voulue: Color) -> Color:
+	var meilleure := voulue
+	var score := -1.0
+	for c: Color in [voulue, Color("f5f1e6"), Color("17191d")]:
+		var pire := 1.0
+		for f: Color in fonds: pire = minf(pire, absf(c.get_luminance() - f.get_luminance()))
+		if c == voulue and pire > .3: return c
+		if pire > score:
+			score = pire
+			meilleure = c
+	return meilleure
+
+func _lettre(texte: String, police: Font, corps: int, largeur: float, ligne: float, encre: Color, liseret: Color) -> void:
 	if texte.is_empty(): return
 	var t := corps
 	while t > 30 and police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > largeur: t -= 2
@@ -351,8 +366,8 @@ func _lettre(texte: String, police: Font, corps: int, largeur: float, ligne: flo
 	l.add_theme_font_override("font", police)
 	l.add_theme_font_size_override("font_size", t)
 	l.add_theme_color_override("font_color", encre)
-	l.add_theme_color_override("font_outline_color", fond.darkened(.45))
-	l.add_theme_constant_override("outline_size", maxi(2, t / 34))
+	l.add_theme_color_override("font_outline_color", liseret)
+	l.add_theme_constant_override("outline_size", maxi(3, t / 26))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_atelier.add_child(l)
 	l.size = Vector2(900, police.get_height(t))
@@ -404,7 +419,7 @@ func _dessiner_plaque(joueur: Dictionary) -> void:
 	if joueur.get("matchs") != null: texte.append("%s MATCHS" % V.milliers(joueur.matchs))
 	if texte.is_empty(): return
 	var t := "   ".join(texte)
-	var w := V.largeur_texte(t, 27, 800) + 84
+	var w := V.largeur_texte(t, 33, 800) + 92
 	var p := Panel.new()
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color("b58a45")
@@ -417,9 +432,9 @@ func _dessiner_plaque(joueur: Dictionary) -> void:
 	p.add_theme_stylebox_override("panel", s)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_plaque.add_child(p)
-	D.place(p, Rect2(X - w / 2.0, 1225, w, 50))
-	for x: float in [16.0, w - 24.0]: D.rect(p, Rect2(x, 21, 8, 8), Color("5a3f17"), 999)
-	V.ecrire(p, 0, 35, t, 27, Color("35240c"), 800, w, HORIZONTAL_ALIGNMENT_CENTER).name = "HommagePlaqueTexte"
+	D.place(p, Rect2(X - w / 2.0, 1220, w, 58))
+	for x: float in [16.0, w - 24.0]: D.rect(p, Rect2(x, 25, 8, 8), Color("5a3f17"), 999)
+	V.ecrire(p, 0, 41, t, 33, Color("35240c"), 800, w, HORIZONTAL_ALIGNMENT_CENTER).name = "HommagePlaqueTexte"
 
 func _dessiner_souvenirs(club: Dictionary, souvenirs: Array) -> void:
 	var n := mini(3, souvenirs.size())
@@ -436,7 +451,7 @@ func _cadre(parent: Control, club: Dictionary, s: Dictionary, zone: Rect2) -> vo
 	var cadre := Panel.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = PAPIER
-	style.border_color = Color("15100c")
+	style.border_color = Color("2b1f16")
 	style.set_border_width_all(C.px(15))
 	style.set_corner_radius_all(C.px(3))
 	style.shadow_color = Color(0, 0, 0, .55)
@@ -449,7 +464,7 @@ func _cadre(parent: Control, club: Dictionary, s: Dictionary, zone: Rect2) -> vo
 	# Filet clair sur l'arête du cadre, filet d'ombre du passe-partout.
 	D.line(cadre, Vector2(2, 1.5), Vector2(zone.size.x - 2, 1.5), Color(1, .9, .74, .28), 2)
 	D.line(cadre, Vector2(15, 17), Vector2(zone.size.x - 15, 17), Color(0, 0, 0, .25), 4)
-	var photo := Rect2(44, 46, zone.size.x - 88, 306)
+	var photo := Rect2(44, 46, zone.size.x - 88, 288)
 	var fente := Control.new()
 	fente.clip_contents = true
 	fente.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -458,12 +473,17 @@ func _cadre(parent: Control, club: Dictionary, s: Dictionary, zone: Rect2) -> vo
 	_photo(fente, club, s, photo.size)
 	D.rect(cadre, photo.grow(1.5), Color.TRANSPARENT, 0, Color(0, 0, 0, .45))
 	var place := zone.size.x - 64
-	var ligne := 412.0
+	var ligne := 392.0
 	V.ecrire(cadre, 32, ligne, str(s.get("titre", "")), V.taille_pour(str(s.get("titre", "")), 37, place, 800, 24), ENCRE, 800, place, HORIZONTAL_ALIGNMENT_CENTER).name = "HommageTitre"
-	var lignes := legende(s)
+	var lignes: Array[String] = []
+	for l: String in legende(s):
+		# Nom de club long : le score, puis l'adversaire dessous, jamais un texte rapetissé ni coupé.
+		var coupe := l.find(" contre ")
+		if coupe > 0 and V.largeur_texte(l, 29, 700) > place: lignes.append_array([l.left(coupe), l.substr(coupe + 1)])
+		else: lignes.append(l)
 	for i in lignes.size():
-		ligne += 44
-		V.ecrire(cadre, 32, ligne, lignes[i], V.taille_pour(lignes[i], 29, place, 700, 24), ENCRE if i == 0 else ENCRE_2, 700 if i == 0 else 600, place, HORIZONTAL_ALIGNMENT_CENTER).name = "HommageLegende_%d" % i
+		ligne += 42
+		V.ecrire(cadre, 32, ligne, lignes[i], V.taille_pour(lignes[i], 29, place, 700, 24), ENCRE if i < lignes.size() - 1 else ENCRE_2, 700, place, HORIZONTAL_ALIGNMENT_CENTER).name = "HommageLegende_%d" % i
 
 ## Lignes sous le titre : le match ou le fait, puis la saison.
 static func legende(s: Dictionary) -> Array[String]:
@@ -511,7 +531,7 @@ func _objet(fente: Control, genre: String, couleurs: Array[Color], taille: Vecto
 		D.place(plaque, Rect2((taille.x - 300) / 2.0, 3, 300, 300))
 		return
 	var bande := couleurs[0]
-	var encre := couleurs[1] if absf(couleurs[1].get_luminance() - bande.get_luminance()) > .28 else Color("f5f1e6") if bande.get_luminance() < .45 else Color("17191d")
+	var encre := _encre([bande], couleurs[1])
 	var b := bande.to_html(false)
 	var e := encre.to_html(false)
 	var bras := V.image_svg(('<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".42" stop-color="#fff" stop-opacity=".2"/><stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".68"/></linearGradient></defs>'
@@ -533,7 +553,7 @@ func _dessiner_mot(joueur: Dictionary, phrases: Array) -> void:
 	for i in phrases.size():
 		var g := _groupe("HommageMot_%d" % i)
 		_mots.append(g)
-		var l := C.label(str(phrases[i]), 50, Charte.IVOIRE, true, 600)
+		var l := C.label(str(phrases[i]), 54, Charte.IVOIRE, true, 600)
 		l.name = "HommagePhrase"
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE

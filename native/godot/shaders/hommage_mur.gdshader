@@ -27,7 +27,7 @@ vec3 bois(vec2 p, float graine, vec3 clair, vec3 sombre) {
 }
 void fragment() {
 	vec2 p = (UV * taille - origine) / unite;
-	vec3 clair = vec3(0.235, 0.135, 0.072), sombre = vec3(0.092, 0.050, 0.028);
+	vec3 clair = vec3(0.262, 0.172, 0.104), sombre = vec3(0.112, 0.070, 0.043);
 	vec3 c; float relief = 1.0; float brillance = 0.0;
 	if (p.y < BANC) {
 		float large = 186.0;
@@ -50,14 +50,14 @@ void fragment() {
 		c = bois(vec2(mod(p.x, 186.0), p.y), alea(vec2(floor(p.x / 186.0), 4.0)), clair * 0.6, sombre * 0.6);
 		relief = mix(0.12, 0.5, smoothstep(SOUS, SOUS + 200.0, p.y));
 	}
-	vec3 lumiere = vec3(0.16, 0.17, 0.19) * ambiance;
+	vec3 lumiere = vec3(0.27, 0.27, 0.28) * ambiance;
 	for (int i = 0; i < 5; i++) {
 		vec2 d = (p - lampes[i].xy) / max(1.0, lampes[i].z);
 		// Cône qui tombe d'un spot placé au-dessus : plus large vers le bas.
 		d.x /= 0.62 + clamp(d.y + 0.8, 0.0, 2.0) * 0.42;
 		d.y *= d.y > 0.0 ? 0.72 : 1.15;
 		float a = exp(-dot(d, d) * 1.9);
-		lumiere += vec3(1.0, 0.80, 0.56) * a * lampes[i].w;
+		lumiere += vec3(1.0, 0.84, 0.64) * a * lampes[i].w;
 	}
 	c = (c * relief + brillance) * lumiere * 2.1;
 	vec2 v = UV * 2.0 - 1.0;
