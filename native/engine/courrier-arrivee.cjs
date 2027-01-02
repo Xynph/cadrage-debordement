@@ -99,6 +99,17 @@ function factory() {
   const graine = (s, cle) => [s.careerVariation?.seed ?? 0, s.club, s.arriveeClub?.jour, cle].join('|');
   const mot = (s, type, situation, vars = {}) => choisir(D.textes[type]?.[situation] ?? D.textes[type]?.ordinaire, vars, graine(s, type + ':' + situation));
 
+  // Lettre du prédécesseur (02/01/2027, marque `voixPredecesseur`) : une voix par carrière et par club, puis une de ses lettres ENTIÈRES
+  // (celle du retour si l'on revient), signée par la voix ; choix par empreinte, aucun tirage. Sans joueur ou sans match : le repli du paragraphe.
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const dateEntiere = iso => { const d = new Date(iso + 'T00:00:00Z'); return JOURS[d.getUTCDay()] + ' ' + (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()]; };
+  function composer(cle, { retour = false, nom = null, adv = null, date = null }) {
+    const noms = Object.keys(D.lettre.voix), voix = noms[hash(cle('voix')) % noms.length], v = D.lettre.voix[voix];
+    const rang = retour ? null : hash(cle('lettre')) % v.lettres.length, vars = { nom, adv, date: date ? dateEntiere(date) : null }, existe = { joueur: !!vars.nom, match: !!(vars.adv && vars.date) };
+    const blocs = (retour ? v.retour : v.lettres[rang]).blocs.map(b => accorder(typeof b === 'string' ? b : existe[b.selon] ? b.texte : b.repli).replace(/\{([a-z]+)\}/g, (_, k) => String(vars[k])));
+    return { voix, rang, blocs, signature: v.signature };
+  }
+
   // Situation d'où part chaque tournure qui juge : seuils en un seul endroit, lus sur les vrais chiffres.
   const ASSEZ_JOUE = 3; // un classement ne se juge pas avant trois matchs
   const SITUATIONS = {
@@ -199,6 +210,20 @@ function factory() {
   const place = x => x.rang === null ? null : ordinal(x.rang);
   const phrase = l => l.filter(Boolean).join(' ');
 
+  // Lettre d'avant les voix (trois conseils), gardée pour le rejeu des lignes sans `voixPredecesseur`.
+  function conseilsAvant(x, chef) {
+    const { s } = x, conseils = [];
+    if (chef) conseils.push({ genre: 'joueur', ...fiche(chef), texte: mot(s, 'conseil_joueur', 'leader', { nom: propre(chef.name) }) });
+    const avenir = x.F.own.filter(f => f.date > x.jour && !f.neutral).slice(0, 12), adv = f => f.homeId === s.club ? f.awayId : f.homeId;
+    const m = avenir.find(f => x.F.derby(adv(f))) ?? avenir[1] ?? avenir[0];
+    if (m) conseils.push({ genre: 'match', club: adv(m), nom: nomClub(s, adv(m)), date: m.date, domicile: m.homeId === s.club, derby: !!x.F.derby(adv(m)),
+      texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
+    // Une autre ligne que celle de Gabi.
+    const l = triLignes(x).at(-2);
+    if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
+    return conseils.length ? { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') } : null;
+  }
+
   // ------------------------------------------------------------------ les lettres : {de, arrivee, faits, joueur?, sujet?} ou null (rien à dire)
   const LETTRES = {
     arrivee_club(x) {
@@ -246,17 +271,16 @@ function factory() {
         faits: 'Je te laisse choisir. On en reparle dans trente jours. Sans réponse d’ici une semaine, on n’en parle plus.' };
     },
     arrivee_predecesseur(x) {
-      const { s } = x, dits = new Set([x.parNiveau[0]?.id, x.parNiveau.find(p => p.age <= 21 && p !== x.parNiveau[0])?.id, x.captain?.id]), conseils = [];
+      const { s } = x, dits = new Set([x.parNiveau[0]?.id, x.parNiveau.find(p => p.age <= 21 && p !== x.parNiveau[0])?.id, x.captain?.id]);
       const chef = cadres(x).liste.find(p => !dits.has(p.id)) ?? cadres(x).liste[0];
-      if (chef) conseils.push({ genre: 'joueur', ...fiche(chef), texte: mot(s, 'conseil_joueur', 'leader', { nom: propre(chef.name) }) });
-      const avenir = x.F.own.filter(f => f.date > x.jour && !f.neutral).slice(0, 12), adv = f => f.homeId === s.club ? f.awayId : f.homeId;
-      const m = avenir.find(f => x.F.derby(adv(f))) ?? avenir[1] ?? avenir[0];
-      if (m) conseils.push({ genre: 'match', club: adv(m), nom: nomClub(s, adv(m)), date: m.date, domicile: m.homeId === s.club, derby: !!x.F.derby(adv(m)),
-        texte: mot(s, 'conseil_match', x.F.derby(adv(m)) ? 'derby' : m.homeId === s.club ? 'domicile' : 'exterieur', { adv: nomClub(s, adv(m)) }) });
-      // Une autre ligne que celle de Gabi.
-      const l = triLignes(x).at(-2);
-      if (l) conseils.push({ genre: 'ligne', nom: l.nom, rang: l.rang, clubs: l.clubs, texte: mot(s, 'conseil_ligne', SITUATIONS.ligne(l.rang, l.clubs), { ligne: LES[l.nom] }) });
-      return conseils.length ? { de: 'Lettre non signée', arrivee: { auteur: null, mot: mot(s, 'arrivee_predecesseur', 'ordinaire'), conseils }, faits: conseils.map(c => '— ' + c.texte).join(' ') } : null;
+      // Une ligne de journal d'avant les voix (`voixPredecesseur` absente) se rejoue avec les trois conseils, au mot près.
+      if (globalThis.nativeAncienVoixPredecesseur === true) return conseilsAvant(x, chef);
+      const adv = f => f.homeId === s.club ? f.awayId : f.homeId, m = aDomicile(x), nomAdv = m ? nomClub(s, adv(m)) : '';
+      const t = composer(k => k === 'voix' ? [s.careerVariation?.seed ?? 0, s.club, 'voix'].join('|') : graine(s, 'predecesseur:' + k),
+        { retour: s.arriveeClub.retour, nom: chef ? propre(chef.name) : null, adv: nomAdv || null, date: m?.date ?? null });
+      return { de: 'Ton prédécesseur', sujet: 'arrivee_predecesseur_voix',
+        arrivee: { voix: t.voix, auteur: t.signature, mot: t.blocs[0], blocs: t.blocs, joueur: chef ? fiche(chef) : null, match: nomAdv ? { club: adv(m), nom: nomAdv, date: m.date } : null, stade: stade(x) },
+        faits: [...t.blocs.slice(1), '— ' + t.signature].join(' ') };
     },
     arrivee_visite(x) {
       const { s } = x, g = intendant(x), st = stade(x), blesses = club(s).players.filter(p => p.injury > 0).length, niv = x.strat.finance?.facility?.level ?? null, form = role(x, /responsable de la formation/i);
@@ -462,6 +486,6 @@ function factory() {
     if (p?.choix && !p.fin) check(date(p.le) && date(p.echeance) && int(p.saison, 1, s.season) && ids(p.joueurs) && ids(p.faits) && ids(p.centre) && ids(p.dejaJoues) && obj(p.reperes) && Object.values(p.reperes).every(k => texte(k, 60)) && (p.perdu === null || texte(p.perdu)) && (p.jeune === null || obj(p.jeune) && texte(p.jeune.joueur)) && (p.match === null || obj(p.match) && Number.isFinite(p.match.pour) && Number.isFinite(p.match.contre)) && obj(p.avant), 'promesse en cours invalide');
     return true;
   }
-  return { project: () => null, validate, execute() { throw Error('Arrivée au club : commande inconnue.'); }, installHooks, observe, arriver, refus, promettre, situations: SITUATIONS };
+  return { project: () => null, validate, execute() { throw Error('Arrivée au club : commande inconnue.'); }, installHooks, observe, arriver, refus, promettre, situations: SITUATIONS, composer };
 }
 module.exports = { files, commands, factory, prelude, DATA };

@@ -65,11 +65,68 @@ test('Textes : quatre tournures par situation, courtes, sans mot interdit ; type
   }
 });
 
-test('Treize courriers : aucun double point ; aucune date abrégée dans la lettre du prédécesseur', () => {
+test('Treize courriers : aucun double point', () => {
   const textes = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textes) : [];
-  for (const t of textes(D.textes)) assert.doesNotMatch(t.replace(/\{[a-z]+\}/g, 'X'), /\.\./, t);
-  for (const cle of ['arrivee_predecesseur', 'conseil_joueur', 'conseil_match', 'conseil_ligne'])
-    for (const t of textes(D.textes[cle])) assert.doesNotMatch(t, /(?<![a-zé])(lun|mar|mer|jeu|ven|sam|dim|janv|févr|avr|juil|sept|oct|nov|déc)\.|\d{1,2}\/\d{2}/i, t);
+  for (const t of textes([D.textes, D.lettre])) assert.doesNotMatch(t.replace(/\{[a-z]+\}/g, 'X'), /(?<!\.)\.\.(?!\.)/, t);
+});
+
+test('Lettre du prédécesseur : 25 lettres entières, trous et replis, retour, longueur, aucune ancienne formule', () => {
+  const avant = [globalThis.nativeArriveeData, globalThis.accordManager];
+  globalThis.nativeArriveeData = D; globalThis.accordManager = (m, f) => f;
+  try {
+    const { composer } = require('../native/engine/courrier-arrivee.cjs').factory(), V = D.lettre.voix, faits = { nom: 'Mahé Tixier', adv: 'Vienne Rhône Rugby', date: '2026-09-11' };
+    const vues = new Map(), cles = new Map();
+    for (let i = 0; i < 2000 && cles.size < 25; i++) for (const retour of [false, true]) {
+      const cle = k => i + '|' + k, l = composer(cle, { retour, ...faits }), id = l.voix + ':' + l.rang;
+      if (!cles.has(id)) { cles.set(id, { cle, retour }); vues.set(id, l); }
+    }
+    assert.equal(Object.keys(V).length, 5); assert.equal(vues.size, 25, '4 lettres et 1 retour par voix');
+    assert.ok(Object.values(V).every(v => v.lettres.length === 4 && v.retour));
+    for (const [id, { cle, retour }] of cles) {
+      const v = V[vues.get(id).voix];
+      for (const [nom, match] of [[true, true], [false, true], [true, false], [false, false]]) {
+        const l = composer(cle, { retour, nom: nom ? faits.nom : null, adv: match ? faits.adv : null, date: match ? faits.date : null });
+        const source = retour ? v.retour : v.lettres[l.rang];
+        assert.equal(l.voix + ':' + l.rang, id); assert.equal(l.signature, v.signature);
+        // Une seule lettre, dans l'ordre, sans rien mélanger.
+        assert.deepEqual(l.blocs, source.blocs.map(b => (typeof b === 'string' ? b : (b.selon === 'joueur' ? nom : match) ? b.texte : b.repli)
+          .replace('{nom}', faits.nom).replace('{adv}', faits.adv).replace('{date}', 'vendredi 11 septembre').replace(/\[([^|\]]*)\|([^\]]*)\]/g, '$2')), id);
+        const t = l.blocs.join(' ');
+        assert.doesNotMatch(t, /\{|\}|\[|\]|\||undefined|null/, id);
+        assert.doesNotMatch(t, /(?<!\.)\.\.(?!\.)|\b(ven|sam|dim|sept|oct|nov|déc)\.\s+\d|\d{1,2}\/\d{2}/, id);
+        assert.doesNotMatch(t, /trois (conseils|choses)|celui d’avant|sans rancune, juste/i, id);
+        const signes = l.blocs.join('').length + l.signature.length;
+        assert.ok(signes >= 260 && signes <= 420, id + ' : ' + signes + ' signes');
+      }
+    }
+  } finally { [globalThis.nativeArriveeData, globalThis.accordManager] = avant; }
+});
+
+test('Lettre du prédécesseur reçue avant ou après les voix : rechargée à l’identique, journal rejoué', { timeout: 900000 }, () => {
+  const dossiers = [];
+  const copie = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-voix-')); dossiers.push(d); return d; };
+  try {
+    for (const voix of [false, true]) {
+      const dir = copie(), options = { testVm: true, deferredCommits: true, journal: true, savePolicy: 'mois', partieJoueur: true, arriveeClub: true };
+      const jeu = M.ouvrir({ ...options, dataDir: dir, voixPredecesseur: voix }), coupe = copie();
+      let attendu, mails;
+      const empreinte = j => ({ etat: sha(JSON.stringify(lire(j, 'S'))), graine: j.bridge.vm.seed() });
+      try {
+        let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'premiers-clubs' }));
+        for (let i = 0; i < 5; i++) m = jourSuivant(jeu, m);
+        mails = lettres(jeu); attendu = empreinte(jeu);
+        // Coupure : le dossier est copié avant la fermeture, la lettre n'est encore que dans le journal.
+        fs.cpSync(dir, coupe, { recursive: true, filter: f => !f.endsWith('.lock') });
+      } finally { jeu.fermer(); }
+      const recue = mails.find(x => x.type === 'arrivee_predecesseur');
+      assert.ok(recue, 'lettre reçue');
+      if (voix) { assert.ok(D.lettre.voix[recue.arrivee.voix] && recue.arrivee.blocs.length >= 4); assert.equal(recue.arrivee.auteur, D.lettre.voix[recue.arrivee.voix].signature); assert.ok(D.sujets.arrivee_predecesseur_voix.includes(recue.sujet)); }
+      else { assert.equal(recue.arrivee.blocs, undefined); assert.equal(recue.arrivee.auteur, null); assert.ok(D.textes.arrivee_predecesseur.ordinaire.includes(recue.arrivee.mot)); }
+      // Reprise par le jeu d'aujourd'hui (sans option).
+      const apres = M.ouvrir({ ...options, dataDir: coupe });
+      try { assert.deepEqual(lettres(apres), mails, voix ? 'nouvelle lettre' : 'ancienne lettre'); assert.deepEqual(empreinte(apres), attendu); } finally { apres.fermer(); }
+    }
+  } finally { for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true }); }
 });
 
 test('Tournures qui jugent : choisies sur les vrais chiffres, chaque situation a ses textes', () => {

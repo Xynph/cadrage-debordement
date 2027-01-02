@@ -69,6 +69,9 @@ func lettre(bloc: Control, ou: String) -> void:
 	for l: Label in bloc.find_child("FeuilleLettre", true, false).find_children("*", "Label", true, false): texte += l.text + "\n"
 	check(not texte.contains(".."), ou + " : double point dans la lettre\n" + texte)
 	check(abrege.search(texte) == null, ou + " : date abrégée dans la lettre\n" + texte)
+	# Lettre signée : la photo du stade à la place du croquis ; ancienne lettre : inchangée.
+	var signee := not texte.contains("trois conseils")
+	check((bloc.find_child("FeuilleStade", true, false) != null) == signee and (bloc.find_child("FeuilleCroquis", true, false) != null) != signee, ou + " : stade ou croquis")
 	var photo := bloc.find_child("FeuillePhoto", true, false)
 	if photo == null: return
 	var nom := " ".join(photo.find_children("*", "Label", true, false).filter(func(l: Label): return l.text.length() > 2).map(func(l: Label): return l.text))
@@ -88,7 +91,12 @@ func variantes(mails: Array) -> Array:
 	calme.merge({"blesses": [], "anciens": [], "condition": 97}, true)
 	var froide: Dictionary = par.arrivee_accueil.duplicate(true)
 	froide.merge({"humeur": 22, "reputation": "Très controversé", "journal": "La Gazette de la Bresse et du Revermont"}, true)
-	var out := [["arrivee_saison", ete, "saison d'été"], ["arrivee_saison", deux, "saison et passé"], ["arrivee_sante", pleine, "infirmerie pleine"], ["arrivee_sante", calme, "personne de blessé"], ["arrivee_accueil", froide, "accueil froid"]]
+	# Courrier reçu avant les lettres signées : mot et trois conseils.
+	var avant := {"auteur": null, "mot": "Le tiroir du bureau ferme mal. J’y laisse trois conseils pour la suite.", "conseils": [
+		{"genre": "joueur", "joueur": app.model.squad[0].id, "nom": app.model.squad[0].name, "texte": "Écoute %s : quand il parle, le vestiaire se tait." % Groupe._entier(app.model.squad[0])},
+		{"genre": "match", "club": 90, "nom": "Vienne Rhône Rugby", "date": "2026-09-11", "texte": "Prépare Vienne Rhône Rugby avant les autres : les points à domicile comptent double dans les têtes."},
+		{"genre": "ligne", "nom": "Trois du fond", "texte": "Ne laisse pas traîner les ailiers et l’arrière : c’est là qu’on souffre en fin de match."}]}
+	var out := [["arrivee_saison", ete, "saison d'été"], ["arrivee_saison", deux, "saison et passé"], ["arrivee_sante", pleine, "infirmerie pleine"], ["arrivee_sante", calme, "personne de blessé"], ["arrivee_accueil", froide, "accueil froid"], ["arrivee_predecesseur", avant, "ancienne lettre"]]
 	for m: Dictionary in mails:
 		if m.arrivee.get("mot") == null: continue
 		var long: Dictionary = m.arrivee.duplicate(true)
