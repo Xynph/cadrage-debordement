@@ -7,7 +7,7 @@ const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'rl27-film-')), film = fs.e
 const r = spawnSync(process.env.CD_GODOT_EXECUTABLE, ['--display-driver', 'x11', '--rendering-method', 'gl_compatibility', '--windowed', '--resolution', '1920x1080', '--audio-driver', 'Dummy', '--fixed-fps', '30', '--disable-vsync', '--path', path.resolve(__dirname, '../native/godot'), '--script', path.resolve(__dirname, 'captures-moments.gd')], {
   env: { ...process.env, CD_MOMENTS_FILM: film ? '1' : '0', CD_GODOT_SEED: '12345', CD_GODOT_SELF_TEST: '0', CD_GODOT_GUIDE_MODULE_TEST: '1', CD_NODE_EXECUTABLE: process.execPath, CD_GODOT_DATA_DIR: profil, CD_HARNAIS_COURRIER_LU: '1', CD_HARNAIS_PRESSE_ARRIVEE: '0', CD_HARNAIS_ARRIVEE_CLUB: '0', CD_HARNAIS_FEUILLE_HISTORIQUE: '0', CD_HARNAIS_ACCUEIL_GABI: '0' }, encoding: 'utf8', timeout: 3400000, maxBuffer: 1 << 27 });
 const j = (r.stdout || '') + (r.stderr || '');
-console.log(j.split('\n').filter(l => /^CAPTURE|^FILM|FAIL|ERROR|^\s+at: /.test(l)).slice(0, 150).join('\n'));
+console.log(j.split('\n').filter(l => /^CLUB|^CAPTURE|^FILM|FAIL|ERROR|^\s+at: /.test(l)).slice(0, 150).join('\n'));
 if (film) {
   if (!spawnSync('ffmpeg', ['-version']).stdout) spawnSync('sudo', ['apt-get', 'install', '-y', '--no-install-recommends', 'ffmpeg'], { stdio: 'ignore' });
   for (const g of fs.readdirSync(sortie).filter(x => x.startsWith('film-'))) {

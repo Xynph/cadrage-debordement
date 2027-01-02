@@ -34,6 +34,7 @@ func habiller(nom: String) -> void:
 			var ok := col.h < .03 and col.s > .6 and col.v > .5 if nom == "rouge" else Vue.Tenue.motif(x) == "cerceaux" and col.s > .4
 			if ok:
 				for k: String in x: c[k] = x[k]
+				c.presentation = Vue.G.identity(x).duplicate(true)
 				print("CLUB ", nom, " ", x.name, " ", Vue.Tenue.motif(x))
 				return
 		print("FAIL aucun club ", nom)
@@ -66,9 +67,9 @@ func run() -> void:
 			var v := await ouvrir("titre", "h2:" + nom, 1)
 			v.set_process(false)
 			v._peindre(.9)
-			await image("habit-%s-doublé-0.9" % nom)
+			await image("habit-%s-double-0.9" % nom)
 			v._peindre(3.6)
-			await image("habit-%s-doublé-3.6" % nom)
+			await image("habit-%s-double-3.6" % nom)
 			await fermer()
 	app.model.club = depart.duplicate(true)
 	habiller("cerceaux")
