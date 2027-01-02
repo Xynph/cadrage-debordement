@@ -120,8 +120,11 @@ vec4 lettre() {
 	float haut = h - max(0.0, h * cos(plis.x) * kh);
 	float bas = 2.0 * h + max(0.0, h * cos(plis.y) * kb);
 	float dec = mix(1.0, 2.4, hauteur);
-	float do_ = rectangle(p - vec2(-9.0, 11.0) * dec - vec2(0.0, haut), vec2(t.x, bas - haut), 3.0);
-	float de_ = rectangle(p - vec2(-2.0, 3.0) - vec2(0.0, haut), vec2(t.x, bas - haut), 3.0);
+	// Un volet en biais est plus large (il vient vers nous) ou plus étroit : son ombre aussi.
+	float biais = p.y < h ? mix(1.0, kh, clamp((h - p.y) / max(h - haut, 1.0), 0.0, 1.0)) : mix(1.0, kb, clamp((p.y - 2.0 * h) / max(bas - 2.0 * h, 1.0), 0.0, 1.0));
+	vec2 q = vec2(cx + (p.x - cx) / biais, p.y);
+	float do_ = rectangle(q - vec2(-9.0, 11.0) * dec - vec2(0.0, haut), vec2(t.x, bas - haut), 3.0);
+	float de_ = rectangle(q - vec2(-2.0, 3.0) - vec2(0.0, haut), vec2(t.x, bas - haut), 3.0);
 	float large = mix(18.0, 34.0, hauteur);
 	vec4 c = vec4(vec3(0.0), max(mix(0.42, 0.30, hauteur) * (1.0 - smoothstep(-large, large, do_)), 0.4 * (1.0 - smoothstep(-4.0, 5.0, de_))));
 	// Le bas encore replié reste caché sous le milieu, puis descend par-dessous.

@@ -262,5 +262,5 @@ func ancienne(mail: Dictionary) -> void:
 	e.terminer()
 	await settle(2)
 	posee(e, "ancienne lettre")
-	check(found("FeuilleLettre").find_children("*", "Label", true, false).any(func(l: Label): return l.text.contains("trois conseils")), "Ancienne lettre : son texte")
+	check(found("FeuilleLettre").find_children("*", "Label", true, false).any(func(l: Label): return l.text.replace("\n", " ").contains("trois conseils")), "Ancienne lettre : son texte")
 	check(str((found("InboxSenderName") as Label).text) == "Lettre non signée", "Ancienne lettre : son expéditeur")
