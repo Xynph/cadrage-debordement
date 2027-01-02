@@ -205,6 +205,7 @@ static func _calque(parent: Control, zone: Rect2) -> Control:
 ## ou centre), sinon ce que le courrier a gardé de lui (`parti`).
 static func _joueur(app: Control, entree: Variant) -> Dictionary:
 	var id := str(entree.get("joueur", "")) if entree is Dictionary else str(entree)
+	if id.is_empty(): return {}
 	for liste: Array in [app.model.get("squad", []), app.model.get("clubLife", {}).get("academyPathways", {}).get("players", [])]:
 		for p: Dictionary in liste:
 			if str(p.get("id", "")) == id: return p
