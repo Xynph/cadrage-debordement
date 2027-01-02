@@ -355,7 +355,9 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 		r.texture = texture
 	elif str(player.get("id", "")).is_empty() and not player.has("portraitPath"):
 		# Personne (place vide) ou quelqu'un que la carrière ne connaît pas : initiales ou « ? », jamais le visage d'un autre.
-		r.add_child(_initial_label(str(player.get("name", ""))))
+		var lettres := _initial_label(str(player.get("name", "")))
+		lettres.add_theme_font_size_override("font_size", 20)
+		r.add_child(lettres)
 		r.remove_meta("visage")
 	elif str(player.get("id", "")).is_empty() or not preload("res://ui/regen_portrait.gd").apply(r, player):
 		index = posmod(index, 32)
