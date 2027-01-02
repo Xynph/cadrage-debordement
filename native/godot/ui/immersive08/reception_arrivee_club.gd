@@ -254,6 +254,8 @@ static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictiona
 	_parole(bloc, Rect2(0, 0, w, h1), d.president, "TA PREMIÈRE PAROLE", str(d.president.get("nom", "")) + " · Président", str(d.mot), 196.0, Charte.CONFIANCE, "ArriveePromesse")
 	var options := _liste(d.options).filter(func(o: Variant) -> bool: return o is Dictionary).slice(0, 3)
 	var choix: String = ClubMail.answer(app.model, mail)
+	# « Je préfère ne rien promettre » n'a pas de carte : aucune n'est retenue ni effacée.
+	if not options.any(func(o: Dictionary) -> bool: return str(o.get("id", "")) == choix): choix = ""
 	var lc := (w - E * (options.size() - 1)) / options.size()
 	var y := h1 + E
 	var h := 436.0
