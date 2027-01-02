@@ -44,6 +44,18 @@ test('un titre ou une montée sans lui n’est pas un souvenir commun', () => {
   assert.deepEqual(scene(autre).hommage.souvenirs.map(s => s.genre).filter(g => g === 'record' || g === 'selection'), []);
 });
 
+test('prolongé sous tes ordres : il est resté ; arrivé autour du nouvel an : aucune année avancée', () => {
+  const fidele = structuredClone(tous[4]);
+  fidele.capitaine = []; fidele.faits = [[fidele.id, 3, 2, 30, 6], [fidele.id, 3, 3, 30, 8]];
+  const h = scene(fidele).hommage;
+  assert.deepEqual(h.souvenirs.map(s => [s.genre, s.saison]), [['prolongation', '2027-28'], ['fidelite', null]]);
+  assert.equal(h.mot.sujet, 'prolongation');
+  const hiver = structuredClone(tous[2]);
+  hiver.moments = []; hiver.lignes = hiver.lignes.map(l => [l[0], l[1], 0, 0]); hiver.mouvements[0][3] = 22;
+  assert.equal(scene(hiver).hommage.mot.sujet, 'fidelite');
+  assert.deepEqual(scene(hiver).hommage.souvenirs.map(s => s.genre), ['recrue', 'fidelite']);
+});
+
 test('seuil : une retraite, deux saisons ensemble, une histoire ; sinon la scène d’adieux habituelle', () => {
   const court = structuredClone(tous[4]);
   court.capitaine = []; court.lignes = [[1, 9, 0, 0], [2, 9, 0, 0], [3, 9, 0, 0], [4, 9, 0, 0]];

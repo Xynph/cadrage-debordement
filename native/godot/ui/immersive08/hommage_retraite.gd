@@ -43,7 +43,7 @@ const COL := 76.0
 
 ## Genre de souvenir → photo de la banque, recolorée à la tenue du club, et point regardé (0 à gauche, 1 à droite).
 const PHOTOS := {"debut": ["match-tunnel", .69], "titre": ["resultat-titre-trophee-leve", .74], "montee": ["resultat-victoire", .66],
-	"selection": ["mail-selection-nationale", .80], "blessure": ["club-salle-recuperation-bains", .66], "recrue": ["mail-contrat", .66],
+	"selection": ["mail-selection-nationale", .80], "blessure": ["club-salle-recuperation-bains", .66], "recrue": ["mail-transfert-signe", .76], "prolongation": ["mail-contrat", .66],
 	"essais": ["action-essai", .74], "points": ["action-coup-de-pied-but", .76], "fidelite": ["vestiaire-avant-match", .58]}
 
 enum { HAIE, ATTENTE, ACCROCHE, POSE }
@@ -555,6 +555,7 @@ func _dessiner_mot(joueur: Dictionary, phrases: Array) -> void:
 		_mots.append(g)
 		var l := C.label(str(phrases[i]), 54, Charte.IVOIRE, true, 600)
 		l.name = "HommagePhrase"
+		l.clip_text = true  # sans quoi la hauteur reste celle du texte avant retour à la ligne
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		g.add_child(l)

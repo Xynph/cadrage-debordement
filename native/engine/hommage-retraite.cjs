@@ -6,14 +6,14 @@
 // Qui : un cadre qui prend sa retraite et qui a compté AVEC TOI (hommage-retraite.json, `seuil`) : au moins `saisons` saisons
 // jouées sous tes ordres et un poids (matchs avec toi + brassard, titres, débuts) d'au moins `poids` ; les `parSaison` plus forts.
 // Souvenirs (genre) : debut (première titularisation donnée à un jeune du club), titre, montee, capitaine, record, selection,
-// blessure (longue absence puis retour), recrue (arrivé sous tes ordres), essais, points, fidelite (matchs ensemble).
+// blessure (longue absence puis retour), recrue (arrivé sous tes ordres), prolongation (resté avec toi), essais, points, fidelite (matchs ensemble).
 // Le mot : une voix par scène, jamais la même deux fois de suite (`tour`), et vingt phrases de fin avant d'en revoir une.
 const TEXTES = require('./hommage-retraite.json');
 
 const VOIX = Object.freeze(['pudique', 'chambreur', 'ancien', 'sensible', 'competiteur']);
 // Ce qu'on garde d'abord (trois au plus), et ce dont il parle.
-const FORCE = Object.freeze(['titre', 'debut', 'montee', 'capitaine', 'record', 'selection', 'blessure', 'points', 'essais', 'recrue', 'fidelite']);
-const PAROLE = Object.freeze(['debut', 'titre', 'capitaine', 'montee', 'blessure', 'record', 'selection', 'points', 'essais', 'recrue', 'fidelite']);
+const FORCE = Object.freeze(['titre', 'debut', 'montee', 'capitaine', 'record', 'selection', 'blessure', 'points', 'essais', 'prolongation', 'recrue', 'fidelite']);
+const PAROLE = Object.freeze(['debut', 'titre', 'capitaine', 'montee', 'blessure', 'record', 'selection', 'points', 'essais', 'prolongation', 'recrue', 'fidelite']);
 const array = x => Array.isArray(x) ? x : [];
 const nombre = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 const mots = (texte, vars) => texte.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
@@ -59,9 +59,15 @@ function souvenirs({ joueur, lignes, releve, memoire, libelle, nomClub }) {
     && (array(lignes).some(l => l[0] > f[2] && l[1] > 0))).sort((a, b) => b[4] - a[4])[0];
   if (retour) poser('blessure', retour[2], 'Son retour', retour[4] + ' semaines d’absence', { semaines: retour[4] });
 
+  // Année civile d'une semaine de la saison (juillet à juin) ; autour du nouvel an, on ne tranche pas.
+  const annee = (s, w) => w <= 15 ? libelle(s).slice(0, 4) : w >= 28 ? String(Number(libelle(s).slice(0, 4)) + 1) : null;
   // Arrivé sous tes ordres (jamais un jeune du centre ni un joueur déjà là).
   const arrivee = array(releve.mouvements).find(m => m[1] === 1 && m[2] === id && (m[6] === 'transfert' || m[6] === 'libre'));
-  if (arrivee) poser('recrue', arrivee[0], 'Son arrivée au club', '', { annee: libelle(arrivee[0]).slice(0, 4) });
+  if (arrivee) poser('recrue', arrivee[0], 'Son arrivée au club', '', { annee: annee(arrivee[0], arrivee[3]) });
+
+  // Il a signé pour rester : sa première prolongation sous tes ordres.
+  const reste = faits.find(f => f[1] === 3);
+  if (reste) poser('prolongation', reste[2], 'Il reste avec nous', 'Contrat prolongé');
 
   // Totaux sous tes ordres, en dernier : essais ou points, puis matchs ; sa meilleure saison si une seule se détache.
   const toi = joueur.avecToi || {}, total = (genre, k, n, mot) => {
@@ -86,7 +92,7 @@ function choisir(liste) {
 /** Le mot du joueur : [phrase sur votre histoire, phrase de fin]. `tour` avance d'un à chaque scène. */
 function mot(choisis, joueur, tour) {
   const voix = VOIX[((tour % VOIX.length) + VOIX.length) % VOIX.length], T = TEXTES.voix[voix];
-  const sujet = PAROLE.map(g => choisis.find(s => s.genre === g)).find(s => s && (s.genre !== 'debut' || s.match?.adversaire?.nom));
+  const sujet = PAROLE.map(g => choisis.find(s => s.genre === g)).find(s => s && (s.genre !== 'debut' || s.match?.adversaire?.nom) && (s.genre !== 'recrue' || s.annee));
   const vars = { adv: sujet?.match?.adversaire?.nom, score: sujet?.match ? sujet.match.pour + '-' + sujet.match.contre : undefined,
     an: sujet?.annee, s: sujet?.semaines, n: nombre(sujet?.nombre ?? joueur.avecToi.matchs) };
   return { voix, sujet: sujet?.genre ?? 'fidelite', phrases: [mots(T[sujet?.genre ?? 'fidelite'], vars), T.fin[Math.floor(Math.max(0, tour) / VOIX.length) % T.fin.length]] };
