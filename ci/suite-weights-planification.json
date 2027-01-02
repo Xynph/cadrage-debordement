@@ -1288,6 +1288,7 @@
       "tests/godot-cote-terrain.cjs": 21,
       "tests/godot-courrier-adieux.cjs": 116,
       "tests/godot-courrier-arbitre.cjs": 74,
+      "tests/godot-courrier-arrivee.cjs": 57,
       "tests/godot-courrier-bilan.cjs": 42,
       "tests/godot-courrier-matin.cjs": 170,
       "tests/godot-courrier-defis.cjs": 43,
