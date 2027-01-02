@@ -13,7 +13,9 @@ extends RefCounted
 const HARNAIS := "CD_HARNAIS_COURRIER_LU"
 const META_DEPUIS := "regle_courrier_depuis"
 ## Courrier d'information qui ne retient jamais « Continuer » (demande de Léo, 14/12/2026 : lettre de départ d'un joueur suivi).
-const NON_BLOQUANTS := ["depart_suivi"]
+## Lettres d'arrivée dans un club (02/01/2027) : seules celles du premier jour et la promesse au président le retiennent.
+const NON_BLOQUANTS := ["depart_suivi", "arrivee_vestiaire", "arrivee_accueil", "arrivee_predecesseur", "arrivee_visite",
+	"arrivee_contrats", "arrivee_sante", "arrivee_centre", "arrivee_saison", "arrivee_legende", "arrivee_bilan"]
 ## Lettres du conseil au manager : retiennent « Continuer » dans tous les rythmes (native/engine/continuer-arrets.json, `toujoursVus`).
 const TOUJOURS_VUS := ["renvoi_avertissement", "renvoi_mi_saison", "renvoi_zone", "renvoi_ultimatum", "renvoi_remontee", "renvoi_conseil", "renvoi_saison", "renvoi_fin_saison"]
 

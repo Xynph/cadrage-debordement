@@ -199,6 +199,7 @@ const MARQUES_APRES_BASE = [
   { marque: 'plafondMoral', date: '2026-12-28' }, // montée du moral freinée près de 100 : aucun mouvement de juillet
   { marque: 'moralPreparation', date: '2026-12-29' }, // moral gardé à la clôture de la préparation : rien avant août, aucun mouvement de juillet
   { marque: 'eliteStable', date: '2026-12-29' }, // progression des meilleurs joueurs au plafond d'une qualité : aucun mouvement de juillet
+  { marque: 'arriveeClub', date: '2027-01-02' }, // lettres d'arrivée dans un club : aucun mouvement de juillet
   { marque: 'memoireLongue', date: '2026-12-30' }, // beaux moments et lettres souvenir : aucun mouvement de juillet
 ];
 const registre = require('../../native/engine/journal-marques.cjs').MARQUES;
