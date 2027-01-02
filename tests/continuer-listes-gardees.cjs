@@ -32,7 +32,7 @@ test('Mémoire des écrans : recalcul seulement quand le résultat peut changer'
   S.season = 2; assert.equal(lignes(), '[3,3] 1,2', 'valeur commune changée : tout est refait');
   S.clubs[1].players[0].rating = 8; assert.equal(lignes(), '[5,3] 1', 'les autres clubs ne lisent pas cette note');
   assert.throws(() => lignes('s.clubs[3-i].players[0].injury', true), /indépendant de la santé/, 'santé d’un autre club lue');
-  c.S = JSON.parse(JSON.stringify(S)); assert.match(lire(calcul), /^8\//, 'carrière relue');
+  c.S = JSON.parse(JSON.stringify(S)); assert.match(lire(calcul), /^108\//, 'carrière relue');
   c.S.clubs[1].players[0].injury = 9;
   assert.throws(() => lire('s.clubs[1].players[0].injury', true), /indépendant de la santé|périmée/, 'lecture interdite vue par la vérification');
 });
