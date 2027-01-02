@@ -37,6 +37,10 @@ const T_OBJET := [LISIBLE + .06, .22, .40]
 const T_PLUME := [2.86, 3.36]
 const T_TRAIT := [3.32, 3.46]
 const T_CLUB := [3.38, 3.58]
+## Sons, à la seconde de leur geste (audio/soundscape.gd, jouer_geste) : le début du bruit tombe sur le début du mouvement,
+## le « toc » sur la pose.
+const SONS := [["cachet", T_CACHET[0] - .02], ["rabat", T_RABAT[0] + .02], ["glisse", T_SORTIE[0] - .02], ["deplie", T_BAS[0] - .02],
+	["pose-1", T_OBJET[0] + .24], ["pose-2", T_OBJET[0] + T_OBJET[1] + .24], ["pose-3", T_OBJET[0] + T_OBJET[1] * 2 + .24], ["plume", T_PLUME[0] + .02]]
 ## Seul réglage de vitesse : enveloppe.json.
 const REGLAGE := "res://ui/immersive08/enveloppe.json"
 static var _vitesse := 0.0
@@ -72,6 +76,8 @@ var _garde: Control
 var _envs: Array[ColorRect] = []
 var _leve := 0.0
 var _reduit := false
+## Prochain son de la partition.
+var _son := 0
 
 static func est(m: Variant) -> bool: return m is Dictionary and str(m.get("type", "")) == TYPE
 
@@ -209,13 +215,16 @@ func _lancer(depart: float) -> void:
 		return
 	etat = OUVERTURE
 	temps = depart
+	_son = 0
 	_ouvrir.visible = false
 	_garde.visible = true
 	_boutons()
 	set_process(true)
 
 func terminer() -> void:
-	if etat == OUVERTURE: _finir()
+	if etat != OUVERTURE: return
+	_couper_sons()
+	_finir()
 
 func _finir() -> void:
 	etat = POSEE
@@ -279,7 +288,26 @@ func _process(delta: float) -> void:
 			if temps >= FONDU: _finir()
 			else: _fondre(temps / FONDU)
 		elif temps >= FIN: _finir()
-		else: _peindre(maxf(temps, 0.0))
+		else:
+			_peindre(maxf(temps, 0.0))
+			_sonner()
+
+## Les sons de la partition dont l'heure est venue ; « pose » seulement si un papier se pose vraiment.
+func _sonner() -> void:
+	while _son < SONS.size() and temps >= float(SONS[_son][1]):
+		var id: String = SONS[_son][0]
+		_son += 1
+		if id.begins_with("pose-") and int(id.trim_prefix("pose-")) > _objets.size(): continue
+		var son: Variant = app.get("soundscape")
+		if is_instance_valid(son) and son.has_method("jouer_geste"): son.jouer_geste(id, vitesse())
+
+func _couper_sons() -> void:
+	var son: Variant = app.get("soundscape") if is_instance_valid(app) else null
+	if is_instance_valid(son) and son.has_method("couper_gestes"): son.couper_gestes()
+
+## Courrier quitté en route : le papier se tait aussi.
+func _exit_tree() -> void:
+	if etat == OUVERTURE: _couper_sons()
 
 ## Animations réduites : l'enveloppe s'efface, la lettre posée apparaît. Aucun déplacement.
 func _fondre(x: float) -> void:
@@ -359,7 +387,7 @@ func _peindre(t: float) -> void:
 		var x := _part(t, T_OBJET[0] + T_OBJET[1] * i, T_OBJET[0] + T_OBJET[1] * i + T_OBJET[2])
 		var e := _cub(x)
 		o.visible = x > 0.0
-		o.modulate.a = minf(1.0, x * 10.0)
+		o.modulate.a = minf(1.0, x * 24.0)
 		o.position = Vector2(_objets[i][1]) + Vector2(-100, 24 if i == 0 else -16) * C.density * (1.0 - e)
 		o.scale = Vector2.ONE * (1.0 + .08 * (1.0 - e))
 		o.rotation_degrees = float(_objets[i][2]) + 7.0 * (1.0 - e)

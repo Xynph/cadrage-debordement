@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "origine": "Synthèse originale écrite pour le jeu (02/01/2027)",
+  "script": "scripts/build-sons-enveloppe.cjs",
+  "enregistrements": false,
+  "tiers": false,
+  "licence": "Original du projet, sans attribution",
+  "sons": [
+    {
+      "fichier": "cachet.wav",
+      "duree": 0.4,
+      "sha256": "f622616f9963f0e41fb6c5ee562fea9db0380f388a4e34cb831aaf2bae8415a7"
+    },
+    {
+      "fichier": "rabat.wav",
+      "duree": 0.7,
+      "sha256": "b4ac7392e3c060b33b311ea9667c833e2b3ee33ee2d7c4ae34530b07d65fff3e"
+    },
+    {
+      "fichier": "glisse.wav",
+      "duree": 0.56,
+      "sha256": "0a85b28bbd9042592de96b55e060c1f4157c4f5d114193791c7aa96f8f2d26b7"
+    },
+    {
+      "fichier": "deplie.wav",
+      "duree": 0.86,
+      "sha256": "eff900afdfa372063177dbf752042186bc42824d5941890c93a56ec2ba20cb65"
+    },
+    {
+      "fichier": "plume.wav",
+      "duree": 0.66,
+      "sha256": "644ad054cca63b18815bebe28f927840404f311402a5aec9086d512d4fd7a59c"
+    },
+    {
+      "fichier": "pose-1.wav",
+      "duree": 0.2,
+      "sha256": "4713dd4bd26b23ddabe9f8f850d2d6df4bf6d69948b1e26aef0cb59df1d16b05"
+    },
+    {
+      "fichier": "pose-2.wav",
+      "duree": 0.2,
+      "sha256": "b4a4b90cf884a57461167f305241d0eddafba129bc0a6b53456c15d6ec4add8e"
+    },
+    {
+      "fichier": "pose-3.wav",
+      "duree": 0.2,
+      "sha256": "e8215eff4d3afbbea4d1ededd2f4d5d3284e8a59161c40e647dfbd569d66ce0a"
+    }
+  ]
+}
