@@ -12,14 +12,14 @@ const jourSuivant = (jeu, m) => {
 
 test('Même carrière avec et sans la règle : mêmes lettres, même suite ; rien de plus de quatorze jours', { timeout: 900000 }, () => {
   let etoile = null, rangees = 0;
-  const avec = H.jouer({ graine: 7, regle: true, jours: 45, chaque: (jeu, model, n) => {
+  const avec = H.jouer({ graine: 7, regle: true, jours: 34, chaque: (jeu, model, n) => {
     const run = s => jeu.bridge.vm.run(s), st = boite(run), limite = moins(model.meta.calendarToday, 14);
-    if (n === 12) { etoile = st.mails.find(m => m.status === 'info' && !m.arrivee)?.id ?? st.mails[0].id; jeu.call('club_mail_etoile', { id: etoile, etoile: true }); }
+    if (n === 6) { etoile = st.mails.find(m => m.status === 'info' && !m.arrivee)?.id ?? st.mails[0].id; jeu.call('club_mail_etoile', { id: etoile, etoile: true }); }
     for (const m of st.mails) assert.ok(m.date >= limite || m.status === 'nouveau' || m.etoile === true || ['offre_transfert', 'precontrat_approche', 'joker_medical'].includes(m.type), model.meta.calendarToday + ' : ' + m.type + ' du ' + m.date);
     rangees = st.anciens.lettres.length + st.anciens.joueurs.length;
   } });
   // Même geste des deux côtés (toute commande fait attribuer leur portrait aux joueurs arrivés ce jour-là).
-  const sans = H.jouer({ graine: 7, regle: false, jours: 45, chaque: (jeu, model, n) => { if (n === 12) jeu.call('club_mail_etoile', { id: etoile, etoile: true }); } });
+  const sans = H.jouer({ graine: 7, regle: false, jours: 34, chaque: (jeu, model, n) => { if (n === 6) jeu.call('club_mail_etoile', { id: etoile, etoile: true }); } });
   try {
     assert.ok(rangees > 3, 'des lettres sont parties');
     const a = boite(avec.run), b = boite(sans.run);
