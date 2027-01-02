@@ -48,8 +48,9 @@ func ouvrir(mail: Dictionary, nom: String, v: Vector2i) -> void:
 	await settle(30)
 	degager()
 	# Un dilemme du jour peut couvrir l'écran : masqué pour la photo seulement.
-	for n: Node in root.find_children("*", "CanvasLayer", true, false): if n.visible and not n.find_children("*Dilem*", "", true, false).is_empty(): n.visible = false
-	for n: Node in app.get_children(): if n is Control and n.visible and n.z_index >= 0: print("VRAI enfant ", n.name, " ", n.get_class()) if nom == "saison-promesse" else null
+	for n: Node in root.find_children("*", "", true, false):
+		var sc: Variant = n.get_script()
+		if sc is Script and (sc.resource_path.ends_with("dilemme_fenetre.gd") or sc.resource_path.ends_with("imprevu_fenetre.gd")) and "visible" in n: n.visible = false
 	await settle(14)
 	await create_timer(1.2).timeout
 	for passe in 2: RenderingServer.force_draw(false)
