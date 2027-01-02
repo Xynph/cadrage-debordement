@@ -353,6 +353,10 @@ static func fill_portrait(r: TextureRect, index: int, player: Dictionary) -> voi
 	var texture := _pack_portrait_texture(path)
 	if texture != null:
 		r.texture = texture
+	elif str(player.get("id", "")).is_empty() and not player.has("portraitPath"):
+		# Personne (place vide) ou quelqu'un que la carrière ne connaît pas : initiales ou « ? », jamais le visage d'un autre.
+		r.add_child(_initial_label(str(player.get("name", ""))))
+		r.remove_meta("visage")
 	elif str(player.get("id", "")).is_empty() or not preload("res://ui/regen_portrait.gd").apply(r, player):
 		index = posmod(index, 32)
 		var atlas_path := "res://assets/editorial/portraits-%d.webp" % (index / 16)
