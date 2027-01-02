@@ -65,13 +65,13 @@ func run() -> void:
 		var v: Dictionary = D_.lettre.voix[voix]
 		for l: Dictionary in v.lettres + [v.retour]:
 			k += 1
-			if OS.get_environment("CD_ENVELOPPE_TOUTES").is_empty() and not k in [3, 8, 12, 17, 24]: continue
+			if OS.get_environment("CD_ENVELOPPE_TOUTES").is_empty() and not k in [1, 3, 4, 7, 9, 13, 18, 22]: continue
 			var y := mail.duplicate(true)
 			y.id = "mail-%d" % (990100 + k)
 			var nom := "Christophe-Alexandre Vaea-Tuipulotu"
 			var club := "Saint-Germain-en-Laye Rugby Club"
 			var re := RegEx.create_from_string("\\[([^|\\]]*)\\|([^\\]]*)\\]")
-			var blocs: Array = l.blocs.map(func(b: Variant): return re.sub(str(b if b is String else b.texte), "$1", true).replace("{nom}", nom).replace("{adv}", club).replace("{date}", "mercredi 30 septembre"))
+			var blocs: Array = l.blocs.map(func(b: Variant): return re.sub(str(b if b is String else b.texte), "$1", true).replace("{nom}", nom).replace("{club}", str(app.model.club.name)).replace("{adv}", club).replace("{date}", "mercredi 30 septembre"))
 			y.arrivee.merge({"voix": voix, "auteur": v.signature, "mot": blocs[0], "blocs": blocs, "joueur": {"joueur": "inconnu", "nom": nom}, "match": {"club": 90, "nom": club, "date": "2026-09-30"}}, true)
 			app.model.clubLife.clubMail.mails.append(y)
 			Memoire.ouvrir_enveloppe(app, y)
@@ -88,7 +88,7 @@ func run() -> void:
 	await image("survol-1080")
 	e._lancer(0.0); e.set_process(false)
 	await settle(3)
-	for t: float in [.12, .24, .40, .60, .78, .92, 1.10, 1.24, 1.46, 1.80, 2.20]:
+	for t: float in [.12, .24, .32, .40, .50, .60, .80, .92, 1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30, 1.40, 1.46, 1.56, 1.64, 1.80, 2.20]:
 		e.temps = t
 		e._peindre(t)
 		await image("t-%.2f" % t)
@@ -128,7 +128,7 @@ func run() -> void:
 	for i in 30:
 		curseur.modulate.a = 1.0 - clampf((i - 8) / 14.0, 0.0, 1.0)
 		await filmer(1)
-	await filmer(95)
+	await filmer(100)
 	print("FILM FIN ", n_image, " etat ", e.etat)
 	app.closing = true
 	app.bridge.stop()
