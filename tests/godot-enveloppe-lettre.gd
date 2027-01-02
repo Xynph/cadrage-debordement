@@ -206,10 +206,11 @@ func gestes(mail: Dictionary) -> void:
 	var limite := Time.get_ticks_msec() + 20000
 	while e.etat == Enveloppe.OUVERTURE and Time.get_ticks_msec() < limite:
 		await process_frame
-		if e.temps > .5 and e.temps < .88 and e._lettre.visible: vu["derriere"] = e._lettre.get_index() < e._poche.get_index() and e._rabat_ouvert.visible
-		if e.temps > 1.0 and e.temps < 1.4 and e._lettre.visible: vu["devant"] = e._lettre.get_index() > e._poche.get_index()
+		if e.temps > Enveloppe.T_RABAT[2] and e.temps < Enveloppe.T_SORTIE[1] - .06 and e._lettre.visible: vu["derriere"] = e._lettre.get_index() < e._poche.get_index() and e._rabat_ouvert.visible
+		if e.temps > Enveloppe.T_SORTIE[1] + .06 and e.temps < Enveloppe.LISIBLE - .06 and e._lettre.visible: vu["devant"] = e._lettre.get_index() > e._poche.get_index()
 	check(vu.get("derriere", false) and vu.get("devant", false), "La lettre sort derrière la poche, puis passe devant : " + str(vu))
 	posee(e, "jusqu'au bout")
+	check(Enveloppe.LISIBLE / Enveloppe.vitesse() <= 2.5 and Enveloppe.FIN / Enveloppe.vitesse() <= 3.8 and Enveloppe.T_CACHET[0] < .1, "Durées voulues par Léo : lettre à plat vers 2,3 s, fin vers 3,8 s, réaction immédiate")
 	# Quitter en route.
 	refermer(mail)
 	e = await ouvrir(mail)

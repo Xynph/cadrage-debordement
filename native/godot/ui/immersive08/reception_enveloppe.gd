@@ -24,8 +24,22 @@ const H := 776.0
 const T := Vector2(880, 490)
 const RABAT := 215.0
 ## Fin de tout ; lettre lisible à LISIBLE. Revoir l'ouverture montre d'abord l'enveloppe fermée un court instant.
-const FIN := 2.35
-const LISIBLE := 1.54
+const FIN := 3.60
+const LISIBLE := 2.30
+## Partition (secondes à vitesse 1), un mouvement principal à la fois, un souffle entre deux : le cachet cède, le rabat
+## bascule (par la tranche au deuxième repère), la lettre sort, se déplie, puis les photos et la plume.
+const T_CACHET := [.08, .32]
+const T_RABAT := [.42, .74, 1.08]
+const T_SORTIE := [1.16, 1.62]
+const T_BAS := [1.68, 2.08]
+const T_HAUT := [1.84, LISIBLE]
+const T_OBJET := [LISIBLE + .06, .22, .40]
+const T_PLUME := [2.86, 3.36]
+const T_TRAIT := [3.32, 3.46]
+const T_CLUB := [3.38, 3.58]
+## Seul réglage de vitesse : enveloppe.json.
+const REGLAGE := "res://ui/immersive08/enveloppe.json"
+static var _vitesse := 0.0
 const AVANT := .45
 const FONDU := .3
 
@@ -64,6 +78,12 @@ static func est(m: Variant) -> bool: return m is Dictionary and str(m.get("type"
 ## Nouvelle version (lettre entière, reçue le premier jour) pas encore décachetée.
 static func attend(app_: Control, m: Variant) -> bool:
 	return est(m) and m.get("arrivee") is Dictionary and m.arrivee.get("blocs") is Array and not Memoire.enveloppe_ouverte(app_, m)
+
+static func vitesse() -> float:
+	if _vitesse <= 0.0:
+		var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGLAGE))
+		_vitesse = clampf(float(lu.get("vitesse", 1.0)), .25, 4.0) if lu is Dictionary else 1.0
+	return _vitesse
 
 static func anime(app_: Node) -> bool: return not Entree.sous_script() or forcer
 
@@ -254,7 +274,7 @@ func _process(delta: float) -> void:
 		_peindre(0.0)
 	elif etat == OUVERTURE:
 		# Une image longue (chargement) ne fait pas sauter le mouvement.
-		temps += minf(delta, .05)
+		temps += minf(delta, .05) * (1.0 if _reduit else vitesse())
 		if _reduit:
 			if temps >= FONDU: _finir()
 			else: _fondre(temps / FONDU)
@@ -283,11 +303,11 @@ func _dim_feuille() -> Vector2: return _feuille.size / C.density
 
 func _peindre(t: float) -> void:
 	# L'enveloppe : au fond du tiroir, un peu de travers ; elle descend pour laisser la place au rabat, puis glisse sous la lettre.
-	var descend := _sin(_part(t, .10, .56))
-	var range_ := _cub2(_part(t, 1.08, LISIBLE))
-	var centre := Vector2(largeur / 2.0, lerpf(376.0, 500.0, descend) + 5.0 * _cub(_part(t, .58, .96)) - 7.0 * _leve).lerp(Vector2(468, 489), range_)
+	var descend := _sin(_part(t, .30, 1.04))
+	var range_ := _cub2(_part(t, 1.80, LISIBLE))
+	var centre := Vector2(largeur / 2.0, lerpf(376.0, 500.0, descend) + 5.0 * _cub(_part(t, T_SORTIE[0], T_SORTIE[1])) - 7.0 * _leve).lerp(Vector2(468, 489), range_)
 	var tourne := deg_to_rad(lerpf(lerpf(-2.6, -1.4, descend), 1.9, range_))
-	var appui := _part(t, 0.0, .07) * (1.0 - _part(t, .07, .18))
+	var appui := _part(t, 0.0, .09) * (1.0 - _part(t, .09, .26))
 	var ech := 1.0 - .016 * appui + .010 * _leve
 	for n: Control in [_dos, _poche]:
 		n.position = (centre - T / 2.0) * C.density
@@ -301,8 +321,8 @@ func _peindre(t: float) -> void:
 	_regle(_ombre, "hauteur", maxf(_leve, .5 * descend * (1.0 - range_)))
 	for r: ColorRect in _envs: _caler(r, centre, tourne, ech, T)
 	# Le cachet casse, puis le rabat bascule ; il change de plan quand on le voit par la tranche.
-	var brisure := _part(t, .04, .17)
-	var angle := PI / 2.0 * pow(_part(t, .16, .35), 2.0) + PI / 2.0 * _cub(_part(t, .35, .58))
+	var brisure := _part(t, T_CACHET[0], T_CACHET[1])
+	var angle := PI / 2.0 * pow(_part(t, T_RABAT[0], T_RABAT[1]), 2.0) + PI / 2.0 * _cub(_part(t, T_RABAT[1], T_RABAT[2]))
 	_rabat_ferme.visible = angle < PI / 2.0
 	_rabat_ouvert.visible = not _rabat_ferme.visible
 	for r: ColorRect in _envs:
@@ -311,24 +331,24 @@ func _peindre(t: float) -> void:
 	_cachet.position = (Vector2(T.x / 2.0, RABAT - 4.0) + Vector2(-90, -90) + Vector2(-3.0, 7.0) * _cub(brisure)) * C.density
 	_cachet.rotation = -.07 * _cub(brisure)
 	# La lettre pliée monte derrière la poche, passe devant une fois sortie, se déplie et prend sa place.
-	var monte := _cub2(_part(t, .58, .96))
+	var monte := _cub2(_part(t, T_SORTIE[0], T_SORTIE[1]))
 	var sortie := Transform2D(tourne, centre) * (Vector2(0, lerpf(150.0, -119.0, monte) - T.y / 2.0) * ech)
-	var va := _sin(_part(t, .96, 1.48))
+	var va := _sin(_part(t, T_BAS[0], 2.24))
 	var dim := _dim_feuille()
 	var but := (Vector2(_place_feuille[0]) + _feuille.size / 2.0) / C.density
 	var ou := sortie.lerp(but, va)
 	var penche := lerp_angle(tourne, float(_place_feuille[1]), va)
-	var devant := t >= .96
+	var devant := t >= T_SORTIE[1]
 	if devant != (_lettre.get_index() > _poche.get_index()): move_child(_lettre, _poche.get_index())
-	_lettre.visible = t > .35 and etat != POSEE
+	_lettre.visible = t > T_RABAT[1] and etat != POSEE
 	_lettre.position = (ou - dim / 2.0 + Vector2(-150, -90)) * C.density
 	_lettre.pivot_offset = (dim / 2.0 + Vector2(150, 90)) * C.density
 	_lettre.rotation = penche
 	_caler(_lettre, ou, penche, 1.0, dim)
-	_regle(_lettre, "plis", Vector2(PI * (1.0 - _sin(_part(t, 1.12, LISIBLE))), PI * (1.0 - _sin(_part(t, .96, 1.34)))))
-	_regle(_lettre, "hauteur", sin(PI * _part(t, .62, LISIBLE)))
+	_regle(_lettre, "plis", Vector2(PI * (1.0 - _sin(_part(t, T_HAUT[0], T_HAUT[1]))), PI * (1.0 - _sin(_part(t, T_BAS[0], T_BAS[1])))))
+	_regle(_lettre, "hauteur", sin(PI * _part(t, T_SORTIE[0] + .06, LISIBLE)))
 	# Le tiroir s'efface sous la lettre qui s'ouvre.
-	var ferme := _sin(_part(t, 1.02, 1.46))
+	var ferme := _sin(_part(t, 1.76, 2.20))
 	_tiroir.visible = ferme < 1.0
 	_tiroir.modulate.a = 1.0 - ferme
 	_invite.modulate.a = 1.0 - _part(t, 0.0, .12)
@@ -336,7 +356,7 @@ func _peindre(t: float) -> void:
 	# Ce qu'il a laissé avec : un objet après l'autre, venu de l'enveloppe.
 	for i in _objets.size():
 		var o: Control = _objets[i][0]
-		var x := _part(t, LISIBLE + .02 + .12 * i, LISIBLE + .30 + .12 * i)
+		var x := _part(t, T_OBJET[0] + T_OBJET[1] * i, T_OBJET[0] + T_OBJET[1] * i + T_OBJET[2])
 		var e := _cub(x)
 		o.visible = x > 0.0
 		o.modulate.a = minf(1.0, x * 10.0)
@@ -354,12 +374,12 @@ func _signer(t: float) -> void:
 	var auteur := _feuille.get_node_or_null("SignatureLettre") as Label
 	if auteur == null: return
 	# La plume ralentit entre deux mots.
-	var x := _part(t, 1.80, 2.22)
+	var x := _part(t, T_PLUME[0], T_PLUME[1])
 	x += sin(x * TAU * 2.0) * .035
 	var gauche := auteur.size.x / C.density - float(auteur.get_meta("encre", auteur.size.x / C.density))
 	(auteur.material as ShaderMaterial).set_shader_parameter("devoile", 1.0e5 if t >= FIN else lerpf(gauche, auteur.size.x / C.density + 50.0, x))
 	auteur.visible = _feuille.get_parent() == bureau
-	for paire: Array in [["SignatureTrait", 2.16, 2.28], ["SignatureClub", 2.20, 2.34]]:
+	for paire: Array in [["SignatureTrait"] + T_TRAIT, ["SignatureClub"] + T_CLUB]:
 		var n := _feuille.get_node_or_null(paire[0]) as Control
 		if n == null: continue
 		n.visible = auteur.visible
