@@ -103,7 +103,7 @@ func montrer_fiche_adverse(ancre: Control, id: String, nom: String, club: Dictio
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fiche.add_child(col)
 	var tete := _h(8)
-	tete.add_child(_sigle(club, 28, 20, 12))
+	tete.add_child(_blason(club, 26, false))
 	tete.add_child(_texte(nom, 16, Charte.IVOIRE, Charte.TITRE_GRAS))
 	col.add_child(tete)
 	var poste := str(connu.get("poste", ""))

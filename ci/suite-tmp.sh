@@ -46,6 +46,11 @@ cd_feuille_harnais() {
     tests/godot-presse-arrivee.cjs|tests/presse-arrivee.cjs) unset CD_HARNAIS_PRESSE_ARRIVEE ;;
     *) export CD_HARNAIS_PRESSE_ARRIVEE=0 ;;
   esac
+  # Lettres d'arrivée dans un club (02/01/2027) : les suites écrites avant gardent leur boîte de réception.
+  case "$1" in
+    tests/arrivee-club.cjs|tests/arrivee-club-[a-z]*.cjs|tests/godot-arrivee-*.cjs) unset CD_HARNAIS_ARRIVEE_CLUB ;;
+    *) export CD_HARNAIS_ARRIVEE_CLUB=0 ;;
+  esac
   # Accueil de Gabi (20/12/2026) : jamais sur une suite qui ne le teste pas (il ne doit pas masquer le menu).
   case "$1" in
     tests/godot-accueil-gabi.cjs) export CD_HARNAIS_ACCUEIL_GABI=1 ;;

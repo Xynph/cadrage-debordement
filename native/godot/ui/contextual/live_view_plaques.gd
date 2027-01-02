@@ -69,42 +69,7 @@ func _poser_ecusson(cote: int, teams: Array) -> void:
 ## Logo du club (`logoPath` d'un pack d'identité), sinon l'écusson dessiné aux couleurs et initiales du club, dans une
 ## case de `largeur` px : plaques du bandeau et petite fenêtre du club.
 func ecusson_club(club: Dictionary, largeur: int) -> Control:
-	var ecusson: Control
-	var logo: Texture2D = S.G.Base._pack_texture(str(S.G.identity(club).get("logoPath", club.get("logoPath", ""))))
-	if logo != null:
-		var image := TextureRect.new()
-		image.texture = logo
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		image.custom_minimum_size = Vector2.ONE * largeur
-		image.set_meta("logo_pack", true)
-		ecusson = image
-	else:
-		# L'image de l'écusson dessiné a une marge transparente (forme ≈ 65 % du cadre) : dessinée à 150 % dans une case
-		# de 44 px, la forme fait ≈ 44 px (taille choisie sur la planche) sans grandir le bandeau ni serrer les noms.
-		# Un blason créé (clé `blason`) remplit déjà son cadre : agrandi, il déborderait du bandeau.
-		var dessin_taille := largeur if S.G.identity(club).get("blason") is Dictionary else roundi(largeur * 1.5)
-		var dessin: Control = load("res://ui/tenue_club.gd").ecusson(club, dessin_taille)
-		if dessin == null: dessin = S.G.crest(club, dessin_taille)
-		dessin.custom_minimum_size = Vector2.ONE * dessin_taille
-		dessin.size = Vector2.ONE * dessin_taille
-		dessin.position = Vector2.ONE * float(largeur - dessin_taille) / 2.0
-		ecusson = Control.new()
-		ecusson.custom_minimum_size = Vector2.ONE * largeur
-		# Drapeau (sélection) : il remplit sa largeur, sans marge transparente ; la case prend sa largeur pour que le nom
-		# garde son écart des deux côtés.
-		if not str(club.get("flagCode", "")).is_empty():
-			ecusson.custom_minimum_size.x = dessin_taille
-			dessin.position.x = 0.0
-		ecusson.add_child(dessin)
-		# Initiales jamais masquées (l'écusson les cache sous 11 px) et toujours lues : ivoire, contour sombre.
-		for initiales in dessin.find_children("*", "Label", true, false):
-			var etiquette := initiales as Label
-			etiquette.add_theme_font_size_override("font_size", maxi(11, roundi(dessin_taille * 0.22)))
-			etiquette.add_theme_color_override("font_color", Charte.IVOIRE)
-			etiquette.add_theme_color_override("font_outline_color", Color(0.05, 0.06, 0.07, 0.95))
-			etiquette.add_theme_constant_override("outline_size", maxi(3, roundi(dessin_taille * 0.07)))
-	return ecusson
+	return preload("res://ui/contextual/blason_club.gd").creer(club, largeur)
 
 ## Club du direct complété par sa fiche du classement ou du catalogue (identité, dont le logo du pack).
 func _club_complet(equipe: Dictionary) -> Dictionary:

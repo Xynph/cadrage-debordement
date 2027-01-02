@@ -13,6 +13,8 @@ const CompetitionTag = preload("res://ui/competition_tag.gd")
 const MenuJoueur = preload("res://ui/contextual/match_menu_joueur.gd")
 const MiniFiche = preload("res://ui/immersive08/mini_fiche.gd")
 const CarteSurvol = preload("res://ui/carte_joueur_survol.gd")
+const Blason = preload("res://ui/contextual/blason_club.gd")
+const MenuIcones = preload("res://ui/contextual/menu_icones.gd")
 const PORTRAIT = preload("res://guide/coach_portrait.gd")
 
 ## Dessin de la charte finale : forme arrondie droite (`pave` : écusson et sigle de club à 6 px, pastille V/N/D et bouton
@@ -167,7 +169,19 @@ func _indexer_clubs() -> void:
 	for club: Variant in (model.get("league", []) if model.get("league") is Array else []):
 		if club is Dictionary and club.get("id") != null and not _clubs.has(_cle_id(club.id)): _clubs[_cle_id(club.id)] = club
 	for club: Variant in _live().get("teams", []):
-		if club is Dictionary and club.get("id") != null: _clubs[_cle_id(club.id)] = club
+		if not club is Dictionary or club.get("id") == null: continue
+		# Le direct ne porte pas toujours le logo du pack : il vient de la fiche du classement.
+		var fiche: Dictionary = (_clubs.get(_cle_id(club.id), {}) as Dictionary).duplicate()
+		var identite: Variant = fiche.get("presentation")
+		fiche.merge(club, true)
+		if identite is Dictionary and not club.get("presentation") is Dictionary: fiche.presentation = identite
+		_clubs[_cle_id(club.id)] = fiche
+
+## Club du match d'un côté (0 : recevant, 1 : visiteur), complété par sa fiche ; {} si inconnu.
+func _equipe(cote: int) -> Dictionary:
+	var equipes: Array = _live().get("teams", [])
+	var club: Dictionary = equipes[cote] if cote >= 0 and cote < equipes.size() and equipes[cote] is Dictionary else {}
+	return _clubs.get(_cle_id(club.get("id")), club) if club.get("id") != null else club
 
 ## Vraie couleur du club (identité), sinon neutre.
 func _couleur(club: Dictionary) -> Color:

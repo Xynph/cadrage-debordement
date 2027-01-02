@@ -48,6 +48,7 @@ function bootstrap(){
  ${domains.diplomesManager.prelude}
  ${domains.attributsStaff.prelude}
  ${domains.attributsManager.prelude}
+ ${domains.arriveeClub.prelude}
  ${domains.negoDonnant.prelude}
  ${domains.conversations.prelude}
  ${domains.conversationsStaff.prelude}
@@ -315,6 +316,8 @@ domains.diplomesManager=require('./diplomes-manager.cjs');
 domains.attributsStaff=require('./attributs-staff.cjs');
 // Attributs du manager (17, de 1 à 20) ; inactif sans S.attributsManager, posé à la création (native/engine/attributs-manager.cjs).
 domains.attributsManager=require('./attributs-manager.cjs');
+// Lettres d'arrivée dans un club et promesse au président ; S.arriveeClub, marque `arriveeClub` (native/engine/courrier-arrivee.cjs).
+domains.arriveeClub=require('./courrier-arrivee.cjs');
 // Enfants du pays (lot 2 des origines) : moral au derby, bassin visé par les recruteurs, noms et portraits des territoires ;
 // inactif sans S.enfantsPays, posé à la création (native/engine/enfants-pays.cjs).
 domains.enfantsPays=require('./enfants-pays.cjs');

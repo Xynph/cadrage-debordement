@@ -133,20 +133,30 @@ func ouvrir(cible: Dictionary) -> void:
 		return
 	if director != null and director.has_method("consulter"): director.consulter(cible)
 
-## Écusson du club : vignette droite à coins de 6 px, à sa couleur sombre, liseré à sa couleur lisible (la couleur d'un
-## club ne vit que sur son écusson, son maillot et son liseré).
-func _sigle(club: Dictionary, largeur: float, hauteur: float, taille: float) -> PanelContainer:
+## Vrai blason du club (logo du pack, sinon son écusson dessiné) ou drapeau de la nation. `initiales` faux en petite taille :
+## le nom ou le sigle est écrit à côté. Club inconnu du classement (sigle seul) : vignette neutre.
+func _blason(club: Dictionary, cote: float, initiales: bool = true) -> Control:
+	if club.get("id") == null and str(G.identity(club).get("flagCode", "")).is_empty(): return _vignette(club, cote, cote * 0.8, 12)
+	var b := Blason.creer(club, _d(cote), initiales)
+	b.name = "Ecusson"
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.tooltip_text = ""
+	for enfant: Node in b.find_children("*", "Control", true, false):
+		(enfant as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(enfant as Control).tooltip_text = ""
+		if enfant is Label: enfant.add_theme_font_size_override("font_size", maxi(12, enfant.get_theme_font_size("font_size")))
+	return b
+
+## Vignette au sigle (club sans fiche) : coins de 6 px, fond neutre.
+func _vignette(club: Dictionary, largeur: float, hauteur: float, taille: float) -> PanelContainer:
 	var p := PanelContainer.new()
+	p.name = "Ecusson"
 	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	p.custom_minimum_size = Vector2(_d(largeur), _d(hauteur))
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Nation (match de la sélection) : son drapeau à la place de l'écusson.
-	if not str(G.identity(club).get("flagCode", "")).is_empty():
-		var drapeau: Control = load("res://ui/international_view.gd").nation_badge(G.identity(club), roundi(_d(largeur)))
-		drapeau.name = "Ecusson"
-		p.add_child(drapeau)
-		return p
 	var couleur := _couleur(club)
 	var t := Trace.new("pave", C.readable_primary_fill(couleur) if couleur.a > 0 else Charte.PANNEAU_3, _d(Charte.RAYON_PETIT))
 	t.name = "Ecusson"
