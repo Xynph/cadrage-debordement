@@ -7,6 +7,8 @@ const Tenue = preload("res://ui/tenue_club.gd")
 const Maillot = preload("res://ui/maillot.gd")
 const DOSSIER := "res://art/moments/"
 const PIECES_MAX := 48
+## Gris des shorts quand la photo les éclaire plus que les maillots (mesuré sur la photo neutre).
+const GRIS_SHORT := {"vestiaire-victoire": .61}
 ## Place du corps, des manches, du short et d'une chaussette dans l'image du maillot : banque (carré de 1024) et dessin (308 × 324).
 const PLACES_BANQUE := {"corps": Vector4(.262, .075, .730, .920), "manche": [Vector4(.325, .130, .255, .350), Vector4(.085, .310, .160, .425)],
 	"short": Vector4(.09, .17, .91, .80), "bas": Vector4(.315, .075, .455, .84)}
@@ -37,7 +39,9 @@ static func habiller(m: ShaderMaterial, id: String, club: Dictionary) -> bool:
 	m.set_shader_parameter("numeros", carte)
 	m.set_shader_parameter("piece_a", a)
 	m.set_shader_parameter("piece_b", b)
-	m.set_shader_parameter("gris", float(Banque.info(Banque.version_neutre(id)).get("gris_moyen", .46)))
+	var gris := float(Banque.info(Banque.version_neutre(id)).get("gris_moyen", .46))
+	m.set_shader_parameter("gris", gris)
+	m.set_shader_parameter("gris_short", float(GRIS_SHORT.get(id, gris)))
 	var jeux := Maillot.jeux_de(club)
 	var places := PLACES_BANQUE if jeux.is_empty() else PLACES_DESSIN
 	m.set_shader_parameter("place_corps", places.corps)

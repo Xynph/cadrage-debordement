@@ -25,6 +25,7 @@ uniform vec4 place_bas = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 manche_haut = vec4(0.2);              // épaule : bord du dehors, bord du corps
 uniform vec4 manche_bas = vec4(0.2);               // poignet : bord du dehors, bord du corps
 uniform float gris = 0.46;
+uniform float gris_short = 0.46;                  // shorts plus éclairés que les maillots sur certaines photos
 uniform vec2 taille = vec2(1920.0, 1080.0);
 uniform vec2 centre = vec2(0.5);
 uniform float zoom = 1.1;
@@ -115,9 +116,12 @@ void fragment() {
 			float pli = clamp(lum / gris - 1.0, -0.6, 0.6);
 			vec3 c = (tissu(ici + e, k, pli) + tissu(ici - e, k, pli) + tissu(ici + vec2(e.x, -e.y), k, pli) + tissu(ici + vec2(-e.x, e.y), k, pli)) * 0.25;
 			float l = dot(c, vec3(0.299, 0.587, 0.114));
+			// Tissu foncé : il couvre tout le bord, sinon le gris de la photo l'entoure d'un liseré clair.
+			n = mix(n, smoothstep(0.0, 0.22, n), 1.0 - smoothstep(0.05, 0.30, l));
+			float clair = int(piece_a[k].z + 0.5) == 4 ? gris_short : gris;
 			// Un noir garde un peu de matière ; un maillot clair n'atteint le blanc que sous les projecteurs.
 			c = mix(c, c + vec3(0.055), 1.0 - smoothstep(0.0, 0.16, l));
-			float o = lum / (gris * (1.0 + 0.42 * smoothstep(0.35, 0.85, l)));
+			float o = lum / (clair * (1.0 + 0.42 * smoothstep(0.35, 0.85, l)));
 			o = pow(max(o, 0.0), 1.45);
 			p = mix(p, c * mix(0.76, 0.98, smoothstep(0.45, 0.9, l)) * min(o, 1.25) + clamp(o - 1.0, 0.0, 0.8) * vec3(0.10), n);
 		}
