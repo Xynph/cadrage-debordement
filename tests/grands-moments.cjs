@@ -45,7 +45,7 @@ test('Grands moments : titre, montée, finale, finale perdue, souvenirs', { time
   assert.equal(f.genre, 'titre'); assert.deepEqual([f.pour, f.contre, f.adversaire.id, f.tour], [19, 16, 5, 0]);
   assert.deepEqual([f.buteur.id, f.buteur.n, f.marqueur.id, f.marqueur.n], [joueurs[7][0], 49, joueurs[7][0], 7]);
   assert.deepEqual([f.jeune.id, f.jeune.age, f.jeune.n, f.jeune.revelation], [joueurs[3][0], 20, 15, true]);
-  assert.ok(f.capitaine.nom); assert.deepEqual(f.bilan, { v: 2, n: 0, d: 0 });
+  assert.ok(f.capitaine.nom && f.capitaine.n >= 0); assert.deepEqual(f.bilan, { v: 2, n: 0, d: 0 });
   assert.equal(f.arrivee.id, 'elite', 'le champion monte : dit avec le titre');
   const vrai = jeu.call('snapshot').grandsMoments;
   assert.ok(vrai.actuels[0].competition.nom.length > 5, 'la compétition a son nom : ' + vrai.actuels[0].competition.nom);

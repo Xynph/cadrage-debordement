@@ -39,7 +39,7 @@ module.exports=function nativeGrandsMomentsFactory(){
   return r?{id:r[0],nom:r[1],age:parId.get(r[0]).age-ans,n:r[2],revelation:false}:null;
  }
  function saisonDe(s,ligne,jeune){
-  return ligne?{bilan:{v:ligne.bilan[0],n:ligne.bilan[1],d:ligne.bilan[2]},capitaine:ligne.capitaine??null,...joueurs(ligne.joueurs),jeune}
+  return ligne?{bilan:{v:ligne.bilan[0],n:ligne.bilan[1],d:ligne.bilan[2]},capitaine:ligne.capitaine?{...ligne.capitaine,n:ligne.joueurs.find(j=>j[0]===ligne.capitaine.id)?.[2]??0}:null,...joueurs(ligne.joueurs),jeune}
    :{bilan:null,capitaine:null,buteur:null,marqueur:null,jeune:null};
  }
  const pas=(s,phase,pair,score,vainqueur)=>{

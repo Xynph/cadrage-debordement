@@ -29,8 +29,12 @@ static func decouper(nom: String, largeur: int) -> Array:
 		lignes.remove_at(RANGS)
 	return lignes
 
-static func _grille(nom: String, largeur: int) -> Array:
+static func _grille(nom: String, saison: String, largeur: int) -> Array:
 	var lignes := decouper(nom, largeur)
+	# Une rangée libre en bas : la saison.
+	if lignes.size() < RANGS and not saison.is_empty():
+		while lignes.size() < RANGS - 1: lignes.append("")
+		lignes.append(saison)
 	var haut := (RANGS - lignes.size()) / 2
 	var cases: Array = []
 	for r in RANGS:
@@ -39,12 +43,12 @@ static func _grille(nom: String, largeur: int) -> Array:
 		for c in largeur: cases.append(texte[c - gauche] if c >= gauche and c - gauche < texte.length() else " ")
 	return cases
 
-func regler(avant: String, apres: String) -> void:
+func regler(avant: String, apres: String, saison_avant := "", saison_apres := "") -> void:
 	colonnes = 12
 	for nom: String in [avant, apres]:
 		for l: Variant in decouper(nom, 12): colonnes = clampi(maxi(colonnes, str(l).length()), 12, 16)
-	_avant = _grille(avant, colonnes)
-	_apres = _grille(apres, colonnes)
+	_avant = _grille(avant, saison_avant, colonnes)
+	_apres = _grille(apres, saison_apres, colonnes)
 
 func duree() -> float: return DECALE * (colonnes - 1 + RANGS * 3) + PAS * 9.0
 
