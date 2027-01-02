@@ -9,13 +9,14 @@ fs.mkdirSync(dossier, { recursive: true });
 const jeu = ouvrir({ testVm: true, rapide: true, projectionMinimale: true, partieJoueur: true, seed: Number(graine) });
 const run = s => jeu.bridge.vm.run(s), t0 = Date.now();
 let model = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: Number(club), feuille: 'staff', start: 'premiers-clubs', varyCurrent: true, detailedLeagues: ['elite', 'accession', 'nationale'] }));
+const presse = m => { const p = m?.clubLife?.press, c = p?.conference; if (!c?.available || !c.questions?.length) return m; const r = jeu.brut('press_conference', { context: p.context, answers: c.questions.map(q => ({ questionId: q.id, answerId: (q.answers.find(a => a.tone === 'cautious') || q.answers[0]).id })), ...(typeof c.invitationId === 'string' ? { invitationId: c.invitationId } : {}) }); return r.ok ? jeu.regler(r.model) : m; };
 const garder = nom => { const b = zlib.brotliCompressSync(JSON.stringify(jeu.bridge.vm.etat()), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } });
   for (let i = 0; i * 900000 < b.length; i++) fs.writeFileSync(path.join(dossier, nom + '.br.' + String(i).padStart(2, '0')), b.subarray(i * 900000, (i + 1) * 900000));
   console.log(nom, run('S.season'), run('S.phase'), run('CDWorldCareer.calendarToday(S)'), b.length, Math.round((Date.now() - t0) / 1000) + ' s'); };
 for (let saison = 1; saison <= 3; saison++) {
   let matchs = 0, tours = 0;
   while (run('S.phase') !== 'ended' && tours++ < 800) {
-    model = jeu.regler(model);
+    model = jeu.regler(model); if (model.clubLife?.press?.mandatoryMail) model = presse(model);
     if (run('S.phase') === 'ended') break;
     if (run('S.national?.role?.club===false')) throw Error('renvoi');
     const d = model.meta.calendarCadence;
@@ -26,6 +27,7 @@ for (let saison = 1; saison <= 3; saison++) {
   }
   if (saison !== 2) garder('s' + saison + '-fin');
   console.log('saison', saison, 'matchs', matchs, 'tours', tours);
+  if (saison < 3) model = presse(model);
   if (saison < 3) model = jeu.regler(jeu.call('next_season', { confirmed: true }));
 }
 jeu.fermer();
