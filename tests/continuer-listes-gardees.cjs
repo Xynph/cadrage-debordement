@@ -23,7 +23,16 @@ test('Mémoire des écrans : recalcul seulement quand le résultat peut changer'
   S.clubs[1].players[0].rating = 6; assert.equal(lire(calcul), '6/4');
   S.clubs[1].cash = 2; assert.equal(lire(calcul), '6/5');
   S.clubs[0].players[0].injury = 1; assert.equal(lire(calcul), '6/5', 'notre club n’est pas lu');
-  c.S = JSON.parse(JSON.stringify(S)); assert.equal(lire(calcul), '6/5', 'carrière relue à l’identique');
+  // Calcul club par club : un blessé ailleurs ne refait que les lignes de son club ; la santé d'un autre club y est interdite.
+  S.clubs.push({ id: 2, players: [{ id: 'c', injury: 0, rating: 7 }] }); r('globalThis.faits=[]');
+  const lignes = (extra = '0', verifier = false) => { r('nativeStateVersions.refresh([],' + verifier + ',[]);faits.length=0'); return r('nativeStateVersions.memoText("' + (verifier ? 'z' : 'y') + '",s=>s.clubs.flatMap((c,i)=>i===0?[]:nativeStateVersions.parClub("' + (verifier ? 'z' : 'y') + '",i,()=>{faits.push(i);return [c.players[0].rating-c.players[0].injury+s.season*0+(' + extra + ')];})))') + ' ' + r('faits.join()'); };
+  assert.equal(lignes(), '[6,7] 1,2'.replace('6', String(6 - S.clubs[1].players[0].injury)));
+  S.clubs[2].players[0].injury = 4; assert.equal(lignes(), '[3,3] 2', 'seul le club du blessé');
+  S.worldMode.day = 5; assert.equal(lignes(), '[3,3] ', 'rien de lu n’a changé');
+  S.season = 2; assert.equal(lignes(), '[3,3] 1,2', 'valeur commune changée : tout est refait');
+  S.clubs[1].players[0].rating = 8; assert.equal(lignes(), '[5,3] 1', 'les autres clubs ne lisent pas cette note');
+  assert.throws(() => lignes('s.clubs[3-i].players[0].injury', true), /indépendant de la santé/, 'santé d’un autre club lue');
+  c.S = JSON.parse(JSON.stringify(S)); assert.match(lire(calcul), /^108\//, 'carrière relue');
   c.S.clubs[1].players[0].injury = 9;
   assert.throws(() => lire('s.clubs[1].players[0].injury', true), /indépendant de la santé|périmée/, 'lecture interdite vue par la vérification');
 });
@@ -50,11 +59,11 @@ test('Jour ordinaire : « Entre clubs » repris, identique à un calcul complet 
   try {
     const a = jouer(calme, (jeu, m) => {
       const etat = vmDe(jeu, 'nativeSystems.memoStats().interclubMarket'); jours++;
-      if (etat === 'repris') {
-        repris++;
-        const garde = JSON.stringify(m.clubLife.interclubMarket.candidates.map(x => [x.id, x.fee, x.available, x.reason])), frais = JSON.parse(vmDe(jeu, "JSON.stringify(nativeSystems.domain('interclubMarket').project().candidates.map(x=>[x.id,x.fee,x.available,x.reason]))"));
-        assert.equal(JSON.parse(garde).length, frais.length); assert.deepEqual(JSON.parse(garde), frais, 'liste gardée du ' + m.meta.calendarToday);
-      }
+      // Reprise telle quelle, ou refaite seulement pour les clubs dont un joueur vient de se blesser ou de revenir.
+      if (etat === 'repris' || etat === 'périmé:clubs~sante') repris++;
+      const champs = 'x=>[x.id,x.clubId,x.fee,x.salary,x.clause??null,x.available,x.reason,x.releaseReason,x.preContract?.salary??null,x.forme??null]';
+      const garde = JSON.parse(JSON.stringify(m.clubLife.interclubMarket.candidates.map(eval(champs)))), frais = JSON.parse(vmDe(jeu, "JSON.stringify(nativeSystems.domain('interclubMarket').project().candidates.map(" + champs + '))'));
+      assert.deepEqual(garde, frais, 'liste du ' + m.meta.calendarToday + ' (' + etat + ')');
       jeu.bridge.flush();
       assert.equal(vmDe(jeu, 'JSON.stringify(S)===nativeSaveSections.whole'), true, 'carrière sérialisée après la réponse');
     });
