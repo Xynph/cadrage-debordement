@@ -43,6 +43,8 @@ static func poser(vue: Control, model_: Dictionary, rencontre: String) -> Contro
 func _ready() -> void:
 	name = "PremierSoir"
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Au-dessus des repères « i » que l'après-match, dessous, dessine en avant.
+	z_index = 30
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if PremierMatch.grand_terrain(app, app.get("user_preferences")) and not app.user_preferences.data.has(PremierMatch.VUE): _vue = "terrain"
 	get_viewport().size_changed.connect(_reconstruire)
@@ -242,14 +244,30 @@ func _carte_heros() -> Control:
 	toile.clip_contents = true
 	cadre.add_child(toile)
 	if h.is_empty(): return cadre
+	var club := _couleur(_equipe(_camp()))
+	var teinte := C.readable_primary_fill(club) if club.a > 0.0 else Charte.PANNEAU
+	var fond := ColorRect.new()
+	fond.color = teinte
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	toile.add_child(fond)
+	# Le portrait entier, carré, à la largeur de la carte ; son bas se fond dans la couleur du club.
 	var image := _portrait(h.joueur, 560)
 	image.name = "PremierSoirVisage"
 	image.custom_minimum_size = Vector2.ZERO
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	toile.add_child(image)
-	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var club := _couleur(_equipe(_camp()))
-	toile.add_child(_degrade(Color(Charte.PANNEAU, 0.0), Color(C.readable_primary_fill(club) if club.a > 0.0 else Charte.PANNEAU, 0.96), Vector2(0.5, 0.42), Vector2(0.5, 0.84)))
+	var voile := _degrade(Color(teinte, 0.0), teinte, Vector2(0.5, 0.0), Vector2(0.5, 1.0))
+	toile.add_child(voile)
+	var caler := func():
+		var cote := minf(toile.size.x, toile.size.y * 0.86)
+		image.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		image.position = Vector2((toile.size.x - maxf(cote, toile.size.x)) * 0.5, 0)
+		image.size = Vector2(toile.size.x, cote)
+		voile.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		voile.position = Vector2(0, cote * 0.68)
+		voile.size = Vector2(toile.size.x, cote * 0.32 + 1.0)
+	toile.resized.connect(caler)
 	var bas := _v(4)
 	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bas.alignment = BoxContainer.ALIGNMENT_END
@@ -290,34 +308,59 @@ func _carte_essais() -> Control:
 		var deja := groupes.filter(func(g: Dictionary) -> bool: return not id.is_empty() and g.id == id)
 		if deja.is_empty(): groupes.append({"id": id, "nom": str(m.get("nom", "")) if not id.is_empty() else "Essai de pénalité", "heures": [heure]})
 		else: deja[0].heures.append(heure)
-	var place := 6
+	var place := 5
+	var cote := 96.0 if groupes.size() <= 3 else 72.0
 	for g: Dictionary in groupes.slice(0, place if groupes.size() <= place else place - 1):
-		var rang := _h(16)
-		rang.name = "PremierSoirEssai"
-		C.fill(rang, true)
-		rang.alignment = BoxContainer.ALIGNMENT_BEGIN
-		var p := _joueur_connu(str(g.id)) if not str(g.id).is_empty() else {}
-		var visage: Control = _portrait(p, 64) if not p.is_empty() else _blason(_equipe(_camp()), 56)
-		visage.custom_minimum_size = Vector2(_d(64), _d(64))
-		visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		rang.add_child(visage)
-		var nom := _texte(str(g.nom), 26, Charte.IVOIRE, Charte.TITRE_GRAS)
-		nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		C.fill(nom)
-		rang.add_child(nom)
-		var minutes := _texte("  ".join(PackedStringArray(g.heures)), 26, Charte.VERT_CLAIR, Charte.TITRE_EXTRA)
-		minutes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		rang.add_child(minutes)
-		col.add_child(rang)
+		col.add_child(_ligne_essai(str(g.id), str(g.nom), "  ".join(PackedStringArray(g.heures)), cote, "PremierSoirEssai"))
 	if groupes.size() > place: col.add_child(_texte("et %d autres" % (groupes.size() - place + 1), 20, Charte.IVOIRE_2, Charte.TITRE_GRAS))
-	if groupes.size() < 4:
-		var vide := Control.new()
-		vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		vide.size_flags_stretch_ratio = 4 - groupes.size()
-		col.add_child(vide)
+	var vide := Control.new()
+	vide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(vide)
+	# Celui qui a passé les coups de pied.
+	var pied := buteur(marques, _camp())
+	if not pied.is_empty() and not essais.is_empty():
+		var filet := ColorRect.new()
+		filet.color = Charte.FILET
+		filet.custom_minimum_size.y = 1
+		filet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(filet)
+		col.add_child(_texte("AU PIED", 24, Charte.IVOIRE_2, Charte.TITRE_EXTRA))
+		col.add_child(_ligne_essai(str(pied.id), str(pied.nom), P.plural(int(pied.points), "point", "points"), 72.0, "PremierSoirButeur"))
 	return paire[0]
+
+## Notre meilleur botteur du match : {id, nom, points} (transformations 2, pénalités et drops 3).
+static func buteur(marques: Array, camp: int) -> Dictionary:
+	var totaux := {}
+	for m: Variant in marques:
+		if not m is Dictionary or int(m.get("equipe", -1)) != camp: continue
+		var qui: Variant = m.get("buteur") if str(m.get("nature", "")) == "essai-transforme" else (m if str(m.get("nature", "")) in ["penalite", "drop"] else null)
+		if not qui is Dictionary or qui.get("joueur") == null: continue
+		var id := str(qui.joueur)
+		if not totaux.has(id): totaux[id] = {"id": id, "nom": str(qui.get("nom", "")), "points": 0}
+		totaux[id].points += 2 if str(m.nature) == "essai-transforme" else 3
+	var meilleur := {}
+	for id: String in totaux:
+		if meilleur.is_empty() or int(totaux[id].points) > int(meilleur.points): meilleur = totaux[id]
+	return meilleur
+
+func _ligne_essai(id: String, nom_: String, droite: String, cote: float, nom_noeud: String) -> Control:
+	var rang := _h(18)
+	rang.name = nom_noeud
+	var p := _joueur_connu(id) if not id.is_empty() else {}
+	var visage: Control = _portrait(p, cote) if not p.is_empty() else _blason(_equipe(_camp()), cote * 0.85)
+	visage.custom_minimum_size = Vector2(_d(cote), _d(cote))
+	visage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rang.add_child(visage)
+	var nom := _texte(nom_, 30, Charte.IVOIRE, Charte.TITRE_EXTRA)
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	C.fill(nom)
+	rang.add_child(nom)
+	var valeur := _texte(droite, 30, Charte.VERT_CLAIR, Charte.TITRE_EXTRA)
+	valeur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rang.add_child(valeur)
+	return rang
 
 ## Le mot de Gabi, puis le prochain adversaire et ce qui donne envie d'y être.
 func _carte_suite() -> Control:
@@ -328,10 +371,10 @@ func _carte_suite() -> Control:
 	var tete := PORTRAIT.new()
 	tete.framing = "visage"
 	tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tete.custom_minimum_size = Vector2(_d(96), _d(96))
+	tete.custom_minimum_size = Vector2(_d(128), _d(128))
 	tete.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gabi.add_child(tete)
-	var mot := _texte("« %s »" % phrase_gabi(), 27, Charte.IVOIRE, Charte.TITRE_GRAS, true)
+	var mot := _texte("« %s »" % phrase_gabi(), 31, Charte.IVOIRE, Charte.TITRE_GRAS, true)
 	mot.name = "PremierSoirGabi"
 	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	C.fill(mot)
@@ -351,24 +394,27 @@ func _carte_suite() -> Control:
 	col.add_child(_texte("LE PROCHAIN", 24, Charte.IVOIRE_2, Charte.TITRE_EXTRA))
 	var rang := _h(20)
 	col.add_child(rang)
-	rang.add_child(_blason(adverse, 104))
+	rang.add_child(_blason(adverse, 140))
 	var infos := _v(2)
 	infos.alignment = BoxContainer.ALIGNMENT_CENTER
 	C.fill(infos)
 	rang.add_child(infos)
-	var nom := _texte(G.club_name(adverse), 36, Charte.IVOIRE, Charte.TITRE_EXTRA, true)
+	var nom := _texte(G.club_name(adverse), 42, Charte.IVOIRE, Charte.TITRE_EXTRA, true)
 	nom.name = "PremierSoirAdversaire"
 	infos.add_child(nom)
-	infos.add_child(_texte("%s · %s" % [jour_lisible(str(f.date)), "à l’extérieur" if dehors else "à domicile"], 22, Charte.IVOIRE_2, Charte.TITRE_GRAS))
+	infos.add_child(_texte("%s · %s" % [jour_lisible(str(f.date)), "à l’extérieur" if dehors else "à domicile"], 25, Charte.IVOIRE_2, Charte.TITRE_GRAS))
 	var raison := envie()
-	var bas := _h(16)
-	C.fill(bas, true)
-	col.add_child(bas)
+	# La raison d'y être, dans son propre cadre : c'est elle qui reste en tête.
+	var cadre := _panneau(Charte.PANNEAU_3, 20, 16, Charte.RAYON_CARTE)
+	C.fill(cadre, true)
+	col.add_child(cadre)
+	var bas := _h(20)
+	cadre.add_child(bas)
 	if not (raison[2] as Dictionary).is_empty():
-		var p := _portrait(raison[2], 84)
+		var p := _portrait(raison[2], 132)
 		p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bas.add_child(p)
-	var phrase := _texte(str(raison[1]), 26, Charte.OR, Charte.TITRE_GRAS, true)
+	var phrase := _texte(str(raison[1]), 31, Charte.IVOIRE, Charte.TITRE_EXTRA, true)
 	phrase.name = "PremierSoirEnvie"
 	phrase.set_meta("raison", raison[0])
 	phrase.size_flags_vertical = Control.SIZE_SHRINK_CENTER
