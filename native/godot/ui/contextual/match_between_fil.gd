@@ -213,7 +213,7 @@ func _serrer_fait(texte: Label) -> void:
 	# Hauteur posée ici, d'après la largeur réelle : mesurée par l'étiquette encore large d'un pixel (un mot par ligne), elle
 	# restait parfois à plus de 700 px et la phrase se dessinait sous l'écran, bandeau vide (première heure, 02/01/2027).
 	var large := police.get_string_size(texte.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
-	texte.custom_minimum_size.y = ceilf(police.get_height(taille)) * (1.0 if large <= texte.size.x else ceilf(large / texte.size.x + 0.1))
+	texte.custom_minimum_size.y = hauteur_lignes(texte, 1 if large <= texte.size.x else ceili(large / texte.size.x + 0.1))
 
 ## Une seule phrase dans le bandeau : la phrase forte ou l'état du match (mi-temps, fin, texte imposé), sinon le commentaire.
 func choisir_phrase() -> void:
