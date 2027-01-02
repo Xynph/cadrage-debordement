@@ -857,10 +857,16 @@ static func _predecesseur(app: Control, bloc: Control, d: Dictionary, w: float) 
 		if d.get("stade") is Dictionary: cotes.append(_dico(d.stade).merged({"genre": "stade"}, true))
 	var pose := _mise_en_page(main, textes, lf)
 	var regle: float = pose.regle
-	for n in int((hf - 160.0) / regle) + 1: _trait(f, Vector2(2, 104 + n * regle), Vector2(lf - 2, 104 + n * regle), Color(Charte.MORAL, .24))
+	var base := 96.0
+	var rangees: Array[float] = []
+	for texte: String in textes:
+		var lignes := _ecrit(f, base, texte, encre, main, lf, pose.corps, regle)
+		for k in lignes: rangees.append(base + k * regle)
+		base += lignes * regle + pose.blanc
+	# La feuille est réglée sous chaque ligne écrite, puis jusqu'en bas.
+	while rangees[-1] + regle + 8.0 < hf - 40.0: rangees.append(rangees[-1] + regle)
+	for y: float in rangees: _trait(f, Vector2(2, y + 8.0), Vector2(lf - 2, y + 8.0), Color(Charte.MORAL, .24))
 	_trait(f, Vector2(74, 2), Vector2(74, hf - 2), Color(Charte.PERTE, .4))
-	var rang: int = pose.depart
-	for i in textes.size(): rang = _ecrit(f, rang, textes[i], encre, main, lf, pose.corps, regle) + (1 if i in pose.blancs else 0)
 	_ligne(f, lf - 44, hf - 30, str(d.auteur) if d.get("auteur") != null else "Celui d’avant", 64, encre, 520, DROITE, _manuscrite(700))
 	# Ce qu'il a laissé avec : une photo, un billet, un croquis.
 	var x := lf + 92.0
@@ -939,26 +945,22 @@ static func _manuscrite(graisse: int) -> FontVariation:
 	v.fallbacks = repli
 	return v
 
-## Corps, interligne, première ligne et paragraphes suivis d'une ligne blanche : la plus aérée qui tient au-dessus de la signature.
+## Corps, interligne et blanc entre deux paragraphes (le même partout) : le plus large qui tient au-dessus de la signature.
 static func _mise_en_page(main: Font, textes: Array, lf: float) -> Dictionary:
-	var n := textes.size()
-	var tous := range(n - 1)
-	var bords := [0, n - 2]
 	var pose := {}
-	for essai: Array in [[MAIN, REGLE, 0, tous], [MAIN, REGLE - 5.0, 0, tous], [MAIN - 2, REGLE - 7.0, 0, tous], [MAIN, REGLE, 0, bords],
-			[MAIN - 2, REGLE - 7.0, 0, bords], [MAIN - 2, REGLE - 7.0, -1, []], [MAIN - 6, REGLE - 10.0, -1, []]]:
-		pose = {"corps": essai[0], "regle": essai[1], "depart": essai[2], "blancs": essai[3]}
-		var dernier: int = pose.depart - 1
-		for i in n: dernier += _lignes(main, textes[i], lf, pose.corps) + (1 if i in pose.blancs and i < n - 1 else 0)
-		if 96.0 + dernier * pose.regle <= 630.0: break
+	for essai: Array in [[MAIN, REGLE, 22.0], [MAIN, REGLE - 4.0, 18.0], [MAIN - 2, REGLE - 7.0, 16.0], [MAIN - 4, REGLE - 9.0, 14.0], [MAIN - 6, REGLE - 11.0, 12.0]]:
+		pose = {"corps": essai[0], "regle": essai[1], "blanc": essai[2]}
+		var lignes := 0
+		for t: String in textes: lignes += _lignes(main, t, lf, pose.corps)
+		if 96.0 + (lignes - 1) * pose.regle + (textes.size() - 1) * pose.blanc <= 630.0: break
 	return pose
 
 static func _lignes(main: Font, texte: String, lf: float, corps: int) -> int:
 	var px := C.font_px(corps)
 	return clampi(roundi(main.get_multiline_string_size(texte, GAUCHE, C.px(lf - 130.0) - 1.0, px).y / main.get_height(px)), 1, 6)
 
-## Texte posé sur les lignes de la feuille à partir de la ligne `depuis` ; rend la ligne suivante.
-static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: FontVariation, lf: float, corps: int, regle: float) -> int:
+## Texte dont la première ligne repose à `base` ; rend son nombre de lignes.
+static func _ecrit(f: Control, base: float, texte: String, encre: Color, main: FontVariation, lf: float, corps: int, regle: float) -> int:
 	var l := C.wrap(texte, corps, encre)
 	l.name = "ArriveeMot"
 	var px := l.get_theme_font_size("font_size")
@@ -973,9 +975,9 @@ static func _ecrit(f: Control, depuis: int, texte: String, encre: Color, main: F
 	var large := float(C.px(lf - 130.0))
 	l.size.x = large
 	f.add_child(l)
-	l.position = Vector2(C.px(100), C.px(104 + depuis * regle - 8.0) - serree.get_ascent(px))
+	l.position = Vector2(C.px(100), C.px(base) - serree.get_ascent(px))
 	l.size = Vector2(large, C.px(lignes * regle))
-	return depuis + lignes
+	return lignes
 
 static func _numeros(ligne: String) -> Array:
 	match ligne:

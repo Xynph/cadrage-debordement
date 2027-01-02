@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_doc": "Arrivée dans un club (courrier-arrivee.cjs, 02/01/2027). calendrier : jour d'envoi de chaque lettre après l'arrivée, version longue (arrivée avant le championnat) et courte (championnat commencé) ; null = pas envoyée. parJour : lettres d'arrivée au plus le même jour. mot : signes au plus du mot affiché sur la fiche. textes : par lettre puis par situation, au moins quatre tournures sans variable facultative ; une tournure qui cite une variable inconnue ou qui dépasse « mot » est écartée. [masculin|féminin] : accord avec le manager.",
+  "_doc": "Arrivée dans un club (courrier-arrivee.cjs, 02/01/2027). calendrier : jour d'envoi de chaque lettre après l'arrivée, version longue (arrivée avant le championnat) et courte (championnat commencé) ; null = pas envoyée. calendrierVoix : le même depuis la marque `voixPredecesseur` (la lettre du prédécesseur le jour de l’arrivée) ; `calendrier` reste celui des arrivées d’avant. parJour : lettres d'arrivée au plus le même jour. mot : signes au plus du mot affiché sur la fiche. textes : par lettre puis par situation, au moins quatre tournures sans variable facultative ; une tournure qui cite une variable inconnue ou qui dépasse « mot » est écartée. [masculin|féminin] : accord avec le manager.",
   "parJour": 2,
   "mot": 130,
   "promesse": { "jours": 30, "effet": 2, "reponse": 7 },
@@ -11,6 +11,20 @@
     { "type": "arrivee_accueil", "long": 1, "court": 3 },
     { "type": "arrivee_promesse", "long": 2, "court": 2 },
     { "type": "arrivee_predecesseur", "long": 3, "court": 3 },
+    { "type": "arrivee_visite", "long": 4, "court": 5 },
+    { "type": "arrivee_contrats", "long": 5, "court": null },
+    { "type": "arrivee_sante", "long": 6, "court": 2 },
+    { "type": "arrivee_centre", "long": 7, "court": null },
+    { "type": "arrivee_saison", "long": 8, "court": null },
+    { "type": "arrivee_legende", "long": 9, "court": 8 }
+  ],
+  "calendrierVoix": [
+    { "type": "arrivee_club", "long": 0, "court": 0 },
+    { "type": "arrivee_predecesseur", "long": 0, "court": 0 },
+    { "type": "arrivee_effectif", "long": 1, "court": 1 },
+    { "type": "arrivee_vestiaire", "long": 1, "court": 1 },
+    { "type": "arrivee_accueil", "long": 2, "court": 3 },
+    { "type": "arrivee_promesse", "long": 2, "court": 2 },
     { "type": "arrivee_visite", "long": 4, "court": 5 },
     { "type": "arrivee_contrats", "long": 5, "court": null },
     { "type": "arrivee_sante", "long": 6, "court": 2 },

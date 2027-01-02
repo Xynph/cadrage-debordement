@@ -18,7 +18,7 @@
 //  retour:bool, vu (dernier jour traité)|null, seq (numéro des lettres, toutes arrivées), envoyes:{type:jour|''} ('' : rien à dire),
 //  promesse:null|{mail, jour, options:[id], choix|null, fin:null|'tenue'|'rompue'|'sans_reponse'|'sans_promesse', et après le choix : le, saison,
 //   echeance, joueurs:[id], faits:[id], reperes:{id:clé}, centre:[id], dejaJoues:[rencontre], perdu, jeune, match, avant},
-//  clubs:{id:{saison, places, installations}} (clubs quittés, pour dire ce qui a changé au retour)}.
+//  clubs:{id:{saison, places, installations}} (clubs quittés, pour dire ce qui a changé au retour), calendrier?:2 (arrivée avec voixPredecesseur)}.
 const DATA = require('./courrier-arrivee.json');
 const files = Object.freeze([]), commands = Object.freeze([]);
 // Histoire des clubs d'avant la carrière, sans la présentation : fondation, dernier résultat de 2025-26, titres.
@@ -70,6 +70,8 @@ function factory() {
     // Un sélectionneur sans club au départ n'a jamais dirigé le club de fond de sa carrière : ce n'est pas un retour.
     const jamais = s.national?.role?.history?.[0]?.club === false, retour = arr(s.managerMobility?.history).some((h, i) => h.fromClub === s.club && (i > 0 || !jamais));
     s.arriveeClub = { version: 1, club: s.club, saison: s.season, jour: null, mode: null, retour, vu: null, seq: avant?.seq ?? 0, envoyes: {}, promesse: null, clubs: avant?.clubs ?? {} };
+    // Arrivée vécue avec la marque `voixPredecesseur` : la lettre du prédécesseur vient le jour même (calendrierVoix).
+    if (globalThis.nativeAncienVoixPredecesseur !== true) s.arriveeClub.calendrier = 2;
     return true;
   }
   const installations = s => sur(() => domaine('clubStrategy').project().finance.facility.level);
@@ -459,7 +461,7 @@ function factory() {
       if (!m || m.status !== 'nouveau' || jour > plus(p.jour, PR.reponse)) { if (m?.status === 'nouveau') m.status = 'classe'; p.fin = 'sans_reponse'; }
       else rafraichirOptions(s, m);
     }
-    const cle = st.mode === 'courte' ? 'court' : 'long', dues = D.calendrier.filter(c => c[cle] !== null && st.envoyes[c.type] === undefined && ecart(st.jour, jour) >= c[cle]);
+    const cle = st.mode === 'courte' ? 'court' : 'long', dues = (st.calendrier === 2 ? D.calendrierVoix : D.calendrier).filter(c => c[cle] !== null && st.envoyes[c.type] === undefined && ecart(st.jour, jour) >= c[cle]);
     const juger = !!p?.choix && !p.fin && jour >= p.echeance;
     if (!dues.length && !juger) return true;
     // Jour de l'arrivée : l'accueil n'attend pas, même la veille ou le jour d'un match.
@@ -479,7 +481,7 @@ function factory() {
   function validate(s) {
     const st = s?.arriveeClub; if (st === undefined) return true;
     const TYPES = D.calendrier.map(c => c.type).concat('arrivee_bilan'), p = st?.promesse, CHOIX = ['ecoute', 'jeunes', 'garder', 'domicile', 'rien'], ids = l => Array.isArray(l) && l.length <= 200 && l.every(k => texte(k));
-    check(obj(st) && st.version === 1 && Object.keys(st).every(k => ['version', 'club', 'saison', 'jour', 'mode', 'retour', 'vu', 'seq', 'envoyes', 'promesse', 'clubs'].includes(k)) && int(st.club, 0, s.clubs.length - 1) && int(st.saison, 1, s.season) && (st.jour === null || date(st.jour))
+    check(obj(st) && st.version === 1 && Object.keys(st).every(k => ['version', 'club', 'saison', 'jour', 'mode', 'retour', 'vu', 'seq', 'envoyes', 'promesse', 'clubs', 'calendrier'].includes(k)) && (st.calendrier === undefined || st.calendrier === 2) && int(st.club, 0, s.clubs.length - 1) && int(st.saison, 1, s.season) && (st.jour === null || date(st.jour))
       && [null, 'longue', 'courte'].includes(st.mode) && typeof st.retour === 'boolean' && (st.vu === null || date(st.vu)) && int(st.seq, 0, 999999) && obj(st.envoyes) && Object.entries(st.envoyes).every(([k, v]) => TYPES.includes(k) && (v === '' || date(v))), 'état invalide');
     check(obj(st.clubs) && Object.entries(st.clubs).every(([k, v]) => /^\d{1,4}$/.test(k) && obj(v) && int(v.saison, 1, s.season) && ['places', 'installations'].every(c => v[c] === null || Number.isFinite(v[c]))), 'clubs quittés invalides');
     check(p === null || obj(p) && texte(p.mail, 40) && date(p.jour) && Array.isArray(p.options) && p.options.every(o => CHOIX.includes(o)) && (p.choix === null || CHOIX.includes(p.choix)) && [null, 'tenue', 'rompue', 'sans_reponse', 'sans_promesse'].includes(p.fin) && (p.choix === 'rien') === (p.fin === 'sans_promesse'), 'promesse invalide');

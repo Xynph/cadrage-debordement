@@ -16,7 +16,7 @@ const D = require('../native/engine/courrier-arrivee.json');
 const MAILS = require('../native/engine/club-mail.json').types;
 const { SIGNAL_SOURCE } = require('../native/engine/continuer.cjs');
 
-const TYPES = D.calendrier.map(c => c.type).concat('arrivee_bilan');
+const TYPES = D.calendrierVoix.map(c => c.type).concat('arrivee_bilan');
 const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const sha = t => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 const vm = (jeu, code) => jeu.bridge.vm.run(code);
@@ -40,7 +40,7 @@ function controler(mails, matchs) {
       if (typeof x.joueur === 'string' && x.fait === undefined) assert.ok(x.nom && x.poste && x.age, m.type + ' : joueur sans identité ' + JSON.stringify(x));
       Object.values(x).forEach(fouille); } };
     fouille(m.arrivee);
-    if (!['arrivee_club', 'arrivee_effectif'].includes(m.type)) for (const d of [m.date, plus(m.date, 1)]) assert.equal(matchs.includes(d), false, m.type + ' : match le ' + d);
+    if (!['arrivee_club', 'arrivee_predecesseur'].includes(m.type)) for (const d of [m.date, plus(m.date, 1)]) assert.equal(matchs.includes(d), false, m.type + ' : match le ' + d);
     (parJour[m.date] ??= []).push(m.type);
   }
   for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2, d + ' : ' + l.join(', '));
@@ -120,6 +120,9 @@ test('Lettre du prédécesseur reçue avant ou après les voix : rechargée à l
       } finally { jeu.fermer(); }
       const recue = mails.find(x => x.type === 'arrivee_predecesseur');
       assert.ok(recue, 'lettre reçue');
+      // Le calendrier suit l'arrivée : la lettre le jour même avec la marque, trois jours après sans elle.
+      const jours = Math.round((Date.parse(recue.date) - Date.parse(mails.find(z => z.type === 'arrivee_club').date)) / 86400000);
+      assert.equal(jours, voix ? 0 : 3);
       if (voix) { assert.ok(D.lettre.voix[recue.arrivee.voix] && recue.arrivee.blocs.length >= 4); assert.equal(recue.arrivee.auteur, D.lettre.voix[recue.arrivee.voix].signature); assert.ok(D.sujets.arrivee_predecesseur_voix.includes(recue.sujet)); }
       else { assert.equal(recue.arrivee.blocs, undefined); assert.equal(recue.arrivee.auteur, null); assert.ok(D.textes.arrivee_predecesseur.ordinaire.includes(recue.arrivee.mot)); }
       // Reprise par le jeu d'aujourd'hui (sans option).
@@ -153,16 +156,16 @@ test('Carrière commencée l’été : présentation du club jour après jour, a
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'premiers-clubs' }));
     const j0 = m.meta.calendarToday, vus = {};
-    assert.deepEqual(lettres(jeu).map(x => x.type).sort(), ['arrivee_club', 'arrivee_effectif']);
-    assert.deepEqual(signal(jeu).boite.map(x => x.type).filter(t => t.startsWith('arrivee_')).sort(), ['arrivee_club', 'arrivee_effectif'], 'retiennent « Continuer »');
+    assert.deepEqual(lettres(jeu).map(x => x.type).sort(), ['arrivee_club', 'arrivee_predecesseur']);
+    assert.deepEqual(signal(jeu).boite.map(x => x.type).filter(t => t.startsWith('arrivee_')), ['arrivee_club'], 'le président retient « Continuer », pas la lettre');
     for (let i = 0; i < 10; i++) {
       m = jourSuivant(jeu, m);
       const s = signal(jeu); vus[m.meta.calendarToday] = [...s.courrier, ...s.boite].map(x => x.type).filter(t => t.startsWith('arrivee_'));
     }
     const L = lettres(jeu), ecart = x => Math.round((Date.parse(x.date) - Date.parse(j0)) / 86400000);
-    assert.deepEqual(Object.fromEntries(L.map(x => [x.type, ecart(x)])), Object.fromEntries(D.calendrier.map(c => [c.type, c.long])), 'calendrier long');
+    assert.deepEqual(Object.fromEntries(L.map(x => [x.type, ecart(x)])), Object.fromEntries(D.calendrierVoix.map(c => [c.type, c.long])), 'calendrier long');
     controler(L, lire(jeu, 'S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>f.date)'));
-    assert.deepEqual([...new Set(vus[plus(j0, 1)])], ['arrivee_club', 'arrivee_effectif'].filter(t => vus[plus(j0, 1)].includes(t)), 'les lettres du lendemain n’arrêtent rien');
+    assert.ok(vus[plus(j0, 1)].includes('arrivee_effectif'), 'Gabi, le lendemain, retient toujours « Continuer »');
     assert.ok(vus[plus(j0, 2)].includes('arrivee_promesse'), 'la promesse arrête « Continuer »');
     assert.equal(Object.values(vus).flat().some(t => !['arrivee_club', 'arrivee_effectif', 'arrivee_promesse'].includes(t)), false);
     // Mêmes personnes que le reste du courrier : directeur sportif et président de la direction du club.
@@ -190,7 +193,7 @@ test('Carrière commencée la veille : rien autour d’un match, promesses jugé
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille' }));
     const j0 = m.meta.calendarToday;
     assert.ok(lire(jeu, 'S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>f.date)').includes(plus(j0, 1)), 'on est bien la veille d’un match');
-    assert.deepEqual(lettres(jeu).map(x => [x.type, x.date]).sort(), [['arrivee_club', j0], ['arrivee_effectif', j0]], 'l’accueil n’attend pas');
+    assert.deepEqual(lettres(jeu).map(x => [x.type, x.date]).sort(), [['arrivee_club', j0], ['arrivee_predecesseur', j0]], 'l’accueil n’attend pas');
     for (let i = 0; i < 20 && !lettres(jeu).some(x => x.type === 'arrivee_promesse'); i++) m = jourSuivant(jeu, m);
     const lettre = lettres(jeu).find(x => x.type === 'arrivee_promesse');
     assert.equal(lettre.classe, 'decision'); assert.equal(lettre.status, 'nouveau');
@@ -202,7 +205,7 @@ test('Carrière commencée la veille : rien autour d’un match, promesses jugé
     for (const choix of ['rien', 'deleguer']) {
       const r = lire(jeu, `(()=>{const garde=JSON.stringify(S),C=nativeSystems.domain('clubMail'),A=nativeSystems.domain('arriveeClub'),net=()=>{const c={...S};delete c.clubMail;delete c.arriveeClub;return JSON.stringify(c);};
         try{const t0=net(),rep=C.execute('club_mail_reply',{id:'${lettre.id}',choice:'${choix}'}).clubMailReply,m=S.clubMail.mails.find(x=>x.id==='${lettre.id}');
-        S.arriveeClub.jour='2026-01-01';S.arriveeClub.vu=null;S.arriveeClub.envoyes=Object.fromEntries(nativeArriveeData.calendrier.map(c=>[c.type,'2026-08-01']));A.observe('advance_day');A.validate(S);C.validate(S);
+        S.arriveeClub.jour='2026-01-01';S.arriveeClub.vu=null;S.arriveeClub.envoyes=Object.fromEntries(nativeArriveeData.calendrierVoix.map(c=>[c.type,'2026-08-01']));A.observe('advance_day');A.validate(S);C.validate(S);
         return {meme:t0===net(),rep,choix:m.choice,delegue:m.delegue===true,fin:S.arriveeClub.promesse.fin,bilan:S.clubMail.mails.some(x=>x.type==='arrivee_bilan')};}finally{S=JSON.parse(garde);}})()`);
       assert.equal(r.meme, true, choix + ' : aucun effet'); assert.equal(r.choix, 'rien'); assert.equal(r.fin, 'sans_promesse'); assert.equal(r.bilan, false);
       assert.equal(r.delegue, choix === 'deleguer'); assert.ok(D.textes.sans_promesse.ordinaire.includes(r.rep.resultat), r.rep.resultat);
@@ -211,7 +214,7 @@ test('Carrière commencée la veille : rien autour d’un match, promesses jugé
     const essai = (choix, prepare) => lire(jeu, `(()=>{const garde=JSON.stringify(S),A=nativeSystems.domain('arriveeClub'),j=()=>({moral:S.morale,confiance:S.trust,supporters:S.pressRelations?.fanTrust});
       try{const m=S.clubMail.mails.find(x=>x.type==='arrivee_promesse');${choix === 'garder' ? "{const o=m.arrivee.options[2];o.id='garder';o.joueurs=S.clubs[S.club].players.slice(0,3).map(p=>p.id);o.fiches=[];delete o.match;}" : ''}
       S.morale=60;S.trust=50;const t0=j();nativeSystems.domain('clubMail').execute('club_mail_reply',{id:m.id,choice:'${choix}'});const t1=j(),p=S.arriveeClub.promesse;
-      const jour=p.le;p.le='2026-08-01';p.dejaJoues=[];p.echeance=jour;S.arriveeClub.vu=null;S.arriveeClub.envoyes=Object.fromEntries(nativeArriveeData.calendrier.map(c=>[c.type,jour]));
+      const jour=p.le;p.le='2026-08-01';p.dejaJoues=[];p.echeance=jour;S.arriveeClub.vu=null;S.arriveeClub.envoyes=Object.fromEntries(nativeArriveeData.calendrierVoix.map(c=>[c.type,jour]));
       (${prepare})(p);A.observe('advance_day');const b=S.clubMail.mails.find(x=>x.type==='arrivee_bilan');A.validate(S);nativeSystems.domain('clubMail').validate(S);return {t0,t1,t2:j(),bilan:b?.arrivee??null,fin:S.arriveeClub.promesse.fin};}
       finally{S=JSON.parse(garde);}})()`);
     const jauges = { ecoute: 'moral', jeunes: 'supporters', garder: 'confiance', domicile: 'confiance' };

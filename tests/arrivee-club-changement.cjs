@@ -9,7 +9,7 @@ const M = require('./helpers/carriere-monde.cjs');
 const { preparerFin } = require('./helpers/fin-de-saison-monde.cjs');
 const D = require('../native/engine/courrier-arrivee.json');
 
-const PREMIER = ['arrivee_club', 'arrivee_effectif'];
+const PREMIER = ['arrivee_club', 'arrivee_predecesseur'];
 const OPTIONS = { testVm: true, renvoiManager: true, jugementSaison: true, presseArrivee: true, courrierSansLimite: true };
 const ecart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000), plus = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
 const vm = (jeu, code) => jeu.bridge.vm.run(code), lire = (jeu, code) => JSON.parse(vm(jeu, 'JSON.stringify(' + code + ')') ?? 'null');
@@ -30,7 +30,7 @@ function controler(jeu, arrivee, mode) {
   for (const x of L) {
     (parJour[x.date] ??= []).push(x.type);
     if (!PREMIER.includes(x.type)) assert.equal([x.date, plus(x.date, 1)].some(d => fixtures.includes(d)), false, x.type + ' près d’un match, le ' + x.date);
-    const c = D.calendrier.find(y => y.type === x.type); if (c) assert.ok(c[mode] !== null && ecart(arrivee, x.date) >= c[mode], x.type + ' le ' + x.date);
+    const c = D.calendrierVoix.find(y => y.type === x.type); if (c) assert.ok(c[mode] !== null && ecart(arrivee, x.date) >= c[mode], x.type + ' le ' + x.date);
   }
   for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2, d + ' : ' + l);
   return L;
@@ -65,7 +65,7 @@ test('Après un renvoi : rien avant le nouveau poste, puis le calendrier court ;
   const a = jouer(true), b = jouer(false);
   assert.equal(a.avant, 0); assert.equal(b.L.length, 0); assert.equal(b.etat, null);
   assert.equal(a.etat.mode, 'courte'); assert.equal(a.etat.jour, a.arrivee); assert.equal(a.etat.retour, false);
-  assert.deepEqual(a.L.map(x => x.type).sort(), D.calendrier.filter(c => c.court !== null).map(c => c.type).sort());
+  assert.deepEqual(a.L.map(x => x.type).sort(), D.calendrierVoix.filter(c => c.court !== null).map(c => c.type).sort());
   assert.deepEqual(a.autres, b.autres, 'aucun autre courrier retiré, changé ni décalé');
   assert.equal(a.graine, b.graine); assert.equal(a.S === b.S, true, 'même carrière');
 });
@@ -90,7 +90,7 @@ test('Nouveau club l’été, puis retour dans un ancien club : calendrier long,
     jours(jeu, 11);
     const nouvelles = lettres(jeu).filter(x => x.date >= arrivee), types = nouvelles.map(x => x.type);
     const envoyes = lire(jeu, 'S.arriveeClub.envoyes'), dernier = jourVu(jeu);
-    for (const c of D.calendrier) if (ecart(arrivee, dernier) >= c.long + 3) assert.ok(types.includes(c.type) || envoyes[c.type] === '', c.type);
+    for (const c of D.calendrierVoix) if (ecart(arrivee, dernier) >= c.long + 3) assert.ok(types.includes(c.type) || envoyes[c.type] === '', c.type);
     assert.equal(nouvelles.find(x => x.type === 'arrivee_saison')?.arrivee.passee?.clubs > 0, true, 'saison passée lue dans la carrière');
     const parJour = {}; for (const x of nouvelles) (parJour[x.date] ??= []).push(x.type);
     for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2 && (l.every(t => PREMIER.includes(t)) || ![d, plus(d, 1)].some(j => matchs(jeu).includes(j))), d + ' : ' + l);
