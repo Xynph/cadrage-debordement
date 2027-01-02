@@ -30,6 +30,9 @@ var _heros: Dictionary = {}
 var _kit: Dictionary = {}
 var _depart := 0.0
 
+## Motif du maillot en image → motif du corps 3D.
+const MOTIFS := {"cerceaux": "cerceaux", "bandes-verticales": "rayures", "quartiers": "quartiers", "chevron": "chevron", "ceinture": "poitrine"}
+
 static func possible() -> bool: return JoueurV5.disponible()
 
 static func _clip(model: Node, fin: String) -> Array:
@@ -46,7 +49,13 @@ static func kit(club: Dictionary) -> Dictionary:
 	var couleurs: Array[Color] = [c[0], Color("e8e5dc")]
 	var k: Dictionary = Kit.resolve_choix(couleurs, choix, [identite.get("blason"), null])[0]
 	# Club existant : sa vraie couleur et son liseré, jamais la tenue de repli qui évite une confusion en match.
-	if jeux.is_empty(): k = {"shirt": c[0], "detail": c[1], "shorts": c[1] if c[1].get_luminance() < .2 or c[1].get_luminance() > .6 else Color("20252b")}
+	# Son motif est celui de son maillot en image (tenue_club.gd), pour que la haie et la patère montrent le même.
+	if jeux.is_empty():
+		var c2 := "#" + c[1].to_html(false)
+		var m := Tenue.motif(club)
+		var jeu := Maillot.normaliser({"motif": MOTIFS.get(m, "uni"), "c1": "#" + c[0].to_html(false), "c2": c2, "c3": c2, "col": "polo",
+			"manches": "c2" if m == "manches-contrastees" else "corps", "short": "c2", "chaussettes": "revers"})
+		k = {"jeu": jeu, "cle": "hommage-" + m, "blason": null, "shirt": c[0], "detail": c[1], "shorts": c[1] if c[1].get_luminance() < .2 or c[1].get_luminance() > .6 else Color("20252b")}
 	return k
 
 ## `rangs` : identifiants des coéquipiers, [id, n° de poste 0..14]. `dos` : [nom, numéro] du joueur.

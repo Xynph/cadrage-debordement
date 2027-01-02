@@ -223,8 +223,9 @@ func filmer(cas: Array) -> void:
 		var n := 0
 		var ips := 16.0
 		for partie: Array in [[Hommage.HAIE, Haie.DUREE], [Hommage.ATTENTE, 2.2], [Hommage.ACCROCHE, scene().fin_accroche()], [Hommage.POSE, 2.4]]:
-			for i in int(float(partie[1]) * ips):
-				await aller(partie[0], i / ips)
+			var pas: float = (Hommage.RYTHME if partie[0] == Hommage.ACCROCHE else 1.0) / ips
+			for i in int(float(partie[1]) / pas):
+				await aller(partie[0], i * pas)
 				await photographier("film-%04d" % n, 1280)
 				n += 1
 	check(true, "images")
