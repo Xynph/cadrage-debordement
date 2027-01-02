@@ -31,7 +31,7 @@ test('Données : six tournures au moins par lettre, plus courtes qu’avant, tro
     assert.ok(moyenne(pool) <= moyenne(avant) + 12, nom + ' : plus long qu’avant');
     for (const f of pool) {
       const t = f.sujet + ' ' + f.corps;
-      for (const k of trous(t)) assert.ok(connus.has(k), nom + ' : {' + k + '} inconnu');
+      for (const k of trous(t)) assert.ok(connus.has(k.replace(/_maj$/, '')), nom + ' : {' + k + '} inconnu');
       assert.doesNotMatch(t, /fictif|généré|\bIA\b|'|\bpack\b| {2}|\.\./i, t); assert.doesNotMatch(t, DU_MANAGER, t);
       assert.match(f.corps, /[.?!}]$/u, t);
     }

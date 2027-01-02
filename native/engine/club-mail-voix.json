@@ -432,7 +432,7 @@
   },
   {
    "sujet": "L’intégration de {joueur}",
-   "corps": "Vu du vestiaire, {integration} Un parrain l’aiderait, mais on peut aussi le laisser faire sa place."
+   "corps": "Vu du vestiaire, {integration} Un parrain, ou on le laisse faire ?"
   },
   {
    "sujet": "Des nouvelles de {joueur}",
@@ -444,7 +444,7 @@
   },
   {
    "sujet": "Un mot sur notre recrue",
-   "corps": "C’est de {joueur} que je parle : {integration} Dis-moi si on lui donne un parrain."
+   "corps": "Je parle de {joueur} : {integration} On lui donne un parrain ?"
   },
   {
    "sujet": "{joueur}, vu d’à côté",
