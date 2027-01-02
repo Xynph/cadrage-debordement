@@ -374,7 +374,7 @@ const MAX_CARTES_DEPART = 60;
   }
   // Réponses d'un courrier, avec les libellés propres à sa formulation (même effets).
   const reponsesDe = m => {
-    if (m.type === 'arrivee_promesse') return (TYPES[m.type].reponses || []).filter(r => m.arrivee?.options.some(o => o.id === r.id));
+    if (m.type === 'arrivee_promesse') return (TYPES[m.type].reponses || []).filter(r => r.id === 'rien' || m.arrivee?.options.some(o => o.id === r.id));
     const t = TYPES[m.type] || {}, propres = t.formulations?.[m.f]?.reponses;
     return propres ? (t.reponses || []).map(r => ({ ...r, ...(propres[r.id] || {}) })) : t.reponses || [];
   };
@@ -1810,6 +1810,8 @@ const MAX_CARTES_DEPART = 60;
   function adjoint(s, m, dispo = r => !unavailable(s, m, r)) {
     // Choix d'un nouveau club (sansDelegation) : ni Gabi ni le staff ne répondent à la place du manager.
     if (!s || !m || m.status !== 'nouveau' || TYPES[m.type]?.sansDelegation) return null;
+    // Promesse au président à l'arrivée : Gabi n'engage jamais la parole du manager.
+    if (m.type === 'arrivee_promesse') return reponsesDe(m).find(r => r.id === 'rien' && dispo(r)) ?? null;
     // Courrier où Gabi a donné son avis : délégué, il fait ce qu'il a dit, même si la réponse propose d'ouvrir un
     // écran à qui la donne lui-même (« Le préserver » : délégué, rien ne s'ouvre).
     const dit = m.vars?.avis && reponsesDe(m).find(r => r.id === m.vars.avis && dispo(r) && (m.type !== 'gene' || r.id !== 'preserver' || retrait(s, m.player)));
@@ -1831,7 +1833,7 @@ const MAX_CARTES_DEPART = 60;
     if (e.specialiste || e.plan === 'repos' || e.plan === 'normal' || e.entrainement === 'repos' || (Number.isFinite(e.fatigue) && e.fatigue < 0) || (Number.isFinite(e.rechute) && e.rechute < 0)) return 'soin';
     if (e.entrainement === 'intense' || e.plan === 'collective' || e.plan === 'intense' || pos('fatigue') || pos('rechute')) return 'effort';
     if (e.focus) return 'jeu';
-    if (e.promesse || r.arrivee) return 'promesse';
+    if (e.promesse || r.arrivee && r.id !== 'rien') return 'promesse';
     if (e.role === 'revoir' || e.role === 'laisser') return 'direction';
     if (e.role === 'patienter') return 'attente';
     if (e.orientation || e.a2r || e.reprise || e.pret || e.contratDS || e.consigneDS || e.promouvoir || e.fideliser || pos('confiance') || (Number.isFinite(e.pression) && e.pression < 0)) return 'direction';
@@ -2006,7 +2008,7 @@ const MAX_CARTES_DEPART = 60;
     const med = medicalEffects(e, p);
     if (med.rechute) p.injuryRelapse = med.rechute.after;
     if (med.retour) p.injury = med.retour.weeks;
-    if (r.arrivee) nativeSystems.domain('arriveeClub').promettre(s, m, r.id);
+    if (r.arrivee) { const mot = nativeSystems.domain('arriveeClub').promettre(s, m, r.id); if (mot) m.verdict = mot; }
     if (r.renvoi) { const verdict = renvoiManager().repondre(s, m, r.renvoi); if (verdict) m.verdict = verdict; }
     if (e.entrainement) s.training = e.entrainement;
     if (e.focus) s.collectiveFocus = e.focus;
@@ -2055,6 +2057,7 @@ const MAX_CARTES_DEPART = 60;
   function resultatReponse(m, r) {
     // resultatVerdict : confirmation propre à la réponse dont le verdict complète le texte (règles de la décision).
     if (m.type === 'gene' && r.id === 'preserver' && m.vars?.remplacant) return 'Il est mis au repos et sort de la feuille : ' + m.vars.remplacant + ' prend sa place.';
+    if (m.type === 'arrivee_promesse' && m.verdict) return m.verdict;
     if (m.verdict) return (r.resultatVerdict || r.resultat) + ' ' + m.verdict;
     return !m.contrats && r.resultatBase ? r.resultatBase : r.resultat;
   }
@@ -2284,7 +2287,7 @@ const MAX_CARTES_DEPART = 60;
   }
   const jourVu = s => (typeof CDPreseason !== 'undefined' ? CDPreseason.pending(s)?.today : null) || todayOf(s);
   // Ce que vaut une promesse, dit avant de répondre (fiche de la lettre).
-  const promesseDite = (m, id) => { const o = m.arrivee?.options.find(x => x.id === id); return o ? 'Tenue : ' + o.tenue + ' · sinon ' + o.rompue : ''; };
+  const promesseDite = (m, id) => { if (id === 'rien') return 'Sans engagement'; const o = m.arrivee?.options.find(x => x.id === id); return o ? 'Tenue : ' + o.tenue + ' · sinon ' + o.rompue : ''; };
   // Cartes montrées par la lettre : le Niveau reste masqué en mode « fourchette », comme partout.
   const cartesDuMail = (s, m) => (m.cartes || []).map(c => ({ id: c.id, name: c.name, pos: c.pos, age: c.age, look: c.look,
     ...(c.niveau !== null && s.qualitesJoueurs?.mode !== 'fourchette' ? { niveauCalcule: { niveau: c.niveau } } : {}) }));

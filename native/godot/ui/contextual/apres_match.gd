@@ -47,6 +47,7 @@ func _reconstruire() -> void:
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
 	MenuJoueur.fond_plein(fond)
+	fond.add_child(_lueur_issue())
 	if page_finisseurs:
 		_page_des_finisseurs(self)
 		_finir_construction()
@@ -57,7 +58,7 @@ func _reconstruire() -> void:
 	add_child(marge)
 	var colonne := _v(16)
 	marge.add_child(colonne)
-	colonne.add_child(_bandeau())
+	colonne.add_child(_tete())
 	var corps := _h(24)
 	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	colonne.add_child(corps)
@@ -66,7 +67,7 @@ func _reconstruire() -> void:
 	_gauche = gauche
 	C.fill(gauche, true, 1112)
 	corps.add_child(gauche)
-	_droite = _v(12 if _e >= 0.8 else 8)
+	_droite = _v(8)
 	_droite.name = "ApresMatchDroite"
 	C.fill(_droite, true, 736)
 	corps.add_child(_droite)

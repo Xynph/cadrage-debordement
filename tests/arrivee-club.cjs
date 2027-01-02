@@ -40,7 +40,7 @@ function controler(mails, matchs) {
       if (typeof x.joueur === 'string' && x.fait === undefined) assert.ok(x.nom && x.poste && x.age, m.type + ' : joueur sans identité ' + JSON.stringify(x));
       Object.values(x).forEach(fouille); } };
     fouille(m.arrivee);
-    for (const d of [m.date, plus(m.date, 1)]) assert.equal(matchs.includes(d), false, m.type + ' : match le ' + d);
+    if (!['arrivee_club', 'arrivee_effectif'].includes(m.type)) for (const d of [m.date, plus(m.date, 1)]) assert.equal(matchs.includes(d), false, m.type + ' : match le ' + d);
     (parJour[m.date] ??= []).push(m.type);
   }
   for (const [d, l] of Object.entries(parJour)) assert.ok(l.length <= 2, d + ' : ' + l.join(', '));
@@ -111,7 +111,6 @@ test('Carrière commencée l’été : présentation du club jour après jour, a
     const promesse = L.find(x => x.type === 'arrivee_promesse');
     assert.equal(promesse.classe, 'savoir', 'sans réponse après sept jours : classée'); assert.equal(promesse.status, 'classe');
     assert.equal(lire(jeu, 'S.arriveeClub.promesse').fin, 'sans_reponse');
-    assert.equal(promesse.adjoint ?? null, null, 'Gabi ne promet pas à sa place');
     // Accords : mêmes lettres pour une manager.
     vm(jeu, "S.identiteManager={...(S.identiteManager||{}),genre:'f'}");
     vm(jeu, "S.arriveeClub.envoyes={};S.arriveeClub.promesse=null;S.arriveeClub.vu=null;S.arriveeClub.retour=true;nativeSystems.domain('arriveeClub').observe('advance_day')");
@@ -125,13 +124,25 @@ test('Carrière commencée la veille : rien autour d’un match, promesses jugé
   let jeu = M.ouvrir(options);
   try {
     let m = jeu.regler(jeu.call('new_career', { mode: 'world-champ', club: 29, start: 'veille' }));
-    assert.equal(lettres(jeu).length, 0, 'veille de match : elles attendent');
+    const j0 = m.meta.calendarToday;
+    assert.ok(lire(jeu, 'S.worldMode.fixtures.filter(f=>f.homeId===S.club||f.awayId===S.club).map(f=>f.date)').includes(plus(j0, 1)), 'on est bien la veille d’un match');
+    assert.deepEqual(lettres(jeu).map(x => [x.type, x.date]).sort(), [['arrivee_club', j0], ['arrivee_effectif', j0]], 'l’accueil n’attend pas');
     for (let i = 0; i < 20 && !lettres(jeu).some(x => x.type === 'arrivee_promesse'); i++) m = jourSuivant(jeu, m);
     const lettre = lettres(jeu).find(x => x.type === 'arrivee_promesse');
     assert.equal(lettre.classe, 'decision'); assert.equal(lettre.status, 'nouveau');
-    assert.deepEqual(lettre.reponses.map(r => r.id), lettre.arrivee.options.map(o => o.id));
-    assert.deepEqual(lettre.reponses.map(r => r.effets), lettre.arrivee.options.map(o => 'Tenue : ' + o.tenue + ' · sinon ' + o.rompue));
-    assert.deepEqual(lettre.reponses.map(r => r.id), ['ecoute', 'jeunes', 'domicile'], 'mutations fermées : gagner chez nous');
+    assert.deepEqual(lettre.reponses.map(r => r.id), [...lettre.arrivee.options.map(o => o.id), 'rien']);
+    assert.deepEqual(lettre.reponses.filter(r => r.id !== 'rien').map(r => r.effets), lettre.arrivee.options.map(o => 'Tenue : ' + o.tenue + ' · sinon ' + o.rompue));
+    assert.deepEqual(lettre.reponses.map(r => r.id), ['ecoute', 'jeunes', 'domicile', 'rien'], 'mutations fermées : gagner chez nous');
+    // Ne rien promettre : réponse de Gabi aussi, aucun effet, aucun bilan, même bien après trente jours.
+    assert.equal(lettre.adjoint, 'rien'); assert.equal(lettre.reponses.at(-1).disponible, true); assert.equal(lettre.reponses.at(-1).genre, 'neutre');
+    for (const choix of ['rien', 'deleguer']) {
+      const r = lire(jeu, `(()=>{const garde=JSON.stringify(S),C=nativeSystems.domain('clubMail'),A=nativeSystems.domain('arriveeClub'),net=()=>{const c={...S};delete c.clubMail;delete c.arriveeClub;return JSON.stringify(c);};
+        try{const t0=net(),rep=C.execute('club_mail_reply',{id:'${lettre.id}',choice:'${choix}'}).clubMailReply,m=S.clubMail.mails.find(x=>x.id==='${lettre.id}');
+        S.arriveeClub.jour='2026-01-01';S.arriveeClub.vu=null;S.arriveeClub.envoyes=Object.fromEntries(nativeArriveeData.calendrier.map(c=>[c.type,'2026-08-01']));A.observe('advance_day');A.validate(S);C.validate(S);
+        return {meme:t0===net(),rep,choix:m.choice,delegue:m.delegue===true,fin:S.arriveeClub.promesse.fin,bilan:S.clubMail.mails.some(x=>x.type==='arrivee_bilan')};}finally{S=JSON.parse(garde);}})()`);
+      assert.equal(r.meme, true, choix + ' : aucun effet'); assert.equal(r.choix, 'rien'); assert.equal(r.fin, 'sans_promesse'); assert.equal(r.bilan, false);
+      assert.equal(r.delegue, choix === 'deleguer'); assert.ok(D.textes.sans_promesse.ordinaire.includes(r.rep.resultat), r.rep.resultat);
+    }
     // Chaque choix sur une copie de la carrière : rien ne change avant le verdict, puis exactement l'effet annoncé.
     const essai = (choix, prepare) => lire(jeu, `(()=>{const garde=JSON.stringify(S),A=nativeSystems.domain('arriveeClub'),j=()=>({moral:S.morale,confiance:S.trust,supporters:S.pressRelations?.fanTrust});
       try{const m=S.clubMail.mails.find(x=>x.type==='arrivee_promesse');${choix === 'garder' ? "{const o=m.arrivee.options[2];o.id='garder';o.joueurs=S.clubs[S.club].players.slice(0,3).map(p=>p.id);o.fiches=[];delete o.match;}" : ''}
