@@ -77,7 +77,7 @@ if [[ "${CD_EL_CAPTURES:-false}" == "true" ]]; then
   if veut lettre; then
     mkdir -p "$cap/lettre"
     phase "captures de la lettre du prédécesseur (trois écritures ; 1080p, 720p)" captures-lettre.log \
-      env CD_ARRIVEE_CAPTURES="$cap/lettre" node scripts/captures-lettre.cjs
+      env CD_HARNAIS_COURRIER_LU=1 CD_HARNAIS_FEUILLE_HISTORIQUE=1 CD_HARNAIS_PRESSE_ARRIVEE=0 CD_ARRIVEE_CAPTURES="$cap/lettre" node scripts/captures-lettre.cjs
   fi
   if veut attributs; then
     phase "captures attributs du staff (720p, 1080p, 1440p)" captures-attributs.log \
