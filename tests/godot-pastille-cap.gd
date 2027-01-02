@@ -122,6 +122,17 @@ func verifier_effectif(nom: String, dev: bool) -> void:
 
 var dev_assigne := false
 
+## Cas les plus larges de la colonne « Autres postes », posés à chaque passage : le tirage de la carrière n'en met pas toujours
+## sous une pastille (batterie du 02/01/2027, « 2E L·3E L » recouvert à 720 une nuit sur plusieurs).
+func elargir_autres_postes(indices: Array, postes: Array) -> void:
+	var lignes := lignes_effectif()
+	for k in indices.size():
+		var id := str(lignes[indices[k]].get_meta("player_id"))
+		for j: Variant in app.model.get("squad", []):
+			if j is Dictionary and str(j.id) == id:
+				j["primaryPositions"] = [1]
+				j["secondaryPositions"] = postes[k]
+
 ## Pose des caps sur les lignes d'indices donnés (les autres lignes lues dans les douze premières restent sans cap).
 func assigner(indices: Array, etats: Array) -> void:
 	var lignes := lignes_effectif()
@@ -146,9 +157,12 @@ func effectif(nom: String) -> void:
 	await settle(10)
 	if ids_cap.is_empty():
 		assigner([1, 3, 5, 8], [[1, "B+"], [-1, "B+"], [1, "C"], [-1, "D-"]])
+		elargir_autres_postes([1, 3], [[4, 6], [4, 6, 8]])
 		app._render(false)
 		await settle(12)
 	await settle(4)
+	var larges := lignes_effectif().filter(func(l: Node): return ids_cap.has(str(l.get_meta("player_id"))) and (l.get_node("RosterSecondaryPositions") as Label).text.begins_with("2E L·3E L"))
+	check(larges.size() >= 2, "Effectif %s : deux lignes à pastille portent « 2E L·3E L » (%d)" % [nom, larges.size()])
 	verifier_effectif(nom, false)
 	await capture("effectif-vue-" + nom)
 	var b3 := app.find_child("RosterTab3", true, false) as Button

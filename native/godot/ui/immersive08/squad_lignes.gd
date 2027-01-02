@@ -78,20 +78,37 @@ func _ovale(row: Control, zone: Rect2, plein: bool) -> void:
 	row.add_child(forme)
 	D.place(forme, zone)
 
+## Air (px) gardé entre la pilule de cap et le texte à sa gauche.
+const AIR_CAP := 3.0
+
 ## La pilule de cap s'écarte de la lettre (10 unités) ; là où la colonne précédente n'a pas la place, elle revient
-## vers la lettre (6 unités au plus près). Appelé une fois toutes les colonnes posées, quel que soit leur ordre.
+## vers la lettre (6 unités au plus près). Si cela ne suffit pas (« 2E L·3E L » dans un tableau resserré), ses marges
+## se réduisent par la gauche, puis le texte voisin prend ses points de suspension : jamais de recouvrement.
+## Appelé une fois toutes les colonnes posées, quel que soit leur ordre.
 func _caler_cap(row: Control) -> void:
 	var cap := row.get_node_or_null("RosterCap") as Control
 	if cap == null: return
 	var fin := 0.0
+	var voisin: Label = null
 	for n: Node in row.get_children():
 		var t := n as Label
 		if t == null or t.text.is_empty() or not t.visible or t.position.x >= cap.position.x: continue
 		var large := t.get_theme_font("font").get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.get_theme_font_size("font_size")).x
 		var droite := t.position.x + minf(large, t.size.x)
 		if t.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: droite = t.position.x + t.size.x
-		fin = maxf(fin, droite)
-	cap.position.x = clampf(fin + 1.0, cap.position.x, maxf(cap.position.x, float(cap.get_meta("au_plus_pres"))))
+		if droite > fin:
+			fin = droite
+			voisin = t
+	cap.position.x = clampf(fin + AIR_CAP, cap.position.x, maxf(cap.position.x, float(cap.get_meta("au_plus_pres"))))
+	var manque := fin + AIR_CAP - cap.position.x
+	if manque <= 0.0: return
+	var ecrit := cap.get_child(0) as Label
+	var mot := ecrit.get_theme_font("font").get_string_size(ecrit.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ecrit.get_theme_font_size("font_size")).x
+	var rogne := minf(manque, maxf(cap.size.x - ceilf(mot) - 4.0, 0.0))
+	cap.position.x += rogne
+	cap.size.x -= rogne
+	if manque - rogne > 0.0 and voisin.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT:
+		voisin.size.x = maxf(cap.position.x - AIR_CAP - voisin.position.x, 0.0)
 
 func _row(player:Dictionary,index:int) -> void:
 	var id := str(player.id)
