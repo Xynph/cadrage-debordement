@@ -88,13 +88,8 @@
         "tests/diplomes-manager.cjs",
         "tests/arrivee-club.cjs",
         "tests/arrivee-club-boite-pleine.cjs",
-<<<<<<< HEAD
-        "tests/arrivee-club-saison-entiere.cjs",
-        "tests/arrivee-club-saison-entiere-2.cjs",
-=======
         "tests/arrivee-club-octobre.cjs",
         "tests/arrivee-club-octobre-2.cjs",
->>>>>>> claude/j02-continuer
         "tests/arrivee-club-changement.cjs",
         "tests/attributs-staff.cjs",
         "tests/attributs-reprise.cjs",
