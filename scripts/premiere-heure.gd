@@ -279,7 +279,7 @@ func club_step(list: Array) -> bool:
 		var cat: Array = app.pack_manager.creation_catalogue().filter(func(c: Dictionary) -> bool: return c.get("playable", true))
 		var want := "nationale" if profil == "pauvre" else "elite"
 		var pool: Array = cat.filter(func(c: Dictionary) -> bool: return c.division == want)
-		var score := func(c: Dictionary) -> float: return float(c.get("budget", c.get("rating", 0)))
+		var score := func(c: Dictionary) -> float: return float(c.get("cashMillions", 0))
 		pool.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return score.call(x) < score.call(y))
 		var pick: Dictionary = pool[0] if profil == "pauvre" else pool[-1]
 		print("HEURE-CLUB champs=%s choisi=%s" % [str(pick.keys()), JSON.stringify(pick).left(900)])
@@ -350,6 +350,7 @@ func run() -> void:
 	var tour_done := false
 	var continues := 0
 	var prepared := false
+	var amical_vu := false
 	var kick := false
 	var apres := 0
 	var limit_ms := 45 * 60000
@@ -445,25 +446,28 @@ func run() -> void:
 			continue
 		var next: Variant = app.model.get("next") if app._has_career() else null
 		var friendly: bool = app._has_career() and app.model.get("meta", {}).get("calendarCadence", {}).get("matchReady", false) and next is Dictionary and str(next.get("competitionId", "")) == "amical"
-		if friendly and not prepared and prim != null and Courrier.compte(app) == 0 and Action.en_attente(app.model).is_empty():
-			prepared = true
+		if str(app.route) == "Composition" and subwindow() == null and find(list, "^GabiAccueilCompris$") == null:
+			if not prepared and find(list, "^LineupAutomatic$") != null:
+				prepared = true
+				await click(find(list, "^LineupAutomatic$"), "proposition du staff")
+				await shot("composition-proposee")
+				var valider := find(clickables(), "", "valider la feuille|appliquer|retenir|adopter|confirmer")
+				if valider != null:
+					await click(valider, "valider")
+					await shot("composition-validee")
+				continue
+			var v := find(list, "", "valider la feuille|appliquer|retenir|adopter")
+			if v != null and not tried.has("valider"):
+				tried["valider"] = true
+				await click(v, "valider")
+				await shot("composition-validee")
+				continue
+		if friendly and amical_vu == false:
+			amical_vu = true
 			print("HEURE-AMICAL jour %s après %d jours, %d clics" % [day(), continues, clicks])
-			await shot("amical-jour-J", true)
-			for nom in ["Préparation", "Effectif", "Bureau"]:
-				var r := route_rail(nom, clickables())
-				if r != null:
-					await click(r, "rail " + nom)
-					await shot("amical-preparation-" + nom)
-					await scroll_down_shots("amical-preparation-" + nom)
-					if nom == "Préparation": break
-			var auto := find(clickables(), "", "composition du staff|laisser le staff|composer|auto|meilleur")
-			if auto != null:
-				await click(auto, "composer")
-				await shot("amical-composition")
-			continue
 		var b: Control = null
 		if friendly and prepared:
-			b = find(list, "", "coup d.envoi|jouer le match|^jouer|disputer|entrer sur le terrain|vivre le match|aller au match|avant-match|au vestiaire")
+			b = find(list, "", "coup d.envoi|jouer le match|^jouer|disputer|entrer sur le terrain|vivre le match|aller au match|au vestiaire|sur le terrain")
 		if b == null: b = decide(list)
 		# Un nouveau joueur suit le gros bouton tant qu'il fait avancer.
 		if prim != null and (b == null or stuck == 0 and subwindow() == null and not (friendly and prepared) and RegEx.create_from_string("^(Conversation|Talk|Gabi|Inbox|Press|Board|Medical|Dilemme)").search(str(b.name)) == null): b = prim
