@@ -20,6 +20,7 @@ uniform int decor = 0; // 0 mur aux blasons, 1 stade, 2 grand blason
 uniform sampler2D blason : hint_default_transparent, filter_linear_mipmap;
 uniform sampler2D stade : hint_default_black, filter_linear_mipmap;
 uniform float stade_ratio = 1.78;
+uniform vec4 stade_zone = vec4(0.0, 0.0, 1.0, 1.0); // la vue peut être une case d'une planche
 varying vec2 p;
 
 void vertex() { p = VERTEX / u; }
@@ -33,7 +34,8 @@ vec3 mur(vec2 q, float h) {
 		vec3 s = vec3(0.0);
 		for (int i = 0; i < 12; i++) {
 			float a = float(i) * 2.39996;
-			s += texture(stade, vec2(0.5 + (q.x - 0.5) / large, q.y / h) + vec2(cos(a), sin(a)) * sqrt(float(i) / 12.0) * vec2(0.010, 0.016)).rgb;
+			vec2 v = vec2(0.5 + (q.x - 0.5) / large, q.y / h) + vec2(cos(a), sin(a)) * sqrt(float(i) / 12.0) * vec2(0.010, 0.016);
+			s += textureLod(stade, stade_zone.xy + clamp(v, 0.01, 0.99) * stade_zone.zw, 0.0).rgb;
 		}
 		s /= 12.0;
 		return mix(s, teinte * 1.6, 0.30) * (0.80 - 0.35 * smoothstep(0.2, 0.9, r));
@@ -87,7 +89,7 @@ void fragment() {
 		COLOR = vec4(mix(col, brut.rgb, brut.a), COLOR.a);
 	} else {
 		float taille = cadrage * cou / 0.262;
-		vec2 j = (q - vec2(0.5 - taille * 0.5, haut + cadrage * 0.785 - taille * 0.095)) / taille;
+		vec2 j = (q - vec2(0.5 - taille * 0.5, haut + cadrage * 0.772 - taille * 0.095)) / taille;
 		float cote = abs(j.x - 0.5);
 		vec4 t = tissu(j);
 		// Ombre du joueur sur le mur.
@@ -99,18 +101,20 @@ void fragment() {
 			vec3 v = texture(TEXTURE, f).rgb;
 			float a;
 			float dedans = 1.0 - smoothstep(0.80, 1.0, length((f - vec2(0.5, 0.47)) / vec2(0.20, 0.31)));
-			float gorge = 1.0 - smoothstep(0.235, 0.265, abs(f.x - 0.5));
+			// Sous le menton, le cou rentre dans le col.
+			float ouvert = mix(0.30, cou * 0.44, smoothstep(0.715, 0.765, f.y));
+			float gorge = 1.0 - smoothstep(ouvert - 0.012, ouvert + 0.006, abs(f.x - 0.5));
 			if (fond_gris == 1) {
 				vec3 studio = mix(texture(TEXTURE, vec2(0.045, 0.05)).rgb, texture(TEXTURE, vec2(0.955, 0.05)).rgb, f.x);
 				float l = (v.r + v.g + v.b) / 3.0;
 				float toile = smoothstep(0.0, 0.035, v.b - v.r + 0.004) * smoothstep(0.60, 0.68, f.y) * (1.0 - smoothstep(0.34, 0.50, l));
 				a = max(max(clamp((distance(v, studio) - 0.085) / 0.27, 0.0, 1.0), smoothstep(0.05, 0.11, v.r - v.b)), dedans) * (1.0 - toile);
-				a *= mix(1.0, gorge, smoothstep(0.80, 0.84, f.y));
+				a *= mix(1.0, gorge, smoothstep(0.745, 0.765, f.y));
 				// Mèches : on retire la part de studio vue au travers.
 				v = clamp((v - studio * (1.0 - a)) / max(a, 0.18), 0.0, 1.0);
 			} else {
 				a = max(1.0 - smoothstep(0.0, 0.025, v.g - v.r), dedans);
-				a *= mix(1.0, gorge, smoothstep(0.73, 0.77, f.y));
+				a *= mix(1.0, gorge, smoothstep(0.715, 0.735, f.y));
 			}
 			// Le menton et le col ombrent le cou.
 			v *= 1.0 - 0.42 * smoothstep(0.72, 0.88, f.y);
@@ -120,11 +124,14 @@ void fragment() {
 		float bord = j.y < 0.075 ? mix(0.128, 0.108, clamp((j.y - 0.055) / 0.020, 0.0, 1.0)) : 0.108 * (1.0 - clamp((j.y - 0.075) / 0.140, 0.0, 1.0));
 		float devant = j.y > 0.215 ? 1.0 : smoothstep(-0.004, 0.004, cote - bord);
 		devant *= smoothstep(0.060, 0.072, j.y + step(0.125, cote) * 0.1);
-		float lumiere = 1.05 - 0.30 * smoothstep(0.25, 1.0, length(q - vec2(0.42, 0.45)));
+		float lumiere = 1.14 - 0.34 * smoothstep(0.25, 1.0, length(q - vec2(0.42, 0.45)));
 		col = mix(col, t.rgb * lumiere, t.a * devant);
 		COLOR = vec4(col, COLOR.a);
 	}
 	// Tirage : grain léger, coins un peu plus sombres.
 	COLOR.rgb *= 1.0 + 0.035 * (bruit(p * 1.9) - 0.5);
 	COLOR.rgb *= 1.0 - 0.18 * smoothstep(0.55, 1.0, length((q - vec2(0.5, h * 0.5)) / vec2(1.0, h)) * 1.4);
+	// Bords lissés quand le tirage est de travers.
+	vec2 b = min(p, dim - p) / max(fwidth(p), vec2(0.0001));
+	COLOR.a *= clamp(min(b.x, b.y), 0.0, 1.0);
 }

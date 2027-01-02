@@ -383,7 +383,7 @@ func _contenu_tirage(t: Vector2, club: Dictionary) -> void:
 			face.add_child(ecu)
 			ecu.position = Vector2(34, 34) * u
 			ecu.size = Vector2(84, 84) * u
-			_legende(_mot(face, 40, t.y - 126, _phrase().to_upper(), 30, Charte.OR, t.x - 80, Charte.TITRE_GRAS))
+			_legende(_mot(face, 40, t.y - 134, _phrase().to_upper(), 30, Charte.OR, t.x - 80, Charte.TITRE_GRAS))
 			_mot(face, 40, t.y - 66, str(s.nom).to_upper(), 56, encre, t.x - 80, Charte.TITRE_FICHE)
 			_mot(face, 40, t.y - 32, " · ".join([str(s.poste), fin].filter(func(x: String): return not x.is_empty())), 24, Color(encre, .9), t.x - 80, Charte.texte_moyen())
 		1:
@@ -394,7 +394,7 @@ func _contenu_tirage(t: Vector2, club: Dictionary) -> void:
 		2:
 			# Sa carte du club, toute neuve.
 			_photo(face, Rect2(28, 116, 228, 276), club, 2 if variante % 2 == 0 else 0)
-			var clair := Maillot.contraste(Charte.IVOIRE, _couleur(club)) >= 3.0
+			var clair := Maillot.contraste(Charte.IVOIRE, _vive(club)) >= 3.0
 			var ecu := G.crest(club, roundi(72 * u))
 			_sourd(ecu)
 			face.add_child(ecu)
@@ -475,8 +475,13 @@ func _photo(parent: Control, place: Rect2, club: Dictionary, decor: int) -> void
 		if vue == null: vue = Banque.texture("stade-pelouse-sec-jour")
 		if vue == null: m.set_shader_parameter("decor", 2)
 		else:
-			m.set_shader_parameter("stade", vue)
 			m.set_shader_parameter("stade_ratio", vue.get_size().x / maxf(1.0, vue.get_size().y))
+			var planche := vue as AtlasTexture
+			if planche != null:
+				var tout := planche.atlas.get_size()
+				m.set_shader_parameter("stade_zone", Vector4(planche.region.position.x / tout.x, planche.region.position.y / tout.y, planche.region.size.x / tout.x, planche.region.size.y / tout.y))
+				vue = planche.atlas
+			m.set_shader_parameter("stade", vue)
 
 ## Fond de studio du portrait : 1 gris, 0 vert sombre, 2 photo d'un pack (montrée telle quelle).
 static func _studio(personne: Dictionary) -> int:
@@ -534,6 +539,11 @@ static func _sombre(club: Dictionary) -> Color:
 	if c.s < .14: return Color("2b3138")
 	return Color.from_hsv(c.h, clampf(c.s, .30, .78), clampf(c.v * .45, .17, .27))
 
+## Couleur du club pour le filet, le cuir, le stylo et la carte ; ardoise pour un club blanc, gris ou noir.
+static func _vive(club: Dictionary) -> Color:
+	var c := _couleur(club)
+	return Color.from_hsv(c.h, c.s, clampf(c.v, .16, .72)) if c.s > .14 else Color("3a4350")
+
 static func _main(graisse: int) -> Font: return load("res://ui/immersive08/reception_arrivee_groupe.gd")._manuscrite(graisse)
 
 ## « Antoine Leroux » signe « A. Leroux ».
@@ -559,8 +569,7 @@ func _piece(parent: Control, quoi: int, zone: Rect2, nom := "") -> ColorRect:
 	parent.add_child(r)
 	r.position = zone.position * u
 	r.size = zone.size * u
-	var c := _couleur(_club())
-	var club := Color.from_hsv(c.h, c.s, clampf(c.v, .16, .72)) if c.s > .14 else Color("3a4350")
+	var club := _vive(_club())
 	# Nappe : plus sombre, pour que le contrat et la photo ressortent.
 	if quoi == 0: club = _sombre(_club()).lightened(.10)
 	for reglage: Array in [["piece", quoi], ["genre", genre], ["origine", zone.position], ["u", u], ["club", club], ["papier", Charte.PAPIER], ["lampe_ou", Vector2(230.0 * _cote, -110.0)],
