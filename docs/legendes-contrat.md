@@ -20,7 +20,13 @@ legendesClub = {
     rangMatchs: int|null,                  // rang du club au nombre de matchs (1 = recordman), légendes d'avant comprises
     saisons: [ { saison:"2027-28", matchs:int, essais:int, points:int|null, titre:bool } ],  // saisons avec toi
     match: { pour:int, contre:int, adversaire:{id:int, nom:string|null}|null, affluence:int|null, minutes:int|null }
-           | null                          // joueur non aligné à ce match
+           | null,                         // joueur non aligné à ce match
+    hommage?: {                            // retraite d'un joueur marquant seulement (ci-dessous)
+      tour: int,                           // fait tourner photo du stade, voix et phrase de fin
+      ouverture: [string, string], plaque: {de, a, avecToi:bool}|null,
+      souvenirs: [ { genre, saison:"2027-28"|null, titre, detail, match?:{pour,contre,adversaire}|null, matchs?, nombre?, semaines?, annee? } ],  // 2 ou 3
+      mot: { voix, sujet, phrases:[string, string] }
+    }
   } ]
 }
 Legende = {
@@ -75,9 +81,28 @@ Legende = {
   non aligné : `match: null` (aucun bloc à l'écran).
   Avant ce match : `scenes` vide.
 
+- **Retraite d'un joueur marquant** (02/01/2027, `hommage-retraite.cjs`, seuils et textes dans `hommage-retraite.json`). Lecture seule :
+  ni écriture, ni tirage.
+  - Quand : plus aucun match possible pour le club cette saison (`memoireJoueurs.finClub` : tout est joué, le tour où il s'est arrêté
+    est complet, les barrages entre divisions sont fixés) et retraite annoncée, donc définitive (`definitives`). Avant : scène d'adieux.
+  - Qui : au moins 2 saisons jouées avec toi, un poids d'au moins 60 (matchs avec toi + 15 si tu l'as fait capitaine, 20 par titre gagné
+    ensemble, 10 pour une première titularisation donnée), au moins 2 souvenirs, 2 joueurs par saison au plus.
+  - Souvenirs : `debut` (journal des débuts d'un jeune du club), `titre` et `montee` (s'il a joué 35 % des matchs de l'année), `capitaine`
+    (désigné par toi cette saison, et présent), `record` (encore à lui, total du jour), `selection`, `blessure` (12 semaines et un
+    retour), `recrue` (première arrivée, sous tes ordres ; jamais un joueur déjà là ou revenu), `prolongation`, `points`, `essais`,
+    `fidelite` (totaux absents si le manager avait déjà quitté ce club).
+  - Plaque : ses années au club si l'arrivée est connue, sinon « avec toi » ; rien s'il est parti puis revenu.
+  - Voix : tourne avec le nombre de retraités d'avant ; la même à chaque ouverture. Ni deux voix de suite, sauf exactement un multiple de
+    cinq retraités sans scène entre deux.
+  - **Ce que le jeu ne garde pas** (donc jamais écrit) : les matchs des saisons passées joueur par joueur, la première titularisation
+    d'un joueur qui n'est pas un jeune du club, le capitaine désigné des saisons passées, le numéro le plus porté.
+  - Écran : `ui/immersive08/hommage_retraite.gd`, ouvert à la place de la scène d'adieux (courrier, ou « Les adieux » de cette page
+    jusqu'à la fin de la saison) ; « Ses chiffres » rouvre celle-ci.
+
 ## Courrier d'adieux (`club-mail.cjs`, type `adieux`)
 
-Dès le dernier match à domicile joué (plus aucun au calendrier), un courrier « Les adieux de … » par cadre qui part (même
+Dès le dernier match à domicile joué (plus aucun au calendrier) ; pour une retraite, quand la saison du club est finie et la retraite
+annoncée (marque `adieuxRetraite`) ; un courrier « Les adieux de … » par cadre qui part (même
 règle que « Bientôt les adieux », `cadresPartants`), écrit dans la boîte, hors quotas, sans hasard ; lignes de journal sans
 la marque `adieuxCourrier` : rien. Son bouton « Les adieux » ouvre la scène en un clic ; la saison passée, il mène à
 Club › Histoire › Légendes. Un cadre prolongé après l'annonce : courrier de la saison non montré.

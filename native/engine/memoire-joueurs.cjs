@@ -56,6 +56,8 @@
 //  dernierDomicile:{semaine, adversaire, pour, contre, affluence, dernier, minutes:[[id, minutes]]}|null, pretes:[id],
 //  pretesNiveaux:[[id, niveau]], centre:[id], debuts:[[id, moment, saison, semaine, minute, pour, contre, adversaire, niveau]], totaux:[[id, saison, matchs, essais, minutes]], suivi:bool} | null ; tuples seulement (la connaissance des joueurs et les portraits du
 // worker ne s'y appliquent pas : le Niveau d'un joueur des autres clubs y est déjà réduit à ce que sait le staff).
+//  finClub : plus aucun match possible pour le club cette saison ; definitives:[id] : retraites annoncées, sans retour ; brassard : capitaine
+//  désigné par le manager, ou null ; managerRevenu : il avait déjà quitté ce club (ses totaux d'avant peuvent manquer).
 const files=Object.freeze([]),commands=Object.freeze([]);
 function factory(){
  const VERSION=1,MAX_FICHES=3000,MAX_MOUVEMENTS=4000,MAX_SAISONS=200,MAX_JOUEURS=150,MAX_FRAIS=40,MAX_TEXTE=180,MINUTES=3,MAX_DEBUTS=600,MAX_FAITS=60;
@@ -304,6 +306,27 @@ function factory(){
   return {semaine:int(dernier.week,0,1000)?dernier.week:null,adversaire:Number.isSafeInteger(dernier.pair[1])?dernier.pair[1]:null,
    pour:Number(dernier.score[0])|0,contre:Number(dernier.score[1])|0,affluence:int(dernier.affluence,0,1e6)?dernier.affluence:null,dernier:!reste};
  }
+ // Plus aucun match possible pour le club cette saison : tout est joué, le tour où il s'est arrêté est complet (le suivant a donc été
+ // mis au calendrier sans lui) et les barrages entre divisions qui pourraient le concerner sont fixés. Dans le doute : non.
+ function saisonFinie(s){
+  if(s.phase==='ended')return true;
+  const w=s.worldMode,fx=w?.fixtures;
+  if(!Array.isArray(fx)||s.live&&!s.live.finished)return false;
+  const joues=new Set((s.history||[]).map(r=>r?.fixtureId)),siens=fx.filter(f=>f&&(f.homeId===s.club||f.awayId===s.club));
+  if(!siens.length||siens.some(f=>!joues.has(f.id)))return false;
+  for(const comp of new Set(siens.map(f=>f.competitionId))){
+   const phase=siens.filter(f=>f.competitionId===comp).reduce((a,b)=>b.week>=a.week?b:a).phase,etat=w.leagues?.[comp]??w.europe?.[comp];
+   if(fx.some(f=>f.competitionId===comp&&f.phase===phase&&!joues.has(f.id)))return false;
+   if(etat&&(phase==='league'||phase==='pool')&&!etat.seeds)return false;
+  }
+  const ligue=Object.keys(w.leagues||{}).find(id=>w.leagues[id]?.members?.includes(s.club));
+  if((ligue==='elite'||ligue==='accession')&&!w.access)return false;
+  if(w.leagues?.nationale&&(ligue==='accession'||ligue==='nationale')&&!w.nationale)return false;
+  if(/^jlo-/.test(ligue||'')&&!w.japan)return false;
+  return true;
+ }
+ // Retraite annoncée (calendrier-mutations.cjs : plus d'achat, de vente ni de pré-contrat), ou saison close : elle ne change plus.
+ const definitive=(s,p)=>saisonRetraite(s,p)===s.season&&(s.phase==='ended'||p?.dev?.annonceRetraite===s.season);
  // Débuts d'un jeune (journal des premiers moments). Appelé à la fin d'un match officiel du club (notes de match) avec
  // `vierges` (joueurs du club sans aucun match officiel avant celui-ci) et le journal du match pour la minute de l'essai.
  const MOMENTS=[1,2,3];
@@ -451,7 +474,10 @@ function factory(){
   for(const [id,lignes] of Object.entries(m?.totaux||{}))for(const r of lignes)totaux.push([id,...r]);
   // Longueur de la saison en semaines (rail de la fiche, onglet Parcours) : dernière semaine du calendrier du club.
   let semaines=0;for(const f of s.worldMode?.fixtures||[])if(Number.isSafeInteger(f?.week)&&f.week+1>semaines)semaines=f.week+1;
-  return {club,saison:s.season,semaines:Math.min(semaines,100),termine:s.phase==='ended',debut:m?.debut??null,pretes,pretesNiveaux,centre:[...jeunes.keys()],effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom,debuts,totaux,faits,suivi:m?.suivi?.[club]===1};
+  return {club,saison:s.season,semaines:Math.min(semaines,100),termine:s.phase==='ended',debut:m?.debut??null,pretes,pretesNiveaux,centre:[...jeunes.keys()],effectif:eff,fiches,mouvements,saisons,partis:lieuxPartis,carrieres,dernierDomicile:dom,debuts,totaux,faits,suivi:m?.suivi?.[club]===1,
+   finClub:sortants.length>0&&saisonFinie(s),definitives:joueurs.filter(p=>definitive(s,p)).map(p=>String(p.id)),
+   brassard:(typeof CDBrassard!=='undefined'?CDBrassard.capitaine(s)?.id:null)!=null?String(CDBrassard.capitaine(s).id):null,
+   managerRevenu:(s.managerMobility?.history||[]).some(h=>h?.fromClub===club)};
  }
  function validate(s){
   if(!s||s.memoireJoueurs===undefined)return true;
@@ -501,6 +527,6 @@ function factory(){
   Object.assign(wrapped,original);wrapped.__memoireJoueurs=true;advanceSeason=wrapped;
   return true;
  }
- return {feuille23,project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile,noterDebuts,sansEssai,feuille23};
+ return {feuille23,project,validate,execute(){throw Error('Aucune commande de la mémoire des joueurs.');},installHooks,observe(){return observer(etat());},observer,ligneSaison,dernierDomicile,saisonFinie,noterDebuts,sansEssai,feuille23};
 }
 module.exports={files,commands,factory};

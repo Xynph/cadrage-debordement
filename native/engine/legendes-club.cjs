@@ -9,6 +9,7 @@
 //  - les capitaines (clubLife.memoireClub) et les titres de chaque saison (archives du Monde).
 // Un joueur du jeu déjà légende avant la carrière (même identifiant) cumule, comme les records. Rien n'est inventé.
 const { seasonLabel } = require('./club-palmares.cjs');
+const { hommages } = require('./hommage-retraite.cjs');
 
 const ANNEE_CARRIERE = 2026; // saison 1 = 2026-27 (année de fin 2027)
 // Un joueur de la carrière n'est une légende (XV, Panthéon) qu'à partir de ce nombre de matchs officiels pour le club (total
@@ -227,6 +228,18 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
   const dom = releve.dernierDomicile;
   const rang = x => x.matchs === null ? null : 1 + tous.filter(y => y !== x && (y.matchs ?? -1) > x.matchs).length;
   const carrieres = new Map(array(releve.carrieres).map(c => [c[0], c[1]]));
+  // Retraite d'un joueur qui a compté avec le manager, une fois la saison du club finie (hommage-retraite.cjs).
+  const avant = id => parId.get(id)?.avant ? parId.get(id).de : null;
+  const tenus = id => {
+    const x = parId.get(id), out = {};
+    for (const k of ['matchs', 'essais', 'points']) {
+      const r = entree?.records?.[k], autres = tous.filter(y => y !== x).map(y => y[k] ?? 0);
+      if (x?.[k] && x[k] > Math.max(0, ...autres) && (!r || String(r.id) === id || x[k] > r.valeur)) out[k] = x[k];
+    }
+    return out;
+  };
+  const marquants = dom?.dernier || releve.finClub ? hommages({ partants: adieux, releve, memoire, libelle, nomClub, avant, records: tenus,
+    joue: id => (array(dom?.minutes).find(m => m[0] === id)?.[1] ?? 0) > 0 }) : new Map();
   const scenes = dom?.dernier ? adieux.map(a => {
     const x = parId.get(a.id), minutes = array(dom.minutes).find(m => m[0] === a.id)?.[1] ?? null;
     return {
@@ -237,6 +250,7 @@ function build({ releve = null, records = null, memoire = null, historiques = nu
       saisons: array(carrieres.get(a.id)).map(([s, matchs, essais, points]) => ({ saison: libelle(s), matchs, essais, points, titre: (titres.get(s) ?? 0) > 0 })),
       // Pas aligné : pas de « dernier match » (jamais « 0′ »).
       match: minutes === 0 ? null : { pour: dom.pour, contre: dom.contre, adversaire: dom.adversaire === null ? null : { id: dom.adversaire, nom: nomClub(dom.adversaire) ?? null }, affluence: dom.affluence, minutes },
+      ...(marquants.has(a.id) ? { hommage: marquants.get(a.id) } : {}),
     };
   }) : [];
 
