@@ -17,13 +17,13 @@ const TUILES := 160.0
 
 const NUMEROS := {"Pilier gauche": 1, "Talonneur": 2, "Pilier droit": 3, "Deuxième ligne": 4, "Troisième ligne": 7, "Numéro 8": 8, "Demi de mêlée": 9,
 	"Demi d’ouverture": 10, "Demi d'ouverture": 10, "Ailier": 11, "Centre": 12, "Arrière": 15}
-const PAROLES := {"ecoute": "Voir les cadres", "jeunes": "Lancer un jeune", "garder": "Garder nos meilleurs", "gagner": "Gagner à la maison"}
+const PAROLES := {"ecoute": "Voir les cadres", "jeunes": "Lancer un jeune", "garder": "Garder nos meilleurs", "domicile": "Gagner à la maison"}
 const JAUGES := {"moral": ["moral du groupe", Charte.MORAL], "supporters": ["chez les supporters", Charte.REPOS], "confiance": ["confiance du conseil", Charte.CONFIANCE]}
 
 static func remplir(app: Control, bloc: Control, mail: Dictionary, d: Dictionary, w: float) -> float:
 	match str(mail.type):
 		"arrivee_club": return _club(app, bloc, d, w)
-		"arrivee_visite": return _visite(app, bloc, d, w)
+		"arrivee_visite": return _visite(app, bloc, mail, d, w)
 		"arrivee_legende": return _legende(app, bloc, d, w)
 		"arrivee_promesse": return _promesse(app, bloc, mail, d, w)
 		"arrivee_bilan": return _bilan(app, bloc, d, w)
@@ -94,7 +94,7 @@ static func _club(app: Control, bloc: Control, d: Dictionary, w: float) -> float
 	if _n(d.get("transferts")): tuiles.append(["BUDGET TRANSFERTS", G.euros(d.transferts), _s(d.get("proprietaire")), C.IVORY])
 	var sante := _dict(d.get("sante"))
 	if not _s(sante.get("libelle")).is_empty():
-		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["solide", "saine", "riche"] else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
+		var ton: Color = Charte.GAIN if _s(sante.get("etiquette")) in ["saine", "riche"] else C.IVORY if _s(sante.get("etiquette")) == "correcte" else Charte.PERTE if _n(sante.get("caisse")) and float(sante.caisse) < 0.0 else Charte.INTENSIF
 		tuiles.append(["CAISSE DU CLUB", str(sante.libelle), G.euros(sante.caisse) if _n(sante.get("caisse")) else "", ton])
 	if tuiles.is_empty(): return y - E
 	var h3 := maxf(TUILES, HAUTEUR - y)
@@ -127,7 +127,7 @@ static func _attentes(bloc: Control, zone: Rect2, d: Dictionary, objectif: int, 
 
 # --- L'intendant fait visiter ----------------------------------------------------------------------------------------------
 
-static func _visite(app: Control, bloc: Control, d: Dictionary, w: float) -> float:
+static func _visite(app: Control, bloc: Control, mail: Dictionary, d: Dictionary, w: float) -> float:
 	var vues: Array = []
 	if not _s(d.get("ville")).is_empty(): vues.append("ville")
 	if _n(d.get("installations")): vues.append("terrain")
@@ -140,7 +140,11 @@ static func _visite(app: Control, bloc: Control, d: Dictionary, w: float) -> flo
 	var x := wg + E
 	var wd := w - x
 	var h2 := _hauteur_mot(str(d.mot), w if bas.is_empty() else wg, 290.0, 200.0)
-	var h1 := maxf(430.0, HAUTEUR - E - h2)
+	# Retour dans un ancien club : ce qui a changé depuis, en bandeau sous la visite.
+	var changement := _s(d.get("changement"))
+	if not changement.is_empty(): changement = changement[0].to_upper() + changement.substr(1)
+	var hc := 0.0 if changement.is_empty() else maxf(84.0, A.hauteur_phrase(changement, 25, w - 340.0) + 36.0)
+	var h1 := maxf(340.0, HAUTEUR - E - h2 - (hc + E if hc > 0.0 else 0.0))
 	var ws := w if vues.is_empty() else wg
 	var stade := A._photo_club(app, bloc, Rect2(0, 0, ws, h1))
 	stade.name = "ArriveeStade"
@@ -156,7 +160,7 @@ static func _visite(app: Control, bloc: Control, d: Dictionary, w: float) -> flo
 		else: A.legende(A._photo(bloc, "training-session", zone), wd, hv, "L’ENTRAÎNEMENT", "Installations %d/10" % int(d.installations))
 	var y := h1 + E
 	_parole(bloc, Rect2(0, y, w if bas.is_empty() else wg, h2), guide, str(guide.get("name", "Le tour de la maison")),
-		"Intendant" + (" · %d ans" % int(guide.age) if _n(guide.get("age")) else "") if not guide.is_empty() else "L’intendance du club", str(d.mot), 200.0, Charte.REPOS, "ArriveeGuide")
+		("Intendant" if str(mail.get("expediteur", "intendant")).to_lower().contains("intendant") else "Au club") + (" · %d ans" % int(guide.age) if _n(guide.get("age")) else "") if not guide.is_empty() else "L’intendance du club", str(d.mot), 200.0, Charte.REPOS, "ArriveeGuide")
 	for i in bas.size():
 		var lp := (wd - E * (bas.size() - 1)) / bas.size()
 		var zone := Rect2(x + i * (lp + E), y, lp, h2)
@@ -167,7 +171,12 @@ static func _visite(app: Control, bloc: Control, d: Dictionary, w: float) -> flo
 		var photo := A._photo(bloc, "academy-player", zone)
 		A.legende(photo, lp, h2, "LE CENTRE", A._famille(str(responsable.get("name", ""))) if not responsable.is_empty() else "%d jeunes" % int(d.jeunes))
 		if not responsable.is_empty(): A._visage(A._calque(bloc, zone), responsable, Rect2(20, h2 - 190, 92, 92), Charte.DORE, true)
-	return y + h2
+	if hc <= 0.0: return y + h2
+	y += h2 + E
+	var c := A._carte(bloc, Rect2(0, y, w, hc), "ArriveeChangement")
+	A._petit(c, 28, hc / 2.0 + 8, "DEPUIS TON DÉPART", Charte.DORE, 21, 250)
+	A._phrase(c, Rect2(290, 10, w - 320, hc - 20), changement, 25)
+	return y + hc
 
 # --- Une légende du club ---------------------------------------------------------------------------------------------------
 
@@ -176,7 +185,7 @@ static func _legende(app: Control, bloc: Control, d: Dictionary, w: float) -> fl
 	if _s(legende.get("nom")).is_empty(): return 0.0
 	var autres := _liste(d.get("autres")).filter(func(a: Variant) -> bool: return a is Dictionary and not _s(a.get("nom")).is_empty()).slice(0, 3)
 	var mot := _s(d.get("mot"))
-	var guide := _dict(d.get("guide"))
+	var guide := _dict(d.get("raconte"))
 	var hm := 0.0 if mot.is_empty() else _hauteur_mot(mot, w, 176.0, 128.0)
 	var h1 := clampf(HAUTEUR - (0.0 if mot.is_empty() else hm + E) - (0.0 if autres.is_empty() else 236.0), 340.0, 560.0)
 	var photo := A._photo_club(app, bloc, Rect2(0, 0, w, h1))
@@ -193,7 +202,7 @@ static func _legende(app: Control, bloc: Control, d: Dictionary, w: float) -> fl
 	if not _s(legende.get("periode")).is_empty(): faits.append(str(legende.periode).replace("-", " – "))
 	var matchs := _n(legende.get("matchs")) and int(legende.matchs) > 0
 	var haut := (h1 - (236.0 if matchs else 130.0) - (40.0 if not faits.is_empty() else 0.0)) / 2.0
-	A._petit(photo, x, haut + 24, "UN NOM QU’ON N’OUBLIE PAS ICI", Charte.DORE, 21, l)
+	A._petit(photo, x, haut + 24, "IL A JOUÉ POUR TOI ICI" if legende.get("ancienJoueur", false) == true else "UN NOM QU’ON N’OUBLIE PAS ICI", Charte.DORE, 21, l)
 	A._titre(photo, x, haut + 116, str(legende.nom).to_upper(), 76, C.IVORY, l)
 	if not faits.is_empty():
 		haut += 40.0
@@ -266,7 +275,8 @@ static func _promesse(app: Control, bloc: Control, mail: Dictionary, d: Dictiona
 
 ## Ceux que l'engagement concerne : les joueurs nommés, ou l'adversaire du match à gagner, sinon notre stade.
 static func _concernes(app: Control, t: Control, o: Dictionary, zone: Rect2, teinte: Color) -> void:
-	var joueurs := _liste(o.get("joueurs")).filter(func(j: Variant) -> bool: return not A._joueur(app, j).is_empty()).slice(0, 3)
+	# `fiches` : les mêmes joueurs avec leur nom, lisibles même s'ils sont partis.
+	var joueurs := _liste(o.get("fiches") if not _liste(o.get("fiches")).is_empty() else o.get("joueurs")).filter(func(j: Variant) -> bool: return not A._joueur(app, j).is_empty()).slice(0, 3)
 	if not joueurs.is_empty():
 		var l := zone.size.x / joueurs.size()
 		for k in joueurs.size(): A.pion(app, t, joueurs[k], zone.position.x + l * (k + .5), zone.position.y, 118.0, minf(l, 170.0), teinte)
@@ -277,15 +287,17 @@ static func _concernes(app: Control, t: Control, o: Dictionary, zone: Rect2, tei
 static func _match(o: Dictionary) -> Dictionary:
 	return o.match if o.get("match") is Dictionary else o
 
-static func _adversaire(app: Control, t: Control, rival: Dictionary, zone: Rect2, role := "À domicile") -> bool:
+static func _adversaire(app: Control, t: Control, rival: Dictionary, zone: Rect2) -> bool:
 	var fiche := A.club(app, rival.get("club"))
-	if fiche.is_empty(): return false
+	var nom := _s(rival.get("nom")) if not _s(rival.get("nom")).is_empty() else G.club_name(fiche)
+	if fiche.is_empty() and (rival.get("club") == null or nom.is_empty()): return false
+	if fiche.is_empty(): fiche = {"id": int(rival.club), "name": nom}
 	var c := A._calque(t, zone)
 	c.name = "ArriveeAdversaire"
 	A.blason(c, fiche, Rect2(16, (zone.size.y - 124) / 2.0, 124, 124))
 	var m := zone.size.y / 2.0
-	A._petit(c, 160, m - 30, role, C.MUTED, 20, zone.size.x - 170)
-	A._titre(c, 160, m + 14, G.club_name(fiche), 32, C.IVORY, zone.size.x - 170)
+	A._petit(c, 160, m - 30, "À domicile", C.MUTED, 20, zone.size.x - 170)
+	A._titre(c, 160, m + 14, nom, 32, C.IVORY, zone.size.x - 170)
 	var jour := _s(rival.get("date"))
 	if jour.length() >= 10: A._petit(c, 160, m + 48, "le %d/%s" % [int(jour.substr(8, 2)), jour.substr(5, 2)], Charte.DORE, 22, zone.size.x - 170)
 	A.lien_club(app, c, rival.get("club"))
@@ -321,21 +333,23 @@ static func _bilan(app: Control, bloc: Control, d: Dictionary, w: float) -> floa
 	var y := h1 + E
 	var h2 := 276.0
 	var p := A._carte(bloc, Rect2(0, y, w, h2), "ArriveeParole")
-	var lt := 380.0
+	var lt := 480.0
 	var fait := _liste(d.get("detail")).filter(func(x: Variant) -> bool: return x is Dictionary)
 	var reussis := fait.filter(func(x: Dictionary) -> bool: return x.get("fait", false) == true).size()
-	A._petit(p, 28, h2 / 2.0 - 40, "TU AVAIS PROMIS", C.MUTED, 18, lt)
-	A._titre(p, 28, h2 / 2.0 + 14, _s(d.get("titre")) if not _s(d.get("titre")).is_empty() else str(PAROLES.get(str(d.choix), "Ta première parole")), 42, C.IVORY, lt)
-	if fait.size() > 1: A._petit(p, 28, h2 / 2.0 + 54, "%d sur %d" % [reussis, fait.size()], ton, 24, lt)
+	A._petit(p, 28, h2 / 2.0 - 52, "TU AVAIS PROMIS", C.MUTED, 18, lt)
+	A._titre(p, 28, h2 / 2.0 + 6, _s(d.get("titre")) if not _s(d.get("titre")).is_empty() else str(PAROLES.get(str(d.choix), "Ta première parole")), 42, C.IVORY, lt)
+	var recit := _s(d.get("texte"))
+	if not recit.is_empty(): A._phrase(p, Rect2(28, h2 / 2.0 + 30, lt, h2 / 2.0 - 44), recit, 24, C.MUTED).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	elif fait.size() > 1: A._petit(p, 28, h2 / 2.0 + 54, "%d sur %d" % [reussis, fait.size()], ton, 24, lt)
 	var zone := Rect2(lt + 50, 38, w - lt - 74, h2 - 50)
 	var joueurs := fait.filter(func(x: Dictionary) -> bool: return not A._joueur(app, x).is_empty()).slice(0, 4)
 	for k in joueurs.size():
 		var pas := minf(zone.size.x / joueurs.size(), 240.0)
 		var cx := zone.position.x + (zone.size.x - pas * joueurs.size()) / 2.0 + pas * (k + .5)
 		var ok: bool = joueurs[k].get("fait", false) == true
-		A.pion(app, p, joueurs[k], cx, zone.position.y, 148.0, pas, Charte.GAIN if ok else Charte.PERTE)
+		A.pion(app, p, joueurs[k], cx, zone.position.y, 148.0, pas, Charte.GAIN if ok else Charte.PERTE, "%d min jouées" % int(joueurs[k].minutes) if _n(joueurs[k].get("minutes")) else "")
 		_coche(p, cx - 58, zone.position.y + 26, ok)
-	if joueurs.is_empty() and not fait.is_empty(): _adversaire(app, p, _match(fait[0]), zone, _s(fait[0].get("score")) if not _s(fait[0].get("score")).is_empty() else "À domicile")
+	if joueurs.is_empty() and not fait.is_empty(): _rencontre(app, p, fait[0], zone, ton)
 	y += h2
 	# Trente jours plus tard : seulement ce qui est connu des deux côtés.
 	var avant := _dict(d.get("avant"))
@@ -350,6 +364,21 @@ static func _bilan(app: Control, bloc: Control, d: Dictionary, w: float) -> floa
 		var b := int(apres[ecarts[i][0]])
 		_ecart(bloc, Rect2(i * (lc + E), y, lc, 168), str(ecarts[i][1]), A._ordinal(a) if rang else str(a), A._ordinal(b) if rang else str(b), signi(a - b) if rang else signi(b - a))
 	return y + 168.0
+
+## Le match promis : les deux blasons et le score, notre club à domicile.
+static func _rencontre(app: Control, p: Control, m: Dictionary, zone: Rect2, ton: Color) -> void:
+	if not _n(m.get("pour")) or not _n(m.get("contre")):
+		_adversaire(app, p, _match(m), zone)
+		return
+	var c := A._calque(p, zone)
+	c.name = "ArriveeAdversaire"
+	var mi := zone.size.x / 2.0
+	A.blason(c, app.model.club, Rect2(mi - 300, 18, 140, 140))
+	var rival := A.club(app, m.get("club"))
+	A.blason(c, rival if not rival.is_empty() else {"id": int(m.get("club", 0)), "name": _s(m.get("nom"))}, Rect2(mi + 160, 18, 140, 140))
+	A._titre(c, mi, 120, "%d – %d" % [int(m.pour), int(m.contre)], 84, ton, 290, HORIZONTAL_ALIGNMENT_CENTER)
+	A._petit(c, mi, zone.size.y - 24, "contre " + _s(m.get("nom")), C.IVORY, 24, zone.size.x - 20, HORIZONTAL_ALIGNMENT_CENTER)
+	A.lien_club(app, c, m.get("club"))
 
 static func _ecart(parent: Control, zone: Rect2, surtitre: String, avant: String, apres: String, sens: int) -> void:
 	var t := A._carte(parent, zone, "ArriveeEcart")

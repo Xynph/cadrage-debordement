@@ -197,14 +197,26 @@ func variantes(exemples: Array) -> void:
 	rompu.arrivee.detail[1].fait = false
 	var poste: Dictionary = par.arrivee_legende.duplicate(true)
 	poste.arrivee.legende.merge({"periode": "1998-2009", "poste": "Demi de mêlée"}, true)
-	poste.arrivee.merge({"guide": par.arrivee_visite.arrivee.guide, "mot": "Il habite à deux rues du stade. Les soirs de match, il est toujours le dernier à partir."}, true)
+	poste.arrivee.merge({"raconte": par.arrivee_visite.arrivee.guide, "mot": "Il habite à deux rues du stade. Les soirs de match, il est toujours le dernier à partir."}, true)
 	var centre: Dictionary = par.arrivee_visite.duplicate(true)
 	centre.arrivee.responsableCentre = {"id": "essai-centre", "name": "Axel Castagné", "age": 47, "appearanceId": "essai-centre"}
 	var gagner: Dictionary = par.arrivee_promesse.duplicate(true)
-	gagner.arrivee.options[2] = {"id": "gagner", "titre": "Gagner à la maison", "mesure": "Le prochain match ici", "joueurs": [], "match": {"club": placer("@club3"), "date": "2026-09-11"}, "tenue": "confiance +2", "rompue": "−2"}
+	gagner.arrivee.options[2] = {"id": "domicile", "titre": "Gagner à la maison", "mesure": "Le prochain match ici", "joueurs": [], "match": {"club": placer("@club3"), "nom": "Marcq Métropole XV", "date": "2026-09-11"}, "tenue": "confiance +2", "rompue": "−2"}
+	# Deux options seulement ; match promis perdu ; jeune lancé ; retour dans un ancien club, au texte long.
+	var deux: Dictionary = gagner.duplicate(true)
+	deux.arrivee.options.remove_at(1)
+	deux.reponses.remove_at(1)
+	var perdu: Dictionary = par.arrivee_bilan.duplicate(true)
+	perdu.arrivee.merge({"tenue": false, "choix": "domicile", "texte": "Battus chez nous par Marcq Métropole XV, 17 à 24.", "effet": {"jauge": "confiance", "valeur": -2},
+		"detail": [{"club": placer("@club3"), "nom": "Marcq Métropole XV", "date": "2026-09-11", "pour": 17, "contre": 24, "fait": false}]}, true)
+	var jeune: Dictionary = par.arrivee_bilan.duplicate(true)
+	jeune.arrivee.merge({"choix": "jeunes", "texte": "Meunier a joué 34 minutes contre Marcq Métropole XV.", "effet": {"jauge": "supporters", "valeur": 2},
+		"detail": [{"joueur": placer("@centre0"), "nom": "Un jeune", "poste": "Centre", "age": 18, "minutes": 34, "club": placer("@club3"), "adversaire": "Marcq Métropole XV", "fait": true}]}, true)
+	var retour: Dictionary = centre.duplicate(true)
+	retour.arrivee.changement = "installations au niveau 5 (elles étaient au niveau 2), stade à 6 200 places (4 500 à ton départ)"
 	for v: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		await taille(v)
-		for cas: Array in [[rompu, "bilan-rompu"], [poste, "legende-poste"], [centre, "visite-centre"], [gagner, "promesse-match"]]:
+		for cas: Array in [[rompu, "bilan-rompu"], [poste, "legende-poste"], [centre, "visite-centre"], [gagner, "promesse-match"], [deux, "promesse-deux"], [perdu, "bilan-domicile"], [jeune, "bilan-jeune"], [retour, "visite-retour"]]:
 			await controler(cas[0], "%s %d" % [cas[1], v.y])
 			await prendre(cas[1])
 	# Joueur parti depuis : le courrier garde son nom, sans lien.
