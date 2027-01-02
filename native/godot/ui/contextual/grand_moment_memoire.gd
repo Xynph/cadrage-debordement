@@ -1,12 +1,14 @@
 extends RefCounted
 ## Grands moments (titre, montée, finale) : lequel jouer maintenant, et lesquels l'ont déjà été. `model.grandsMoments` vient du
 ## moteur (native/engine/grands-moments.cjs). Un moment se joue une seule fois, le jour où il arrive ; noté une fois l'écran souvenir atteint (jeu fermé avant : il revient), dans la mémoire
-## d'affichage du profil (reception_memoire.gd), hors sauvegarde et journal. Mémoire coupée : noté pour la session.
+## d'affichage du profil (reception_memoire.gd), hors sauvegarde et journal. Carrière sans graine : rangée à part, par mode et club.
+## Mémoire coupée : noté pour la session, et seuls les moments des derniers jours se jouent.
 const Memoire = preload("res://ui/immersive08/reception_memoire.gd")
 const Entree = preload("res://ui/entree_page.gd")
 const Saison = preload("res://ui/season_label.gd")
 ## Suites et captures lancées avec --script : aucune scène d'elle-même, sauf demande.
 static var forcer := false
+const JOURS_SANS_MEMOIRE := 3
 
 static func jouable() -> bool:
 	return forcer or not Entree.sous_script() and OS.get_environment("CD_GODOT_QA_CAPTURES").is_empty()
@@ -21,6 +23,13 @@ static func _aujourd_hui(app: Control) -> String:
 static func _vus(app: Control) -> Dictionary:
 	var carriere: Dictionary = Memoire._carriere(app)
 	if carriere.is_empty():
+		var memoire: Dictionary = Memoire._memoire(app)
+		if not memoire.is_empty():
+			var donnees: Dictionary = memoire.donnees
+			if not donnees.get("moments_sans_graine") is Dictionary: donnees.moments_sans_graine = {}
+			var club := "%s:%s" % [str(app.model.get("meta", {}).get("mode", "")), str(app.model.club.get("id", ""))]
+			if not donnees.moments_sans_graine.get(club) is Dictionary: donnees.moments_sans_graine[club] = {}
+			return donnees.moments_sans_graine[club]
 		if not app.has_meta("grands_moments_vus"): app.set_meta("grands_moments_vus", {})
 		return app.get_meta("grands_moments_vus")
 	if not carriere.get("moments") is Dictionary: carriere.moments = {}
@@ -36,9 +45,14 @@ static func attend(app: Control) -> Dictionary:
 	var cles := actuels.map(func(f: Dictionary) -> String: return str(f.get("cle", "")))
 	for cle: String in vus.keys():
 		if str(vus[cle]) > jour or str(vus[cle]) == jour and not cle in cles: vus.erase(cle)
+	var sans_memoire: bool = Memoire._memoire(app).is_empty()
 	for fiche: Dictionary in actuels:
-		if not vus.has(str(fiche.get("cle", ""))): return fiche
+		if not vus.has(str(fiche.get("cle", ""))) and not (sans_memoire and _ancien(str(fiche.get("date", "")), jour)): return fiche
 	return {}
+
+static func _ancien(date: String, jour: String) -> bool:
+	if date.length() != 10 or jour.length() != 10: return false
+	return Time.get_unix_time_from_datetime_string(jour) - Time.get_unix_time_from_datetime_string(date) > JOURS_SANS_MEMOIRE * 86400
 
 static func noter(app: Control, fiche: Dictionary) -> void:
 	_vus(app)[str(fiche.get("cle", ""))] = _aujourd_hui(app)

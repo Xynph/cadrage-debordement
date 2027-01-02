@@ -170,6 +170,9 @@ static func textes() -> Dictionary:
 
 func _phrase(cle: String) -> String:
 	var liste: Variant = textes().get(genre, {}).get(cle)
+	# « Ce soir » ne se dit que le soir même.
+	if liste is Array and str(fiche.get("date", "")) != str(app.model.get("meta", {}).get("calendarToday", "")).left(10):
+		liste = liste.filter(func(p: String) -> bool: return not p.begins_with("Ce soir"))
 	return str(liste[posmod(tour, liste.size())]) if liste is Array and not liste.is_empty() else ""
 
 func _batir() -> void:
@@ -648,18 +651,18 @@ func _stade(debut: float) -> void:
 	_plans.mot_montee = _sur_photo(_texte(t, Rect2(1600, 250, 860, 190), _montee_mot(), Charte.TITRE_FICHE, 170, Charte.IVOIRE, HORIZONTAL_ALIGNMENT_LEFT, "MomentMot"))
 
 ## Rangée de héros, de gauche à droite, au pied de la scène : portrait, nom, rôle, chiffre.
-func _rangee(parent: Control, y: float, t0: float, fond := Color(Charte.PANNEAU, .82), nombre := 4) -> void:
+func _rangee(parent: Control, y: float, t0: float, fond := Color(Charte.PANNEAU, .82), nombre := 4, w := 560.0) -> void:
 	var liste := heros()
 	if liste.is_empty(): return
-	var w := 560.0
+	var v := 178.0 if w > 500.0 else 150.0
 	for i in mini(liste.size(), nombre):
 		var h: Dictionary = liste[i]
 		var c := D.rect(parent, Rect2(140 + i * (w + 22), y, w, 236), fond, 16)
 		c.name = "MomentHeros_" + str(h.id).validate_node_name()
-		_visage(c, Rect2(18, 18, 178, 200), h)
-		_texte(c, Rect2(216, 30, w - 236, 62), str(h.nom), Charte.TITRE_EXTRA, 46, Charte.CREME, HORIZONTAL_ALIGNMENT_LEFT, "Nom")
-		_texte(c, Rect2(216, 94, w - 236, 46), str(h.role), Charte.TITRE, 34, Charte.GRIS_VERT, HORIZONTAL_ALIGNMENT_LEFT, "Role")
-		if not str(h.fait).is_empty(): _texte(c, Rect2(216, 142, w - 236, 56), str(h.fait), Charte.TITRE_GRAS, 44, Charte.CREME, HORIZONTAL_ALIGNMENT_LEFT, "Fait")
+		_visage(c, Rect2(18, 18, v, 200), h)
+		_texte(c, Rect2(v + 38, 30, w - v - 58, 62), str(h.nom), Charte.TITRE_EXTRA, 46, Charte.CREME, HORIZONTAL_ALIGNMENT_LEFT, "Nom")
+		_texte(c, Rect2(v + 38, 94, w - v - 58, 46), str(h.role), Charte.TITRE, 34, Charte.GRIS_VERT, HORIZONTAL_ALIGNMENT_LEFT, "Role")
+		if not str(h.fait).is_empty(): _texte(c, Rect2(v + 38, 142, w - v - 58, 56), str(h.fait), Charte.TITRE_GRAS, 44, Charte.CREME, HORIZONTAL_ALIGNMENT_LEFT, "Fait")
 		_entre(c, t0 + .12 * i, .5)
 
 # --- En finale --------------------------------------------------------------------------------------------------------------
@@ -693,7 +696,8 @@ func _scene_finale() -> void:
 	var rencontre := _rencontre()
 	var lieu: Variant = rencontre.get("venue")
 	var stade := str(lieu.get("name", lieu.get("nom", ""))) if lieu is Dictionary else (str(lieu) if lieu is String else "")
-	# Stade pas encore choisi par la ligue.
+	# Stade pas encore choisi par la ligue : jamais « à confirmer » sur un billet.
+	if stade.to_lower().contains("à confirmer"): stade = ""
 	if stade.begins_with("Terrain désigné") or stade.is_empty() and bool(rencontre.get("neutral", false)): stade = "Terrain neutre"
 	_texte(o, Rect2(350, 366, w - 400, 66), _majuscule(date_longue(str(rencontre.get("date", "")))), Charte.TITRE_GRAS, 54, Charte.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, "BilletDate")
 	if not stade.is_empty(): _texte(o, Rect2(350, 432, w - 400, 50), stade, Charte.TITRE, 38, Charte.ENCRE_2, HORIZONTAL_ALIGNMENT_CENTER, "BilletStade")
@@ -751,8 +755,8 @@ func _scene_finale_perdue() -> void:
 		_ecusson(ligne, _eux(x.adversaire), Rect2(446, 7, 52, 52))
 		_sur_photo(_texte(ligne, Rect2(520, 0, 480, 66), str(x.adversaire.nom), Charte.TITRE, 40, encre, HORIZONTAL_ALIGNMENT_LEFT, "Nom"))
 		_entre(ligne, 3.3 + .28 * i, .7, Vector2.ZERO)
-	# Deux visages seulement : les joueurs de la photo gardent la place.
-	_rangee(t, 1036, 4.8, Color(Charte.PANNEAU, .72), 2)
+	# Deux visages seulement, en cartes étroites : les joueurs de la photo gardent la place, pieds compris.
+	_rangee(t, 1036, 4.8, Color(Charte.PANNEAU, .72), 2, 480.0)
 	var b: Variant = fiche.get("barrage")
 	if b is Dictionary:
 		var suite := "Il reste un barrage pour monter"

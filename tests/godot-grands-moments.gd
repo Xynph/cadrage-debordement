@@ -227,6 +227,43 @@ func run() -> void:
 	ancien.merge({"cle": "titre:ancien", "date": "2026-01-20"}, true)
 	poser([ancien])
 	check(not Memoire.attend(app).is_empty(), "longue avance sans arrêt : le titre de la saison n'est pas perdu")
+	# Carrière sans graine : ce qui est vu le reste au lancement suivant. Sans mémoire du profil : seulement les derniers jours.
+	var variation: Variant = app.model.meta.get("careerVariation")
+	app.model.meta.erase("careerVariation")
+	check(not Memoire.attend(app).is_empty(), "sans graine : le titre se joue")
+	Memoire.noter(app, ancien)
+	app.remove_meta("reception_memoire")
+	check(Memoire.attend(app).is_empty(), "sans graine : déjà vu, il ne revient pas au lancement suivant")
+	app.set_meta("reception_memoire", {})
+	check(Memoire.attend(app).is_empty(), "sans mémoire : un vieux titre ne revient pas")
+	var recent := fiche("titre")
+	recent.merge({"cle": "titre:recent", "date": jour.left(10)}, true)
+	poser([recent])
+	check(not Memoire.attend(app).is_empty(), "sans mémoire : le titre du jour se joue")
+	app.remove_meta("reception_memoire")
+	app.model.meta.careerVariation = variation
+	# « Ce soir » ne se dit que le soir même ; un stade inconnu ne s'imprime pas.
+	for jours: int in [0, 1]:
+		var soir := ""
+		for rang in 3:
+			var f := fiche("finale_perdue")
+			f.erase("barrage")
+			f.merge({"cle": "soir:%d:%d" % [jours, rang], "tour": rang, "date": Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_datetime_string(jour.left(10))) - jours * 86400)}, true)
+			poser([f])
+			app.contextual_director.sync()
+			await settle(2)
+			soir += (vue().find_child("MomentPhrase", true, false) as Label).text
+			await fermer()
+		check(soir.contains("Ce soir") == (jours == 0), "« Ce soir », %d jour après" % jours)
+	for neutre: bool in [true, false]:
+		var f := fiche("finale")
+		f.merge({"cle": "stade:%s" % neutre, "rencontre": {"id": "inconnue", "date": jour.left(10), "venue": "Stade à confirmer", "neutral": neutre}}, true)
+		poser([f])
+		app.contextual_director.sync()
+		await settle(2)
+		var stade := vue().find_child("BilletStade", true, false) as Label
+		check((stade != null and stade.text == "Terrain neutre") if neutre else stade == null, "stade à confirmer : jamais imprimé")
+		await fermer()
 	# Une fiche presque vide (ancienne carrière) se dessine quand même.
 	for genre: String in Vue.FIN:
 		poser([{"cle": "nu:" + genre, "genre": genre, "saison": 1, "date": jour, "competition": competition("elite"), "adversaire": null, "pour": null, "contre": null, "tour": 1, "bilan": null, "capitaine": null, "realisateur": null, "marqueur": null, "jeune": null, "chemin": []}])
